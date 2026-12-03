@@ -8,7 +8,8 @@ const { open } = require("./h.js");
   rec("«Ok Profe» is listening to start with", await p.evaluate(() => __W.on));
   await p.evaluate(() => { window.__both = 0; window.__n = 0; setInterval(() => { if (__R.on) { __n++; if (__W.on) __both++; } }, 100); });
   // call
-  await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(5500);
+  await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(3000);
+  await p.waitForFunction(() => window.__vc.state() === "listening" && window.__R.on, null, { timeout: 30000 }); // the ring (v258) made a fixed 5.5 s too short
   for (let i = 0; i < 2; i++) { await H.say("ayer fui al mercado con mi hermana y compramos fruta"); await H.wait(7000); }
   const c = await p.evaluate(() => ({ both: __both, n: __n, reqs: __L.reqs.length }));
   rec("Call: never two listeners at once", c.n > 20 && c.both === 0, JSON.stringify(c));

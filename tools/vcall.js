@@ -137,6 +137,13 @@
     return A.concat(B).join(" ");
   }
   window.__vcMergeSeed = vcMergeSeed;
+  // v302: what the learner said, from text the mic heard around Profe's last words: his words cut off; what's left must be
+  // mostly theirs and at least two words of their own (one if it is a short answer: sí, no, bien…) — a single misheard
+  // word of his («hermosa» for «hermoso») must not start a turn
+  function vcOwnSeed(t) { const sd = vcStripEcho(t), ew = vcEW(sd), said = vcProSet(), own = ew.filter((w) => !said.has(w));
+    if (!ew.length || own.length / ew.length < 0.5) return ""; if (own.length >= 2) return sd;
+    return own.length === 1 && ew.length <= 2 && /^(si|no|bien|mal|claro|vale|ok|okay|gracias|bueno|nada|exacto|perfecto)$/.test(own[0]) ? sd : ""; }
+  window.__vcOwnSeed = vcOwnSeed;
   window.__vcTurns = () => (VC.on ? (VC.turns || 0) : 0);
   function avBegin(u) {
     try { const now = Date.now(); AV.recent = (AV.recent || []).filter((x) => now - x.t < 30000); AV.recent.push({ t: now, w: vcEW(u && u.text) }); if (VC.hold) vcHoldStop(); } catch (e) {}
@@ -536,22 +543,33 @@
   // A sentence that is clearly unfinished (ends on «pero», «and», «porque», «the», «um»…, a comma, or is still only provisional
   // text from the recogniser) waits much longer; after «wait / espera» Profe is extra patient for half a minute.
   const VC_OPEN_END = /(?:^|\s)(?:y|e|o|u|ni|pero|porque|que|qué|si|cuando|como|donde|de|del|a|al|en|con|sin|para|por|el|la|los|las|un|una|mi|tu|su|muy|más|es|está|estoy|soy|tengo|quiero|hay|and|but|or|because|so|the|a|an|to|of|in|with|for|my|your|is|was|i|it|that|if|um+|uh+|eh+|em+|mm+|este|pues|bueno|o sea|like|well|i mean|you know)$/i;
+  // v302 (S24 log: «ayer yo» was answered after 1.5 s): a longer sentence stopping on a pronoun, «no», «ya», «también»… is
+  // unfinished too — but a one-word answer («no», «yo», «ya») is complete
+  const VC_OPEN_END2 = /\s(?:yo|tú|tu|él|ella|nosotros|nosotras|ellos|ellas|usted|ustedes|me|te|se|le|les|lo|nos|no|también|ya|entonces|después|luego|we|they|he|she)$/i;
   function vcEot(t, isFinal) {
     // v237: shorter than v235 (the learner found Profe slow); safe because more speech while Profe prepares continues the turn (vcHold)
     t = String(t || "").trim(); const n = (t.match(/\S+/g) || []).length; let w = isFinal ? (/[.?!]$/.test(t) ? 800 : 1100) : 1700;
-    if (n <= 2) w += 400; if (VC_OPEN_END.test(t.replace(/[.,;:!?…]+$/, "")) && !/[.?!]$/.test(t)) w += 1300; else if (/[,…-]$/.test(t)) w += 600;
+    if (n <= 2) w += 400; if ((VC_OPEN_END.test(t.replace(/[.,;:!?…]+$/, "")) || (n >= 2 && VC_OPEN_END2.test(t.replace(/[.,;:!?…]+$/, "")))) && !/[.?!]$/.test(t)) w += 1300; else if (/[,…-]$/.test(t)) w += 600;
     if ((VC.patient || 0) > Date.now()) w += 2500; return w;
   }
   window.__vcEot = vcEot;
   function vcListen(seed) {
     if (!seed && (AV.speaking || AV.q > 0 || (window.__spkBusy && window.__spkBusy()))) { vcQuietThen(() => vcListen()); return; } // v260
     vcRing(false); // v259: never open the mic while the ring's audio is still held (Android's recogniser couldn't start)
-    if (!VC.on || VC.paused) return; vcStopMic();
+    if (!VC.on || VC.paused) return;
+    // v302 (S24 log 18:27): the learner often answers the moment Profe stops; the interrupt-by-voice mic is still open then.
+    // Closing it and opening a new one lost what was in flight («estoy bien hoy» → «bien hoy»), so the turn takes that same
+    // session over: finals heard before now are skipped (his own words; anything of the learner's in them becomes the seed).
+    let adopt = null;
+    if (!seed && VC.rec && VC.rec._barge && !VC.rec._vcDead && !IS_IOS) { adopt = VC.rec; adopt._barge = 0; adopt._skip = adopt._nf || 0;
+      if (adopt._ftxt && Date.now() - (adopt._t || 0) < 4000) { const sd = vcOwnSeed(adopt._ftxt); /* finals only: a partial still in progress goes on in this same session */ if (sd) { seed = sd; VC.heardAt = adopt._t; VC.barged = true; try { window.__vlog("call", "kept what the learner said as Profe finished: «" + sd.slice(0, 60) + "»"); } catch (x) {} } }
+      vcHoldStop(); clearTimeout(VC.qT); clearTimeout(VC.sT); }
+    else vcStopMic();
     if (VC.preloadAt === 1) { VC.preloadAt = 0; setTimeout(() => { try { if (VC.on && window.__natState !== "loaded" && window.AndroidLLM && AndroidLLM.preload && !(window.__TB && window.__TB() === "api")) { /* v257: not when Claude is the brain (2 GB for nothing; loading it during calls caused the restarts) */ window.__vlog("ai", "loading the model after the greeting"); AndroidLLM.preload(); } } catch (e) {} }, 1200); }
     if (VC.muted) { vcSet("muted", "You’re muted. Tap the mic to talk."); return; }
     if (!CAN_MIC) { vcSet("paused", "This browser can’t listen. Use Chrome on Android or Safari on iPhone."); return; }
-    const r = new SR(); VC.rec = r; r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true;
-    let fin = seed || "", live = seed || "", done = false; const g = VC.gen;
+    const r = adopt || new SR(); VC.rec = r; if (!adopt) { r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; }
+    let fin = seed || "", live = seed || "", done = false; const g = VC.gen; const skip = adopt ? adopt._skip || 0 : 0;
     const finish = (text) => { if (done) return; done = true; VC.eot = VC.lastHeard ? Date.now() - VC.lastHeard : 0; clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {} if (!VC.on || g !== VC.gen) return;
       text = String(text || "").trim(); if (text) { VC.empties = 0; vcTurn(text); } else { VC.empties++; if (VC.empties >= 3) vcSet("paused", "Still there? Tap Profe to talk."); else vcListen(); } };
     // the learner's turn ends after a pause; learners pause more, so short or unfinished sentences get longer
@@ -559,7 +577,7 @@
     r.onstart = () => { if (r._vcDead) return; VC.fails = 0; vcSet("listening"); clearTimeout(VC.sT); VC.sT = setTimeout(() => finish(live), 20000);
       if (seed) { VC.lastHeard = Date.now(); vcCapYou(seed, ""); clearTimeout(VC.qT); VC.qT = setTimeout(() => finish(live), wait(seed, true)); } }; // a continued turn: answer after the usual pause if nothing more comes
     if (!seed) VC.heardAt = 0;
-    r.onresult = (e) => { if (r._vcDead) return; if (!VC.heardAt) VC.heardAt = Date.now(); let f = "", im = ""; const fins = []; for (let i = 0; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) fins.push(x); else im += x + " "; }
+    r.onresult = (e) => { if (r._vcDead) return; if (!VC.heardAt) VC.heardAt = Date.now(); let f = "", im = ""; const fins = []; for (let i = skip; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) fins.push(x); else im += x + " "; }
       { const nz = (s) => String(s).toLowerCase().replace(/[^a-záéíóúüñ0-9 ]/gi, "").replace(/\s+/g, " ").trim(); const keep = []; fins.forEach((x) => { const k = nz(x), p = keep.length ? nz(keep[keep.length - 1]) : ""; if (!k) return; if (k === p || (p && p.endsWith(k))) return; if (p && k.startsWith(p)) { keep[keep.length - 1] = x; return; } keep.push(x); }); f = keep.join(" ") + (keep.length ? " " : ""); } // v260: «quiero practicar quiero practicar»
       fin = seed ? vcMergeSeed(seed, f) : f.trim(); live = (fin + " " + im).trim(); vcCapYou(fin, im.trim()); VC.lastHeard = Date.now();
       { const nw = (live.match(/\S+/g) || []).length; if (nw - (VC.nodN || 0) >= 4) { VC.nodN = nw; AV.nodL = performance.now(); } }
@@ -570,12 +588,20 @@
       if (live) { finish(live); return; }
       if (er && !/no-speech|aborted/.test(er)) { done = true; VC.rec = null; VC.fails++; if (VC.fails > 3) { vcSet("paused", "The mic keeps dropping. Tap Profe to try again."); return; } vcSet("reconnecting"); setTimeout(() => { if (VC.on && g === VC.gen) vcListen(); }, 600 * VC.fails); return; }
       done = true; VC.rec = null; if (VC.on && g === VC.gen) vcListen(); };
+    if (adopt) { if (adopt._live) r.onstart(); else vcSet("connecting"); try { window.__vlog("call", "the turn kept the open mic (no restart)"); } catch (x) {} return; }
     vcSet("connecting"); try { r.start(); } catch (e) { done = true; vcSet("reconnecting"); setTimeout(() => vcListen(), 800); }
   }
   // interrupt by voice (headphones): listen while Profe talks; anything that isn't Profe's own words takes the turn
   function vcBargeOn() {
     if (VC.rec || !VC.on || VC.muted) return; const r = new SR(); VC.rec = r; r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; const g = VC.gen;
-    r.onresult = (e) => { if (r._vcDead) return; let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " "; t = t.trim(); const ws = (t.toLowerCase().match(/[\p{L}']+/gu) || []); if (ws.length < 2) return;
+    r._barge = 1; r.onstart = () => { r._live = 1; };
+    r.onresult = (e) => { if (r._vcDead) return; let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " "; t = t.trim(); r._txt = t; r._t = Date.now(); r._nf = [...e.results].filter((x) => x.isFinal).length; r._ftxt = [...e.results].filter((x) => x.isFinal).map((x) => x[0].transcript).join(" ");
+      // v302 (S24 log 18:27): Profe has finished and the learner answers before the turn's own mic opens (it waits ~1.2 s on
+      // Android): their first words were heard here and then thrown away («estoy bien hoy» → «bien hoy»). Now they start the turn.
+      if (!AV.speaking && !(AV.q > 0) && !(window.__spkBusy && window.__spkBusy())) { const sd = vcOwnSeed(t);
+        if (sd) { VC.heardAt = Date.now(); VC.barged = true; try { window.__vlog("call", "the learner started talking before the turn's mic opened: «" + sd.slice(0, 60) + "»"); } catch (x) {}
+          clearInterval(VC.qi); vcListen(); return; } } // v302: the turn takes over THIS mic session (vcListen adopts it), so nothing in flight is lost
+      const ws = (t.toLowerCase().match(/[\p{L}']+/gu) || []); if (ws.length < 2) return;
       // v300: Profe hearing himself = any of his sentences of the last 20 s; his words at the start are cut off first, then
       // what is left must be mostly the learner's — on a final result, or a partial with 4+ words of their own
       const said = vcProSet(), seed = vcStripEcho(t), ew = vcEW(seed), mine = ew.filter((w) => !said.has(w)).length, fin = [...e.results].some((x) => x.isFinal);
