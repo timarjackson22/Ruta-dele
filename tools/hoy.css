@@ -1,0 +1,93 @@
+/* Today's session (v303/v304): quest map, Next card, pill, task progress bar, Profe's coaching pop-in.
+   Embedded as <style id="hoy-css"> just before rl-frame by tools/patch_hoycss.py (re-runnable). */
+
+/* ---- quest map ---- */
+.qmap-page { --qm-card: var(--card, #fff); --qm-ink: var(--ink, #1c1c1e); --qm-sub: rgba(60, 60, 67, .62); --qm-line: rgba(60, 60, 67, .16); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif }
+html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 235, 245, .6); --qm-line: rgba(235, 235, 245, .18) }
+.qm-hero { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 24px; background: var(--qm-card); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06) }
+.qm-ringw { position: relative; flex: none; width: 78px; height: 78px }
+.qm-ringw svg { width: 100%; height: 100%; display: block }
+.qm-ringw b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: 700; letter-spacing: -.02em; color: var(--qm-ink) }
+.qm-ringw b span { text-align: center; line-height: 1 } .qm-ringw b small { display: block; margin-top: 3px !important; font-size: 11px; font-weight: 600; color: var(--qm-sub); margin-top: -2px }
+.qm-hero .qm-date { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; color: var(--qm-sub) }
+.qm-hero h1 { font-family: inherit; font-weight: 700; margin: 2px 0 4px; font-size: 26px; line-height: 1.12; letter-spacing: -.02em }
+.qm-hero p.qm-sum { margin: 0; font-size: 15px; color: var(--qm-sub) }
+.qm-hero p.qm-sum b { color: var(--qm-ink) }
+.qmap { list-style: none; margin: 18px 0 0; padding: 0; position: relative; counter-reset: none }
+.qmap > li { list-style: none }
+.qmap::before { content: ""; position: absolute; left: 27px; top: 30px; bottom: 34px; width: 3px; border-radius: 3px; background: var(--qm-line) }
+.qn { position: relative; margin: 0 0 14px }
+.qn-a, .qn-a:hover, .qn-a:visited { display: flex; align-items: center; gap: 14px; text-decoration: none !important; color: var(--qm-ink) }
+.qn-ic { position: relative; z-index: 1; flex: none; width: 56px; height: 56px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, var(--c1), var(--c2)); box-shadow: 0 6px 14px color-mix(in srgb, var(--c2) 35%, transparent), inset 0 1px 0 rgba(255,255,255,.25) }
+.qn-ic svg { width: 28px; height: 28px; display: block }
+.qn-ok { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%; background: #34c759; color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 900; box-shadow: 0 0 0 3px var(--bg, #f2f2f7) }
+.qn.next .qn-ic { box-shadow: 0 3px 8px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.25) }
+.qn-card { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 12px 14px; border-radius: 18px; background: var(--qm-card); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05); position: relative }
+.qn.now .qn-card { box-shadow: 0 0 0 2px #0a84ff, 0 10px 26px rgba(10,132,255,.18) }
+.qn.done .qn-card { background: color-mix(in srgb, var(--qm-card) 70%, transparent); box-shadow: none }
+.qn-step { font-size: 12px; font-weight: 600; color: var(--qm-sub) }
+.qn.now .qn-step { color: #0a84ff }
+.qn.done .qn-step { color: #248a3d }
+.qn-card b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25 }
+.qn-card small { font-size: 14px; color: var(--qm-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.qn-res { position: absolute; right: 12px; top: 12px; font-size: 13px; font-weight: 700; color: #248a3d; background: rgba(52,199,89,.14); padding: 2px 9px; border-radius: 999px }
+.qn-go { flex: none; padding: 8px 14px; border-radius: 999px; background: #0a84ff; color: #fff; font-size: 15px; font-weight: 600 }
+.qn-chev { flex: none; width: 10px; height: 16px; opacity: .3 }
+.qn.goal .qn-ic { --c1: #ffd60a; --c2: #ff9f0a }
+.qn.goal:not(.done) .qn-ic { filter: saturate(.3); opacity: .7; box-shadow: none }
+.qn.goal .qn-card { background: transparent; box-shadow: none; padding-left: 0 }
+@media (max-width: 380px) { .qn-go { padding: 7px 11px; font-size: 14px } .qn-card small { white-space: normal } }
+
+/* ---- «Step done · Next: …» ---- */
+.hoyfin { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 14px auto 6px; padding: 14px 16px; max-width: 520px; border-radius: 20px; background: var(--card, #fff); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 26px rgba(0,0,0,.07); text-align: center }
+.hoyfin .hf-h { margin: 0; font-weight: 700; color: #248a3d }
+.hoyfin .hoynext { font-size: 17px; font-weight: 600; padding: 14px 22px; border-radius: 14px; width: 100%; max-width: 420px; justify-content: center; text-align: center; background: #0a84ff; border-color: #0a84ff; color: #fff; text-decoration: none }
+.hoyfin .hf-back { color: inherit; opacity: .7 }
+.prnextbar.hoybar2 { padding-top: 0 }
+.prnextbar.hoybar2 .hoyfin { margin: 0 auto; box-shadow: 0 -6px 18px rgba(0,0,0,.08) }
+.adfin { text-align: center } .adfin .dr-big { font-size: 40px; margin: 0 }
+
+/* ---- pill «‹ Today n/N | Next ›» ---- */
+#hoypill { display: flex; align-items: stretch; padding: 0 !important; overflow: hidden; gap: 0 }
+#hoypill a { color: inherit; text-decoration: none; padding: 7px 12px; display: flex; align-items: center; white-space: nowrap }
+#hoypill .hp-next { background: #0a84ff; color: #fff; font-weight: 700 }
+
+/* ---- current task's progress bar ---- */
+#hoyprog { position: fixed; left: 0; right: 0; top: 0; height: 22px; z-index: 2147482000; background: color-mix(in srgb, var(--card, #fff) 92%, transparent); box-shadow: 0 1px 0 rgba(0,0,0,.06); pointer-events: none }
+#hoyprog i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #0a84ff, #5ac8fa); opacity: .85; transition: width .4s ease }
+#hoyprog span { position: relative; display: block; text-align: center; font: 600 11.5px/22px -apple-system, system-ui, sans-serif; color: var(--ink, #1c1c1e) }
+body:has(#hoyprog) #hoypill { top: calc(28px + env(safe-area-inset-top, 0px)) }
+
+/* ---- Profe's coaching pop-in ---- */
+#hcoach { position: fixed; inset: auto 0 0 0; z-index: 2147483000; display: flex; justify-content: center; padding: 0 10px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events: none }
+#hcoach .hc-card { pointer-events: auto; position: relative; width: 100%; max-width: 520px; background: var(--card, #fff); color: var(--ink, #1c1c1e); border-radius: 24px; padding: 16px 16px 14px; box-shadow: 0 18px 50px rgba(0,0,0,.28), 0 0 0 1px rgba(0,0,0,.05); transform: translateY(120%) scale(.96); opacity: 0; transition: transform .45s cubic-bezier(.2,1.2,.3,1), opacity .3s }
+#hcoach.in .hc-card { transform: none; opacity: 1 }
+#hcoach .hc-x { position: absolute; top: 8px; right: 10px; border: 0; background: transparent; font-size: 18px; opacity: .55; cursor: pointer; color: inherit }
+.hc-top { display: flex; gap: 14px; align-items: center }
+.hc-vid { position: relative; flex: none; width: 96px; height: 112px; border-radius: 18px; overflow: hidden; background: linear-gradient(160deg, #2a3a5e, #12192b) }
+.hc-face { position: absolute; inset: 6px 4px 0; display: block }
+.hc-face svg { width: 100%; height: 100%; display: block; transform-origin: 50% 80%; animation: hcIdle 4s ease-in-out infinite }
+.hc-live { position: absolute; left: 6px; top: 6px; font: 700 10px/1 -apple-system, system-ui, sans-serif; color: #fff; background: rgba(0,0,0,.45); padding: 3px 6px; border-radius: 999px }
+.hc-badge { position: absolute; right: 4px; bottom: 4px; font-size: 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,.4)) }
+.hc-mouth { transform-box: fill-box; transform-origin: center; transform: scaleY(.15); opacity: 0 }
+#hcoach.talk .hc-mouth { opacity: .95; animation: hcTalk .22s ease-in-out infinite alternate }
+@keyframes hcTalk { from { transform: scaleY(.2) } to { transform: scaleY(1) } }
+#hcoach.m-joy .hc-face svg { animation: hcJoy .9s ease-in-out 3 }
+#hcoach.m-proud .hc-face svg { animation: hcNod 1.1s ease-in-out 2 }
+#hcoach.m-enc .hc-face svg { animation: hcNod 1.4s ease-in-out 2 }
+#hcoach.m-sup .hc-face svg { animation: hcTilt 2.4s ease-in-out 2 }
+@keyframes hcIdle { 50% { transform: translateY(1.5px) } }
+@keyframes hcJoy { 30% { transform: translateY(-6px) rotate(-3deg) } 60% { transform: translateY(0) rotate(3deg) } }
+@keyframes hcNod { 40% { transform: translateY(3px) } }
+@keyframes hcTilt { 50% { transform: rotate(-6deg) } }
+@media (prefers-reduced-motion: reduce) { .hc-face svg, #hcoach.talk .hc-mouth { animation: none !important } #hcoach .hc-card { transition: none } }
+.hc-head { min-width: 0; flex: 1 }
+.hc-es { margin: 0; font-size: 21px; font-weight: 700; line-height: 1.15; letter-spacing: -.01em }
+.hc-en { margin: 2px 0 8px; font-size: 13px; opacity: .65 }
+#hcoach.m-joy .hc-es { color: #248a3d } #hcoach.m-proud .hc-es { color: #0a6ad6 } #hcoach.m-enc .hc-es { color: #c46a00 } #hcoach.m-sup .hc-es { color: #8944ab }
+.hc-bar { position: relative; height: 18px; border-radius: 999px; background: rgba(120,120,128,.16); overflow: hidden }
+.hc-bar i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #34c759, #63da7e); border-radius: 999px; transition: width .8s ease }
+#hcoach.m-enc .hc-bar i { background: linear-gradient(90deg, #ff9f0a, #ffc04d) } #hcoach.m-sup .hc-bar i { background: linear-gradient(90deg, #af52de, #c98ae8) }
+.hc-bar b { position: relative; display: block; text-align: center; font-size: 12px; line-height: 18px }
+.hc-l { margin: 10px 0 0; font-size: 15px; line-height: 1.4 }
+#hcoach .hc-next { display: flex; margin: 14px auto 0; width: 100%; justify-content: center; font-size: 17px; font-weight: 600; padding: 14px 18px; border-radius: 14px; background: #0a84ff; border-color: #0a84ff; color: #fff; text-decoration: none }

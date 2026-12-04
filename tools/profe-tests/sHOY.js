@@ -16,6 +16,12 @@ const URL = process.env.URL || "http://localhost:8766/";
   // the quest map
   const map = await p.evaluate(() => [...document.querySelectorAll(".qmap .qn")].map((l) => l.className.replace("qn ", "") + ":" + ((l.querySelector("b") || {}).textContent || "")));
   rec("Quest map: every task a stop (cards, drill, role-play, 10 translations, 10 conjugations, writing) + finish line, the first is «now»", /now:/.test(map[0]) && map.some((x) => /Role-play/.test(x)) && map.some((x) => /Translate 10/.test(x)) && map.some((x) => /Conjugate 10/.test(x)) && map.some((x) => /Writing/.test(x)) && /goal/.test(map[map.length - 1]), map.join(" | "));
+  // v304: the map is really styled (v303's CSS vanished and the phone showed a numbered list of underlined links)
+  const sty = await p.evaluate(() => { const ol = document.querySelector(".qmap"), a = document.querySelector(".qmap .qn-a"), ic = document.querySelector(".qmap .qn-ic"), cs = (e) => getComputedStyle(e);
+    const icons = [...document.querySelectorAll(".qmap .qn-ic svg")].length, stops = document.querySelectorAll(".qmap .qn").length;
+    return { list: cs(ol).listStyleType, ul: cs(a).textDecorationLine, disp: cs(a).display, w: ic.getBoundingClientRect().width, bg: cs(ic).backgroundImage.slice(0, 15), icons, stops, css: !!document.getElementById("hoy-css") }; });
+  rec("Quest map is styled: icon tile per stop, no list numbers, no underlines", sty.css && sty.list === "none" && sty.ul === "none" && sty.disp === "flex" && sty.w >= 50 && /gradient/.test(sty.bg) && sty.icons === sty.stops, JSON.stringify(sty));
+  await p.screenshot({ path: "/tmp/hoy-map.png", fullPage: false });
   // flashcards: progress bar, stop at 10, coach with mood
   await p.evaluate(() => document.querySelector('.qmap a[data-hoy="cards"]').click()); await p.waitForTimeout(900);
   let prog = "";
