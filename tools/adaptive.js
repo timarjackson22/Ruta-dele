@@ -385,7 +385,9 @@
   async function adStart(kind, opts) {
     try { await loadIndex(); } catch (e) {}
     const lv = PRL || curLvl(), st = adSt(kind, lv);
-    tCur = null; PR = { kind, lv, recent: [], done: 0, first: 0, fb: null, autoMic: true, hist: adHistLoad(kind, lv), view: null, att: [], pat: (opts && opts.pat) || null };
+    tCur = null; PR = { kind, lv, recent: [], done: 0, first: 0, fb: null, autoMic: true, hist: adHistLoad(kind, lv), view: null, att: [], pat: (opts && opts.pat) || null,
+      limit: (opts && opts.limit) || 0, hoy: (opts && opts.hoy) || null, k: 0 }; // v303: a set of `limit` questions (today's session: 10), then a summary
+    if (PR.limit) PR.hist = []; // a set starts clean
     ensureSession(PR.pat ? "Survival Kit" : kind === "tr" ? "Sentence translation" : "Conjugation drill", (PR.pat ? "Survival Kit · " : kind === "tr" ? "Sentence translation · " : "Conjugation · ") + lv.toUpperCase()); tView = "practice";
 
     adNext(true);
@@ -401,7 +403,12 @@
     adHistSave();
   }
   function adNext(first) {
-    if (!PR) return; const lv = PR.lv; if (!first) adHistPush(); PR.att = []; PR.view = null; PR.um = null;
+    if (!PR) return; const lv = PR.lv;
+    if (PR.limit && !first && PR.k >= PR.limit) { adHistPush(); PR.fin = true; PR.view = null; PR.ask = null; try { stopListening(); } catch (e) {} window.__sttOver = null; if (PR.hoy && window.__hoyDone) { const st = adSt(PR.kind, PR.lv), bad = PR.hist.filter((x) => !x.ok), good = PR.hist.filter((x) => x.ok);
+      const wk = st.focus && adLabel(st.focus) ? adLabel(st.focus) : bad.length ? "«" + bad[0].prompt + "» → " + bad[0].model : "";
+      window.__hoyProg && window.__hoyProg(null); window.__hoyDone(PR.hoy, { ok: PR.first, n: PR.limit, weak: wk, best: good.length >= 3 && !bad.length ? "every question" : "" }); } tRender(); try { speakMixed([["¡Terminamos la serie!", true], [PR.first + " of " + PR.limit + " right first time.", false]], () => {}); } catch (e) {} return; }
+    PR.k = (PR.k || 0) + 1;
+    if (!first) adHistPush(); PR.att = []; PR.view = null; PR.um = null;
     PR.it = PR.kind === "tr" ? adPickTr(lv) : adPickCj(lv); PR.tries = 0; PR.fb = null; PR.over = false; PR.ask = null; if (!first) PR.note = PR.note2 || ""; PR.note2 = "";
     PR.recent.push(PR.it.id); if (PR.kind === "cj") PR.recent.push("v-" + PR.it.v); if (PR.recent.length > 40) PR.recent.splice(0, PR.recent.length - 40);
     tRender(); adAsk();
@@ -421,6 +428,7 @@
   const AD_YES = /^(s[ií]|yes|yeah|yep|sure|ok(ay)?|vale|claro|venga|dale|of course|por supuesto|let'?s go|why not)(?![\p{L}])/iu, AD_NO = /^(no|nope|not yet|todav[ií]a no|mejor no|keep going|sigamos|same|more)(?![\p{L}])/iu;
   const AD_NEW = /^(something new|try something new|algo nuevo|otra cosa|change|cambia|switch|new topic)(?![\p{L}])/iu, AD_SHOW = /^(show( me)?( the)? answer|i don'?t know|no s[eé]|dime( la respuesta)?|reveal|give up|me rindo)(?![\p{L}])/iu, AD_SKIP = /^(skip|next|siguiente|pasa|salta|otra)(?![\p{L}])/iu;
   function adAnswer(said) {
+    if (PR && PR.fin) return; // v303: the set is over
     window.__sttOver = null; if (!PR || !PR.it) return; const s = String(said || "").trim(); if (!s) return;
     if (PR.ask) { if (AD_YES.test(s) || AD_NEW.test(s)) return adNew(true); if (AD_NO.test(s)) return adNew(false); }
     if (AD_NEW.test(s)) return adNew(true);
@@ -550,9 +558,16 @@
   function adHTML() {
     const it = PR.it, st = adSt(PR.kind, PR.lv); if (!it) return '<div class="tscroll"><p class="muted">Loading…</p></div>';
     const title = PR.pat ? "Survival Kit" : PR.kind === "tr" ? "Sentence translation" : "Conjugation";
+    if (PR.limit && PR.hoy && !PR.fin && window.__hoyProg) setTimeout(() => { if (PR && PR.limit && !PR.fin) window.__hoyProg(PR.hoy, PR.over ? PR.k : PR.k - 1, PR.limit); }, 0);
+    if (PR.fin) { // v303: the set is over
+      const r = PR.first, n = PR.limit, star = r === n ? "⭐" : r >= n * 0.7 ? "🎉" : "💪";
+      return '<div class="tscroll adwrap"><div class="row adexit" style="justify-content:space-between;align-items:center"><button class="btn small" data-act="pr-exit">‹ All practice</button><span class="small muted adstat">' + PR.lv.toUpperCase() + "</span></div><h3>" + title + '</h3><div class="prbox ok adfin"><p class="dr-big" aria-hidden="true">' + star + '</p><p><b>Set complete</b></p><p class="result">' + r + " of " + n + ' right first time</p><p class="small muted">Scroll up to look back at every question and its answer.</p></div>' +
+        (PR.hist.length ? '<div class="adhist">' + PR.hist.map((x, k) => adHistCard(x, k)).join("") + "</div>" : "") + '<p style="text-align:center"><button class="btn small" data-act="ad-more">Another ' + n + "</button></p></div>" +
+        (PR.hoy && window.__hoyNextBtn ? '<div class="prnextbar hoybar2">' + window.__hoyNextBtn(PR.hoy) + "</div>" : "");
+    }
     let h = '';
     // v242: the same way out as every other practice screen
-    h += '<div class="tscroll adwrap"><div class="row adexit" style="justify-content:space-between;align-items:center"><button class="btn small" data-act="pr-exit">‹ All practice</button><span class="small muted adstat">' + PR.lv.toUpperCase() + " · " + PR.done + " done · " + PR.first + " right first time</span></div>";
+    h += '<div class="tscroll adwrap"><div class="row adexit" style="justify-content:space-between;align-items:center"><button class="btn small" data-act="pr-exit">‹ All practice</button><span class="small muted adstat">' + PR.lv.toUpperCase() + " · " + (PR.limit ? "Question " + Math.min(PR.k, PR.limit) + " of " + PR.limit + " · " + PR.first + " right first time" : PR.done + " done · " + PR.first + " right first time") + "</span></div>";
     h += "<h3>" + title + "</h3>";
     if (PR.hist.length) h += '<div class="adhist">' + PR.hist.map((x, k) => adHistCard(x, k)).join("") + '</div><hr class="adnow" id="ad-now" aria-hidden="true">';
     if (st.focus && adLabel(st.focus)) { const f = st.fstreak || 0; h += '<p class="adfocus small"><b>Focus</b> ' + esc(adLabel(st.focus)) + ' <span class="addots" aria-label="' + f + " of " + AD_MASTER + ' right first time in a row">' + Array.from({ length: AD_MASTER }, (_, i) => (i < f ? "●" : "○")).join("") + "</span></p>"; }
@@ -570,7 +585,7 @@
     const pos = PR.view == null ? PR.hist.length + 1 : PR.view + 1, tot = PR.hist.length + 1;
     const fwd = PR.view != null ? "Next ›" : PR.ask || PR.over ? "" : "Skip ›";
     h += '<div class="adnav" role="toolbar" aria-label="Questions"><button class="btn small" data-act="ad-back"' + (pos <= 1 ? " disabled" : "") + '>‹ Back</button><span class="small muted">' + pos + " / " + tot + "</span>" + '<button class="btn small adendb" data-act="ad-end">End</button>' + (fwd ? '<button class="btn small' + (PR.over && PR.view == null ? " primary" : "") + '" data-act="ad-fwd">' + fwd + "</button>" : "<span></span>") + "</div>";
-    if (PR.over && !PR.ask && PR.view == null) return h + '<div class="prnextbar"><button class="btn primary prnext" data-act="ad-fwd">Next <span aria-hidden="true">›</span></button></div>';
+    if (PR.over && !PR.ask && PR.view == null) return h + '<div class="prnextbar"><button class="btn primary prnext" data-act="ad-fwd">' + (PR.limit && PR.k >= PR.limit ? "See results" : "Next") + ' <span aria-hidden="true">›</span></button></div>';
     return h + '<div class="t-live" id="t-live" hidden></div><form class="tform" id="pr-form">' + (CAN_MIC ? '<button class="micbtn" type="button" data-act="pr-mic" aria-label="Speak">' + MIC + "</button>" : "") + '<label class="sr" for="pr-input">Type your answer</label><input id="pr-input" autocomplete="off" autocapitalize="off" placeholder="' + ph + '"><button class="btn primary" type="submit">OK</button></form>';
   }
   function adHistCard(x, k) {
@@ -591,7 +606,7 @@
   function adFwd() {
     if (!PR) return;
     if (PR.view != null) { PR.view = PR.view + 1 >= PR.hist.length ? null : PR.view + 1; tRender(); return; }
-    if (PR.ask) return; if (PR.over) adNext(); else adSkip();
+    if (PR.ask || PR.fin) return; if (PR.over) adNext(); else adSkip();
   }
   // after each render: show the question you're looking at (the current one, or the one ‹ Back selected)
   function adScroll() { const box = document.querySelector("#tutor .adwrap"); if (!box || !PR) return; const el = PR.view != null ? document.getElementById("adh-" + PR.view) : document.getElementById("ad-now");

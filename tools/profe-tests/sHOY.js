@@ -1,0 +1,56 @@
+// v303 — today's session as one flowing quest: 10 flashcards then stop, role-play, 10 translations, 10 conjugations,
+// writing; a Next at the end of every task, Profe's coaching pop-in with a mood, a task progress bar, the quest map.
+// Also checks the role-play content: every role-play has 8–10 turns and new situations exist at every level.
+const { chromium, devices } = require("playwright"); const fs = require("fs"), path = require("path");
+const src = fs.readFileSync(path.join(__dirname, "sVC.js"), "utf8"); const INIT = eval(src.match(/const INIT = (\(\) => \{[\s\S]*?\n\};)/)[1]);
+const URL = process.env.URL || "http://localhost:8766/";
+(async () => {
+  const R = []; const rec = (n, ok, i) => { R.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + String(i || "").slice(0, 400))); };
+  const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" }); await c.addInitScript(INIT); const p = await c.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+  await p.goto(URL + "#hoy"); await p.waitForTimeout(1800);
+  // content
+  const rp = await p.evaluate(() => { const L = ["a1", "a2", "b1", "b2", "c1", "c2"], R = window.__rpAll ? window.__rpAll() : [];
+    return { n: R.length, short: R.filter((r) => r.steps.length < 8 || r.steps.length > 10).map((r) => r.id), per: L.map((l) => R.filter((r) => r.lvl === l).length), cats: [...new Set(R.map((r) => r.cat))] }; });
+  rec("Every role-play has 8–10 Profe turns", rp.n >= 150 && !rp.short.length, JSON.stringify(rp));
+  rec("More situations at every level (26+ each), incl. sport & leisure", rp.per.every((x) => x >= 26) && rp.cats.includes("sport & leisure"), JSON.stringify(rp.per));
+  // the quest map
+  const map = await p.evaluate(() => [...document.querySelectorAll(".qmap .qn")].map((l) => l.className.replace("qn ", "") + ":" + ((l.querySelector("b") || {}).textContent || "")));
+  rec("Quest map: every task a stop (cards, drill, role-play, 10 translations, 10 conjugations, writing) + finish line, the first is «now»", /now:/.test(map[0]) && map.some((x) => /Role-play/.test(x)) && map.some((x) => /Translate 10/.test(x)) && map.some((x) => /Conjugate 10/.test(x)) && map.some((x) => /Writing/.test(x)) && /goal/.test(map[map.length - 1]), map.join(" | "));
+  // flashcards: progress bar, stop at 10, coach with mood
+  await p.evaluate(() => document.querySelector('.qmap a[data-hoy="cards"]').click()); await p.waitForTimeout(900);
+  let prog = "";
+  for (let i = 0; i < 14; i++) { const fl = await p.$('[data-act="sr-flip"]'); if (fl) { await fl.click(); await p.waitForTimeout(350); } const r = await p.$('[data-act="sr-rate"][data-e="' + (i === 2 ? 1 : 3) + '"]'); if (!r) break; await r.click(); await p.waitForTimeout(380); const sk = await p.$('[data-act="pc-skip"]'); if (sk) { await sk.click(); await p.waitForTimeout(250); } if (i === 4) prog = await p.evaluate(() => (document.getElementById("hoyprog") || {}).textContent || ""); }
+  rec("Flashcards show their own progress bar (n/10)", /Flashcards · \d+\/10/.test(prog), prog);
+  rec("Flashcards stop after 10 with «Step done · Next: Quick drill»", await p.evaluate(() => /Next: Quick drill/.test((document.querySelector(".hoyfin") || {}).textContent || "")));
+  await p.waitForTimeout(2500);
+  const co = await p.evaluate(() => { const c = document.getElementById("hcoach"); return c ? { cls: c.className, t: c.textContent, face: !!c.querySelector(".hc-face svg"), next: !!c.querySelector(".hc-next") } : null; });
+  rec("Profe pops in after the task: video face, mood, what went well, what to work on, Next", co && co.face && /m-(joy|proud|enc|sup)/.test(co.cls) && /Went well/.test(co.t) && /Work on/.test(co.t) && co.next, JSON.stringify(co));
+  rec("The coach's mood follows the result (9/10 → proud or joy)", co && /m-(joy|proud)/.test(co.cls), co && co.cls);
+  await p.evaluate(() => document.querySelector("#hcoach [data-act='hc-close']").click());
+  // a struggling result gets the supportive mood
+  const sup = await p.evaluate(() => { window.__hoyCoach("tr", { ok: 2, n: 10, weak: "ser y estar" }); const c = document.getElementById("hcoach"); const r = { cls: c.className, t: c.textContent }; c.remove(); return r; });
+  rec("A hard set (2/10) gets the supportive mood and names the focus", /m-sup/.test(sup.cls) && /ser y estar/.test(sup.t), JSON.stringify(sup));
+  // translations: a set of 10 in Profe, progress, summary, coach, next = conjugations
+  await p.evaluate(() => { location.hash = "#hoy"; }); await p.waitForTimeout(600);
+  await p.evaluate(() => document.querySelector('.qmap a[data-hoy="tr"]').click()); await p.waitForTimeout(2200);
+  let pg2 = "";
+  for (let i = 0; i < 12; i++) { const sh = await p.$('#tutor [data-act="ad-show"]'); if (sh) { await sh.evaluate((x) => x.click()); await p.waitForTimeout(300); } if (i === 3) pg2 = await p.evaluate(() => (document.getElementById("hoyprog") || {}).textContent || ""); const f = await p.$('#tutor [data-act="ad-fwd"]'); if (!f) break; await f.evaluate((x) => x.click()); await p.waitForTimeout(450); }
+  rec("Translations: progress bar «n/10» while answering", /Translations · \d+\/10/.test(pg2), pg2);
+  rec("Translations stop after 10 with a summary", await p.evaluate(() => /Set complete/.test((document.querySelector("#tutor .adfin") || {}).textContent || "")));
+  await p.waitForTimeout(2500);
+  rec("…then Profe's review pops in with «Next: Conjugate 10 verbs»", await p.evaluate(() => { const c = document.getElementById("hcoach"); return !!c && /Next: Conjugate 10 verbs/.test(c.textContent); }));
+  // role-play from the session: progress per turn, coach at the end
+  await p.evaluate(() => { const c = document.getElementById("hcoach"); if (c) c.remove(); location.hash = "#hoy"; }); await p.waitForTimeout(600);
+  await p.evaluate(() => document.querySelector('.qmap a[data-hoy="rp"]').click()); await p.waitForTimeout(1500);
+  let pg3 = "";
+  for (let i = 0; i < 24; i++) { const m = await p.evaluate(() => window.__rpModel()); if (!m) break; if (i === 2) pg3 = await p.evaluate(() => (document.getElementById("hoyprog") || {}).textContent || "");
+    await p.evaluate((m) => { const inp = document.getElementById("pr-input"); inp.value = m; document.getElementById("pr-form").requestSubmit(); }, m); await p.waitForTimeout(700); }
+  rec("Role-play: progress bar per turn", /Role-play · \d+\/(9|10)/.test(pg3), pg3);
+  await p.waitForTimeout(3500);
+  rec("Role-play ends with Profe's review (joyful: every turn right)", await p.evaluate(() => { const c = document.getElementById("hcoach"); return !!c && /m-joy/.test(c.className) && /on your own/.test(c.textContent); }), await p.evaluate(() => { const c = document.getElementById("hcoach"); return c ? c.className + c.textContent.slice(0, 200) : "no coach; " + JSON.stringify(window.__hoyPlan().map((x) => [x.id, x.done])); }));
+  await p.evaluate(() => { const c = document.getElementById("hcoach"); if (c) c.remove(); location.hash = "#hoy"; }); await p.waitForTimeout(800);
+  const done = await p.evaluate(() => [...document.querySelectorAll(".qmap .qn.done b")].map((x) => x.textContent));
+  rec("The map shows done stops with their result", done.length >= 3 && (await p.evaluate(() => document.querySelectorAll(".qmap .qn.done .qn-res").length)) >= 3, JSON.stringify(done));
+  rec("No page errors", !errs.length, errs.join(" | "));
+  await b.close(); const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);
+})();

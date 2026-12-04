@@ -1560,5 +1560,17 @@
  "vd-nlist": {
   "voice": "pending",
   "why": "Picture dictionary player: next list"
+ },
+ "ad-more": {
+  "voice": "pending",
+  "why": "end of a set of 10 in Profe's practice: start another 10"
+ },
+ "hc-close": {
+  "voice": "pending",
+  "why": "today's session: close Profe's coaching review"
+ },
+ "hoy-morecards": {
+  "voice": "pending",
+  "why": "today's session: keep reviewing flashcards after the 10"
  }
 }
