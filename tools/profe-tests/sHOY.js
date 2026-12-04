@@ -44,6 +44,13 @@ const URL = process.env.URL || "http://localhost:8766/";
   // a struggling result gets the supportive mood
   const sup = await p.evaluate(() => { window.__hoyCoach("tr", { ok: 2, n: 10, weak: "ser y estar" }); const c = document.getElementById("hcoach"); const r = { cls: c.className, t: c.textContent }; c.remove(); return r; });
   rec("A hard set (2/10) gets the supportive mood and names the focus", /m-sup/.test(sup.cls) && /ser y estar/.test(sup.t), JSON.stringify(sup));
+  // v308: Next on the coach starts the role-play and Profe's first line is NOT cut off by the coach closing
+  await p.evaluate(() => { location.hash = "#hoy"; }); await p.waitForTimeout(500);
+  const nxs = await p.evaluate(async () => { window.__hoyCoach("drill", { ok: 8, n: 10 }); await new Promise((r) => setTimeout(r, 1500)); const nx = document.querySelector("#hcoach .hc-next"); const t = nx ? nx.textContent : "";
+    let cancels = 0; const cn = speechSynthesis.cancel.bind(speechSynthesis); window.__said = []; nx && nx.click(); speechSynthesis.cancel = () => { cancels++; return cn(); };
+    await new Promise((r) => setTimeout(r, 2500)); speechSynthesis.cancel = cn; const id = window.__rpCur && window.__rpCur(), sc = id && window.__rpAll().find((r) => r.id === id), s0 = sc && sc.steps[0]; return { t, said: window.__said.join(" | "), cancels, rp: s0 ? JSON.stringify(s0) : "" }; });
+  rec("Next on Profe's review starts the role-play and Profe says its first line (not cancelled)", /Role-play/.test(nxs.t) && nxs.said.length > 8 && nxs.rp.includes(nxs.said.split(" | ")[0].slice(0, 10)), JSON.stringify(nxs));
+  await p.evaluate(() => { const x = document.querySelector('#tutor [data-act="t-close"]'); if (x) x.click(); }); await p.waitForTimeout(400);
   // translations: a set of 10 in Profe, progress, summary, coach, next = conjugations
   await p.evaluate(() => { location.hash = "#hoy"; }); await p.waitForTimeout(600);
   await p.evaluate(() => document.querySelector('.qmap a[data-hoy="tr"]').click()); await p.waitForTimeout(2200);

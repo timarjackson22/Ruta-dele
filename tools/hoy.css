@@ -102,3 +102,21 @@ body.hoy-trk #hoypill, body.hoy-trk #hoyprog:not(.ht-n) { display: none }
 .hc-bar b { position: relative; display: block; text-align: center; font-size: 12px; line-height: 18px }
 .hc-l { margin: 10px 0 0; font-size: 15px; line-height: 1.4 }
 #hcoach .hc-next { display: flex; margin: 14px auto 0; width: 100%; justify-content: center; font-size: 17px; font-weight: 600; padding: 14px 18px; border-radius: 14px; background: #0a84ff; border-color: #0a84ff; color: #fff; text-decoration: none }
+
+/* ---- v308: answer feedback in drills = a bottom sheet (Quick drill, Check yourself). After Check the result slides up from
+   the bottom edge with a full-width Continue; nothing covers it (tab bar, menu arrow, Profe button and the frosted band hide);
+   the page gets room underneath so the exercise can still be seen above the sheet (drSheet() scrolls it into view). ---- */
+body.dr-sheet .drill .drfb { position: fixed !important; left: 0; right: 0; bottom: 0; top: auto; z-index: 2147481500; margin: 0 !important; max-width: 720px; margin-inline: auto !important; border: 0 !important; border-radius: 22px 22px 0 0 !important; padding: 18px 20px calc(16px + env(safe-area-inset-bottom, 0px)) !important; gap: 10px; box-shadow: 0 -10px 30px rgba(0,0,0,.14), 0 -1px 0 rgba(0,0,0,.05) !important; animation: drSheetUp .32s cubic-bezier(.2, .9, .25, 1) both; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif }
+body.dr-sheet .drill .drfb.ok { background: color-mix(in srgb, #34c759 14%, var(--card, #fff)) !important }
+body.dr-sheet .drill .drfb.no { background: color-mix(in srgb, #ff3b30 11%, var(--card, #fff)) !important }
+body.dr-sheet .drill .drfb > b { font-size: 20px; letter-spacing: -.01em }
+body.dr-sheet .drill .drfb.ok > b { color: #248a3d } body.dr-sheet .drill .drfb.no > b { color: #d70015 }
+body.dr-sheet .drill .drfb p { font-size: 15px; line-height: 1.4; max-height: 32vh; overflow: auto }
+body.dr-sheet .drill .drfb .btn.primary { width: 100%; min-height: 52px; justify-content: center; border-radius: 14px; font-size: 17px; font-weight: 600; margin-top: 2px }
+body.dr-sheet .drill .drfb.ok .btn.primary { background: #34c759; border-color: #34c759; color: #fff }
+body.dr-sheet .drill .drfb.no .btn.primary { background: #ff3b30; border-color: #ff3b30; color: #fff }
+body.dr-sheet .drill .drfb .btn.small { width: 100%; justify-content: center }
+body.dr-sheet .tabbar, body.dr-sheet #tabpeek, body.dr-sheet #px-dock, body.dr-sheet #tutor-fab { display: none !important }
+body.dr-sheet .drill { padding-bottom: calc(var(--drsheet, 180px) + 16px) !important }
+@keyframes drSheetUp { from { transform: translateY(100%) } to { transform: none } }
+@media (prefers-reduced-motion: reduce) { body.dr-sheet .drill .drfb { animation: none } }

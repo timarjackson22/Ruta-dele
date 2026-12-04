@@ -56,10 +56,10 @@
      A page is a run of whole blocks that fits one screen. Nothing is ever cut: a block is only opened up when it is taller than
      a screen, and then only at its own seams (a rule and its examples, a table between rows with the header kept, a list between items).
      A heading, a rule or a "listen" button always stays with what follows it; every section of the lesson starts on a new page. */
-  function lfFlipSound() { try { if (typeof UI !== "undefined" && UI.sfx === false) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; SFXC = SFXC || new AC(); const c = SFXC, t = c.currentTime, len = 0.22;
+  function lfFlipSound() { try { if ((typeof UI !== "undefined" && UI.sfx === false) || (window.__micOwned && window.__micOwned())) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; SFXC = SFXC || new AC(); const c = SFXC, t = c.currentTime, len = 0.22;
     const buf = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < d.length; i++) { const k = i / d.length; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - k, 2) * (0.6 + 0.4 * Math.sin(k * 40)); }
     const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = buf; f.type = "bandpass"; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(700, t + len); f.Q.value = 0.8;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + len); src.connect(f); f.connect(g); g.connect(c.destination); src.start(t); src.stop(t + len); } catch (e) {} }
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + len); src.connect(f); f.connect(g); g.connect(c.destination); src.start(t); src.stop(t + len); if (window.__sfxRel) window.__sfxRel(600); } catch (e) {} }
   const lfPaged = () => !!(S.paged) && lfRead();
   const PG_KEEP = "h1, h2, h3, h4, .shead, .eyebrow, p.rule, .vtplay, .gnum, .exh"; // stays with what follows
   const PG_TAIL = ".sk-card, .qchk, p.small, .pgr-more"; // small follow-ups may run a little over rather than sit alone

@@ -323,6 +323,7 @@
       : '<div class="drfoot">' + skBtn("sk-skip", "Skip") + (needCheck ? skBtn("sk-check", "Check", " primary") : "") + "</div>";
     const noGloss = /^(match|meaning|hearmean|hearpick|tiles|misspell|whichsound|gap|translate|dict|syll|stress)$/.test(d.type); // tapping a word here would give the answer away
     app.innerHTML = '<div class="stack drill sk">' + top + '<div class="drbody"' + (noGloss ? ' data-gloss="off"' : "") + ">" + tag + body + "</div>" + fb + "</div>";
+    if (window.__drSheet) window.__drSheet(); // v308: feedback as a bottom sheet
     if (!st.played && /^(hearmean|hearpick|dict|lisq|exlisten)$/.test(d.type)) { st.played = 1; setTimeout(() => skSay(d.say || d.s[0]), 300); }
     const inp = document.querySelector(".sk-in"); if (inp && !st.res && (st.hinted || !matchMedia("(pointer: coarse)").matches)) { inp.focus({ preventScroll: true }); if (st.hinted) inp.select(); }
   }
