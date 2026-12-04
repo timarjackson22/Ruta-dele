@@ -47,16 +47,27 @@ html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 2
 .prnextbar.hoybar2 .hoyfin { margin: 0 auto; box-shadow: 0 -6px 18px rgba(0,0,0,.08) }
 .adfin { text-align: center } .adfin .dr-big { font-size: 40px; margin: 0 }
 
-/* ---- pill «‹ Today n/N | Next ›» ---- */
-#hoypill { display: flex; align-items: stretch; padding: 0 !important; overflow: hidden; gap: 0 }
-#hoypill a { color: inherit; text-decoration: none; padding: 7px 12px; display: flex; align-items: center; white-space: nowrap }
-#hoypill .hp-next { background: #0a84ff; color: #fff; font-weight: 700 }
-
-/* ---- current task's progress bar ---- */
-#hoyprog { position: fixed; left: 0; right: 0; top: 0; height: 22px; z-index: 2147482000; background: color-mix(in srgb, var(--card, #fff) 92%, transparent); box-shadow: 0 1px 0 rgba(0,0,0,.06); pointer-events: none }
-#hoyprog i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #0a84ff, #5ac8fa); opacity: .85; transition: width .4s ease }
-#hoyprog span { position: relative; display: block; text-align: center; font: 600 11.5px/22px -apple-system, system-ui, sans-serif; color: var(--ink, #1c1c1e) }
-body:has(#hoyprog) #hoypill { top: calc(28px + env(safe-area-inset-top, 0px)) }
+/* ---- v305: today's tracker (one bar under the top bar; replaces the pill and the separate progress bar) ---- */
+#hoytrk { position: fixed; z-index: 58; left: 10px; right: 10px; top: calc(var(--hdrH, 52px) + 6px); max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; border-radius: 18px; background: color-mix(in srgb, var(--card, #fff) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: var(--ink, #1c1c1e) }
+#hoytrk a { text-decoration: none !important }
+#hoytrk .ht-map { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #0a84ff; background: rgba(10,132,255,.12) }
+#hoytrk .ht-map svg { width: 20px; height: 20px }
+#hoytrk .ht-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px }
+#hoytrk .ht-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 1.1 }
+#hoytrk .ht-l { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+#hoytrk .ht-n { flex: none; font-size: 0; font-weight: 600; color: #0a84ff }
+#hoytrk .ht-n::after { content: attr(data-n); font-size: 13px; font-variant-numeric: tabular-nums }
+#hoytrk .ht-seg { display: flex; gap: 3px; height: 6px }
+#hoytrk .ht-seg i { position: relative; flex: 1; border-radius: 3px; background: rgba(120,120,128,.2); overflow: hidden }
+#hoytrk .ht-seg i.d { background: #34c759 }
+#hoytrk .ht-seg i.c { background: rgba(10,132,255,.22); flex: 2.4 }
+#hoytrk .ht-seg i b { position: absolute; inset: 0 auto 0 0; background: #0a84ff; border-radius: 3px; transition: width .35s ease }
+#hoytrk .ht-next { flex: none; padding: 10px 14px; border-radius: 12px; background: #0a84ff; color: #fff !important; font-size: 15px; font-weight: 600; white-space: nowrap }
+#hoytrk.slim { top: 0; left: 0; right: 0; max-width: none; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 14px 5px; z-index: 2147482000; pointer-events: none; box-shadow: 0 .5px 0 rgba(0,0,0,.1) }
+#hoytrk.slim .ht-mid { gap: 4px } #hoytrk.slim .ht-row { font-size: 11.5px } #hoytrk.slim .ht-n::after { font-size: 11.5px } #hoytrk.slim .ht-seg { height: 4px }
+body.hoy-trk #app { padding-top: 64px }
+html body.rlf.hoy-trk #litem .lhead, html body.rlf.hoy-trk.lplaying #litem .lhead { top: calc(var(--hdrH, 52px) + 62px) !important }
+body.hoy-trk #hoypill, body.hoy-trk #hoyprog:not(.ht-n) { display: none }
 
 /* ---- Profe's coaching pop-in ---- */
 #hcoach { position: fixed; inset: auto 0 0 0; z-index: 2147483000; display: flex; justify-content: center; padding: 0 10px calc(12px + env(safe-area-inset-bottom, 0px)); pointer-events: none }
