@@ -27,6 +27,7 @@ const URL = process.env.URL || "http://localhost:8766/";
   // v305: one tracker under the top bar (segments per step, the task's n/10, map + Next), Apple-style, not over the header
   const getTrk = () => p.evaluate(() => { const t = document.getElementById("hoytrk"), h = document.querySelector("header, .nb, #nb"), cs = (e) => getComputedStyle(e); if (!t) return null; const nx = t.querySelector(".ht-next"), r = t.getBoundingClientRect();
     return { segs: t.querySelectorAll(".ht-seg i").length, plan: window.__hoyPlan().length, done: t.querySelectorAll(".ht-seg i.c b").length, lbl: (t.querySelector(".ht-l") || {}).textContent, n: (t.querySelector(".ht-n") || {}).dataset ? t.querySelector(".ht-n").dataset.n : "", ul: nx ? cs(nx).textDecorationLine : "x", nbg: nx ? cs(nx).backgroundColor : "", map: !!t.querySelector(".ht-map svg"), top: r.top, hb: h ? h.getBoundingClientRect().bottom : 0, pill: !!document.querySelector("#hoypill") }; });
+  await p.evaluate(() => { window.__said = []; const sp = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = (u) => { window.__said.push(u.text); return sp(u); }; window.__flips = 0; const f = window.__sfx; window.__sfx = (k) => { if (k === "flip") window.__flips++; return f(k); }; });
   let prog = "", trk = null;
   for (let i = 0; i < 14; i++) { const fl = await p.$('[data-act="sr-flip"]'); if (fl) { await fl.click(); await p.waitForTimeout(350); } const r = await p.$('[data-act="sr-rate"][data-e="' + (i === 2 ? 1 : 3) + '"]'); if (!r) break; await r.click(); await p.waitForTimeout(380); const sk = await p.$('[data-act="pc-skip"]'); if (sk) { await sk.click(); await p.waitForTimeout(250); } if (i === 4) { prog = await p.evaluate(() => (document.getElementById("hoyprog") || {}).textContent || ""); trk = await getTrk(); await p.screenshot({ path: "/tmp/hoy-trk.png" }); } }
   rec("Today's tracker: a segment per step, «Step 1 of N · Flashcards», n/10, map + blue Next, below the top bar, no old pill", trk && trk.segs === trk.plan && /Step 1 of \d+ · Flashcards/.test(trk.lbl) && /^\d+\/10$/.test(trk.n) && trk.ul === "none" && /10, 132, 255/.test(trk.nbg) && trk.map && trk.top >= trk.hb - 1 && !trk.pill, JSON.stringify(trk));
@@ -35,6 +36,9 @@ const URL = process.env.URL || "http://localhost:8766/";
   await p.waitForTimeout(2500);
   const co = await p.evaluate(() => { const c = document.getElementById("hcoach"); return c ? { cls: c.className, t: c.textContent, face: !!c.querySelector(".hc-face svg"), next: !!c.querySelector(".hc-next") } : null; });
   rec("Profe pops in after the task: video face, mood, what went well, what to work on, Next", co && co.face && /m-(joy|proud|enc|sup)/.test(co.cls) && /Went well/.test(co.t) && /Work on/.test(co.t) && co.next, JSON.stringify(co));
+  const snd = await p.evaluate(() => ({ last: window.__sfxN, kind: window.__sfxLast, said: window.__said.join(" | "), flips: window.__flips }));
+  rec("Each card flip plays the page-flip sound", snd.flips >= 9, JSON.stringify(snd));
+  rec("Profe's pop-in plays a chime, then he speaks (panel closed)", snd.kind === "pop" && /Excelente|Muy bien|Vas por buen|Ánimo/.test(snd.said) && /flashcards|cards/i.test(snd.said), JSON.stringify(snd));
   rec("The coach's mood follows the result (9/10 → proud or joy)", co && /m-(joy|proud)/.test(co.cls), co && co.cls);
   await p.evaluate(() => document.querySelector("#hcoach [data-act='hc-close']").click());
   // a struggling result gets the supportive mood
