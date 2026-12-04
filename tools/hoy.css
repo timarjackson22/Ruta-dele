@@ -65,7 +65,7 @@ html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 2
 #hoytrk .ht-next { flex: none; padding: 10px 14px; border-radius: 12px; background: #0a84ff; color: #fff !important; font-size: 15px; font-weight: 600; white-space: nowrap }
 #hoytrk.slim { top: 0; left: 0; right: 0; max-width: none; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 14px 5px; z-index: 2147482000; pointer-events: none; box-shadow: 0 .5px 0 rgba(0,0,0,.1) }
 #hoytrk.slim .ht-mid { gap: 4px } #hoytrk.slim .ht-row { font-size: 11.5px } #hoytrk.slim .ht-n::after { font-size: 11.5px } #hoytrk.slim .ht-seg { height: 4px }
-body.hoy-trk #app { padding-top: 64px }
+body.hoy-trk #app { padding-top: 74px }
 html body.rlf.hoy-trk #litem .lhead, html body.rlf.hoy-trk.lplaying #litem .lhead { top: calc(var(--hdrH, 52px) + 62px) !important }
 body.hoy-trk #hoypill, body.hoy-trk #hoyprog:not(.ht-n) { display: none }
 
