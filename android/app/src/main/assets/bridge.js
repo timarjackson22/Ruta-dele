@@ -52,7 +52,7 @@
 
   /* ---------- speech recognition ---------- */
   if (window.AndroidSTT) {
-    var R = window.AndroidSTT, active = null, jsSid = 0;
+    var R = window.AndroidSTT, active = null, jsSid = 0, seen = -1, floor = -1; // v328: native session numbers live as long as the app, this page's start at 0: accept a session newer than the last one before our start
     function alt(t, f) { var a = [{ transcript: t, confidence: 0.9 }]; a.isFinal = f; a.item = function (i) { return a[i]; }; return a; }
     function fire(r, list, idx) { list.item = function (i) { return list[i]; }; try { if (r.onresult) r.onresult({ results: list, resultIndex: idx }); } catch (e) {} }
     function SR() { this.lang = "es-US"; this.interimResults = false; this.continuous = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onspeechend = this.onaudiostart = this.onsoundstart = null; this._final = []; }
@@ -61,7 +61,7 @@
     SR.prototype.start = function () {
       var prev = active;
       if (prev && prev !== this) { try { R.cancel(); } catch (e) {} active = null; try { if (prev.onerror) prev.onerror({ error: "aborted" }); } catch (e) {} try { if (prev.onend) prev.onend({}); } catch (e) {} }
-      active = this; this._final = []; jsSid++; R.start(this.lang || "es-US", !!this.interimResults, !!this.continuous);
+      active = this; this._final = []; jsSid++; floor = seen; R.start(this.lang || "es-US", !!this.interimResults, !!this.continuous);
     };
     SR.prototype.stop = function () { if (active === this) R.stop(); };
     SR.prototype.abort = function () { if (active === this) R.cancel(); };
@@ -69,7 +69,7 @@
     window.__astt = {
       ev: function (type, a, sid) {
         var r = active; if (!r) return;
-        if (sid != null && sid !== jsSid) return; // a late event from a session that was already replaced
+        if (typeof sid === "number") { if (sid <= floor) return; if (sid > seen) seen = sid; } // a late event from a session that was already replaced
         if (type === "start") { try { if (r.onstart) r.onstart({}); if (r.onaudiostart) r.onaudiostart({}); } catch (e) {} }
         else if (type === "partial") { var l = r._final.map(function (t) { return alt(t, true); }); l.push(alt(a, false)); fire(r, l, r._final.length); }
         else if (type === "final") { r._final.push(a); fire(r, r._final.map(function (t) { return alt(t, true); }), r._final.length - 1); }

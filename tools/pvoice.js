@@ -494,7 +494,12 @@
   const PV_MODEL = { installed: "downloaded", downloading: "downloading…", available: "not downloaded yet", unsupported: "not available on this phone", unknown: "unknown" };
   function pvModelPaint() { const el = document.getElementById("pv-model"); if (!el) return; const st = HF.dl && /^progress:/.test(HF.dl) ? "downloading " + HF.dl.slice(9) + "%" : HF.dl === "scheduled" ? "download scheduled" : PV_MODEL[HF.model] || "checking…"; el.textContent = st; const row = el.closest(".pvrow"); if (row) { const ok = HF.model === "installed" ? true : HF.model && HF.model !== "unsupported" && !/^progress/.test(HF.dl || "") ? false : null; row.className = "pvrow " + (ok === true ? "ok" : ok === false ? "warn" : ""); row.querySelector(".pvi").textContent = ok === true ? "✓" : ok === false ? "!" : "•"; }
     document.querySelectorAll('[data-act="pv-model-dl"]').forEach((b) => (b.hidden = HF.model === "installed" || HF.model === "unsupported")); }
-  function pvModelCheck() { try { if (window.AndroidWake && window.AndroidWake.modelInfo) window.AndroidWake.modelInfo(sttLang()); } catch (e) {} }
+  // v328: the check makes a SECOND recogniser on the same speech service — never while a mic is open or about to open
+  // (S24 vitals: one ran mid-answer, then «busy»); it waits and tries again
+  function pvModelCheck(n) { try { if (!window.AndroidWake || !window.AndroidWake.modelInfo) return; n = typeof n === "number" ? n : 0;
+    const busy = (window.__micOwned && window.__micOwned()) || window.__vcOn || (window.__ttsBusy && window.__ttsBusy());
+    if (busy) { if (n < 20) setTimeout(() => pvModelCheck(n + 1), 3000); return; }
+    window.AndroidWake.modelInfo(sttLang()); } catch (e) {} }
   window.__pvModelDl = () => { try { HF.dl = "progress:0"; pvModelPaint(); window.AndroidWake.modelDownload(sttLang()); } catch (e) {} };
   function hfNotice(k) { const m = { "no-ondevice": "“Ok Profe” needs on-device speech recognition, which this phone doesn't have. Tap the pill to talk instead.", "no-lang": "Spanish speech recognition isn't downloaded on this phone yet. Download it with one tap in Profe › History & settings › Hands-free (“Download Spanish”). Until then, tap the pill to talk.", "no-mic": "The microphone is blocked for Ruta DELE. Allow it in Android Settings › Apps › Ruta DELE › Permissions (or the browser's site settings), then turn hands-free on again." }[k]; if (m) try { coachToast(m); } catch (e) {} }
   function hfEnable(on) {

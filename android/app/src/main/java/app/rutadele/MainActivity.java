@@ -116,6 +116,8 @@ public class MainActivity extends Activity {
             @Override
             public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
                 if (!docStart) view.evaluateJavascript(bridgeJs, null);
+                // v328: a new page (self-update reload) must not inherit a recogniser session the old page left open
+                try { if (stt != null) stt.cancel(); } catch (Exception ignored) { }
             }
         });
         web.setWebChromeClient(new WebChromeClient() {

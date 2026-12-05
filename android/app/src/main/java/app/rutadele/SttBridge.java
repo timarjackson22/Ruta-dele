@@ -140,6 +140,7 @@ public class SttBridge {
             }
             @Override public void onError(int e) {
                 if (!mine() || ended) return;
+                js("note", "error " + e + (ready ? " after open" : " before open")); // v328: every native error is in Session vitals
                 // the service dropped this client: rebuild the recogniser once the old connection has gone, then try again (silently)
                 // a "client" error right at the start is usually the echo of cancelling the previous session: just start again
                 if (e == SpeechRecognizer.ERROR_CLIENT && !ready && active && tries == 0) { tries++; main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 200); return; }
