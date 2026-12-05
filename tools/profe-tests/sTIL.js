@@ -10,8 +10,9 @@ const { open } = require("./h.js");
   const R = []; const rec = (n, ok, i) => { R.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + String(i || "").slice(0, 400))); };
   const html = fs.readFileSync(path.join(__dirname, "../../index.html"), "utf8");
   // «tilde» is the Spanish word for the written accent ´: kept, and explained up front (Spanish vs English tilde)
-  const up = { tip: (html.match(/Spanish «tilde» vs English «tilde»/g) || []).length, note: (html.match(/In Spanish this mark ´ is called «la tilde», and this course uses the word that way/g) || []).length, rule: /write a tilde — the written accent ´ — only if/.test(html), virg: /la virgulilla/.test(html) };
-  rec("«Tilde» explained up front: Spanish ´ vs English ~ (When to write a tilde, A1 unit 1 intro, pronunciation guide)", up.tip >= 1 && up.note >= 2 && up.rule && up.virg, JSON.stringify(up));
+  // v320: explained ONCE in the unit intro and ONCE in «When to write a tilde» (v299's five repeats removed)
+  const up = { tip: (html.match(/A word about «tilde»/g) || []).length, note: (html.match(/The written accent ´ — in Spanish «la tilde» —/g) || []).length, guide: /The written accent ´ \(in Spanish, «la tilde»\)/.test(html), rule: /then write a tilde \(´\) only if/.test(html), virg: /la virgulilla/.test(html), old: (html.match(/this course uses the word that way/g) || []).length };
+  rec("«Tilde» explained up front: Spanish ´ vs English ~ (When to write a tilde, A1 unit 1 intro, pronunciation guide)", up.tip === 1 && up.note === 1 && up.guide && up.rule && up.virg && up.old === 0, JSON.stringify(up));
   const H = await open({ hash: "#inicio", noOpen: true }); const p = H.p;
   const D = await p.evaluate(() => { const ids = [...new Set(window.__sk.audit().map((x) => x.id))], out = { ws: [], sy: [], st: [] };
     ids.forEach((id) => window.__sk.topic(id).secs.forEach((s, si) => ["bank", "s1"].forEach((seed) => window.__sk.bank(id, si, seed).forEach((d) => {
@@ -35,7 +36,7 @@ const { open } = require("./h.js");
   await p.evaluate(() => { location.hash = "#a1-u1"; }); await H.wait(1500);
   const pu = await p.evaluate(() => { const secs = window.__sk.topic("a1-u1").secs.map((x) => x.name); const t = [...document.querySelectorAll("table")].find((x) => /las comillas/.test(x.textContent)); const row = t && [...t.querySelectorAll("tr")].find((r) => /las comillas/.test(r.textContent));
     return { secs, has: !!t, names: t ? ["la tilde", "la diéresis", "la eñe", "el punto", "la coma", "los dos puntos", "los signos de interrogación", "la raya", "la arroba"].filter((n) => !t.textContent.includes(n)) : null, quotes: row ? row.textContent : "" }; });
-  rec("A1 unit 1: «Punctuation and written signs» with the Spanish names; «» visible in the quote-marks row", pu.secs.includes("Punctuation and written signs (los signos)") && pu.has && pu.names.length === 0 && /«»/.test(pu.quotes), JSON.stringify(pu));
+  rec("A1 unit 1: «Punctuation and written signs» with the Spanish names; «» visible in the quote-marks row", pu.secs.includes("Punctuation and written signs (los signos)") && pu.has && pu.names.length === 0 && /«\s*»/.test(pu.quotes), JSON.stringify(pu));
   rec("No page errors", !H.errs.length, H.errs.join(" | "));
   await H.close(); const f = R.filter((x) => !x).length; console.log(f ? f + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(f ? 1 : 0);
 })().catch((e) => { console.log("CRASH", e.message); process.exit(1); });

@@ -7,33 +7,32 @@ P = sys.argv[1] if len(sys.argv) > 1 else "index.html"
 s = open(P, encoding="utf-8").read()
 BLOCK = {
     "t": "Punctuation and written signs (los signos)",
-    "r": "Learn the Spanish names: you will hear them in class, in dictations and when someone spells an email. In Spanish, «tilde» is the written accent (´), not the ~.",
+    "r": "Teachers use these Spanish names in class and in dictations, and you need them to spell an email address aloud.",
     "h": ["Spanish name", "Sign", "What it does"],
     "rows": [
-        ["´  á é í ó ú", "la tilde (el acento gráfico)", "the written accent: marks the stressed syllable (café, árbol, teléfono)"],
-        ["¨  ü", "la diéresis", "makes the u heard after g: pingüino, vergüenza"],
-        ["ñ", "la eñe", "its own letter, not n + accent: año (year) ≠ ano"],
-        [".", "el punto", "full stop; «punto y seguido» (same paragraph), «punto y aparte» (new paragraph), «punto final»"],
+        ["á é í ó ú", "la tilde", "the written accent: it marks the stressed syllable (café, árbol, teléfono)"],
+        ["ü", "la diéresis", "makes the u sound after g in güe, güi: pingüino, vergüenza"],
+        ["ñ", "la eñe", "a separate letter, after n in the alphabet: niño, España, año (year)"],
+        [".", "el punto", "full stop · «punto y seguido» = carry on in the same paragraph · «punto y aparte» = new paragraph"],
         [",", "la coma", "comma"],
         [";", "el punto y coma", "semicolon"],
-        [":", "los dos puntos", "colon; letters open with «Querida Ana:»"],
-        ["…", "los puntos suspensivos", "the three dots"],
-        ["¿ ?", "los signos de interrogación", "a question opens with ¿ and closes with ?"],
-        ["¡ !", "los signos de exclamación", "an exclamation opens with ¡ and closes with !"],
-        ["«»  ·  “”", "las comillas", "quotation marks: «angulares» (usual in Spain) or “inglesas”"],
-        ["( )", "los paréntesis", "brackets: «entre paréntesis»"],
-        ["-", "el guion", "hyphen: hispano-árabe, and to split a word at the end of a line"],
-        ["—", "la raya", "long dash: starts each speaker's line in a dialogue"],
+        [":", "los dos puntos", "colon. Spanish letters open with a colon, not a comma: «Querida Ana:»"],
+        ["…", "los puntos suspensivos", "the three dots (ellipsis)"],
+        ["¿ ?", "los signos de interrogación", "a question starts with ¿ and ends with ?"],
+        ["¡ !", "los signos de exclamación", "an exclamation starts with ¡ and ends with !"],
+        ["« »  “ ”", "las comillas", "quotation marks: the angled ones are usual in Spain, the curly ones are used everywhere"],
+        ["( )", "los paréntesis", "brackets; «entre paréntesis» = in brackets"],
+        ["-", "el guion", "hyphen: joins words (hispano-árabe) and splits a word at the end of a line"],
+        ["—", "la raya", "long dash: opens each speaker's line in a written dialogue"],
         ["/", "la barra", "slash"],
-        ["@", "la arroba", "at sign in emails"],
+        ["@", "la arroba", "the @ in an email address"],
         ["_", "el guion bajo", "underscore"],
         ["*", "el asterisco", "asterisk"],
-        ["A · a", "la mayúscula · la minúscula", "capital · small letter: days, months, languages and nationalities are lowercase (lunes, enero, español)"],
+        ["A  a", "la mayúscula · la minúscula", "capital letter · small letter. Days, months, languages and nationalities take a small letter: lunes, enero, español"],
     ],
     "n": [
-        "Dictation|«abre interrogación» = ¿ · «cierra exclamación» = ! · «entre comillas» = in quotation marks · «punto y aparte» = new paragraph",
-        "Spelling an email|ana.lopez@correo.com = «ana punto lópez arroba correo punto com» · «todo junto» = all one word · «con mayúscula» = with a capital",
-        "Spanish vs English|«tilde» = the accent mark ´ · «acento» = the stress (and also the mark, informally) · the ~ of ñ is «la virgulilla», but people just say «eñe»",
+        "In a dictation|«abre interrogación» = write ¿ · «cierra exclamación» = write ! · «entre comillas» = in quotation marks · «punto y aparte» = new paragraph",
+        "Spelling an email address|ana.lopez@correo.com is said «ana punto lopez arroba correo punto com» · «todo junto» = all one word · «con mayúscula» = with a capital letter",
     ],
 }
 BLOCK["rows"] = [[r[1], r[0], r[2]] for r in BLOCK["rows"]]
@@ -57,20 +56,23 @@ else:
             d -= 1
             if d == 0: break
     s = s[:j + 1] + "," + new + s[j + 1:]; print("punctuation block added to A1 unit 1")
-# v299: «tilde» is the Spanish name of the written accent — say so where learners first meet the word
-TIP = "Spanish «tilde» vs English «tilde»|In Spanish, «la tilde» is the written accent ´ (café, canción) — this course uses the word that way. In English, «tilde» means ~; Spanish calls that mark on ñ «la virgulilla», and ñ is simply «la eñe»."
-R_OLD = '"r":"Find the stressed syllable; write a tilde only if the word breaks the stress rules."'
-R_NEW = '"r":"Find the stressed syllable; write a tilde — the written accent ´ — only if the word breaks the stress rules."'
-if R_OLD in s: s = s.replace(R_OLD, R_NEW, 1); print("rule box: tilde explained")
+# v299/v320: «tilde» is the Spanish name of the written accent. It is explained ONCE in the unit intro and ONCE in
+# «When to write a tilde» (v299 had put it in five places, in slightly different words). Older wordings are replaced.
+TIP = "A word about «tilde»|In Spanish, «la tilde» is the accent mark ´. In English, «tilde» means the ~ on top of ñ (Spanish calls that mark «la virgulilla»)."
+OLD_TIPS = ["Spanish «tilde» vs English «tilde»|In Spanish, «la tilde» is the written accent ´ (café, canción) — this course uses the word that way. In English, «tilde» means ~; Spanish calls that mark on ñ «la virgulilla», and ñ is simply «la eñe»."]
+for o in OLD_TIPS:
+    if json.dumps(o, ensure_ascii=False) in s: s = s.replace(json.dumps(o, ensure_ascii=False), json.dumps(TIP, ensure_ascii=False)); print("tilde note reworded")
+for R_OLD in ['"r":"Find the stressed syllable; write a tilde only if the word breaks the stress rules."', '"r":"Find the stressed syllable; write a tilde — the written accent ´ — only if the word breaks the stress rules."']:
+    if R_OLD in s: s = s.replace(R_OLD, '"r":"Find the stressed syllable, then write a tilde (´) only if the word breaks the stress rules."', 1); print("rule box reworded")
 k = s.find('{"t":"When to write a tilde"'); assert k > 0
 if TIP not in s[k:k + 3000]:
     n = s.find('"n":[', k); assert 0 < n - k < 3000
-    s = s[:n + 5] + __import__("json").dumps(TIP, ensure_ascii=False) + "," + s[n + 5:]; print("note: Spanish vs English tilde")
+    s = s[:n + 5] + json.dumps(TIP, ensure_ascii=False) + "," + s[n + 5:]; print("note: a word about tilde")
 NOTE = " In Spanish this mark ´ is called «la tilde», and this course uses the word that way (in English a tilde is ~; Spanish calls that mark on ñ «la virgulilla»)."
-for a, b in [("or to separate two short words with different meanings (el/él, tu/tú, si/sí).", "unit 1 intro"),
-             ("or needs to be told apart from a twin (tú/tu, sí/si).", "pronunciation guide intro")]:
-    if s.count(a) == 1 and (a + NOTE) not in s: s = s.replace(a, a + NOTE); print(b + ": tilde explained")
-# the guide intro used to say «the written accent (tilde)»; keep that wording with the note after it
-s = s.replace("Stress follows simple rules, and the written accent appears only when a word breaks", "Stress follows simple rules, and the written accent (tilde) appears only when a word breaks")
-s = s.replace("Stress follows three simple rules; the written accent appears only when a word breaks", "Stress follows three simple rules; the written accent (tilde) appears only when a word breaks")
+if NOTE in s: s = s.replace(NOTE, ""); print("intro: repeated tilde note removed")
+for a, b in [("Stress follows three simple rules; the written accent (tilde) appears only when a word breaks those rules, or to separate two short words with different meanings (el/él, tu/tú, si/sí).",
+              "Stress follows three simple rules. The written accent ´ — in Spanish «la tilde» — appears only when a word breaks those rules, or to tell apart two short words with different meanings (el/él, tu/tú, si/sí)."),
+             ("Stress follows three simple rules; the written accent appears only when a word breaks those rules, or to separate two short words with different meanings (el/él, tu/tú, si/sí).",
+              "Stress follows three simple rules. The written accent ´ — in Spanish «la tilde» — appears only when a word breaks those rules, or to tell apart two short words with different meanings (el/él, tu/tú, si/sí).")]:
+    if a in s: s = s.replace(a, b); print("unit 1 intro reworded")
 open(P, "w", encoding="utf-8").write(s)
