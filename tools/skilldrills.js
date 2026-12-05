@@ -273,6 +273,8 @@
     L.units.forEach((u, i) => { const id = lv + "-u" + (i + 1), T = skTopic(id); if (!T) return; T.secs.forEach((_, si) => { const C = skGen(T, si, r); C.R.concat(C.S, C.P).forEach((d) => all.push(Object.assign(d, { src: id, si, lvl: lv }))); }); });
     let list = skShuf(all.filter((d) => SK_T[d.type] && !/^ex|^readq|^lisq/.test(d.type) && (comp === "mix" || (SK_T[d.type][2][comp] || 0) >= 0.5) && (skCanMic() || d.type !== "say")), r);
     const seen = {}; return list.filter((d) => { const k = d.type + JSON.stringify(d.s || d.w || d.say || d.q || ""); if (seen[k]) return false; seen[k] = 1; return true; }); }
+  // v316: My mistakes replays the saved exercises themselves, in this same frame
+  function skRun(list, T) { SK = { id: "errores", si: (list[0] && list[0].lvl) || "a1", list: list.map((d) => Object.assign({}, d)), i: 0, ok: 0, first: 0, st: {}, retry: [], done: {}, T: Object.assign({ title: "My mistakes", link: "#errores", lvl: (list[0] && list[0].lvl) || "a1" }, T || {}), outs: [], t0: Date.now(), mx: 1 }; skRender(); scrollTo(0, 0); }
   function skEmbed(d, qd) { SK = { id: "drill", si: d.lvl, list: [d], i: 0, ok: 0, first: 0, st: {}, retry: [], done: {}, T: { title: "Quick drill", link: "#drill", lvl: d.lvl }, outs: [], t0: Date.now(), qd }; skRender(); scrollTo(0, 0); }
   const skBtn = (act, label, extra) => '<button class="btn' + (extra || "") + '" data-act="' + act + '">' + label + "</button>";
   const skPlay = (t, slow) => '<button class="drplay' + (slow ? " sm" : "") + '" data-act="sk-play" data-t="' + esc(t) + '"' + (slow ? ' data-slow="1"' : "") + ' aria-label="' + (slow ? "Play slowly" : "Play") + '">' + (slow ? "🐢" : "🔊") + "</button>";
@@ -335,8 +337,10 @@
     try { if (typeof ok === "boolean") sfx(ok); } catch (e) {}
     try { if (typeof ok === "boolean" && !d.retry) window.__tm && window.__tm(d.src || SK.id, ok, SK.qd ? "drill" : "check", d.q || d.verb || ""); } catch (e) {}
     if (ok === true) { SK.ok++; if (!d.retry && !st.hinted) SK.first++; }
-    else if (ok !== "skip-free") { if (!SK.qd && !d.retry && SK.retry.length < 4 && !/^(ex|readq|lisq)/.test(d.type)) SK.retry.push(Object.assign({}, d, { retry: true }));
-      try { if (missedItem) mistakeAdd(missedItem, SK.id); } catch (e) {} }
+    else if (ok !== "skip-free") { if (!SK.qd && !SK.mx && !d.retry && SK.retry.length < 4 && !/^(ex|readq|lisq)/.test(d.type)) SK.retry.push(Object.assign({}, d, { retry: true }));
+      // v316: the mistake is the ORIGINAL exercise (sound, picture, passage, instruction), replayed later by skRun
+      try { if (!SK.mx && !d.retry && !/^(exwrite|exspeak|say)$/.test(d.type)) mistakeAdd(missedItem || { t: "d", k: skHash(d.type + JSON.stringify(d.s || d.q || d.w || d.say || d.verb || d.show || "")) % 100000, q: "" }, d.src || SK.id, d); } catch (e) {} }
+    try { if (SK.mx && typeof ok === "boolean" && !d.retry && window.__mxRes) window.__mxRes(d.__mid, ok); } catch (e) {}
     skRender(); }
   function skTyped(d) { const st = SK.st, inp = document.querySelector(".sk-in"); const v = (inp ? inp.value : "").trim(); st.val = v; const P = SK_P[d.lvl] || SK_P.a1;
     let alts, why = "", q = "", t = "x";
@@ -396,6 +400,7 @@
   function skCoachSay(text) { try { window.__pvSayOK = 1; speakMixed(text, () => {}); window.__pvSayOK = 0; } catch (e) { try { speak(text); } catch (x) {} } }
   function skEnd() {
     if (SK.retry.length) { SK.list.push(...SK.retry); SK.retry = []; skRender(); return; }
+    if (SK.mx && !SK.mxDone) { SK.mxDone = 1; try { window.__mxEnd && window.__mxEnd(SK.first, SK.list.filter((d) => !d.retry).length); } catch (e) {} }
     const n = SK.list.filter((d) => !d.retry).length, key = SK.id + "|" + SK.si;
     if (!SK.fin) { SK.fin = 1; S.sk = S.sk || {}; const old = S.sk[key]; S.sk[key] = { last: SK.first, n, best: Math.max(SK.first, old ? old.best || 0 : 0), t: Date.now() }; try { actAdd(SK.ok); qBump("drills"); if (SK.first === n) qBump("perfect"); save(); } catch (e) {}
       setTimeout(() => { try { celebrate(SK.first === n); } catch (e) {} }, 250); }
@@ -471,4 +476,4 @@
   function skAudit(old) { const out = []; const ids = []; SK_LV.forEach((lv) => ((LV[lv] || {}).units || []).forEach((u, k) => ids.push(lv + "-u" + (k + 1)))); (typeof GUIDES !== "undefined" ? GUIDES : []).forEach((g) => ids.push("guia-" + g.id));
     ids.forEach((id) => { const T = skTopic(id); if (!T) return; T.secs.forEach((sec, si) => { let b = skBank(id, si, "bank"); if (old) { const C = skGen(T, si, skRng(skHash(id + "|" + si + "|bank"))); ["R", "S", "P"].forEach((st) => (C[st] = C[st].filter((d) => !d.nw))); b = skPick0(C, SK_P[T.lvl].n, skRng(skHash(id + "|" + si + "|bank")), true); } if (!b.length) return; const own = b.filter((d) => d.own).length; out.push({ id, si, sec: sec.name, n: b.length, own, pct: own / b.length, types: b.map((d) => d.type + (d.own ? "" : "*")).join(" ") }); }); });
     return out; }
-  window.__sk = { pool: skPool, audit: skAudit, embed: skEmbed, skills: SK_SKILL, reset: () => { SK = null; }, check: ansCheck, render: () => skRender(), bank: skBank, review: skReview, topic: skTopic, gen: skGen, types: SK_T, syl: skSyl, stress: skStress, moveStress: skMoveStress, misspell: skMisspell, outcomes: skOutcomes, state: () => SK, P: SK_P };
+  window.__sk = { run: skRun, pool: skPool, audit: skAudit, embed: skEmbed, skills: SK_SKILL, reset: () => { SK = null; }, check: ansCheck, render: () => skRender(), bank: skBank, review: skReview, topic: skTopic, gen: skGen, types: SK_T, syl: skSyl, stress: skStress, moveStress: skMoveStress, misspell: skMisspell, outcomes: skOutcomes, state: () => SK, P: SK_P };

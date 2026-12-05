@@ -15,6 +15,10 @@
   "voice": "complete",
   "why": "adaptive practice: «next» / «siguiente» by voice"
  },
+ "ad-more": {
+  "voice": "pending",
+  "why": "end of a set of 10 in Profe's practice: start another 10"
+ },
  "ad-new": {
   "voice": "complete",
   "why": "adaptive practice: «something new» / «yes» / «no» by voice"
@@ -325,6 +329,10 @@
   "voice": "unsuitable",
   "why": "admin go-to-market model switch"
  },
+ "hc-close": {
+  "voice": "pending",
+  "why": "today's session: close Profe's coaching review"
+ },
  "hf-online": {
   "voice": "unsuitable",
   "why": "privacy consent must be given by touch"
@@ -336,6 +344,10 @@
  "hide-en": {
   "voice": "pending",
   "why": "hide English on lesson pages"
+ },
+ "hoy-morecards": {
+  "voice": "pending",
+  "why": "today's session: keep reviewing flashcards after the 10"
  },
  "jump": {
   "voice": "unsuitable",
@@ -485,6 +497,10 @@
  "mock-reset": {
   "voice": "pending",
   "why": "mock test reset: will need voice confirmation like exam reset"
+ },
+ "mx-go": {
+  "voice": "pending",
+  "why": "My mistakes: «Try again» replays the saved questions as they were first asked"
  },
  "my-clean": {
   "voice": "unsuitable",
@@ -1108,6 +1124,10 @@
   "voice": "pending",
   "why": "theme vocabulary audio buttons"
  },
+ "tm-lv": {
+  "voice": "pending",
+  "why": "Topic mastery: show the topics of one level"
+ },
  "toggle-done": {
   "voice": "unsuitable",
   "why": "mark a unit done (tap)"
@@ -1397,9 +1417,17 @@
   "voice": "pending",
   "why": "picture dictionary player: next word"
  },
+ "vd-nlist": {
+  "voice": "pending",
+  "why": "Picture dictionary player: next list"
+ },
  "vd-play": {
   "voice": "pending",
   "why": "picture dictionary player: play / pause «Hear them all»"
+ },
+ "vd-plist": {
+  "voice": "pending",
+  "why": "Picture dictionary player: previous list"
  },
  "vd-prev": {
   "voice": "pending",
@@ -1408,6 +1436,10 @@
  "vd-rate": {
   "voice": "pending",
   "why": "picture dictionary player: speed"
+ },
+ "vd-rep": {
+  "voice": "pending",
+  "why": "Picture dictionary player: repeat the list two more times"
  },
  "vd-say": {
   "voice": "pending",
@@ -1544,33 +1576,5 @@
  "wod-save": {
   "voice": "unsuitable",
   "why": "save the word of the day (a tap target on Home)"
- },
- "tm-lv": {
-  "voice": "pending",
-  "why": "Topic mastery: show the topics of one level"
- },
- "vd-rep": {
-  "voice": "pending",
-  "why": "Picture dictionary player: repeat the list two more times"
- },
- "vd-plist": {
-  "voice": "pending",
-  "why": "Picture dictionary player: previous list"
- },
- "vd-nlist": {
-  "voice": "pending",
-  "why": "Picture dictionary player: next list"
- },
- "ad-more": {
-  "voice": "pending",
-  "why": "end of a set of 10 in Profe's practice: start another 10"
- },
- "hc-close": {
-  "voice": "pending",
-  "why": "today's session: close Profe's coaching review"
- },
- "hoy-morecards": {
-  "voice": "pending",
-  "why": "today's session: keep reviewing flashcards after the 10"
  }
 }

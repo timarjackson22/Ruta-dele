@@ -56,6 +56,8 @@ body.mastery-on header.top, body.mastery-on .tabbar, body.mastery-on #tabpeek, b
 body.mastery-on #s-pra .shead h2 { display: none }
 body.mastery-on { overflow: hidden } body.mastery-on #app, body.mastery-on main { visibility: hidden }
 #s-pra.m-full .shead { justify-content: flex-end } #s-pra.m-full .m-bar { position: sticky; top: 0; z-index: 2; padding: 6px 0; background: var(--bg, #eef3f9) }
+/* v316: the sticky bar is a full-width frosted strip (it covered only the middle; the card's top showed beside it) */
+#s-pra.m-full > .m-bar { max-width: none; width: auto; margin: calc(-10px - env(safe-area-inset-top, 0px)) -16px 12px; padding: calc(8px + env(safe-area-inset-top, 0px)) 16px 8px; background: color-mix(in srgb, var(--bg, #eef3f9) 86%, transparent); -webkit-backdrop-filter: saturate(180%) blur(18px); backdrop-filter: saturate(180%) blur(18px); box-shadow: 0 .5px 0 rgba(0,0,0,.12); justify-content: center }
 /* ---- design-system refinements (premium audit, 16 Nov 2026) ---- */
 /* word lists on wider screens: two columns of compact rows instead of one row stretched across the page */
 @media (min-width: 720px) {
