@@ -347,7 +347,7 @@
     else if (d.type === "exwrite") return skWrite(d, v);
     if (!v) return;
     const c = ansCheck(v, alts, { lvl: d.lvl }), show = "<b>" + esc(c.best || alts[0]) + "</b>" + (why ? '<br><span class="why">' + esc(why) + "</span>" : "");
-    const mi = d.type === "acad" ? d.it : t === "none" ? null : { t, k: skHash(q) % 100000, q, a: alts, why };
+    const mi = d.type === "acad" ? d.it : t === "none" ? null : d.type === "conj" ? { t: "x", k: skHash(q) % 100000, q: "Write the «" + d.person + "» form of «" + d.verb + "» (" + d.tense + ")", a: alts, why, ins: "Conjugate the verb" } /* v315 */ : { t, k: skHash(q) % 100000, q, a: alts, why };
     let close = false; if (c.kind === "wrong" && (d.type === "translate" || (d.type === "acad" && d.it.t === "tr"))) { try { close = alts.some((a) => pcScore(v, a) >= 0.9 && strip(norm(a)) !== strip(norm(v))); } catch (e) {} }
     if (c.kind === "ok") skResult(true, st.hinted ? "Right on the second try: <b>" + esc(c.best || v) + "</b>" + (/[.!?…]$/.test(c.best || v) ? "" : ".") + (st.firstVal ? '<div class="sk-diff">' + (() => { try { return explainAns(st.firstVal, [c.best || v], why).html.replace(/^Almost: only the accents\. /, "You fixed: "); } catch (e) { return ""; } })() + "</div>" : why ? '<br><span class="why">' + esc(why) + "</span>" : "") : why ? esc(why) : "");
     else if ((c.kind === "accent" || c.kind === "near") && !st.hinted) { st.hinted = 1; st.firstVal = v; st.hint = c.hint; st.hintKind = c.kind; try { sfx(false); } catch (e) {} skRender(); }
