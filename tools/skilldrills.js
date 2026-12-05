@@ -341,13 +341,13 @@
   function skTyped(d) { const st = SK.st, inp = document.querySelector(".sk-in"); const v = (inp ? inp.value : "").trim(); st.val = v; const P = SK_P[d.lvl] || SK_P.a1;
     let alts, why = "", q = "", t = "x";
     if (d.type === "conj") { alts = d.ans; why = d.why; q = d.verb + " · " + d.person + " (" + d.tense + ")"; }
-    else if (d.type === "dict") { alts = [d.s[0]]; q = "Dictation: " + d.s[1]; }
+    else if (d.type === "dict") { alts = [d.s[0]]; q = d.s[1] || ""; t = d.s[1] ? "tr" : "none"; } // v314: saved as «Translate into Spanish» (no sound in the review)
     else if (d.type === "translate") { alts = d.alts && d.alts.length ? d.alts : [d.s[0]]; q = d.s[1]; t = "tr"; }
     else if (d.type === "acad") { alts = d.it.a; why = d.it.why; q = d.it.q; t = d.it.t; }
     else if (d.type === "exwrite") return skWrite(d, v);
     if (!v) return;
     const c = ansCheck(v, alts, { lvl: d.lvl }), show = "<b>" + esc(c.best || alts[0]) + "</b>" + (why ? '<br><span class="why">' + esc(why) + "</span>" : "");
-    const mi = d.type === "acad" ? d.it : { t, k: skHash(q) % 100000, q, a: alts, why };
+    const mi = d.type === "acad" ? d.it : t === "none" ? null : { t, k: skHash(q) % 100000, q, a: alts, why };
     let close = false; if (c.kind === "wrong" && (d.type === "translate" || (d.type === "acad" && d.it.t === "tr"))) { try { close = alts.some((a) => pcScore(v, a) >= 0.9 && strip(norm(a)) !== strip(norm(v))); } catch (e) {} }
     if (c.kind === "ok") skResult(true, st.hinted ? "Right on the second try: <b>" + esc(c.best || v) + "</b>" + (/[.!?…]$/.test(c.best || v) ? "" : ".") + (st.firstVal ? '<div class="sk-diff">' + (() => { try { return explainAns(st.firstVal, [c.best || v], why).html.replace(/^Almost: only the accents\. /, "You fixed: "); } catch (e) { return ""; } })() + "</div>" : why ? '<br><span class="why">' + esc(why) + "</span>" : "") : why ? esc(why) : "");
     else if ((c.kind === "accent" || c.kind === "near") && !st.hinted) { st.hinted = 1; st.firstVal = v; st.hint = c.hint; st.hintKind = c.kind; try { sfx(false); } catch (e) {} skRender(); }
@@ -442,7 +442,10 @@
       const why = d.type === "misspell" ? "<b>" + esc(d.bad) + "</b> should be <b>" + esc(d.good) + "</b>." : d.type === "whichsound" && d.pair ? (() => { const x = d.pair[d.k], sy = skSyl(x[0]); return "You heard <b>«" + esc(x[0]) + "»</b> (" + esc(x[1]) + "): stress on <b>" + esc(sy[skStress(x[0])]) + "</b> (" + esc(sy.join("-")) + "). " + d.pair.filter((y) => y !== x).map((y) => "«" + esc(y[0]) + "» = " + esc(y[1])).join(" · ") + "."; })() :
         d.type === "syll" && d.opts ? "«" + esc(d.w) + "» has " + d.syl.length + " syllables: <b>" + esc(d.ans) + "</b>; stressed: <b>" + esc(d.syl[skStress(d.w)]) + "</b>." :
         d.type === "stress" ? (d.why ? esc(d.why) : "Stressed: <b>" + esc(d.syl[d.k]) + "</b> (" + esc(d.syl.join("-")) + ").") : it ? esc(it.why || "") : (d.type === "hearpick" || d.type === "meaning") && d.en ? "«" + esc(d.say) + "» = " + esc(d.en) : d.type === "gap" ? esc(d.why || "") : d.type === "spotfix" ? "✗ «" + esc(d.bad) + "» → ✓ <b>«" + esc(d.ans) + "»</b>" + (d.why ? ": " + esc(d.why) : "") : "";
-      const mi = it || (d.opts ? { t: "mc", k: skHash(d.type + (d.say || d.q || d.w || "")) % 100000, q: d.type === "hearmean" ? "🔊 " + d.say : d.type === "spotfix" ? "Which one is correct? (" + (d.hint || "common mistake") + ")" : d.q || d.show || d.say || d.w || "", opts: d.opts, c: st.correct, why: "" } : null);
+      // v314: only questions that stand on their own in the text-only review are saved (no sound, picture or passage needed)
+      const SAQ = { meaning: () => d.show && "What does «" + d.show + "» mean?", hearmean: () => d.say && "What does «" + d.say + "» mean?", spotfix: () => "Which one is correct? (" + (d.hint || "common mistake") + ")", gap: () => !d.word && d.q, syll: () => d.opts && d.w && "How does «" + d.w + "» split into syllables?" };
+      const sq = d.opts && SAQ[d.type] ? SAQ[d.type]() : "";
+      const mi = it || (sq ? { t: "mc", k: skHash(d.type + (d.say || d.q || d.w || d.show || "")) % 100000, q: sq, opts: d.opts, c: st.correct, why: "" } : null);
       skResult(ok, (ok ? "" : "Answer: <b>" + esc((d.opts || (it && it.opts) || d.syl || [])[st.correct] || "") + "</b><br>") + why, ok ? null : mi); return; }
     if (a === "sk-m") { const side = b.dataset.side, i = +b.dataset.i; if (!st.sel || st.sel[0] === side) { st.sel = side + i; skRender(); return; }
       const j = +st.sel.slice(1); st.sel = null; if (i === j) { st.done.push(i); try { sfx(true); } catch (x) {} if (st.done.length === d.pairs.length) skResult(!st.err, st.err ? "All matched, with " + st.err + " slip" + (st.err > 1 ? "s" : "") + "." : ""); else skRender(); }
