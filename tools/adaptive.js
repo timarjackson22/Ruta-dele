@@ -294,7 +294,13 @@
     if (/ had /.test(t) && / had (not )?(\w+ed|been|\w+en|done|gone|had|made|bought|told|met|read|put|set|slept|come|left|found|said) /.test(t)) return "past perfect";
     if (/ used to | (was|were|did) /.test(t) || tk.some((w) => (AD_IRR[w] && !/^(is|are|am|has|does|have|do|children|men|women|people|put|read|set)$/.test(w)) || (/ed$/.test(w) && w.length > 4 && !/^(need|feed|seed|speed|bleed|breed|bed|red|shed|wed|weed|indeed)$/.test(w)))) return "past";
     return "present"; }
+  // v330 (S24 14:24: «I start work at 8:00 and finish at 5:00» marked «part of the meaning is missing»): the phone writes English
+  // numbers and times as digits; compare them as words on both sides (8:00 → eight, 5:30 → five thirty, 9 → nine)
+  const AD_EN1 = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" "), AD_EN10 = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+  const adEnN = (n) => (n < 20 ? AD_EN1[n] : AD_EN10[Math.floor(n / 10)] + (n % 10 ? " " + AD_EN1[n % 10] : ""));
+  const adEnNum = (x) => String(x).replace(/\b(\d{1,2}):(\d{2})\b/g, (m, h, mm) => adEnN(+h % 24 > 12 && +h % 24 !== 0 ? +h % 12 : +h) + (+mm ? " " + (+mm < 10 ? "oh " + adEnN(+mm) : adEnN(+mm)) : "")).replace(/\b(\d{1,2})\b(?!:)/g, (m, d) => adEnN(+d));
   function adCheckEn(said, it) {
+    said = adEnNum(said); it = Object.assign({}, it, { ans: it.ans.map(adEnNum) });
     const L = adEnNorm(said); let best = null;
     it.ans.forEach((ans) => { const M = adEnNorm(ans), mc = M.filter((w) => !AD_ENSTOP.has(w)).map(adEnStem), lc = new Set(L.filter((w) => !AD_ENSTOP.has(w)).map(adEnStem));
       const hit = mc.filter((w) => lc.has(w)), rec = mc.length ? hit.length / mc.length : 1, prec = lc.size ? hit.length / lc.size : 0;
@@ -306,6 +312,9 @@
     if (!tenseOk) issues.push({ type: "entense", got: best.tL, want: best.tM });
     if (best.negBad) issues.push({ type: "enneg", want: best.M.some((w) => /^(not|never|no|nothing|nobody|none|nowhere|neither|nor)$/.test(w)) });
     if (best.rec < 0.75) issues.push({ type: "enmiss", miss: best.miss });
+    // v330: numbers must match exactly (one wrong number passed the 75 % meaning check: «at 9:00» for «a las ocho»)
+    { const NW = new Set(AD_EN1.concat(AD_EN10.filter(Boolean), ["hundred", "thousand", "half", "quarter"])), nums = (t) => t.filter((w) => NW.has(w)).sort().join(" ");
+      if (nums(best.M) !== nums(L)) issues.push({ type: "ennum", want: best.M.filter((w) => NW.has(w)) }); }
     if (best.prec < 0.45 && L.length > 2) issues.push({ type: "enextra" });
     return { ok: !issues.length, alt: false, issues, best, accents: [], fx: [] };
   }
@@ -313,6 +322,7 @@
     if (x.type === "entense") { const v = adSpanishVerb(it.src, x.want); return "Check the tense: " + (v ? "«" + v + "» is " + (x.want === "past" ? "in the past" : "the " + x.want) : "the Spanish is " + (x.want === "past" ? "in the past" : "in the " + x.want)) + ", but your English is " + (x.got === "past" ? "in the past" : "in the " + x.got) + "." + (level >= 2 ? " 💡 Clue: " + ({ past: "past simple (-ed / went) or «used to» for habits", future: "will + verb (or going to)", conditional: "would + verb", "present perfect": "have/has + participle", "past perfect": "had + participle", present: "present simple" }[x.want] || x.want) + "." : ""); }
     if (x.type === "enneg") return x.want ? "The Spanish sentence is negative (no…)." : "The Spanish sentence isn't negative.";
     if (x.type === "enmiss") { const pts = adSpanishFor(it.src, x.miss); return "Part of the meaning is missing" + (pts.length ? ": think about " + pts.map((w) => "«" + w + "»").join(", ") : "") + "." + (level >= 2 && x.miss.length ? " 💡 Clue: " + x.miss.slice(0, 3).map((w) => w.charAt(0) + "…").join(", ") + "." : ""); }
+    if (x.type === "ennum") { const n = (it.src.match(/\b(cero|una?|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez|once|doce|trece|catorce|quince|dieci\w+|veinti?\w*|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa|cien|media|cuarto|\d+)\b/gi) || []); return "Check the numbers" + (n.length ? ": the Spanish says " + n.map((w) => "«" + w + "»").join(", ") : "") + "."; }
     if (x.type === "enextra") return "Your sentence says more than the Spanish does: keep only what's there.";
     return "";
   }
@@ -624,5 +634,5 @@
   // after each render: show the question you're looking at (the current one, or the one ‹ Back selected)
   function adScroll() { const box = document.querySelector("#tutor .adwrap"); if (!box || !PR) return; const el = PR.view != null ? document.getElementById("adh-" + PR.view) : document.getElementById("ad-now");
     if (el) { const top = el.offsetTop - box.offsetTop - 8; box.scrollTop = PR.view != null ? top : Math.max(top, 0); } }
-  window.__ad = { answer: (s) => adAnswer(s), bank: adBank, gen: adGen, checkEs: adCheckEs, checkEn: adCheckEn, why: adWhy, whyEn: adWhyEn, st: adSt, group: adGroup, pickTr: adPickTr, pickCj: adPickCj, start: adStart, pool: adCjPool, tags: adTags, pr: () => PR, end: () => adEnd(), enLang: adEnLang, back: () => adBack(), fwd: () => adFwd(), render: () => tRender(), label: adLabel, key: adMainKey };
+  window.__ad = { answer: (s) => adAnswer(s), bank: adBank, gen: adGen, checkEs: adCheckEs, checkEn: adCheckEn, enNum: adEnNum, why: adWhy, whyEn: adWhyEn, st: adSt, group: adGroup, pickTr: adPickTr, pickCj: adPickCj, start: adStart, pool: adCjPool, tags: adTags, pr: () => PR, end: () => adEnd(), enLang: adEnLang, back: () => adBack(), fwd: () => adFwd(), render: () => tRender(), label: adLabel, key: adMainKey };
   /* ==/ADAPTIVE== */

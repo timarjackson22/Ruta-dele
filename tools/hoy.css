@@ -240,3 +240,14 @@ a.td-btn { text-decoration: none }
 .qmap-page .hx-more { display: flex; justify-content: center; width: 100%; margin: 4px 0 18px; font-size: 17px }
 @media (prefers-reduced-motion: reduce) { .hx-sh, .hx-bg { transition: none } }
 .td-ic.sm.td-pl { color: #fff; background: linear-gradient(160deg, #5ac8fa, #1f7aec) } .td-pl svg { width: 21px; height: 21px }
+/* v330: slim completion bar inside today's tasks */
+#hoytask { position: fixed; z-index: 1200; left: 0; right: 0; top: var(--hdrH, 52px); padding: 6px 14px 7px; background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: saturate(1.4) blur(10px); backdrop-filter: saturate(1.4) blur(10px); box-shadow: 0 1px 0 rgba(16, 35, 63, .08); font-size: 13px; color: var(--ink, #10233f) }
+#hoytask.in-prof { top: 0 }
+#hoytask .hk-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; max-width: 640px; margin: 0 auto 5px }
+#hoytask .hk-l { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted, #5b6b80) }
+#hoytask .hk-l b { color: var(--ink, #10233f); font-weight: 700 }
+#hoytask .hk-n { flex: none; font-weight: 800; font-variant-numeric: tabular-nums; color: #1f7aec }
+#hoytask .hk-bar { max-width: 640px; margin: 0 auto; height: 6px; border-radius: 3px; background: rgba(16, 35, 63, .1); overflow: hidden }
+#hoytask .hk-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #34c759, #1f9d43); transition: width .4s ease }
+body.hoy-task #app { margin-top: var(--hoytask, 36px) }
+@media (prefers-color-scheme: dark) { #hoytask { background: rgba(28, 30, 36, .94); color: #eef2f8 } #hoytask .hk-l b { color: #fff } }
