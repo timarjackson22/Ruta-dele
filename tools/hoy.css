@@ -121,3 +121,12 @@ body.dr-sheet .tabbar, body.dr-sheet #tabpeek, body.dr-sheet #px-dock, body.dr-s
 body.dr-sheet .drill { padding-bottom: calc(var(--drsheet, 180px) + 16px) !important }
 @keyframes drSheetUp { from { transform: translateY(100%) } to { transform: none } }
 @media (prefers-reduced-motion: reduce) { body.dr-sheet .drill .drfb { animation: none } }
+/* v318: an exam mistake shown in its own exam task: the missed question is marked */
+.exredo .exq-mx { position: relative; margin: 10px 0; padding: 12px; border-radius: 14px; background: color-mix(in srgb, #ff9f0a 10%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #ff9f0a 55%, transparent) }
+.exredo .exq-mx.ok { background: color-mix(in srgb, #34c759 12%, transparent); box-shadow: inset 0 0 0 1.5px #34c759 }
+.exredo .exq-mx.no { background: color-mix(in srgb, #ff3b30 9%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, #ff3b30 60%, transparent) }
+.exredo .exq-tag { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #b25c00 }
+.exredo .exq-mx.ok .exq-tag { color: #1f7a35 } .exredo .exq-mx.no .exq-tag { color: #c4281c }
+.exredo .exredo-next { position: sticky; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); margin-top: 14px; display: flex; justify-content: center }
+.exredo .exredo-next .btn { min-width: 60%; padding: 14px 24px; font-size: 17px }
+.exredo .exq-play { margin: 0 0 8px }

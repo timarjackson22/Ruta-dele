@@ -223,6 +223,10 @@
   "why": "exam papers: the speaking paper already uses the microphone; answering exam questions by voice comes next"
  },
  "ex-play": "exam.play",
+ "ex-redonext": {
+  "voice": "pending",
+  "why": "My mistakes: Next after retrying a missed exam question in its own exam task"
+ },
  "ex-reset": "exam.reset",
  "ex-start": {
   "voice": "pending",

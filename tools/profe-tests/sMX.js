@@ -2,7 +2,7 @@
 const { chromium, devices } = require("playwright");
 const URL = process.env.URL || "http://localhost:8766/";
 (async () => {
-  const b = await chromium.launch(); const p = await (await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" })).newPage(); const er = []; p.on("pageerror", (x) => er.push(x.message));
+  const b = await chromium.launch(); const p = await (await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" })).newPage(); const er = []; p.on("pageerror", (x) => er.push(x.message + " @ " + (x.stack || "").split("\n").slice(1, 3).join(" ")));
   const R = []; const rec = (n, ok, i) => { R.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok || !i ? "" : "  " + i)); };
   await p.goto(URL + "#inicio"); await p.waitForTimeout(1200);
   const F = await p.evaluate(() => { const f = window.__mxFix; return {
@@ -40,18 +40,29 @@ const URL = process.env.URL || "http://localhost:8766/";
   const og = await p.evaluate(async () => {
     window.__setMist([
       { id: "a1-u2:hearpick:1", key: "a1-u2", it: { t: "d", k: 1, q: "" }, d: { type: "hearpick", lvl: "a1", say: "la casa", opts: ["la casa", "la cosa", "la caza"], ans: "la casa" }, n: 3, ts: Date.now() },
-      { id: "exam-a1:exread:2", key: "exam-a1", it: { t: "mc", k: 2, q: "¿Dónde vive Ana?" }, d: { type: "exread", lvl: "a1", task: "Tarea 1", ins: "Read the email and answer.", text: "Hola, soy Ana. Vivo en Sevilla con mi hermana.", q: "¿Dónde vive Ana?", opts: ["En Sevilla", "En Madrid", "En Lima"], c: 0 }, n: 2, ts: Date.now() - 1 } ]);
-    location.hash = "#inicio"; await new Promise((r) => setTimeout(r, 300)); location.hash = "#errores/repaso"; await new Promise((r) => setTimeout(r, 700));
+      { id: "exam-a1:mc:102", key: "exam-a1", it: { t: "mc", k: 102, q: "Los sábados Ana…", why: "DELE A1 · Examen 1 · Reading · Tarea 1" }, n: 2, ts: Date.now() - 1 } ]);
+    location.hash = "#inicio"; await new Promise((r) => setTimeout(r, 300)); location.hash = "#errores/repaso"; await new Promise((r) => setTimeout(r, 1500));
     const a = { play: !!document.querySelector('.drbody [data-act="sk-play"]'), shows: (document.querySelector(".drbody") || {}).textContent || "" };
     // answer the listening one right → leaves the list
     const pick = [...document.querySelectorAll('.drbody [data-act="sk-pick"]')].find((b) => /la casa/.test(b.textContent)); if (pick) pick.click(); await new Promise((r) => setTimeout(r, 300));
     const left1 = window.__getMist().map((m) => m.id);
     const nx = document.querySelector('[data-act="sk-next"], .drfb .btn.primary'); if (nx) nx.click(); await new Promise((r) => setTimeout(r, 500));
-    const b2 = { text: !!document.querySelector(".drbody .sk-text"), shows: (document.querySelector(".drbody") || {}).textContent || "" };
+    await new Promise((r) => setTimeout(r, 900)); const b2 = { text: !!document.querySelector(".exredo .extext"), shows: (document.querySelector(".exredo") || {}).textContent || "" };
     return { a, left1, b2 }; });
   rec("A missed listening exercise comes back with its play button (not as text)", og.a.play, JSON.stringify(og.a).slice(0, 200));
-  rec("Getting it right removes it from My mistakes", !og.left1.includes("a1-u2:hearpick:1") && og.left1.includes("exam-a1:exread:2"), JSON.stringify(og.left1));
-  rec("A missed exam reading question comes back with the instruction and the whole text", og.b2.text && /Read the email/.test(og.b2.shows) && /Vivo en Sevilla/.test(og.b2.shows), JSON.stringify(og.b2).slice(0, 300));
+  rec("Getting it right removes it from My mistakes", !og.left1.includes("a1-u2:hearpick:1") && og.left1.includes("exam-a1:mc:102"), JSON.stringify(og.left1));
+  rec("A missed exam reading question opens its real exam task: instruction, the whole text, the question marked", og.b2.text && /Read the text and answer/.test(og.b2.shows) && /Vivo en un apartamento/.test(og.b2.shows) && /missed this one/.test(og.b2.shows), JSON.stringify(og.b2).slice(0, 300));
+  // v318 (S24): an exam listening mistake (saved before v316 with the whole transcript) takes you back to the REAL exam task:
+  // its Play button, all its questions, the missed one marked, no transcript; answering it right removes it
+  const lx = await p.evaluate(async () => { window.__setMist([{ id: "exam-a1:mc:164", key: "exam-a1", it: { t: "mc", k: 164, q: "Su cumpleaños es el…", opts: ["15 de marzo", "15 de mayo", "5 de marzo"], c: 0, why: "DELE A1 · Examen 1 · Listening · Tarea 4" }, n: 3, ts: Date.now() }]);
+    location.hash = "#errores"; await new Promise((r) => setTimeout(r, 900)); location.hash = "#errores/repaso"; await new Promise((r) => setTimeout(r, 1800));
+    const app = document.getElementById("app"), mx = app.querySelector(".exq-mx"), m = window.__getMist()[0];
+    const r = { d: m && m.d, task: !!app.querySelector(".extask [data-act='ex-play']"), qs: app.querySelectorAll(".extask .exq").length, marked: mx ? mx.innerText.slice(0, 80) : "", transcript: /quince de marzo|teléfono es el/.test(app.innerText), back: (app.querySelector(".sk-back") || {}).textContent };
+    const b = mx && mx.querySelector("[data-act='ex-ans'][data-v='0']"); b && b.click(); await new Promise((r) => setTimeout(r, 400));
+    r.after = (app.querySelector(".exq-mx .exq-tag") || {}).textContent; r.left = window.__getMist().length; r.next = !!app.querySelector("[data-act='ex-redonext']");
+    app.querySelector("[data-act='ex-redonext']") && app.querySelector("[data-act='ex-redonext']").click(); await new Promise((r) => setTimeout(r, 500)); r.end = app.innerText.slice(0, 200); return r; });
+  rec("An exam listening mistake opens the real exam task (Play, all 7 questions, the missed one marked, no transcript, back to My mistakes)", lx.d && lx.d.type === "exredo" && lx.task && lx.qs === 7 && /missed this one/.test(lx.marked) && /Su cumpleaños/.test(lx.marked) && !lx.transcript && /My mistakes/.test(lx.back), JSON.stringify(lx));
+  rec("Answering it right there says so, removes it from My mistakes, and Next ends the review", /Correct/.test(lx.after) && lx.left === 0 && lx.next && !/Su cumpleaños/.test(lx.end), JSON.stringify(lx));
   rec("No page errors", !er.length, er.join(" | "));
   console.log(R.every(Boolean) ? "ALL " + R.length + " PASS" : R.filter((x) => !x).length + " FAILED of " + R.length); await b.close(); process.exit(R.every(Boolean) ? 0 : 1);
 })();

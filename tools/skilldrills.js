@@ -282,9 +282,12 @@
     document.body.classList.add("no-tabs");
     if (!SK) return; const total = SK.list.length;
     if (SK.i >= total) { if (SK.qd) { const q = SK.qd, ok = SK.first > 0; SK = null; q.done(ok); return; } return skEnd(); }
+    // v318: a missed exam question opens the real exam task (index.html exRedo); it calls back when Next is tapped
+    { const d0 = SK.list[SK.i]; if (d0 && d0.type === "exredo") { const S0 = SK, i0 = SK.i, go = (ok) => { if (SK !== S0 || SK.i !== i0) return; if (ok === true) { SK.first++; SK.ok++; } SK.i++; SK.st = {}; skRender(); scrollTo(0, 0); };
+      if (window.__exRedo) window.__exRedo(d0, { pos: SK.i + 1, of: total, link: SK.T.link }, go); else go(null); return; } }
     const d = SK.list[SK.i], st = SK.st, P = SK_P[d.lvl] || SK_P.a1, info = SK_T[d.type];
     const fromLesson = /^#(a1|a2|b1|b2|c1|c2)-u\d+$|^#guia-/.test(SK.T.link || "");
-    const top = SK.qd ? SK.qd.head() : '<div class="drtop"><a class="btn small sk-back" href="' + esc(SK.T.link || "#drill") + '" aria-label="Close">' + (fromLesson ? "‹ Lesson" : "‹ Drills") + '</a><span class="drprog"><i style="width:' + Math.round((100 * SK.i) / total) + '%"></i></span><span class="sk-n small">' + (SK.i + 1) + "/" + total + "</span></div>";
+    const top = SK.qd ? SK.qd.head() : '<div class="drtop"><a class="btn small sk-back" href="' + esc(SK.T.link || "#drill") + '" aria-label="Close">' + (SK.mx ? "‹ My mistakes" : fromLesson ? "‹ Lesson" : "‹ Drills") + '</a><span class="drprog"><i style="width:' + Math.round((100 * SK.i) / total) + '%"></i></span><span class="sk-n small">' + (SK.i + 1) + "/" + total + "</span></div>";
     const lab = d.type === "acad" ? (d.it.t === "tr" ? ["🌍", "Translate"] : d.it.t === "fix" ? ["🩹", "Fix the mistake"] : /tilde|accent|syllable|spell|ñ/i.test((d.it.ins || "") + " " + d.it.q) ? ["🔎", "Spelling"] : ["✏️", "Grammar"]) : d.type === "gap" && d.word ? ["🔎", "Spelling"] : [info[1], info[0]];
     const tag = '<p class="sk-tag">' + lab[0] + " " + esc(lab[1]) + (d.retry ? " · <b>again</b>" : "") + "</p>";
     const opts = (list, picked) => '<div class="exopts">' + list.map((o, k) => '<button class="exopt' + (st.res ? (k === st.correct ? " ok" : k === picked ? " no" : "") : "") + '" data-act="sk-pick" data-k="' + k + '"' + (st.res ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>";
@@ -404,7 +407,7 @@
     const n = SK.list.filter((d) => !d.retry).length, key = SK.id + "|" + SK.si;
     if (!SK.fin) { SK.fin = 1; S.sk = S.sk || {}; const old = S.sk[key]; S.sk[key] = { last: SK.first, n, best: Math.max(SK.first, old ? old.best || 0 : 0), t: Date.now() }; try { actAdd(SK.ok); qBump("drills"); if (SK.first === n) qBump("perfect"); save(); } catch (e) {}
       setTimeout(() => { try { celebrate(SK.first === n); } catch (e) {} }, 250); }
-    const skills = {}; SK.list.forEach((d) => Object.entries(SK_T[d.type][2]).forEach(([c, w]) => (skills[c] = (skills[c] || 0) + w)));
+    const skills = {}; SK.list.forEach((d) => Object.entries((SK_T[d.type] || [0, 0, {}])[2]).forEach(([c, w]) => (skills[c] = (skills[c] || 0) + w)));
     const T = SK.T, nextSi = typeof SK.si === "number" || /^\d+$/.test(SK.si) ? +SK.si + 1 : null, hasNext = nextSi != null && T.secs && T.secs[nextSi] && skBank(SK.id, nextSi, 1).length;
     const C = SK.coach || (SK.coach = skCoach()), pav = (() => { try { return pAvatar(); } catch (e) { return "P"; } })();
     const coach = '<section class="sk-coach" aria-label="Profe\'s feedback"><div class="sk-coach-h"><span class="sk-pav">' + pav + '</span><b>Profe</b><span class="row" style="margin-left:auto;gap:6px"><button class="btn small" data-act="sk-coach-play" aria-label="Play Profe\'s feedback">🔊</button><button class="btn small" data-act="sk-coach-stop" aria-label="Stop">■</button></span></div>' +
