@@ -87,7 +87,7 @@
   function skTopic(id) {
     let m = /^(a1|a2|b1|b2|c1|c2)-u(\d+)$/.exec(id);
     if (m) { const L = LV[m[1]], u = L && L.units[+m[2] - 1]; if (!u) return null;
-      const secs = [{ name: "Vocabulary", words: [].concat(...(u.v || []).map((g) => g.w || [])), sents: [], tables: [], text: JSON.stringify(u.v) }]
+      const secs = [{ name: "Vocabulary", words: [].concat(...(u.v || []).filter(skGlossGroup).map((g) => (g.w || []).filter(skGlossRow))), sents: [], tables: [], text: JSON.stringify(u.v) }]
         .concat(u.g.map((b) => ({ name: b.t, words: [], sents: [], tables: [b], text: JSON.stringify(b) })))
         .concat(u.e && u.e.length ? [{ name: "Examples", words: [], sents: [], tables: [], text: JSON.stringify(u.e) }] : [])
         .concat(u.pit && u.pit.length ? [{ name: "Common mistakes", words: [], sents: [], tables: [], text: JSON.stringify(u.pit) }] : []);
@@ -305,7 +305,7 @@
       body = (d.s[1] ? '<h2 class="drq">Write this in Spanish</h2><p class="dren">“' + esc(d.s[1]) + "”</p>" : '<h2 class="drq">Listen, then put the words in order</h2><div class="row sk-c">' + skPlay(d.s[0]) + skPlay(d.s[0], 1) + "</div>") + '<div class="drline">' + st.pick.map((k, j) => '<button class="drtile on" data-act="sk-un" data-j="' + j + '"' + (st.res ? " disabled" : "") + ">" + esc(st.pool[k]) + "</button>").join("") + '</div><div class="drbank">' + st.pool.map((x, k) => '<button class="drtile" data-act="sk-tile" data-k="' + k + '"' + (st.pick.includes(k) || st.res ? " disabled" : "") + ">" + esc(x) + "</button>").join("") + "</div>"; }
     else if (d.type === "gap") { needCheck = false; st.correct = d.opts.indexOf(d.ans); body = d.word ? '<h2 class="drq">' + esc(d.ins || "Which spelling is right?") + '</h2><p class="muted small">Listen to where the stress falls, then pick how it is written.</p>' + skPlay(d.ans) + opts(d.opts, st.picked)
         : '<h2 class="drq">Fill the gap</h2><p class="drsay" lang="es">' + blanks(d.q) + "</p>" + opts(d.opts, st.picked); }
-    else if (d.type === "spotfix") { needCheck = false; st.correct = d.opts.indexOf(d.ans); body = '<h2 class="drq">Which one is correct?</h2>' + (d.hint ? '<p class="muted small">' + esc(d.hint) + "</p>" : "") + opts(d.opts, st.picked); }
+    else if (d.type === "spotfix") { needCheck = false; st.correct = d.opts.indexOf(d.ans); body = '<h2 class="drq">Which one is correct?</h2>' + (d.hint && st.picked != null ? '<p class="muted small">' + esc(d.hint) + "</p>" : "") + opts(d.opts, st.picked); } // v323: the mistake's name («ser for states») only after answering — before, it read as a clue to the wrong one
     else if (d.type === "syll" && d.opts) { needCheck = false; st.correct = d.opts.indexOf(d.ans); body = '<h2 class="drq">How does <span lang="es">«' + esc(d.w) + '»</span> split into syllables?</h2>' + skPlay(d.w) + opts(d.opts, st.picked); }
     else if (d.type === "syll") { st.cut = st.cut || []; const L = [...d.w];
       body = '<h2 class="drq">Split into syllables</h2><p class="muted small">Tap between the letters to cut the word.</p><p class="sk-syl" lang="es">' + L.map((c, k) => esc(c) + (k < L.length - 1 ? '<button class="sk-cut' + (st.cut.includes(k + 1) ? " on" : "") + '" data-act="sk-cut" data-k="' + (k + 1) + '"' + (st.res ? " disabled" : "") + ' aria-label="cut after ' + esc(c) + '"></button>' : "")).join("") + "</p>" + skPlay(d.w); }
@@ -479,4 +479,11 @@
   function skAudit(old) { const out = []; const ids = []; SK_LV.forEach((lv) => ((LV[lv] || {}).units || []).forEach((u, k) => ids.push(lv + "-u" + (k + 1)))); (typeof GUIDES !== "undefined" ? GUIDES : []).forEach((g) => ids.push("guia-" + g.id));
     ids.forEach((id) => { const T = skTopic(id); if (!T) return; T.secs.forEach((sec, si) => { let b = skBank(id, si, "bank"); if (old) { const C = skGen(T, si, skRng(skHash(id + "|" + si + "|bank"))); ["R", "S", "P"].forEach((st) => (C[st] = C[st].filter((d) => !d.nw))); b = skPick0(C, SK_P[T.lvl].n, skRng(skHash(id + "|" + si + "|bank")), true); } if (!b.length) return; const own = b.filter((d) => d.own).length; out.push({ id, si, sec: sec.name, n: b.length, own, pct: own / b.length, types: b.map((d) => d.type + (d.own ? "" : "*")).join(" ") }); }); });
     return out; }
+  /* v323 (S24: «July · Thursday · cuarenta · August» as English answers): only word → ENGLISH tables give meanings for the
+     drills. A table whose second column is Spanish (country → nationality «panameño / panameña», digit → «cuarenta», C2
+     synonyms «¡Qué fuerte!» → «¡Qué increíble!») is left out; so is a row whose word is only a number. */
+  function skEsLike(t) { t = String(t || "").toLowerCase(); if (/[áéíóúñ¿¡]/.test(t)) return true; if (/\b(el|la|los|las|del|que|me|te|se|lo|un|una|unos|unas|muy|por|para|con|algo|nada|está|estar|ser|hay)\b/.test(t)) return true;
+    const w = t.match(/[a-z]+/g) || []; return w.length > 0 && w.every((x) => x.length > 3 && /(ar|er|ir|ado|ido|ito|ita|ón|ción|mente|ero|era|oso|osa)$/.test(x)) && !/\b(car|bar|star|guitar|sugar|dollar|regular|popular|similar|particular|computer|teacher|other|water|after|over|never|ever|paper|tired)\b/.test(t); }
+  function skGlossRow(w) { return Array.isArray(w) && /[a-záéíóúñ]/i.test(String(w[0])) && !skEsLike(w[1]); }
+  function skGlossGroup(g) { const W = (g && g.w) || []; if (!W.length) return false; const bad = W.filter((w) => !skGlossRow(w)).length; return bad / W.length < 0.4; }
   window.__sk = { run: skRun, pool: skPool, audit: skAudit, embed: skEmbed, skills: SK_SKILL, reset: () => { SK = null; }, check: ansCheck, render: () => skRender(), bank: skBank, review: skReview, topic: skTopic, gen: skGen, types: SK_T, syl: skSyl, stress: skStress, moveStress: skMoveStress, misspell: skMisspell, outcomes: skOutcomes, state: () => SK, P: SK_P };
