@@ -239,3 +239,4 @@ a.td-btn { text-decoration: none }
 .hx-chev { color: var(--muted, #8b98a8); font-size: 24px }
 .qmap-page .hx-more { display: flex; justify-content: center; width: 100%; margin: 4px 0 18px; font-size: 17px }
 @media (prefers-reduced-motion: reduce) { .hx-sh, .hx-bg { transition: none } }
+.td-ic.sm.td-pl { color: #fff; background: linear-gradient(160deg, #5ac8fa, #1f7aec) } .td-pl svg { width: 21px; height: 21px }

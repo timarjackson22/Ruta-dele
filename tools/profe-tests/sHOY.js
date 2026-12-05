@@ -108,7 +108,7 @@ const URL = process.env.URL || "http://localhost:8766/";
     const t = document.getElementById("hoytrk"), lbl = t ? (t.querySelector(".ht-l") || {}).textContent : ""; S.hoy.k[k] = keep;
     location.hash = "#practicar"; await new Promise((r) => setTimeout(r, 900)); const gone2 = !document.getElementById("hoytrk");
     return { allDone, gone, back: !!t, lbl, k, gone2 }; });
-  rec("Today's banner: gone once all steps are done; back with a step left, labelled with that step (not the last one opened); gone again when done", tb.allDone && tb.gone && tb.back && new RegExp(tb.k === "tr" ? "Translat" : ".").test(tb.lbl) && !/Course/.test(tb.lbl) && tb.gone2, JSON.stringify(tb));
+  rec("Today's banner: gone once all steps are done; back with a step left, labelled with that step (not the last one opened); gone again when done", tb.allDone && tb.gone && tb.back && new RegExp(tb.k === "tr" ? "Translat" : ".").test(tb.lbl) && !/Course|Lessons/.test(tb.lbl) && tb.gone2, JSON.stringify(tb));
   rec("No page errors", !errs.length, errs.join(" | "));
   await b.close(); const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);
 })();

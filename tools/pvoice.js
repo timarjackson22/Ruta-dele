@@ -272,7 +272,7 @@
   const PV_LVN = (l) => (l || "").toUpperCase();
   const PV_PAGES = [
     [/^(hoy|inicio)?$/, () => "the Home page", ["continue where I left off", "review my flashcards", "play a song"]],
-    [/^curso$/, () => "the Course page", ["open A1", "open B1", "find my level"]],
+    [/^curso$/, () => "the Lessons page", ["open A1", "open B1", "find my level"]],
     [/^(a1|a2|b1|b2|c1|c2)$/, (m) => "the " + PV_LVN(m[1]) + " level page", ["open unit 1", "open the flashcards", "open the exams"]],
     [/^(a1|a2|b1|b2|c1|c2|esc)-u(\d+)$/, (m) => "unit " + m[2] + (pvUnitT(m[1], +m[2]) ? ", " + pvUnitT(m[1], +m[2]) : ""), ["start the practice", "read the lesson to me", "next unit"]],
     [/^(a1|a2|b1|b2|c1|c2)-examenes$/, (m) => "the DELE " + PV_LVN(m[1]) + " exams list", ["open exam 1", "open exam 2", "go back"]],
