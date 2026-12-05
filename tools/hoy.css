@@ -48,7 +48,7 @@ html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 2
 .adfin { text-align: center } .adfin .dr-big { font-size: 40px; margin: 0 }
 
 /* ---- v305: today's tracker (one bar under the top bar; replaces the pill and the separate progress bar) ---- */
-#hoytrk { position: fixed; z-index: 58; left: 10px; right: 10px; top: calc(var(--hdrH, 52px) + 6px); max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; border-radius: 18px; background: color-mix(in srgb, var(--card, #fff) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: var(--ink, #1c1c1e) }
+#hoytrk { position: absolute; z-index: 30; left: 12px; right: 12px; top: 8px; max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; border-radius: 18px; background: color-mix(in srgb, var(--card, #fff) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: var(--ink, #1c1c1e) }
 #hoytrk a { text-decoration: none !important }
 #hoytrk .ht-map { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #0a84ff; background: rgba(10,132,255,.12) }
 #hoytrk .ht-map svg { width: 20px; height: 20px }
@@ -65,7 +65,7 @@ html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 2
 #hoytrk .ht-next { flex: none; padding: 10px 14px; border-radius: 12px; background: #0a84ff; color: #fff !important; font-size: 15px; font-weight: 600; white-space: nowrap }
 #hoytrk.slim { top: 0; left: 0; right: 0; max-width: none; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 14px 5px; z-index: 2147482000; pointer-events: none; box-shadow: 0 .5px 0 rgba(0,0,0,.1) }
 #hoytrk.slim .ht-mid { gap: 4px } #hoytrk.slim .ht-row { font-size: 11.5px } #hoytrk.slim .ht-n::after { font-size: 11.5px } #hoytrk.slim .ht-seg { height: 4px }
-body.hoy-trk #app { padding-top: 74px }
+body.hoy-trk #app { padding-top: calc(var(--hoytrk, 60px) + 2px) }
 body.hoy-slim .tutor { top: var(--hoyslim, 34px) !important; padding-top: 0 !important }
 html body.rlf.hoy-trk #litem .lhead, html body.rlf.hoy-trk.lplaying #litem .lhead { top: calc(var(--hdrH, 52px) + 62px) !important }
 body.hoy-trk #hoypill, body.hoy-trk #hoyprog:not(.ht-n) { display: none }

@@ -394,3 +394,9 @@ If no: say so in the commit message ("costs: no impact").
 - «Try again · N questions» (`mx-go`, route `#errores/repaso`, `mxRun()`) replays the N (`MX_N` = 10) most-missed through the drill engine (`window.__sk.run(list, T)`, `SK.mx`): a right answer removes the mistake (`__mxRes`), a wrong one counts it again; the end calls `__mxEnd` → today's «Fix your mistakes» step (which opens the review directly). No retries inside a review, no new saves from it. Old text-only saves are still cleaned by `mxFix` on open. Voice: review.mistakes clicks `mx-go`.
 - Mastery full screen: the «‹ Lesson · Mastery exercises» bar is a full-width frosted strip (tools/lessonflow.css); it covered only the middle and the card showed beside it.
 - `node tools/profe-tests/sMX.js` (16) must pass.
+
+## Today's tracker only on the tabs — v317 (S24 screenshots: the tracker over a reading text, a gap above it on Home)
+- `hoyTrack()` shows `#hoytrk` only on the five tab pages (`HOY_TABS`: #inicio, #curso, #practicar, #biblioteca, #plan): never inside an exercise, a sub-page, a reading or Profe (no slim strip any more). The step's own progress is still kept (`HT`, `window.__hoyHT()` for tests) and shows in the tracker back on a tab; inside a task the «Step done · Next» button and Profe's coach carry on.
+- It is part of the page, not fixed: `position: absolute`, placed 8 px under the real top bar (`hoyTrkPlace()`: the header's bottom, 9 px on the tab pages), scrolls away with the page; `#app` gets `--hoytrk` (its measured height) on top. CSS in tools/hoy.css.
+- Reading texts: a « alone in its text node (between word spans) was skipped by the v298 «only quote marks» rule, so «gracias» showed as «gracias”. `unquote` now converts those inside `UNQ_SKIP` too.
+- sHOY (22): no tracker in a task or in Profe; on Home it sits just under the top and scrolls with the page.
