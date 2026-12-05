@@ -75,6 +75,14 @@ const URL = process.env.URL || "http://localhost:8766/";
   await p.evaluate(() => { const c = document.getElementById("hcoach"); if (c) c.remove(); location.hash = "#hoy"; }); await p.waitForTimeout(800);
   const done = await p.evaluate(() => [...document.querySelectorAll(".qmap .qn.done b")].map((x) => x.textContent));
   rec("The map shows done stops with their result", done.length >= 3 && (await p.evaluate(() => document.querySelectorAll(".qmap .qn.done .qn-res").length)) >= 3, JSON.stringify(done));
+  // v319 (S24 vitals 5 Dec): going on to the role-play while Profe's review is about to pop in: the role-play's first line
+  // is said at once and no review pops in or talks over it
+  const ov = await p.evaluate(async () => { const c0 = document.getElementById("hcoach"); if (c0) c0.remove(); const x = document.querySelector('#tutor [data-act="t-close"]'); if (x) x.click(); location.hash = "#hoy"; await new Promise((r) => setTimeout(r, 600));
+    const said = []; const sp = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = (u) => { said.push(u.text); return sp(u); };
+    const H = window.__pv.S().hoy; delete H.k.drill; window.__hoyDone("drill", { ok: 8, n: 10 }); await new Promise((r) => setTimeout(r, 200));
+    const a = document.querySelector('a[data-hpr="rp"]'); a && a.click(); await new Promise((r) => setTimeout(r, 4000));
+    speechSynthesis.speak = sp; return { said, coach: !!document.getElementById("hcoach"), a: !!a }; });
+  rec("Going on to the role-play before Profe's review pops in: Profe's first line is said, no review talks over it", ov.a && ov.said.length >= 1 && !ov.said.some((x) => /exercises right|Muy bien hecho|Excelente|buen camino|Ánimo/.test(x)) && !ov.coach, JSON.stringify(ov));
   rec("No page errors", !errs.length, errs.join(" | "));
   await b.close(); const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);
 })();
