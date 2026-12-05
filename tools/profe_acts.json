@@ -357,6 +357,18 @@
   "voice": "pending",
   "why": "Today's quest complete card: Close / See today's map"
  },
+ "hx-close": {
+  "voice": "pending",
+  "why": "close the «Another session» chooser"
+ },
+ "hx-go": {
+  "voice": "pending",
+  "why": "start a bonus session with the chosen focus (Smart mix, Speaking, Listening & reading, Fix mistakes / Writing)"
+ },
+ "hx-open": {
+  "voice": "pending",
+  "why": "today's session done: open the «Another session» chooser"
+ },
  "jump": {
   "voice": "unsuitable",
   "why": "in-page jump links"
