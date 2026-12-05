@@ -12,7 +12,9 @@ const INIT = () => {
     setTimeout(() => { if (blocked) { me.onerror && me.onerror({ error: "audio-capture" }); me.onend && me.onend({}); return; }
       me.onstart && me.onstart({}); me.onaudiostart && me.onaudiostart({});
       setTimeout(() => { const a = [{ transcript: window.__say || "", confidence: 0.9 }]; a.isFinal = true; me.onresult && me.onresult({ results: [a], resultIndex: 0 }); setTimeout(() => me.onend && me.onend({}), 50); }, 300); }, 120); };
-  SR.prototype.stop = function () { setTimeout(() => this.onend && this.onend({}), 50); }; SR.prototype.abort = SR.prototype.stop;
+  SR.prototype.stop = function () { setTimeout(() => this.onend && this.onend({}), 50); };
+  // like Android: abort() reports error «aborted» and end SYNCHRONOUSLY
+  SR.prototype.abort = function () { this.onerror && this.onerror({ error: "aborted" }); this.onend && this.onend({}); };
   window.SpeechRecognition = SR; window.webkitSpeechRecognition = SR;
 };
 (async () => {
