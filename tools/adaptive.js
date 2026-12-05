@@ -450,7 +450,7 @@
       if (!window.__prTyped) chk.accents = [];
       else if (!PR.accHint) { PR.accHint = 1; PR.tries++; const low = /^a/.test(PR.lv || "a1"), ws = chk.accents.map((x) => "«" + x.l + "»");
         const line = "💡 " + (low ? "Check the accents on " + ws.join(" and ") + "." : chk.accents.length + (chk.accents.length > 1 ? " words need" : " word needs") + " an accent or ñ.") + " The DELE counts accents as spelling.";
-        PR.fb = { ok: false, said: s, lines: [line], left: AD_TRIES - PR.tries, chk }; PR.att.push({ said: s, lines: [line] }); logMsg("a", "**¡Casi!** " + line); tRender(); speakMixed("¡Casi! Revisa los acentos.", () => {}); return; }
+        PR.fb = { ok: false, said: s, lines: [line], left: AD_TRIES - PR.tries, chk }; PR.att.push({ said: s, lines: [line] }); logMsg("a", "**¡Casi!** " + line); tRender(); speakMixed([["¡Casi! Revisa los acentos.", true]], () => {}); return; }
       else { PR.tries++; return adFinish(false, chk); } }
     PR.tries++;
     if (chk.ok) return adFinish(true, chk);
