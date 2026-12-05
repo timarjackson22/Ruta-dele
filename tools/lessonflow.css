@@ -85,3 +85,8 @@ body.mastery-on { overflow: hidden } body.mastery-on #app, body.mastery-on main 
 .lend-ic { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: #2c7449; color: #fff; font-weight: 800 }
 .lend p { margin: 0 } .lend-k { font-size: .74rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: #22603b } .lend-t { margin-top: 2px !important; font-size: 1.02rem; font-weight: 600 } .lend-n { margin-top: 4px !important; color: var(--muted); font-size: .92rem }
 :root[data-theme="dark"] .lend-k { color: #7fd3a1 }
+/* v334: several conversations in a unit — one quiet card each (scene line + its own Play), same bubbles inside */
+.dlgcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r, 14px); padding: 14px 14px 16px; margin: 0 0 14px; box-shadow: 0 1px 2px rgba(16, 35, 63, .04) }
+.dlgcard .dlg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px }
+.dlgcard .dlg-c { margin: 0; font-size: .95rem; font-weight: 600; color: var(--ink-2, var(--muted)); line-height: 1.35 }
+.dlgcard .dlg-head .btn { flex: none; white-space: nowrap }

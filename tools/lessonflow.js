@@ -61,9 +61,9 @@
     const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); src.buffer = buf; f.type = "bandpass"; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(700, t + len); f.Q.value = 0.8;
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + len); src.connect(f); f.connect(g); g.connect(c.destination); src.start(t); src.stop(t + len); if (window.__sfxRel) window.__sfxRel(600); } catch (e) {} }
   const lfPaged = () => !!(S.paged) && lfRead();
-  const PG_KEEP = "h1, h2, h3, h4, .shead, .eyebrow, p.rule, .vtplay, .gnum, .exh"; // stays with what follows
+  const PG_KEEP = "h1, h2, h3, h4, .shead, .eyebrow, p.rule, .vtplay, .gnum, .exh, .dlg-head"; // stays with what follows
   const PG_TAIL = ".sk-card, .qchk, p.small, .pgr-more"; // small follow-ups may run a little over rather than sit alone
-  const PG_OPEN = ".stack, .callout > .lx, .lx-intro, .exlist, section.block, .gblock, .callout, .lx, .notes2, .tbl, table, tbody, ul, ol, .fx-pts, .grules, .gsec, .extbl, .dlg, .lxsec";
+  const PG_OPEN = ".stack, .callout > .lx, .lx-intro, .exlist, section.block, .gblock, .callout, .lx, .notes2, .tbl, table, tbody, ul, ol, .fx-pts, .grules, .gsec, .extbl, .dlg, .dlgcard, .lxsec";
   const lfRoot = () => { const A = document.getElementById("app"); if (!A) return null; const s = A.querySelector(":scope > .stack"); return s || A; };
   // the room a page has: from where the lesson's content starts to just above the page bar, less the padding of the boxes a block sits in
   const lfBudget = () => { const R = lfRoot(); let top = 0; try { top = R.getBoundingClientRect().top + scrollY; } catch (e) {} const N = document.getElementById("lf-nav"), nh = N ? N.offsetHeight : 74;
