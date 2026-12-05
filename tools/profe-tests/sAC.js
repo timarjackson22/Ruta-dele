@@ -8,7 +8,7 @@ const INIT = () => {
   window.AudioContext = function () { const c = new AC0(); window.__acOpenN++; const cl = c.close.bind(c); let shut = false; c.close = () => { if (!shut) { shut = true; window.__acOpenN--; } return cl(); }; return c; };
   window.webkitAudioContext = window.AudioContext;
   function SR() { this.lang = "es-US"; this.continuous = false; this.interimResults = false; }
-  SR.prototype.start = function () { const me = this; if (window.__busyN > 0) { window.__busyN--; window.__srStarts = (window.__srStarts || 0) + 1; setTimeout(() => { me.onerror && me.onerror({ error: "busy" }); me.onend && me.onend({}); }, 60); return; } const blocked = window.__acOpenN > 0; window.__srStarts = (window.__srStarts || 0) + 1; if (blocked) window.__srBlocked = (window.__srBlocked || 0) + 1;
+  SR.prototype.start = function () { const me = this; if (window.__silentN > 0) { window.__silentN--; window.__srStarts = (window.__srStarts || 0) + 1; return; } if (window.__busyN > 0) { window.__busyN--; window.__srStarts = (window.__srStarts || 0) + 1; setTimeout(() => { me.onerror && me.onerror({ error: "busy" }); me.onend && me.onend({}); }, 60); return; } const blocked = window.__acOpenN > 0; window.__srStarts = (window.__srStarts || 0) + 1; if (blocked) window.__srBlocked = (window.__srBlocked || 0) + 1;
     setTimeout(() => { if (blocked) { me.onerror && me.onerror({ error: "audio-capture" }); me.onend && me.onend({}); return; }
       me.onstart && me.onstart({}); me.onaudiostart && me.onaudiostart({});
       setTimeout(() => { const a = [{ transcript: window.__say || "", confidence: 0.9 }]; a.isFinal = true; me.onresult && me.onresult({ results: [a], resultIndex: 0 }); setTimeout(() => me.onend && me.onend({}), 50); }, 300); }, 120); };
@@ -37,6 +37,10 @@ const INIT = () => {
   await p.evaluate(() => { const Q = window.__qd(); const k = Q.ex.findIndex((e) => e.t === "say"); Q.i = k; Q.state = {}; window.__say = Q.ex[k].s[0]; window.__busyN = 2; window.__qdRender(); document.querySelector('[data-act="dr-mic"]').click(); });
   await p.waitForTimeout(3500);
   rec("Mic «busy» twice: retried after a pause and the sentence is still heard", await p.evaluate(() => window.__qd().state.res === "ok"), await p.evaluate(() => JSON.stringify(window.__qd().state)));
+  // v311 (S24 log): the phone ignores the first start (no answer at all) — the guard restarts it after 2.5 s, not 8 s
+  await p.evaluate(() => { const Q = window.__qd(); const k = Q.ex.findIndex((e) => e.t === "say"); Q.i = k; Q.state = {}; window.__say = Q.ex[k].s[0]; window.__silentN = 1; window.__t0 = Date.now(); window.__qdRender(); document.querySelector('[data-act="dr-mic"]').click(); });
+  await p.waitForTimeout(4200);
+  rec("Phone ignores the first mic start: restarted after 2.5 s and the answer is heard within ~4 s", await p.evaluate(() => window.__qd().state.res === "ok"), await p.evaluate(() => JSON.stringify(window.__qd().state)));
   // contexts never stay open
   await p.evaluate(() => { window.__sfxOk(false); window.__sfx("flip"); window.__sfx("pop"); }); await p.waitForTimeout(1600);
   rec("Sound contexts close by themselves within ~1.3 s", await p.evaluate(() => window.__acOpenN === 0 && window.__sfxOpen() === 0), await p.evaluate(() => window.__acOpenN));
