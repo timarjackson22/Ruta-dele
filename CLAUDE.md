@@ -477,3 +477,9 @@ If no: say so in the commit message ("costs: no impact").
 
 ## Profe's button stays on screen — v332 (S24: «Profe icon is hiding off the screen too much»)
 - `fabDodge()` no longer tucks the button into the right edge (v321 `.fab-tuck`, only 14 px showing on most tab pages). It moves up to the nearest clear spot (≤ 240 px); with none, to the spot that covers least (grid points over text, links or buttons; the smaller move on a tie) — always fully on screen. `node tools/profe-tests/sFAB.js` must pass (every audit route, 360 and 412 px, top and scrolled).
+
+## Accurate «Correct version» — v333 (S24 «Check for accuracy»: «buenos días señora cómo está usted»)
+- `accentMarks(user, right)` marks changed letters on the ORIGINAL answer (letter-by-letter alignment ignoring case and punctuation), so the correct version keeps capitals, commas and ¿? («Buenos días, señora. ¿Cómo est<á> usted?»); it used to print the lower-case, punctuation-free comparison copy.
+- `wordDiff` refines each run of changes: words that are the same word with a slip (same letters without accents, ≤ ⅓ letters off, same first 4 letters) are paired one to one; the rest are «Missing» / «Not needed». Each pair gets its own reason instead of one crossed-out block.
+- `agreeWhy`: person nouns (`PERSON_N`: señor/señora, profesor/a, niño/a, amigo/a…) get «Gender: «señora» is the word for a woman («señor» is for a man)», not «must match a feminine noun». `explainAns`: an unaccented word that is a verb form once its tilde is added («estas» → «estás») is explained by `verbWhy` («(with its tilde) is the tú form; … needs «está»»), not «Spelling».
+- Hooks `__explainAns`, `__accentMarks`. `node tools/profe-tests/sACM.js` (7) must pass.
