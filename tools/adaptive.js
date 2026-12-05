@@ -218,7 +218,10 @@
     if (adSyn(l, a)) return { type: "syn", l, a };
     return { type: "word", l, a };
   }
+  // v329: the phone's recogniser writes numbers as digits («me levanto a las 7»): compare them as words, both sides
+  const adNumW = (x) => { try { return window.__numsEs && /\d/.test(x) ? window.__numsEs(String(x)) : x; } catch (e) { return x; } };
   function adCheckEs(said, it) {
+    said = adNumW(said); it = Object.assign({}, it, { ans: it.ans.map(adNumW) });
     try { said = spokenAs(said, it.ans[0]); } catch (e) {}
     const L0 = adToks(said); let best = null;
     const dropSubj = (t) => (t.length > 1 && AD_SUBJ.has(t[0]) ? t.slice(1) : t);
@@ -324,19 +327,25 @@
     const st = adSt("tr", lv), B = adBank(lv), recent = new Set((PR && PR.recent) || []);
     const maxLen = Math.round(7 + st.diff * 13), nL = (LXS[lv] || []).length || 1, maxUi = Math.max(1, Math.ceil((0.4 + st.diff * 0.6) * nL));
     const fits = (it) => !recent.has(it.id) && (it.len <= maxLen || st.diff > 0.85) && it.ui < maxUi + 1;
+    // v329: «the same translations over and over» — a focus topic often has only a handful of sentences, and every set (today's 10,
+    // «Another 10», a bonus session) started with an empty memory. Now: sentences asked in the last 20 h are kept back across sets
+    // and days, the least recently seen come first, and when the topic runs dry generated sentences / other topics fill in.
+    const seenAt = (id) => { const v = (S.adSeen || {})[id]; return typeof v === "number" ? (v > 1 ? v : 1) : 0; }, now = Date.now(), fresh = (it) => now - seenAt(it.id) > 20 * 3600e3;
     if (st.focus) {
-      const f = st.focus, cand = B.filter((it) => it.tags.includes(f) && !recent.has(it.id));
+      const f = st.focus, cand0 = B.filter((it) => it.tags.includes(f) && !recent.has(it.id)), cand = cand0.filter(fresh);
       const genOK = /^v:|^g:si$|^r:formal$/.test(f) && (AD_GT[lv] || []).concat(["pres"]).includes(f.split(":")[1] === "formal" ? "imp" : f.split(":")[1]);
       if (genOK && (!cand.length || Math.random() < 0.5)) { const g = adGen(lv, f === "r:formal" ? (Math.random() < 0.5 ? "imp" : "pres") : f.split(":")[1]); if (f === "r:formal" && !g.tags.includes("r:formal")) return adGenFormal(lv); return g; }
-      if (cand.length) return adNear(cand, maxLen);
+      if (cand.length) return adNear(cand.sort((a, b) => seenAt(a.id) - seenAt(b.id)).slice(0, Math.max(4, Math.ceil(cand.length / 2))), maxLen);
       if (genOK) return adGen(lv, f.split(":")[1]);
+      // the topic is used up for today: one in five still from it (the longest ago), the rest from the whole bank below
+      if (cand0.length && Math.random() < 0.2) return cand0.sort((a, b) => seenAt(a.id) - seenAt(b.id))[0];
     }
     // no focus: weak skills weigh more, unseen items a little more, generated sentences now and then; directions stay balanced
     if (Math.random() < 0.25) return adGen(lv, null);
     const dirW = { "en-es": 1 + adWeak(st, "d:en-es"), "es-en": 1 + adWeak(st, "d:es-en") };
     const pool = B.filter(fits); if (!pool.length) return adGen(lv, null);
     const seen = (S.adSeen = S.adSeen || {});
-    const w = pool.map((it) => dirW[it.dir] * (1 + it.tags.reduce((m, k) => Math.max(m, st.mastered[k] ? 0 : adWeak(st, k)), 0) * 2) * (seen[it.id] ? 0.6 : 1.2));
+    const w = pool.map((it) => dirW[it.dir] * (1 + it.tags.reduce((m, k) => Math.max(m, st.mastered[k] ? 0 : adWeak(st, k)), 0) * 2) * (!seen[it.id] ? 1.2 : fresh(it) ? 0.6 : 0.08));
     let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; } return pool[0];
   }
   function adGenFormal(lv) { for (let i = 0; i < 8; i++) { const g = adGen(lv, Math.random() < 0.5 ? "imp" : null); if (g.tags.includes("r:formal")) return g; } return adGen(lv, "imp"); }
@@ -491,7 +500,7 @@
     keys.forEach((k) => { const s = (st.sk[k] = st.sk[k] || { n: 0, miss: 0, streak: 0 }); s.n++; if (pass) s.streak++; else { s.miss++; s.streak = 0; } });
     st.n++; if (pass && PR.tries <= 1) st.first++;
     st.diff = Math.max(0, Math.min(1, st.diff + (pass ? (PR.tries <= 1 ? 0.05 : 0.01) : -0.07)));
-    S.adSeen = S.adSeen || {}; S.adSeen[it.id] = 1; const ks = Object.keys(S.adSeen); if (ks.length > 3000) ks.slice(0, 1000).forEach((k) => delete S.adSeen[k]);
+    S.adSeen = S.adSeen || {}; S.adSeen[it.id] = Date.now(); // v329: when, not just whether (1 = seen before v329) const ks = Object.keys(S.adSeen); if (ks.length > 3000) ks.slice(0, 1000).forEach((k) => delete S.adSeen[k]);
     adSave();
   }
   function adFinish(pass, chk, gaveUp) {
@@ -513,7 +522,11 @@
     // alternative may not be the natural way to say it
     if (PR.kind === "tr" && it.dir === "en-es" && chk && window.__us && (!pass || chk.alt || (chk.usage && chk.usage.length))) { const fb = PR.fb, said0 = fb.said || (PR.att.length ? PR.att[PR.att.length - 1].said : "");
       if (said0) { fb.look = 1; window.__us.ask({ en: it.q, said: said0, model, kind: "sentence" }).then((j) => { if (!PR || PR.fb !== fb) return; fb.look = 0;
-        if (j) { if (!pass && j.ok) { fb.ok = true; fb.second = true; fb.notes.unshift("Second look: your sentence is right too. " + j.why); try { adRecord(it, true, key); } catch (e) {} }
+        if (j) { if (!pass && j.ok) { fb.ok = true; fb.second = true; fb.praise = "¡Correcto! ✅ Right — that works too.";
+            // v329: the checker's complaints and the AI's reasoning no longer stand beside a «right» (it said «7 doesn't fit here» and
+            // «'a las siete' is more natural than 'a las siete'»): keep only the rule line
+            fb.notes = fb.notes.filter((x) => /^Rule:/.test(x)); fb.diff = "";
+            fb.notes.unshift("Second look: your sentence is right too."); try { adRecord(it, true, key); } catch (e) {} }
           else if (!pass && j.why) fb.notes.push("💬 " + j.why);
           if (j.ok && !j.natural && j.better && adAcc(j.better.toLowerCase()) !== adAcc(said0.toLowerCase())) fb.notes.push("💬 Correct, but a native speaker would say «" + j.better + "»." + (j.why && pass ? " " + j.why : "")); }
         tRender(); }); } }
@@ -611,5 +624,5 @@
   // after each render: show the question you're looking at (the current one, or the one ‹ Back selected)
   function adScroll() { const box = document.querySelector("#tutor .adwrap"); if (!box || !PR) return; const el = PR.view != null ? document.getElementById("adh-" + PR.view) : document.getElementById("ad-now");
     if (el) { const top = el.offsetTop - box.offsetTop - 8; box.scrollTop = PR.view != null ? top : Math.max(top, 0); } }
-  window.__ad = { answer: (s) => adAnswer(s), bank: adBank, gen: adGen, checkEs: adCheckEs, checkEn: adCheckEn, why: adWhy, whyEn: adWhyEn, st: adSt, group: adGroup, pickTr: adPickTr, pickCj: adPickCj, pool: adCjPool, tags: adTags, pr: () => PR, end: () => adEnd(), enLang: adEnLang, back: () => adBack(), fwd: () => adFwd(), render: () => tRender(), label: adLabel, key: adMainKey };
+  window.__ad = { answer: (s) => adAnswer(s), bank: adBank, gen: adGen, checkEs: adCheckEs, checkEn: adCheckEn, why: adWhy, whyEn: adWhyEn, st: adSt, group: adGroup, pickTr: adPickTr, pickCj: adPickCj, start: adStart, pool: adCjPool, tags: adTags, pr: () => PR, end: () => adEnd(), enLang: adEnLang, back: () => adBack(), fwd: () => adFwd(), render: () => tRender(), label: adLabel, key: adMainKey };
   /* ==/ADAPTIVE== */
