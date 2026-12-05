@@ -156,3 +156,5 @@ body.dr-sheet .drill { padding-bottom: calc(var(--drsheet, 180px) + 16px) !impor
 #hwin .hw-btns { display: flex; flex-direction: column; gap: 8px }
 #hwin .hw-btns .btn { width: 100%; justify-content: center; padding: 13px }
 @media (prefers-reduced-motion: reduce) { #hwin .hw-card { transition: opacity .2s } #hwin .hw-trophy { animation: none } }
+/* v324: Say it mic state line */
+.sk-mstate { margin: 8px 0 0; color: var(--muted, #5b6b80) } .sk-mstate.on { color: #1f7a35; font-weight: 600 } .sk-mstate.miss { color: #b3261e }
