@@ -6,7 +6,9 @@ const SETS = {
   iphone: [["es-ES","Mónica",1],["es-MX","Paulina",1],["es-MX","Paulina (Enhanced)",1],["es-ES","Eddy (Spanish (Spain))",1],["es-MX","Grandpa (Spanish (Mexico))",1],["en-US","Fred",1],["en-US","Samantha",1],["en-US","Ava (Premium)",1],["en-US","Zarvox",1]],
   chrome: [["es-ES","Google español",0],["es-US","Google español de Estados Unidos",0],["en-US","Google US English",0],["en-GB","Google UK English Female",0],["es-ES","Microsoft Helena - Spanish (Spain)",1],["en-US","Microsoft David - English (United States)",1]],
 };
-const CASES = [
+const CASES = [["¡Buenos días! Bienvenido. ¿Qué le sirvo?", "ES[¡Buenos días!] ES[Bienvenido.] ES[¿Qué le sirvo?]"], // v312: S24 «sirvo» in the English voice
+  ["¿Qué significa good morning?", "ES[¿Qué significa] EN[good morning?]"],
+  
  ["Great job, Timar. Now say: ¿Dónde está el baño?", "EN[Great job, Timar.] EN[Now say:] ES[¿Dónde está el baño?]"],
  ["The word «once» means eleven in Spanish.", "EN[The word] ES[once] EN[means eleven in Spanish.]"],
  ["Hola Timar, ¿cómo estás hoy?", "ES[Hola] EN[Timar,] ES[¿cómo estás hoy?]"],
