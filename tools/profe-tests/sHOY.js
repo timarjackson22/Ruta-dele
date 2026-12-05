@@ -6,7 +6,7 @@ const src = fs.readFileSync(path.join(__dirname, "sVC.js"), "utf8"); const INIT 
 const URL = process.env.URL || "http://localhost:8766/";
 (async () => {
   const R = []; const rec = (n, ok, i) => { R.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + String(i || "").slice(0, 400))); };
-  const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" }); await c.addInitScript(INIT); const p = await c.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+  const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" }); await c.addInitScript(INIT); const p = await c.newPage(); await p.addInitScript(() => { window.__noWin = 1; }); /* v322: the quest-complete celebration only in its own check */ const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   await p.goto(URL + "#hoy"); await p.waitForTimeout(1800);
   // content
   const rp = await p.evaluate(() => { const L = ["a1", "a2", "b1", "b2", "c1", "c2"], R = window.__rpAll ? window.__rpAll() : [];
@@ -83,6 +83,22 @@ const URL = process.env.URL || "http://localhost:8766/";
     const a = document.querySelector('a[data-hpr="rp"]'); a && a.click(); await new Promise((r) => setTimeout(r, 4000));
     speechSynthesis.speak = sp; return { said, coach: !!document.getElementById("hcoach"), a: !!a }; });
   rec("Going on to the role-play before Profe's review pops in: Profe's first line is said, no review talks over it", ov.a && ov.said.length >= 1 && !ov.said.some((x) => /exercises right|Muy bien hecho|Excelente|buen camino|Ánimo/.test(x)) && !ov.coach, JSON.stringify(ov));
+  // v322: finishing the whole quest — fanfare, confetti, card and «¡Enhorabuena!» said in Spanish; once a day
+  const win = await p.evaluate(async () => { const c0 = document.getElementById("hcoach"); if (c0) c0.remove(); const tx = document.querySelector('#tutor [data-act="t-close"]'); if (tx) tx.click(); location.hash = "#inicio"; await new Promise((r) => setTimeout(r, 900)); try { speechSynthesis.cancel(); } catch (e) {}
+    const said = []; const sp = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = (u) => { said.push(u.text); return sp(u); };
+    window.__noWin = 0; const S = window.__pv.S(); S.hoy.won = 0; S.hoy.b = Object.assign({}, S.hoy.b, { drills: -1, listen: -1, px: -1, pxd: -1 }); S.act = S.act || {};
+    const P = window.__hoyPlan(); const n0 = window.__sfxN || 0;
+    P.forEach((x) => { if (!x.done) window.__hoyDone(x.id, { ok: 8, n: 10 }); });
+    const left = window.__hoyPlan().filter((x) => !x.done).map((x) => x.id);
+    const wc = window.__hoyWinCheck(); const dbg = { wc, won: S.hoy.won, d: S.hoy.d, spk: speechSynthesis.speaking, mic: window.__micOwned && window.__micOwned() };
+    for (let i = 0; i < 40 && !document.getElementById("hwin"); i++) await new Promise((r) => setTimeout(r, 300)); await new Promise((r) => setTimeout(r, 2200));
+    const w = document.getElementById("hwin"), r = { dbg, left, card: !!w, fx: !!(w && w.querySelector("canvas.hw-fx")) || window.__hwLast != null, sound: window.__sfxLast, es: (w && w.querySelector(".hw-es") || {}).textContent, said: said.slice(), coach: !!document.getElementById("hcoach") };
+    await new Promise((r) => setTimeout(r, 2500)); r.fxGone = !(w && w.querySelector("canvas.hw-fx"));
+    const b = w && w.querySelector("[data-act='hw-close']"); b && b.click(); await new Promise((r) => setTimeout(r, 300)); r.closed = !document.getElementById("hwin");
+    S.hoy.won && window.__hoyWinCheck(); await new Promise((r) => setTimeout(r, 1500)); r.again = !!document.getElementById("hwin");
+    speechSynthesis.speak = sp; return r; });
+  rec("Quest complete: a fanfare, confetti and a «¡Misión cumplida!» card (not the usual review)", win.card && (win.sound === "win" || win.dbg.mic) && /Misión cumplida/.test(win.es) && !win.coach, JSON.stringify(win));
+  rec("Profe says «¡Enhorabuena! Has completado tu sesión de hoy…» aloud; confetti clears; Close closes; only once a day", win.said.some((x) => /Enhorabuena/.test(x) && /sesión de hoy/.test(x)) && win.fxGone && win.closed && !win.again, JSON.stringify(win));
   rec("No page errors", !errs.length, errs.join(" | "));
   await b.close(); const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);
 })();

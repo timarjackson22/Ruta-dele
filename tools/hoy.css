@@ -139,3 +139,20 @@ body.dr-sheet .drill { padding-bottom: calc(var(--drsheet, 180px) + 16px) !impor
   .tutor-fab > span svg { width: 100%; height: 100% }
 }
 @media (max-width: 600px) { .tutor-fab.fab-tuck { opacity: .92; box-shadow: -2px 2px 10px rgba(0, 0, 0, .25) !important } }
+/* v322: today's quest complete — confetti + celebration card */
+#hwin { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 24px; background: rgba(10, 20, 40, 0); transition: background .35s ease }
+#hwin.in { background: rgba(10, 20, 40, .38) }
+#hwin .hw-fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2 }
+#hwin .hw-card { position: relative; z-index: 1; width: min(360px, 100%); padding: 26px 22px 20px; border-radius: 28px; text-align: center; background: var(--card, #fff); color: var(--ink, #10233f); box-shadow: 0 24px 60px rgba(0, 0, 0, .28); transform: scale(.82) translateY(20px); opacity: 0; transition: transform .5s cubic-bezier(.2, 1.4, .3, 1), opacity .3s }
+#hwin.in .hw-card { transform: none; opacity: 1 }
+#hwin .hw-trophy { font-size: 64px; line-height: 1; margin-bottom: 6px; animation: hwbob 1.6s ease-in-out .5s 3 }
+@keyframes hwbob { 0%, 100% { transform: translateY(0) rotate(0) } 30% { transform: translateY(-8px) rotate(-6deg) } 60% { transform: translateY(0) rotate(5deg) } }
+#hwin .hw-es { margin: 4px 0 0; font: 800 28px/1.15 var(--display, system-ui); letter-spacing: -.01em }
+#hwin .hw-en { margin: 4px 0 14px; color: var(--muted, #5b6b80); font-size: 15px }
+#hwin .hw-stats { display: flex; justify-content: center; gap: 10px; margin-bottom: 14px }
+#hwin .hw-stats span { flex: 1; max-width: 96px; padding: 10px 6px; border-radius: 16px; background: color-mix(in srgb, #34c759 12%, transparent); font-size: 12px; color: var(--muted, #5b6b80) }
+#hwin .hw-stats b { display: block; font-size: 22px; color: var(--ink, #10233f); margin-bottom: 2px }
+#hwin .hw-say { margin: 0 0 16px; font-size: 15px; line-height: 1.45 }
+#hwin .hw-btns { display: flex; flex-direction: column; gap: 8px }
+#hwin .hw-btns .btn { width: 100%; justify-content: center; padding: 13px }
+@media (prefers-reduced-motion: reduce) { #hwin .hw-card { transition: opacity .2s } #hwin .hw-trophy { animation: none } }
