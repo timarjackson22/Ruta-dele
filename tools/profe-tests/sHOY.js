@@ -42,7 +42,7 @@ const URL = process.env.URL || "http://localhost:8766/";
   await p.evaluate(() => document.querySelector("#hcoach [data-act='hc-close']").click());
   await p.evaluate(() => { location.hash = "#inicio"; }); await p.waitForTimeout(700); trk = await getTrk(); await p.screenshot({ path: "/tmp/hoy-trk.png" });
   rec("v317: no tracker inside a task (flashcards)", !globalThis.__inTask0, "");
-  rec("Today's tracker on a tab page (Home): a segment per step, «Step 1 of N · Flashcards», n/10, map + blue Next, just under the top of the page, scrolls with it", trk && trk.segs === trk.plan && /Step 1 of \d+ · Flashcards/.test(trk.lbl) && trk.ul === "none" && /10, 132, 255/.test(trk.nbg) && trk.map && trk.top >= trk.hb - 1 && trk.top < trk.hb + 20 && trk.pos === "absolute" && !trk.pill, JSON.stringify(trk));
+  rec("Today's tracker on a tab page (Home): a segment per step, «Step n of N · <first step not done>», n/10, map + blue Next, just under the top of the page, scrolls with it", trk && trk.segs === trk.plan && /Step \d+ of \d+ · /.test(trk.lbl) && trk.ul === "none" && /10, 132, 255/.test(trk.nbg) && trk.map && trk.top >= trk.hb - 1 && trk.top < trk.hb + 20 && trk.pos === "absolute" && !trk.pill, JSON.stringify(trk));
   // a struggling result gets the supportive mood
   const sup = await p.evaluate(() => { window.__hoyCoach("tr", { ok: 2, n: 10, weak: "ser y estar" }); const c = document.getElementById("hcoach"); const r = { cls: c.className, t: c.textContent }; c.remove(); return r; });
   rec("A hard set (2/10) gets the supportive mood and names the focus", /m-sup/.test(sup.cls) && /ser y estar/.test(sup.t), JSON.stringify(sup));
@@ -99,6 +99,16 @@ const URL = process.env.URL || "http://localhost:8766/";
     speechSynthesis.speak = sp; return r; });
   rec("Quest complete: a fanfare, confetti and a «¡Misión cumplida!» card (not the usual review)", win.card && (win.sound === "win" || win.dbg.mic) && /Misión cumplida/.test(win.es) && !win.coach, JSON.stringify(win));
   rec("Profe says «¡Enhorabuena! Has completado tu sesión de hoy…» aloud; confetti clears; Close closes; only once a day", win.said.some((x) => /Enhorabuena/.test(x) && /sesión de hoy/.test(x)) && win.fxGone && win.closed && !win.again, JSON.stringify(win));
+  // v325 (S24: «Step 8 of 9 · Course» still showing after «¡Misión cumplida!»): the banner goes once every step is done and comes
+  // back (as a reminder) when a step is left, labelled with the first step NOT done
+  const tb = await p.evaluate(async () => { const w = document.getElementById("hwin"); if (w) w.remove(); try { sessionStorage.removeItem("rd-hoy"); } catch (e) {}
+    location.hash = "#practicar"; await new Promise((r) => setTimeout(r, 900)); const S = window.__pv.S(), P = window.__hoyPlan(); const allDone = P.every((x) => x.done);
+    const gone = !document.getElementById("hoytrk");
+    const k = P.find((x) => x.id === "tr") ? "tr" : P[2].id; const keep = S.hoy.k[k]; delete S.hoy.k[k]; S.hoy.visit = "unit"; location.hash = "#inicio"; await new Promise((r) => setTimeout(r, 900));
+    const t = document.getElementById("hoytrk"), lbl = t ? (t.querySelector(".ht-l") || {}).textContent : ""; S.hoy.k[k] = keep;
+    location.hash = "#practicar"; await new Promise((r) => setTimeout(r, 900)); const gone2 = !document.getElementById("hoytrk");
+    return { allDone, gone, back: !!t, lbl, k, gone2 }; });
+  rec("Today's banner: gone once all steps are done; back with a step left, labelled with that step (not the last one opened); gone again when done", tb.allDone && tb.gone && tb.back && new RegExp(tb.k === "tr" ? "Translat" : ".").test(tb.lbl) && !/Course/.test(tb.lbl) && tb.gone2, JSON.stringify(tb));
   rec("No page errors", !errs.length, errs.join(" | "));
   await b.close(); const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);
 })();
