@@ -54,14 +54,19 @@
   if (window.AndroidSTT) {
     var R = window.AndroidSTT, active = null, jsSid = 0, seen = -1, floor = -1; // v328: native session numbers live as long as the app, this page's start at 0: accept a session newer than the last one before our start
     function alt(t, f) { var a = [{ transcript: t, confidence: 0.9 }]; a.isFinal = f; a.item = function (i) { return a[i]; }; return a; }
+    // v348: a final with the recogniser's evidence: every alternative with its real confidence (-1 = unknown), and the words
+    // with their confidence level (1 low … 5 high) and time — the page reads result.__ev / alternatives like the Web Speech API
+    function altEv(t, ev) { if (!ev || !ev.alts || !ev.alts.length) return alt(t, true);
+      var a = [], c = ev.conf || []; for (var k = 0; k < ev.alts.length; k++) a.push({ transcript: k === 0 ? t : ev.alts[k], confidence: typeof c[k] === "number" && c[k] >= 0 ? c[k] : -1 });
+      a.isFinal = true; a.item = function (i) { return a[i]; }; a.__ev = ev; return a; }
     function fire(r, list, idx) { list.item = function (i) { return list[i]; }; try { if (r.onresult) r.onresult({ results: list, resultIndex: idx }); } catch (e) {} }
-    function SR() { this.lang = "es-US"; this.interimResults = false; this.continuous = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onspeechend = this.onaudiostart = this.onsoundstart = null; this._final = []; }
+    function SR() { this.lang = "es-US"; this.interimResults = false; this.continuous = false; this.maxAlternatives = 1; this.onresult = this.onerror = this.onend = this.onstart = this.onspeechstart = this.onspeechend = this.onaudiostart = this.onsoundstart = null; this._final = []; this._fev = []; this._ev = null; }
     // v226: one owner at a time. A new start ends the previous owner cleanly (it used to wait for ever), and stop/abort
     // from a recogniser that no longer owns the mic do nothing (they used to kill whoever was listening).
     SR.prototype.start = function () {
       var prev = active;
       if (prev && prev !== this) { try { R.cancel(); } catch (e) {} active = null; try { if (prev.onerror) prev.onerror({ error: "aborted" }); } catch (e) {} try { if (prev.onend) prev.onend({}); } catch (e) {} }
-      active = this; this._final = []; jsSid++; floor = seen; R.start(this.lang || "es-US", !!this.interimResults, !!this.continuous);
+      active = this; this._final = []; this._fev = []; this._ev = null; jsSid++; floor = seen; R.start(this.lang || "es-US", !!this.interimResults, !!this.continuous);
     };
     SR.prototype.stop = function () { if (active === this) R.stop(); };
     SR.prototype.abort = function () { if (active === this) R.cancel(); };
@@ -71,8 +76,10 @@
         var r = active; if (!r) return;
         if (typeof sid === "number") { if (sid <= floor) return; if (sid > seen) seen = sid; } // a late event from a session that was already replaced
         if (type === "start") { try { if (r.onstart) r.onstart({}); if (r.onaudiostart) r.onaudiostart({}); } catch (e) {} }
-        else if (type === "partial") { var l = r._final.map(function (t) { return alt(t, true); }); l.push(alt(a, false)); fire(r, l, r._final.length); }
-        else if (type === "final") { r._final.push(a); fire(r, r._final.map(function (t) { return alt(t, true); }), r._final.length - 1); }
+        else if (type === "partial") { var l = r._final.map(function (t, k) { return altEv(t, r._fev[k]); }); l.push(alt(a, false)); fire(r, l, r._final.length); }
+        else if (type === "final") { r._final.push(a); r._fev.push(r._ev && r._ev.alts && r._ev.alts[0] === a ? r._ev : null); r._ev = null; fire(r, r._final.map(function (t, k) { return altEv(t, r._fev[k]); }), r._final.length - 1); }
+        else if (type === "evidence") { try { r._ev = JSON.parse(a); } catch (e) { r._ev = null; } }
+        else if (type === "speech") { try { if (a === "start") { if (r.onspeechstart) r.onspeechstart({}); } else if (r.onspeechend) r.onspeechend({}); } catch (e) {} }
         else if (type === "error") { try { if (r.onerror) r.onerror({ error: a }); } catch (e) {} }
         else if (type === "note") { try { if (window.__pvLog) window.__pvLog("stt " + a); } catch (e) {} }
         else if (type === "end") { active = null; try { if (r.onend) r.onend({}); } catch (e) {} }

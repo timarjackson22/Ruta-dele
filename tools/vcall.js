@@ -548,8 +548,10 @@
   const VC_OPEN_END2 = /\s(?:yo|tú|tu|él|ella|nosotros|nosotras|ellos|ellas|usted|ustedes|me|te|se|le|les|lo|nos|no|también|ya|entonces|después|luego|we|they|he|she)$/i;
   function vcEot(t, isFinal) {
     // v237: shorter than v235 (the learner found Profe slow); safe because more speech while Profe prepares continues the turn (vcHold)
-    t = String(t || "").trim(); const n = (t.match(/\S+/g) || []).length; let w = isFinal ? (/[.?!]$/.test(t) ? 800 : 1100) : 1700;
-    if (n <= 2) w += 400; if ((VC_OPEN_END.test(t.replace(/[.,;:!?…]+$/, "")) || (n >= 2 && VC_OPEN_END2.test(t.replace(/[.,;:!?…]+$/, "")))) && !/[.?!]$/.test(t)) w += 1300; else if (/[,…-]$/.test(t)) w += 600;
+    // v348: a full stop at the end is usually the recogniser's own punctuation, not the learner finishing (a thinking pause read as
+    // «done» after 800 ms): only ? and ! count as a clear end, and an open ending is judged with the full stop removed
+    t = String(t || "").trim(); const n = (t.match(/\S+/g) || []).length, ev = !window.__sttEvOn || window.__sttEvOn(), tt = ev ? t.replace(/\.+$/, "") : t; let w = isFinal ? (/[?!]$/.test(t) ? 800 : /\.$/.test(t) ? (ev ? 900 : 800) : 1100) : 1700;
+    if (n <= 2) w += 400; if ((VC_OPEN_END.test(tt.replace(/[.,;:!?…]+$/, "")) || (n >= 2 && VC_OPEN_END2.test(tt.replace(/[.,;:!?…]+$/, "")))) && !/[.?!]$/.test(tt)) w += 1300; else if (/[,…-]$/.test(tt)) w += 600;
     if ((VC.patient || 0) > Date.now()) w += 2500; return w;
   }
   window.__vcEot = vcEot;
@@ -568,20 +570,24 @@
     if (VC.preloadAt === 1) { VC.preloadAt = 0; setTimeout(() => { try { if (VC.on && window.__natState !== "loaded" && window.AndroidLLM && AndroidLLM.preload && !(window.__TB && window.__TB() === "api")) { /* v257: not when Claude is the brain (2 GB for nothing; loading it during calls caused the restarts) */ window.__vlog("ai", "loading the model after the greeting"); AndroidLLM.preload(); } } catch (e) {} }, 1200); }
     if (VC.muted) { vcSet("muted", "You’re muted. Tap the mic to talk."); return; }
     if (!CAN_MIC) { vcSet("paused", "This browser can’t listen. Use Chrome on Android or Safari on iPhone."); return; }
-    const r = adopt || new SR(); VC.rec = r; if (!adopt) { r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; }
+    const r = adopt || new SR(); VC.rec = r; if (!adopt) { r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; } try { window.__sttEvSync && window.__sttEvSync(); } catch (e) {}
     let fin = seed || "", live = seed || "", done = false; const g = VC.gen; const skip = adopt ? adopt._skip || 0 : 0;
-    const finish = (text) => { if (done) return; done = true; VC.eot = VC.lastHeard ? Date.now() - VC.lastHeard : 0; clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {} if (!VC.on || g !== VC.gen) return;
+    const finish = (text) => { if (done) return; done = true; try { if (text && window.__sttTurn) window.__sttTurn(String(text).trim(), r.__evs, "call"); } catch (e) {} VC.eot = VC.lastHeard ? Date.now() - VC.lastHeard : 0; try { const tx = String(text || "").trim(); if (tx) window.__vlog("call", "end of turn " + VC.eot + " ms after the last words" + (r.__spX ? " (waited " + r.__spX + "× while the phone heard speech)" : "") + "; last final ends «" + tx.slice(-12) + "»"); } catch (e) {} /* v348 */ clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {} if (!VC.on || g !== VC.gen) return;
       text = String(text || "").trim(); if (text) { VC.empties = 0; vcTurn(text); } else { VC.empties++; if (VC.empties >= 3) vcSet("paused", "Still there? Tap Profe to talk."); else vcListen(); } };
     // the learner's turn ends after a pause; learners pause more, so short or unfinished sentences get longer
     const wait = (t, isFinal) => vcEot(t, isFinal);
     r.onstart = () => { if (r._vcDead) return; VC.fails = 0; vcSet("listening"); clearTimeout(VC.sT); VC.sT = setTimeout(() => finish(live), 20000);
       if (seed) { VC.lastHeard = Date.now(); vcCapYou(seed, ""); clearTimeout(VC.qT); VC.qT = setTimeout(() => finish(live), wait(seed, true)); } }; // a continued turn: answer after the usual pause if nothing more comes
     if (!seed) VC.heardAt = 0;
-    r.onresult = (e) => { if (r._vcDead) return; if (!VC.heardAt) VC.heardAt = Date.now(); let f = "", im = ""; const fins = []; for (let i = skip; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) fins.push(x); else im += x + " "; }
+    // v348: while the phone still hears speech the turn isn't over (at most 4 × 700 ms more); a final closes a stretch of speech
+    const fT = () => { if ((!window.__sttEvOn || window.__sttEvOn()) && r.__spOn && (r.__spX || 0) < 4) { r.__spX = (r.__spX || 0) + 1; clearTimeout(VC.qT); VC.qT = setTimeout(fT, 700); return; } finish(live); };
+    r.onspeechstart = () => { if (!r._vcDead) r.__spOn = true; }; r.onspeechend = () => { if (!r._vcDead) r.__spOn = false; };
+    r.onresult = (e) => { if (r._vcDead) return; if (!VC.heardAt) VC.heardAt = Date.now(); let f = "", im = ""; const fins = [], evs = []; for (let i = skip; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) { fins.push(x); try { evs.push(window.__sttEvOf && window.__sttEvOf(e.results[i])); } catch (y) {} } else im += x + " "; }
+      r.__evs = evs; if (fins.length > (r.__nf || 0)) { r.__nf = fins.length; r.__spOn = false; }
       { const nz = (s) => String(s).toLowerCase().replace(/[^a-záéíóúüñ0-9 ]/gi, "").replace(/\s+/g, " ").trim(); const keep = []; fins.forEach((x) => { const k = nz(x), p = keep.length ? nz(keep[keep.length - 1]) : ""; if (!k) return; if (k === p || (p && p.endsWith(k))) return; if (p && k.startsWith(p)) { keep[keep.length - 1] = x; return; } keep.push(x); }); f = keep.join(" ") + (keep.length ? " " : ""); } // v260: «quiero practicar quiero practicar»
       fin = seed ? vcMergeSeed(seed, f) : f.trim(); live = (fin + " " + im).trim(); vcCapYou(fin, im.trim()); VC.lastHeard = Date.now();
       { const nw = (live.match(/\S+/g) || []).length; if (nw - (VC.nodN || 0) >= 4) { VC.nodN = nw; AV.nodL = performance.now(); } }
-      clearTimeout(VC.sT); clearTimeout(VC.qT); VC.qT = setTimeout(() => finish(live), wait(live, !im.trim())); };
+      clearTimeout(VC.sT); clearTimeout(VC.qT); VC.qT = setTimeout(fT, wait(live, !im.trim())); };
     r.onerror = (e) => { if (r._vcDead) return; r._err = e && e.error; };
     r.onend = () => { if (r._vcDead || done) return; const er = r._err;
       if (/not-allowed|service-not-allowed/.test(er || "")) { done = true; VC.rec = null; vcSet("disconnected", "The microphone is blocked. Allow it for Ruta DELE, then tap to try again."); VC.blocked = true; return; }
@@ -713,7 +719,7 @@
     VC.wantEn = /\b(in english|en ingl[eé]s|explain (it|that|this)?\s*(to me )?in english|what does .{1,40} mean|qu[eé] significa|no entiendo|i don'?t understand)\b/i.test(t);
     VC.coachNow = null;
     try { const thr = vcP("enhelp", "3"); if (thr !== "off" && typeof quickFixes === "function") { VC.errs = VC.errs || {};
-      quickFixes(t).forEach((f) => { const k = String(f.why || f.from + "→" + f.to).slice(0, 80); VC.errs[k] = (VC.errs[k] || 0) + 1;
+      (window.__sttSure ? window.__sttSure(quickFixes(t), t) : quickFixes(t)).forEach((f) => { const k = String(f.why || f.from + "→" + f.to).slice(0, 80); VC.errs[k] = (VC.errs[k] || 0) + 1;
         if (!VC.coachNow && VC.errs[k] >= +thr) { VC.coachNow = { why: String(f.why || ("«" + f.from + "» → «" + f.to + "»")).slice(0, 160), to: f.to, n: VC.errs[k] }; VC.errs[k] = 0; VC.coached = (VC.coached || 0) + 1; } }); } } catch (e) {}
     // v249 «correct me more»: when the app's own checker finds a real mistake, Profe says the right sentence at once
     // («Se dice: …»), then the AI carries on (told not to repeat it). Not in a drill (it grades its own answers), not in
@@ -721,7 +727,7 @@
     VC.fixSaid = null;
     try { const mode = vcP("corr", "every");
       if (mode !== "end" && mode !== "flow" && !VC.coachNow && !(window.__drillOn && window.__drillOn()) && nW >= 2 && typeof quickFixes === "function" && typeof applyFixes === "function") {
-        const fx = quickFixes(t); const better = fx.length ? applyFixes(t, fx) : "";
+        const fx = window.__sttSure ? window.__sttSure(quickFixes(t), t) : quickFixes(t); const better = fx.length ? applyFixes(t, fx) : ""; // v348
         if (better && better.toLowerCase().replace(/\W+/g, "") !== t.toLowerCase().replace(/\W+/g, "")) { VC.fixSaid = better; try { window.__vlog("call", "correction: «" + t + "» → «" + better + "»"); } catch (e) {} try { window.__ssFix && window.__ssFix(better, String((fx[0] && fx[0].why) || "grammar").slice(0, 70)); } catch (e) {}
           await new Promise((r) => vcSay([["Se dice: «" + better.replace(/^./, (c) => c.toUpperCase()).replace(/[.!?]*$/, "") + "».", true]], r)); if (!VC.on || g !== VC.gen) return; } } } catch (e) {}
     vcSet("thinking"); VC.tTurn = Date.now(); VC.thinkT = performance.now(); VC.thinkSide = Math.random() < 0.5 ? -1 : 1; VC.handOn = !VC.handLast && Math.random() < 0.6; VC.handLast = VC.handOn; const h0 = location.hash; vcHold(t, g);

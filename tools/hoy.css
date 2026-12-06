@@ -361,3 +361,5 @@ body.calm-hub .lq-press { animation: lqPressSoft .4s ease-out }
 .mk-cr small { grid-column: 1 / -1; font-size: 13px; line-height: 1.5 }
 .mk-pt { display: inline-block; margin: 1px 6px 1px 0; white-space: nowrap } .mk-pt.ok { color: #1a8a57 } .mk-pt.half { color: #b7791f } .mk-pt.no { color: #d23c41 }
 .mk-tips { margin: 0 0 8px; padding-left: 18px; font-size: 14px } .mk-tips li { margin: 2px 0 }
+/* v348: a word the speech recogniser was not sure of, in the learner's chat bubble */
+.stt-uns { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; opacity: .85 }

@@ -384,7 +384,7 @@
     try { hfStopOthers(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {}
     const target = d.type === "say" ? d.s[0] : null;
     const done = (heard) => { st.rec = 0; st.heard = heard || ""; if (!heard) { skRender(); return; }
-      if (target) { let sc = 0; try { sc = pcScore(heard, target); } catch (e) {} const P = SK_P[d.lvl] || SK_P.a1; skResult(sc >= P.say, sc >= P.say ? "" : "Try to say every word clearly. Tap 🔊 to hear it again.", sc >= P.say ? null : { t: "x", k: skHash(target) % 100000, q: "Say: " + target, a: [target], why: "" }); }
+      if (target) { let sc = 0; try { sc = pcScore(heard, target); } catch (e) {} const P = SK_P[d.lvl] || SK_P.a1; skResult(sc >= P.say, /* v348: what the phone heard, not a pronunciation score */ (sc >= P.say ? "Heard as «" : "I heard «") + esc(heard) + "»." + (sc >= P.say ? "" : " Tap 🔊, listen, and say the whole sentence again."), sc >= P.say ? null : { t: "x", k: skHash(target) % 100000, q: "Say: " + target, a: [target], why: "" }); }
       else { const n = skWords(heard).length, G = skProd(d, heard, true); if (G) skResult(G.pass, skProdNote(G, d, true)); else skResult(n >= d.min, n + " words" + (n >= d.min ? ". Well sustained." : ": try to say more, using the points above.")); } };
     if (typeof SR === "undefined" || !SR) { skResult("skip-free", "Speech recognition isn't available here."); return; }
     // v324 (S24: «not picking up my voice» — the mic went back to blue with no word): «One moment…» until the phone opens the

@@ -52,6 +52,40 @@ public class SttBridge {
     // for 5 minutes, so the learner doesn't wait 5 s for Google's servers on every tap.
     boolean offline = false; long offlineUntil = 0;
 
+    // v348: the recogniser's evidence (alternatives, confidence, per-word confidence and timing, speech start/end) — sent only
+    // when the page asks (TS.sttEv), so the page can tell a sure result from a guess and never correct a word it isn't sure of
+    boolean evidence = false;
+    @JavascriptInterface
+    public boolean evidence() { return true; }
+    @JavascriptInterface
+    public void setEvidence(final boolean on) { main.post(() -> evidence = on); }
+
+    String evJson(Bundle b) {
+        try {
+            JSONObject o = new JSONObject();
+            ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+            org.json.JSONArray alts = new org.json.JSONArray(); if (r != null) for (String x : r) alts.put(x == null ? "" : x);
+            o.put("alts", alts);
+            float[] c = b.getFloatArray(SpeechRecognizer.CONFIDENCE_SCORES);
+            org.json.JSONArray conf = new org.json.JSONArray(); if (c != null) for (float f : c) conf.put((double) f);
+            o.put("conf", conf);
+            if (android.os.Build.VERSION.SDK_INT >= 34) {
+                ArrayList<android.speech.RecognitionPart> ps = b.getParcelableArrayList(SpeechRecognizer.RECOGNITION_PARTS, android.speech.RecognitionPart.class);
+                if (ps != null) {
+                    org.json.JSONArray parts = new org.json.JSONArray();
+                    for (android.speech.RecognitionPart p : ps) {
+                        org.json.JSONArray a = new org.json.JSONArray();
+                        a.put(p.getRawText()); a.put(p.getConfidenceLevel()); a.put(p.getTimestampMillis());
+                        parts.put(a);
+                    }
+                    o.put("parts", parts);
+                }
+            }
+            return o.toString();
+        } catch (Throwable t) { return null; }
+    }
+    void sendEvidence(Bundle b) { if (!evidence || b == null) return; String j = evJson(b); if (j != null) js("evidence", j); }
+
     @JavascriptInterface
     public void start(final String lang, final boolean interim, final boolean continuous) {
         main.post(() -> {
@@ -113,10 +147,10 @@ public class SttBridge {
         rec.setRecognitionListener(new RecognitionListener() {
             boolean mine() { return my == sid; }
             @Override public void onReadyForSpeech(Bundle b) { if (!mine()) return; boolean first = !ready; ready = true; tries = 0; if (first) js("start", null); }
-            @Override public void onBeginningOfSpeech() { }
+            @Override public void onBeginningOfSpeech() { if (mine() && evidence) js("speech", "start"); }
             @Override public void onRmsChanged(float v) { }
             @Override public void onBufferReceived(byte[] b) { }
-            @Override public void onEndOfSpeech() { }
+            @Override public void onEndOfSpeech() { if (mine() && evidence) js("speech", "end"); }
             @Override public void onEvent(int t, Bundle b) { }
             @Override public void onPartialResults(Bundle b) {
                 if (!mine()) return;
@@ -127,7 +161,7 @@ public class SttBridge {
             @Override public void onSegmentResults(Bundle b) {
                 if (!mine()) return; gotSegment = true;
                 ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) js("final", r.get(0));
+                if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) { sendEvidence(b); js("final", r.get(0)); }
                 else if (!lastPartial.isEmpty()) js("final", lastPartial);
                 lastPartial = "";
             }
@@ -140,7 +174,7 @@ public class SttBridge {
             @Override public void onResults(Bundle b) {
                 if (!mine()) return;
                 ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) js("final", r.get(0));
+                if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) { sendEvidence(b); js("final", r.get(0)); }
                 else if (!lastPartial.isEmpty()) js("final", lastPartial);
                 lastPartial = "";
                 if (continuous && active) { main.postDelayed(() -> { if (active && my == sid) listenOnce(); }, 60); }
@@ -218,7 +252,11 @@ public class SttBridge {
             i.putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_SWITCH_ALLOWED_LANGUAGES, all);
         }
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, interim);
-        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, evidence ? 5 : 1);
+        if (evidence && android.os.Build.VERSION.SDK_INT >= 34) {
+            i.putExtra(RecognizerIntent.EXTRA_REQUEST_WORD_CONFIDENCE, true);
+            i.putExtra(RecognizerIntent.EXTRA_REQUEST_WORD_TIMING, true);
+        }
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, continuous ? 3500 : 2000);
         segmented = false; gotSegment = false;
         if (continuous && !noSeg && android.os.Build.VERSION.SDK_INT >= 33) {
