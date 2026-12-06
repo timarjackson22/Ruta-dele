@@ -370,16 +370,22 @@
       let detail = ""; try { const ex = explainAns(v, [c.best || alts[0]], why); detail = '<div class="sk-diff">' + ex.html.replace(/^Almost: only the accents\. /, "") + "</div>"; } catch (e) {}
       const head = (st.hintKind || c.kind) === "accent" ? "Only the accents are missing now." : st.hinted ? "Not yet." : "";
       skResult(false, (head ? "<b>" + head + "</b>" : "") + (detail ? detail.replace('<div class="sk-diff">', '<div class="sk-diff"><p class="sk-lab">Correct version, with what changes</p>') : "The answer is <b>" + esc(c.best || alts[0]) + "</b>" + (why ? '<br><span class="why">' + esc(why) + "</span>" : "")), mi, st.hintKind || c.kind); if (d.type === "translate") { SK.st.claim = 1; skRender(); } } }
-  function skWrite(d, v) { const n = skWords(v).length; if (!n) return;
-    const hit = d.pts.filter((p) => (p.kw || []).some((k) => skN(v).includes(skN(k)))).length, need = Math.max(1, Math.ceil(d.pts.length * 0.6));
-    const ok = n >= d.min && hit >= need;
-    skResult(ok, n + " words · " + hit + " of " + d.pts.length + " points covered" + (n < d.min ? " · write at least " + d.min + " words" : "") + (d.phrases.length ? '<br><span class="small">Useful: ' + d.phrases.map((p) => "<i lang=\"es\">" + esc(p[0]) + "</i>").join(" · ") + "</span>" : "")); }
+  /* v347: graded by the app's one production grader (deleGrade: the four DELE criteria, /25, pass 15) — the same marks as the Writing tasks and mock tests */
+  function skProd(d, v, speak) { let G = null; try { G = window.__deleGrade({ lvl: d.lvl, type: "texto", reg: "neutral", words: [d.min, 9999], points: speak ? [] : d.pts, speak, short: true, es: (d.task || "") + " " + (d.en || "") }, v); } catch (e) {} return G; }
+  function skProdNote(G, d, speak) { const C = window.__WCRIT || [], md = (t) => esc(String(t)).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\*([^*]+)\*/g, "<i>$1</i>");
+    return "<b>" + G.total + " / 25 · " + G.band + "</b> <span class=\"small muted\">(pass 15)</span><br><span class=\"small\">" + C.map(([k, en]) => en + " " + G.sc[k] + "/3").join(" · ") + "</span>" +
+      (G.tips.length ? '<ul class="small">' + G.tips.slice(0, 3).map((t) => "<li>" + md(t) + "</li>").join("") + "</ul>" : "") +
+      (G.items.length ? '<p class="small"><b>Corrections:</b> ' + G.items.slice(0, 5).map((e) => "<s>" + esc(e.from) + "</s> → <b>" + esc(e.to) + "</b>").join(" · ") + "</p>" : "") +
+      (!speak && d.phrases && d.phrases.length ? '<span class="small">Useful: ' + d.phrases.map((p) => "<i lang=\"es\">" + esc(p[0]) + "</i>").join(" · ") + "</span>" : ""); }
+  function skWrite(d, v) { const n = skWords(v).length; if (!n) return; const G = skProd(d, v, false);
+    if (!G) { const hit = d.pts.filter((p) => (p.kw || []).some((k) => skN(v).includes(skN(k)))).length, need = Math.max(1, Math.ceil(d.pts.length * 0.6)); skResult(n >= d.min && hit >= need, n + " words · " + hit + " of " + d.pts.length + " points covered"); return; }
+    skResult(G.pass, skProdNote(G, d, false)); }
   function skMic() { const d = SK.list[SK.i], st = SK.st; if (st.rec || st.res) return;
     try { hfStopOthers(); } catch (e) {} try { speechSynthesis.cancel(); } catch (e) {}
     const target = d.type === "say" ? d.s[0] : null;
     const done = (heard) => { st.rec = 0; st.heard = heard || ""; if (!heard) { skRender(); return; }
       if (target) { let sc = 0; try { sc = pcScore(heard, target); } catch (e) {} const P = SK_P[d.lvl] || SK_P.a1; skResult(sc >= P.say, sc >= P.say ? "" : "Try to say every word clearly. Tap 🔊 to hear it again.", sc >= P.say ? null : { t: "x", k: skHash(target) % 100000, q: "Say: " + target, a: [target], why: "" }); }
-      else { const n = skWords(heard).length; skResult(n >= d.min, n + " words" + (n >= d.min ? ". Well sustained." : ": try to say more, using the points above.")); } };
+      else { const n = skWords(heard).length, G = skProd(d, heard, true); if (G) skResult(G.pass, skProdNote(G, d, true)); else skResult(n >= d.min, n + " words" + (n >= d.min ? ". Well sustained." : ": try to say more, using the points above.")); } };
     if (typeof SR === "undefined" || !SR) { skResult("skip-free", "Speech recognition isn't available here."); return; }
     // v324 (S24: «not picking up my voice» — the mic went back to blue with no word): «One moment…» until the phone opens the
     // mic, green «Listening…» after, and a plain message when nothing was heard (or the mic is blocked); each try is logged in Session vitals

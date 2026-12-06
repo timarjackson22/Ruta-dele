@@ -335,7 +335,7 @@ body.calm-hub .lq-press { animation: lqPressSoft .4s ease-out }
 .mk-ta { width: 100%; box-sizing: border-box; margin: 6px 0 4px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); font: inherit; font-size: 15px; background: var(--surface, #fff); color: var(--ink) }
 .mk-wc { margin: 0 0 8px }
 .mk-res { margin-top: 10px; padding: 12px; border-radius: 12px; background: color-mix(in srgb, var(--line) 35%, var(--surface, #fff)) }
-.mk-res.s3, .mk-res.s2 { background: #eef8ee } .mk-res.s0 { background: #fdf1f1 }
+.mk-res.s3, .mk-res.s2 { background: #eef8ee } .mk-res.s1 { background: #fdf8ec } .mk-res.s0 { background: #fdf1f1 }
 .mk-band { margin: 0 0 6px }
 .mk-res ul { margin: 0 0 8px; padding: 0; list-style: none; font-size: 14px }
 .mk-res li { padding: 2px 0 2px 22px; position: relative }
@@ -352,3 +352,12 @@ body.calm-hub .lq-press { animation: lqPressSoft .4s ease-out }
 /* v345: the tense / mood of a conjugation drill */
 .sk-tense { display: inline-flex; gap: 6px; align-items: baseline; flex-wrap: wrap; margin: 4px 0 2px; padding: 5px 11px; border-radius: 99px; background: color-mix(in srgb, #8b5cf6 12%, var(--surface, #fff)); color: #5b33b8; font-size: 14px }
 .sk-tense span { font-style: italic; font-weight: 500; opacity: .85 }
+/* v347 mock grader rubric */
+.mk-why { margin: 0 0 8px; font-size: 14px }
+.mk-rub { margin: 0 0 8px; padding: 0; list-style: none }
+.mk-res li.mk-cr { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 7px 0; border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent) }
+.mk-res li.mk-cr::before { content: none }
+.mk-cn { font-weight: 600 } .mk-cv { font-weight: 700 } .mk-cr.v2 .mk-cv { color: #1a8a57 } .mk-cr.v1 .mk-cv { color: #b7791f } .mk-cr.v0 .mk-cv { color: #d23c41 }
+.mk-cr small { grid-column: 1 / -1; font-size: 13px; line-height: 1.5 }
+.mk-pt { display: inline-block; margin: 1px 6px 1px 0; white-space: nowrap } .mk-pt.ok { color: #1a8a57 } .mk-pt.half { color: #b7791f } .mk-pt.no { color: #d23c41 }
+.mk-tips { margin: 0 0 8px; padding-left: 18px; font-size: 14px } .mk-tips li { margin: 2px 0 }
