@@ -138,7 +138,7 @@
     else app.innerHTML = mpPage(L, P, pg); }
   function mpIntro(L, P) { const items = MOCK_SK[L.id] || [], tests = (L.exam && L.exam.tests) || [], done = P.filter((x) => mkDone(L, x)).length, at = (S.mkp || {})[L.id] || 0;
     const rows = ['<li><span>Part 1 · Knowledge</span><b>' + L.mock.length + " questions</b></li>"].concat(tests.map((t, p) => { const g = items.filter((it) => it.p === p); if (!g.length) return ""; const n = g.reduce((a, it) => a + (it.q ? it.q.length : 1), 0); return "<li><span>Prueba " + (p + 1) + " · " + esc(t.n) + "</span><b>" + n + (n > 1 ? " questions" : " task") + "</b></li>"; }));
-    return '<section class="block mkp-in"><div class="shead"><h2>Mock test <span class="es">(examen de prueba)</span></h2></div><p class="muted">Grammar and vocabulary from every unit, then a short version of each prueba of the real DELE ' + esc(L.name) + ". One question per page; you can go back and change your answers until you check them.</p>" +
+    return '<section class="block mkp-in"><div class="shead"><h2>Mock test <span class="es">(examen de prueba)</span></h2>' + (done >= P.length && window.__doneTag ? window.__doneTag("Done") : done ? (window.__doneTag ? window.__doneTag(done + " of " + P.length + " answered", "part") : "") : "") + '</div><p class="muted">Grammar and vocabulary from every unit, then a short version of each prueba of the real DELE ' + esc(L.name) + ". One question per page; you can go back and change your answers until you check them.</p>" +
       '<ul class="mk-sl mkp-parts">' + rows.join("") + "</ul>" +
       '<div class="mkp-prog"><i style="width:' + Math.round((100 * done) / P.length) + '%"></i></div><p class="small muted">' + done + " of " + P.length + " answered</p>" +
       '<div class="row">' + (done && done < P.length ? '<button class="btn primary" data-act="mp-go" data-p="' + Math.min(at, P.length - 1) + '">Continue · question ' + (Math.min(at, P.length - 1) + 1) + " ›</button>" : "") +
@@ -149,7 +149,7 @@
       body = '<article class="mk-card mkp-k"><p class="mk-like">🧩 Grammar and vocabulary</p><p class="mq mkp-qt" lang="es">' + blanks(q[0]) + '</p><div class="mk-opts">' + q[1].map((o, j) => '<button class="opt mk-opt' + (a != null ? (j === q[2] ? " right" : j === a ? " wrong" : "") : "") + '" data-act="mp-k" data-q="' + x.qi + '" data-o="' + j + '"' + (a != null ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>" +
         (a != null ? '<p class="mkp-fb ' + (a === q[2] ? "ok" : "no") + '">' + (a === q[2] ? "✓ Correct" : "✗ The answer is <b>" + esc(q[1][q[2]]) + "</b>") + "</p>" : "") + "</article>"; }
     else body = mkCard(L, x.i, MOCK_SK[L.id][x.i], x.t === "q" ? x.qi : undefined);
-    return '<div class="mkp"><div class="mkp-top"><button class="mkp-x" data-act="mp-go" data-p="-1" aria-label="Mock test overview">✕</button><div class="mkp-tl"><b>' + esc(mkSec(L, x)) + '</b><span>' + (pg + 1) + " / " + P.length + '</span></div><div class="mkp-prog"><i style="width:' + Math.round((100 * (pg + 1)) / P.length) + '%"></i></div></div>' +
+    return '<div class="mkp"><div class="mkp-top"><button class="mkp-x" data-act="mp-go" data-p="-1" aria-label="Mock test overview">✕</button><div class="mkp-tl"><b>' + esc(mkSec(L, x)) + '</b><span>' + (mkDone(L, x) ? '<i class="mkp-ok" aria-label="answered">✓</i> ' : "") + (pg + 1) + " / " + P.length + '</span></div><div class="mkp-prog"><i style="width:' + Math.round((100 * (pg + 1)) / P.length) + '%"></i></div></div>' +
       body + '</div><nav class="mkp-nav" aria-label="Mock test pages"><button class="btn" data-act="mp-go" data-p="' + (pg - 1) + '"' + (pg ? "" : " disabled") + '>‹ Back</button><button class="btn primary" data-act="mp-go" data-p="' + (pg + 1) + '">' + (last ? "See results ›" : "Next ›") + "</button></nav>"; }
   /* ---- the results page and Profe's review ---- */
   function mkStats(L) { const items = MOCK_SK[L.id] || [], ka = mkKA(L.id), K = { n: 0, ok: 0, of: L.mock.length, miss: [] };
@@ -221,5 +221,10 @@
     const fit = () => { const f = document.activeElement; if (!f || !document.body.classList.contains("mkp-on") || !/^(TEXTAREA|INPUT)$/.test(f.tagName)) return; const top = document.querySelector(".mkp-top"), hb = top ? top.getBoundingClientRect().bottom : 0, r = f.getBoundingClientRect();
       const lo = scrollY + r.bottom - vv.height + 12, hi = scrollY + r.top - hb - 8; let y = Math.min(Math.max(lo, scrollY - 9999), hi); if (Math.abs(y - scrollY) > 4) scrollTo(0, Math.max(0, y)); };
     vv.addEventListener("resize", () => { clearTimeout(tm); tm = setTimeout(fit, 120); }); document.addEventListener("focusin", () => { clearTimeout(tm); tm = setTimeout(fit, 350); }); })();
+  /* v351: how much of a level's mock test is done, from the saved answers (any level, not only the open one) */
+  function mkProg(lv) { const L = LV[lv]; if (!L) return { n: 0, of: 0, all: false }; const ka = (S.mka || {})[lv] || {}, sv = (S.mk || {})[lv] || {}, items = (typeof MOCK_SK !== "undefined" && MOCK_SK[lv]) || [];
+    let n = Object.keys(ka).length, of = (L.mock || []).length; items.forEach((it, i) => { const v = sv[i] || {}; if (it.q) { of += it.q.length; n += Object.keys(v.a || {}).length; } else { of++; if (v.s != null) n++; } });
+    return { n, of, all: of > 0 && n >= of }; }
+  window.__mkProg = mkProg;
   window.__mp = { go: (pg) => { const L = LV[MP.lv]; if (L) mpGo(L, pg); }, st: () => ({ lv: MP.lv, pg: MP.pg, cur: MP.cur, n: MP.lv ? mkPages(LV[MP.lv]).length : 0 }), pages: (lv) => mkPages(LV[lv]), review: (lv) => mkReview(LV[lv]) };
   /* ==/MOCKSK== */
