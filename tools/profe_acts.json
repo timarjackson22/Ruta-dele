@@ -1668,5 +1668,21 @@
  "wod-save": {
   "voice": "unsuitable",
   "why": "save the word of the day (a tap target on Home)"
+ },
+ "sp-ready": {
+  "voice": "complete",
+  "why": "DELE oral task steps; the task itself listens for spoken answers"
+ },
+ "sp-mono": {
+  "voice": "complete",
+  "why": "DELE oral task steps; the task itself listens for spoken answers"
+ },
+ "sp-nextq": {
+  "voice": "complete",
+  "why": "DELE oral task steps; the task itself listens for spoken answers"
+ },
+ "sp-grade": {
+  "voice": "complete",
+  "why": "DELE oral task steps; the task itself listens for spoken answers"
  }
 }

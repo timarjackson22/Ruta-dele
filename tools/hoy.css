@@ -363,3 +363,14 @@ body.calm-hub .lq-press { animation: lqPressSoft .4s ease-out }
 .mk-tips { margin: 0 0 8px; padding-left: 18px; font-size: 14px } .mk-tips li { margin: 2px 0 }
 /* v348: a word the speech recogniser was not sure of, in the learner's chat bubble */
 .stt-uns { text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 3px; opacity: .85 }
+/* v349: DELE oral tasks in Profe */
+.sp-exam { margin: 4px 0 0; font-size: .78rem; letter-spacing: .02em; text-transform: uppercase; color: var(--muted, #667) }
+.sp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 10px } .sp-chips span { font-size: .78rem; padding: 2px 9px; border-radius: 999px; background: rgba(31,79,163,.09); color: #1F4FA3 }
+.sp-lam .sp-cues { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 8px 0 2px } .sp-lam .sp-cues li { font-size: .82rem; padding: 3px 9px; border: 1px solid rgba(31,79,163,.25); border-radius: 8px; background: rgba(255,255,255,.6) }
+.sp-photo, .sp-text, .sp-data, .sp-role { margin: 10px 0 0; padding: 9px 11px; border-radius: 10px; background: rgba(0,0,0,.035); font-size: .9rem } .sp-photo p, .sp-text p { margin: 4px 0 0 } .sp-data ul { margin: 4px 0 0; padding-left: 18px }
+.sp-clock { margin: 6px 0; font-variant-numeric: tabular-nums; font-size: .85rem; font-weight: 600; color: #1F4FA3 }
+.sp-q .prsay b { font-size: 1.05rem } .sp-prev { margin: 6px 0; font-size: .88rem }
+.sp-rep .sp-total { margin: 0 0 6px; font-size: 1rem } .sp-rep .sp-total b { font-size: 1.7rem }
+.sp-crit { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px } .sp-crit div { display: flex; justify-content: space-between; gap: 6px; padding: 6px 9px; border-radius: 9px; background: rgba(255,255,255,.65); font-size: .84rem } .sp-crit i { font-size: .74rem }
+.sp-best { font-size: .74rem; font-weight: 600; margin-left: 4px } .sp-best.ok { color: #1a8a57 } .sp-best.no { color: #d23c41 }
+@media (max-width: 380px) { .sp-crit { grid-template-columns: 1fr } }
