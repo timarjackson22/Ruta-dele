@@ -503,3 +503,8 @@ If no: say so in the commit message ("costs: no impact").
 - Word Builder rule card (`wbRuleCard`): three worked examples (change highlighted), 3–4 badge points (`pts`: «r|…», s spelling, g gender, w watch out, x never, t tip; *word* = bold Spanish), and «More about this pattern» folded away. sWB (36). pxCheck skips text inside a closed <details>.
 - `node tools/profe-tests/sNET.js` (3) must pass.
 - APK build: `litertlm-android` is pinned to 0.19.1 (android/app/build.gradle). `latest.release` pulled 0.20.1, built for Java 25 (class file 69), and CI's JDK 21 failed every APK build from v328 to v338. Never use `latest.release` for Android dependencies.
+
+## Drill audio speeds — v339 (S24: «the audio sounds the same normal and when the slow down option is selected»)
+- `utter()` floored every rate at 0.75, so the 🐢 button's 0.6 became 0.75 against a normal 0.85 — almost the same. A caller that asks for a rate below 0.75 on purpose now gets it (down to 0.5); defaults keep the 0.75 smoothing floor.
+- Drill audio speeds `DR_NORM` = 1 (natural speed) and `DR_SLOW` = 0.55 (index.html, next to `utter`; `window.DR_NORM/DR_SLOW`): Check yourself / chapter practice (`skSay`, sk-play, auto-play) and Quick drill (dr-play, auto-play of hear / dictation / picture-by-sound). Android's bridge passes the rate straight to the phone's voice.
+- `node tools/profe-tests/sDRATE.js` (5) must pass.

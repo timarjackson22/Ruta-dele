@@ -334,7 +334,7 @@
   }
   const skInput = (st, long) => (st.hinted && !st.res ? '<p class="sk-hint" role="status">💡 ' + esc(st.hint || "Almost.") + " Try again.</p>" : "") + '<input class="sk-in" lang="es" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in Spanish…" value="' + esc(st.val || "") + '"' + (st.res ? " disabled" : "") + ">" + skAccBar(st);
   const skAccBar = (st) => st.res ? "" : '<div class="sk-acc">' + ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"].map((c) => '<button class="drtile" data-act="sk-acc" data-c="' + c + '">' + c + "</button>").join("") + "</div>";
-  function skSay(t, slow) { try { speechSynthesis.cancel(); speechSynthesis.speak(utter(t, "es", slow ? 0.6 : 0.85)); } catch (e) { try { sayText(t); } catch (x) {} } }
+  function skSay(t, slow) { try { speechSynthesis.cancel(); speechSynthesis.speak(utter(t, "es", slow ? (window.DR_SLOW || 0.55) : (window.DR_NORM || 1))); } catch (e) { try { sayText(t); } catch (x) {} } }
   function skResult(ok, note, missedItem, why2) { const d = SK.list[SK.i], st = SK.st; if (st.res) return;
     (SK.log = SK.log || []).push({ type: d.type, ok: ok === true, first: ok === true && !d.retry && !st.hinted, hinted: !!st.hinted, kind: why2 || (ok === true ? "ok" : ok === false ? "wrong" : "skip"), retry: !!d.retry }); st.res = ok === "skip" || ok === "skip-free" ? "skip" : ok ? "ok" : "no"; st.note = note || "";
     try { if (typeof ok === "boolean") sfx(ok); } catch (e) {}
