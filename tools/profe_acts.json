@@ -745,6 +745,10 @@
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
  },
+ "pr-wb": {
+  "voice": "pending",
+  "why": "starts Profe's Word Builder practice (chooser: the open list, any list, or a mix); spoken start not wired yet"
+ },
  "pv-av": {
   "voice": "unsuitable",
   "why": "pronunciation of a word: tap targets"
@@ -1592,6 +1596,54 @@
  "w-type": {
   "voice": "unsuitable",
   "why": "writing tasks need typing"
+ },
+ "wb-choose": {
+  "voice": "pending",
+  "why": "Word Builder practice: back to the list chooser"
+ },
+ "wb-mix": {
+  "voice": "pending",
+  "why": "Word Builder practice: a mix of words already studied"
+ },
+ "wb-pick": {
+  "voice": "pending",
+  "why": "Word Builder practice: practise one list"
+ },
+ "wb-prac": {
+  "voice": "pending",
+  "why": "Word Builder page or list: open Profe's Word Builder practice on it"
+ },
+ "wb-ra": {
+  "voice": "pending",
+  "why": "Word Builder list: read the list aloud (word, meaning, example)"
+ },
+ "wb-ra-next": {
+  "voice": "pending",
+  "why": "Word Builder list reader: next word"
+ },
+ "wb-ra-play": {
+  "voice": "pending",
+  "why": "Word Builder list reader: pause / play"
+ },
+ "wb-ra-prev": {
+  "voice": "pending",
+  "why": "Word Builder list reader: previous word"
+ },
+ "wb-ra-rate": {
+  "voice": "pending",
+  "why": "Word Builder list reader: speed"
+ },
+ "wb-ra-x": {
+  "voice": "pending",
+  "why": "Word Builder list reader: stop"
+ },
+ "wb-show": {
+  "voice": "complete",
+  "why": "Word Builder practice: «no sé» / «show me the answer» by voice"
+ },
+ "wb-skip": {
+  "voice": "complete",
+  "why": "Word Builder practice: «skip» / «paso» skips the sentence step by voice"
  },
  "wod-save": {
   "voice": "unsuitable",

@@ -1,0 +1,71 @@
+/* ==WORDBUILDER-CSS== Library › Word Builder and Profe › Word Builder (v336). Edit here, then python3 tools/patch_wordbuilder.py index.html */
+.ui-page.wb .syn-hero { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; padding: 14px 16px; border-radius: 20px; margin: 6px 0 12px; color: #fff; background: linear-gradient(135deg, #f59e0b, #ea580c 55%, #c2410c); box-shadow: 0 10px 28px rgba(194, 65, 12, .22) }
+.ui-page.wb .syn-ring { width: 64px; height: 64px; flex: none }
+.ui-page.wb .syn-ring circle { fill: none; stroke-width: 7 } .ui-page.wb .syn-ring .bg { stroke: rgba(255, 255, 255, .28) } .ui-page.wb .syn-ring .fg { stroke: #fff; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 32px 32px }
+.ui-page.wb .syn-ring text { fill: #fff; font: 800 14px system-ui, -apple-system, sans-serif }
+.ui-page.wb .syn-stats { flex: 1 1 140px; line-height: 1.45; font-size: .95rem } .ui-page.wb .syn-stats b { font-size: 1.05rem }
+.ui-page.wb .wb-heroact { display: flex; gap: 8px; align-items: center; flex-wrap: wrap }
+.ui-page.wb .syn-go { background: #fff; color: #9a3412; border: 0; font-weight: 800 }
+.ui-page.wb .wb-heroact .btn.small { background: rgba(255, 255, 255, .2); color: #fff; border: 1px solid rgba(255, 255, 255, .45) }
+.ui-page.wb .wbg { margin: 22px 0 6px }
+.ui-page.wb .wbg h2 { font-size: 1.12rem; margin: 0 0 2px }
+.ui-page.wb .wbls { display: grid; gap: 10px; margin-top: 10px }
+@media (min-width: 720px) { .ui-page.wb .wbls { grid-template-columns: 1fr 1fr } }
+.ui-page.wb .wbl { position: relative; display: grid; gap: 3px; padding: 13px 34px 13px 15px; border-radius: 16px; background: var(--surface); box-shadow: 0 1px 2px rgba(16, 35, 63, .05), 0 4px 14px rgba(16, 35, 63, .06); color: inherit; text-decoration: none }
+.ui-page.wb .wbl:active { transform: scale(.99) }
+.ui-page.wb .wbl-t { font-weight: 700; font-size: 1rem }
+.ui-page.wb .wbl-ex { font-size: .92rem; color: var(--muted) }
+.ui-page.wb .wbl-ex b { color: var(--accent, #1d6fd8); font-weight: 700 }
+.ui-page.wb .wbl-m { font-size: .8rem; color: var(--muted) }
+.ui-page.wb .wbdue { color: #c2410c }
+.ui-page.wb .wbl-bar { display: block; height: 4px; border-radius: 4px; background: rgba(16, 35, 63, .08); overflow: hidden; margin-top: 4px }
+.ui-page.wb .wbl-bar i { display: block; height: 100%; background: linear-gradient(90deg, #34c38f, #1d9e75); border-radius: 4px }
+.ui-page.wb .wbl .sychev { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-style: normal; color: var(--muted); font-size: 1.3rem }
+.ui-page.wb .wbrule { background: linear-gradient(180deg, rgba(29, 111, 216, .07), rgba(29, 111, 216, .02)); border-radius: 16px; padding: 14px 15px; margin: 6px 0 12px }
+.ui-page.wb .wbrule p { margin: 0 0 8px; font-size: .93rem; line-height: 1.5 }
+.ui-page.wb .wbrule p:last-child { margin-bottom: 0 }
+.ui-page.wb .wbrule p b { display: block; font-size: .78rem; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); margin-bottom: 1px }
+.ui-page.wb .wbrule .wbrule-ex { font-size: 1.15rem; margin-bottom: 10px }
+.ui-page.wb .wbrule .wbrule-ex b { display: inline; font-size: inherit; text-transform: none; letter-spacing: 0; color: var(--accent, #1d6fd8) }
+.ui-page.wb .wbacts { gap: 8px; flex-wrap: wrap; margin-bottom: 12px }
+.ui-page.wb .wbitems { display: grid; gap: 10px }
+.ui-page.wb .wbfam { margin: 10px 0 -4px; font-size: .85rem; color: var(--muted) }
+.ui-page.wb .wbe { background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: 0 1px 2px rgba(16, 35, 63, .05), 0 4px 14px rgba(16, 35, 63, .05); transition: box-shadow .2s }
+.ui-page.wb .wbe.infam { border-left: 3px solid rgba(29, 111, 216, .35) }
+.ui-page.wb .wbe.on { box-shadow: 0 0 0 2px var(--accent, #1d6fd8), 0 6px 18px rgba(29, 111, 216, .18) }
+.ui-page.wb .wbe-h { display: flex; align-items: center; gap: 8px }
+.ui-page.wb .wbe-w { font-size: 1.12rem }
+.ui-page.wb .wbst { margin-left: auto; font: 600 .72rem/1 -apple-system, system-ui, sans-serif; padding: 4px 8px; border-radius: 999px; background: rgba(16, 35, 63, .06); color: var(--muted); white-space: nowrap }
+.ui-page.wb .wbst.st-learning, .ui-page.wb .wbst.st-review { background: rgba(29, 111, 216, .1); color: #1d5fb8 }
+.ui-page.wb .wbst.st-learned { background: rgba(52, 195, 143, .14); color: #11785a }
+.ui-page.wb .wbst.st-due { background: rgba(234, 88, 12, .12); color: #b43f0b }
+.ui-page.wb .wbe-en { margin: 3px 0 6px; color: var(--muted); font-size: .92rem }
+.ui-page.wb .wbe-tr { margin: 0 0 8px; font-size: .95rem }
+.ui-page.wb .wbe-k { color: var(--muted); font-size: .85rem }
+.wbsrc { color: var(--muted) }
+.ui-page.wb mark, #tutor .wbwrap mark { background: rgba(255, 196, 0, .32); color: inherit; border-radius: 3px; padding: 0; margin: 0 }
+.ui-page.wb .wbe-ex { margin: 0; font-size: .93rem; line-height: 1.45; padding-top: 8px; border-top: 1px solid rgba(16, 35, 63, .06) }
+.ui-page.wb .wbe-ex i { color: var(--muted); font-size: .88rem }
+.ui-page.wb .wbe-n { margin: 8px 0 0; font-size: .85rem; padding: 7px 10px; border-radius: 10px; background: rgba(255, 196, 0, .12) }
+body.wb-on .tabbar, body.wb-on #tabpeek, body.wb-on .tutor-fab { display: none !important }
+body.wb-on .ui-page.wb { padding-bottom: 120px }
+@media (prefers-color-scheme: dark) { .ui-page.wb .wbe-n { background: rgba(255, 196, 0, .1) } .ui-page.wb .wbl-bar { background: rgba(255, 255, 255, .1) } }
+/* Profe's practice */
+#tutor .pa-wb { --pa1: #f59e0b; --pa2: #c2410c; }
+#tutor .wbwrap .wbpick { display: grid; gap: 2px; width: 100%; text-align: left; padding: 12px 14px; margin: 0 0 8px; border: 0; border-radius: 14px; background: var(--surface, #fff); box-shadow: 0 1px 2px rgba(16, 35, 63, .06), 0 3px 10px rgba(16, 35, 63, .06); font: inherit; color: inherit; cursor: pointer }
+#tutor .wbwrap .wbpick small { color: var(--muted); font-size: .82rem }
+#tutor .wbwrap .wbpick.main { background: linear-gradient(135deg, #fff7e6, #ffe8cc) }
+#tutor .wbwrap .wbpick[disabled] { opacity: .55; cursor: default }
+#tutor .wbwrap .wbgh { margin: 14px 0 8px; font-size: .9rem; color: var(--muted) }
+#tutor .wbwrap .wbcard { background: var(--surface, #fff); border-radius: 18px; padding: 16px; box-shadow: 0 1px 2px rgba(16, 35, 63, .06), 0 6px 18px rgba(16, 35, 63, .07); margin: 8px 0 12px }
+#tutor .wbwrap .wbtag { display: inline-block; font: 700 .76rem/1 -apple-system, system-ui, sans-serif; padding: 5px 9px; border-radius: 999px; background: rgba(245, 158, 11, .15); color: #9a3412; margin-right: 6px }
+#tutor .wbwrap .wbegs { margin: 12px 0 4px; padding: 10px 12px; border-radius: 12px; background: rgba(29, 111, 216, .06) }
+#tutor .wbwrap .wbegs p { margin: 4px 0; font-size: 1rem }
+#tutor .wbwrap .wbintro { margin: 12px 0 4px; font-size: .95rem; color: var(--muted) }
+#tutor .wbwrap .wbq { font-size: 1.25rem; margin: 14px 0 4px; line-height: 1.35 }
+#tutor .wbwrap .wbgap { color: var(--accent, #1d6fd8) }
+#tutor .wbwrap .wbans { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(16, 35, 63, .04) }
+#tutor .wbwrap .wbans.ok { background: rgba(52, 195, 143, .12) }
+#tutor .wbwrap .wbans p { margin: 3px 0 }
+#tutor .wbwrap .wbnote { color: inherit; opacity: .85 }
+/* ==/WORDBUILDER-CSS== */
