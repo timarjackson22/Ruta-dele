@@ -7,7 +7,7 @@ const { chromium, devices } = require("playwright");
   const R = []; const rec = (n, ok, i) => { R.push(ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + i)); };
   const u2 = await p.evaluate(() => { const T = window.__sk.topic("a1-u2"); return T.secs.map((s) => ({ name: s.name, text: s.text, items: s.items.map((it) => it.q) })); });
   const names = u2.map((s) => s.name), iP = names.findIndex((n) => /subject pronouns/.test(n)), iS = names.indexOf("ser · llamarse · tener"), iM = names.indexOf("What each form means");
-  rec("A1 u2 teaches the subject pronouns, then the three verbs, then what each form means", iP > 0 && iP < iS && iS < iM, names.join(" | "));
+  rec("A1 u2 teaches the subject pronouns, then the three verbs (one table, no separate «What each form means», v343)", iP > 0 && iP < iS && iM < 0, names.join(" | "));
   rec("the verb block says what conjugating is, that the verbs are irregular, and explains me/te/se", /conjugate/.test(u2[iS].text) && /irregular/.test(u2[iS].text) && /I call myself/.test(u2[iS].text), u2[iS].text.slice(0, 200));
   const early = u2.slice(0, iS).flatMap((s) => s.items.filter((q) => /\((ser|tener|llamarse)\b/.test(q)).map((q) => s.name + ": " + q));
   rec("no «(ser) / (tener) / (llamarse)» question comes before the section that teaches the verbs", !early.length, early.join(" | "));

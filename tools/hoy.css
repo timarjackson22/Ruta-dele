@@ -251,3 +251,40 @@ a.td-btn { text-decoration: none }
 #hoytask .hk-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #34c759, #1f9d43); transition: width .4s ease }
 body.hoy-task #app { margin-top: var(--hoytask, 36px) }
 @media (prefers-color-scheme: dark) { #hoytask { background: rgba(28, 30, 36, .94); color: #eef2f8 } #hoytask .hk-l b { color: #fff } }
+
+/* ===== v344: Lessons hub — one card per level, and a calmer water effect on Lessons and its level pages ===== */
+body.calm-hub #liquid-bg i { opacity: .38; animation-duration: 80s, 80s; animation-duration: 80s }
+body.calm-hub #liquid-bg i:nth-child(2) { animation-duration: 96s } body.calm-hub #liquid-bg i:nth-child(3) { animation-duration: 112s }
+:root[data-theme="dark"] body.calm-hub #liquid-bg i { opacity: .24 }
+body.calm-hub .lq-press { animation: lqPressSoft .4s ease-out }
+@keyframes lqPressSoft { 0% { scale: 1 } 35% { scale: .985 } 100% { scale: 1 } }
+.lvcards { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 6px 0 4px }
+
+.lvc { display: block; position: relative; text-decoration: none; color: var(--ink); font-weight: 400; font-size: 15px; line-height: 1.4; background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--lc) 22%, var(--line)); border-left: 5px solid var(--lc); border-radius: 18px; padding: 14px 16px 14px 15px;
+  box-shadow: 0 6px 20px rgba(20, 30, 60, .06) }
+.lvc:active { transform: scale(.99) }
+.lvc.here { border-color: color-mix(in srgb, var(--lc) 55%, var(--line)); box-shadow: 0 8px 26px color-mix(in srgb, var(--lc) 18%, transparent) }
+.lvc-top { display: flex; align-items: center; gap: 12px }
+.lvc-b { flex: none; width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(160deg, color-mix(in srgb, var(--lc) 85%, #fff), var(--lc)); color: #fff;
+  display: grid; place-items: center; font-weight: 800; font-size: 1rem; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35) }
+.lvc-t { flex: 1; min-width: 0; line-height: 1.25 }
+.lvc-t b { font-size: 1.08rem } .lvc-t .es-n { color: var(--muted); font-size: .92rem }
+.lvc-t small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 500; margin-top: 2px }
+.lvc-t .here { display: inline-block; vertical-align: 2px; font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--lc); color: #fff }
+.lvc-p { flex: none; font-weight: 700; color: var(--muted); font-size: .92rem; display: flex; align-items: center; gap: 6px }
+.lvc-p i { font-style: normal; font-size: 1.3rem; color: color-mix(in srgb, var(--lc) 70%, var(--muted)) }
+.lvc-can { margin: 10px 0 8px; font-size: 14.5px; font-weight: 400; line-height: 1.45; color: var(--ink) }
+.lvc-h { margin: 0 0 5px; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.lvc-tops { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px 14px; font-size: 13.5px; line-height: 1.35; counter-reset: lvt }
+@media (min-width: 520px) { .lvc-tops { grid-template-columns: 1fr 1fr } }
+.lvc-tops li { display: flex; gap: 7px; counter-increment: lvt; color: var(--ink) }
+.lvc-tops li::before { content: counter(lvt); flex: none; width: 18px; height: 18px; margin-top: 0; border-radius: 6px; display: grid; place-items: center;
+  font-size: 10.5px; font-weight: 700; background: color-mix(in srgb, var(--lc) 13%, var(--surface)); color: color-mix(in srgb, var(--lc) 70%, var(--ink)) }
+.lvc-tops li.dn { color: var(--muted) }
+.lvc-tops li.dn::before { content: "✓"; background: var(--lc); color: #fff }
+.lvc-gr { margin: 9px 0 0; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.4 }
+.lvc-gr span { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-right: 4px }
+.lvc-bar { height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--lc) 12%, var(--line)); margin-top: 12px; overflow: hidden }
+.lvc-bar i { display: block; height: 100%; background: var(--lc); border-radius: 99px }
+.lvc-foot { margin-top: 12px }

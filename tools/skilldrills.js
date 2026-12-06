@@ -153,7 +153,8 @@
     const ownW = s.words.length >= 4, words = (ownW ? s.words.map((w) => [skClean(w[0]), skClean(w[1])]) : skSecWords(T, s)).filter((w) => w[0].length >= 2 && skN(w[0]) !== skN(w[1])), ownV = s.vocab.length >= 3, vocab = ownV ? s.vocab : [].concat(...T.secs.map((x) => x.vocab));
     const ownWd = ownW || (words.own === true), add = (st, d, own) => { if (!d) return; d.own = !!own; C[st].push(d); };
     if (words.length >= 5) add("R", { type: "match", pairs: skShuf(words, r).slice(0, 5) }, ownWd);
-    if (words.length >= 4) { const w = skShuf(words, r); add("R", { type: "hearmean", say: w[0][0], ans: w[0][1], opts: skShuf([w[0][1], w[1][1], w[2][1], w[3][1]], r) }, ownWd); }
+    if (words.length >= 4) { const w = skShuf(words, r), seen = new Set(), o = w.filter((x) => { const k = String(x[1]).trim().toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; }); // v343: two words with the same English (¿Cómo estás? / ¿Cómo está usted?) gave two equal options
+      if (o.length >= 4) add("R", { type: "hearmean", say: o[0][0], ans: o[0][1], opts: skShuf([o[0][1], o[1][1], o[2][1], o[3][1]], r) }, ownWd); }
     pool.slice(0, 3).forEach((e, k) => { const own = sents.includes(e); const seenO = new Set([skN(e[0]), skN(e[1])]), o = skShuf(T.allSents.filter((x) => x !== e), r).filter((x) => { const a = skN(x[0]), b = skN(x[1]); if (seenO.has(a) || seenO.has(b)) return false; seenO.add(a); seenO.add(b); return true; });
       if (o.length >= 2) add("R", { type: k % 2 ? "meaning" : "hearpick", say: e[0], show: e[0], ans: k % 2 ? e[1] : e[0], opts: skShuf(k % 2 ? [e[1], o[0][1], o[1][1]] : [e[0], o[0][0], o[1][0]], r), en: e[1] }, own);
       add("S", P.typed && T.lvl >= "b2" && k ? null : { type: "tiles", s: e, extra: skShuf(skWords((o[0] || e)[0].replace(/[.!?¿¡,]/g, "").toLowerCase()), r).filter((x) => !skWords(e[0].toLowerCase()).includes(x)).slice(0, P.extra) }, own);

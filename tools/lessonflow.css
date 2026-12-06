@@ -90,3 +90,18 @@ body.mastery-on { overflow: hidden } body.mastery-on #app, body.mastery-on main 
 .dlgcard .dlg-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0 0 10px }
 .dlgcard .dlg-c { margin: 0; font-size: .95rem; font-weight: 600; color: var(--ink-2, var(--muted)); line-height: 1.35 }
 .dlgcard .dlg-head .btn { flex: none; white-space: nowrap }
+
+/* v343: conjugation tables carry the English of each form («soy · I am»); the Library's verb cards put it under the form */
+.cg-en { color: var(--muted, #6b7280); font-weight: 400; font-size: .86em; }
+.cg-en.ce { display: block; font-size: .78em; line-height: 1.25; margin-top: 1px; }
+th .cg-en { font-size: .82em; }
+/* fixed column widths: with auto layout the columns changed with the rows on screen, so page view split these tables
+   differently on each load (and a returning learner reopened on another page) */
+.tbl.cj:not(.tbl-stack) table { table-layout: fixed; width: 100%; }
+.tbl.cj:not(.tbl-stack) th:first-child { width: 26%; }
+.tbl.cj td:not(:first-child) { overflow-wrap: break-word; }
+.tbl.cj:not(.tbl-stack) th:first-child, .tbl.cj:not(.tbl-stack) td:first-child { font-size: .92em; }
+/* in a conjugation table the English sits on its own line under the form */
+.tbl.cj td .cg-en { display: block; font-size: .8em; line-height: 1.25; margin-top: 1px; }
+.tbl.cj td .cg-dot { display: none; }
+.tbl-stack.cj td .cg-en { grid-column: 2; margin-top: -8px; }

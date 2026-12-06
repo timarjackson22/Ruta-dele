@@ -25,11 +25,14 @@ def rep(old, new, label):
     s = s.replace(old, new); done.append(label)
 
 rep('g: [{ t: "ser · llamarse · tener", r: "Three verbs to introduce yourself. Learn all six forms of each.",',
-    'g: [{ t: "ser · llamarse · tener", r: "To conjugate a verb is to give it the right ending for each person: ser (to be) → soy (I am), eres (you are)… These three verbs are irregular — their forms follow no pattern, so learn them by heart: they are the first things you say about yourself. The regular pattern (-ar, -er, -ir verbs) comes in Unit 5.",',
+    'g: [{ t: "ser · llamarse · tener", r: "To conjugate a verb is to give it the right ending for each person: ser (to be) → soy (I am), eres (you are)… These three verbs are irregular — their forms follow no pattern, so learn them by heart: they are the first things you say about yourself. Unit 5 teaches the regular pattern for -ar, -er and -ir verbs.",',
     "a1-u2 ser block: what conjugating means")
 rep('n: ["ser|identity, origin, profession: Soy Ana. Soy de Chile. Soy profesora.", "Age = tener|',
     'n: ["ser|identity, origin, profession: Soy Ana. Soy de Chile. Soy profesora.", "llamarse|me, te, se, nos, os, se go before the verb and match the person: me llamo = “I call myself” → my name is. For now learn the six forms as phrases; verbs like this (reflexive verbs) are explained in Unit 8.", "tener|tengo, then tie- in tienes, tiene, tienen; nosotros tenemos keeps te-.", "Age = tener|',
     "a1-u2 ser block: llamarse and tener notes")
+rep('"Age = tener|Tengo 30 años, never “soy 30”.", "tú vs usted|',
+    '"Age = tener|Tengo 30 años, never “soy 30”.", "Ask and answer|¿Cómo te llamas? — Me llamo Ana. · ¿De dónde eres? — Soy de Panamá. · ¿Cuántos años tienes? — Tengo 25 años.", "tú vs usted|',
+    "a1-u2 ser block: ask-and-answer note")
 rep('["salir","saldr-","saldré"],["venir","vendr-","vendré"]', '["salir","saldr-","saldré"],["poner","pondr-","pondré"],["venir","vendr-","vendré"]',
     "a2-u7 future stems: poner → pondr-")
 rep('"Same pattern|poder → pude · poner → puse · venir → vine · querer → quise · decir → dije · dar → di"] }],',
@@ -92,16 +95,11 @@ add_block(u, {"t": "Who's who: subject pronouns (yo, tú, él…)",
           "No “it”|Spanish has no subject pronoun for “it”: Es grande = It's big.",
           "Mixed groups|a group of men and women is nosotros / ellos.",
           "Tilde|tú (you) and él (he) have one; tu (your) and el (the) don't."]}, at=0)
-add_block(u, {"t": "What each form means",
-    "r": "Read across: the person, then what each verb says in English.",
-    "h": ["Person", "ser (to be)", "llamarse (to be called)", "tener (to have)"],
-    "rows": [["yo", "soy · I am", "me llamo · my name is", "tengo · I have"],
-             ["tú", "eres · you are", "te llamas · your name is", "tienes · you have"],
-             ["él / ella / Ud.", "es · he/she is, you are", "se llama · his/her/your name is", "tiene · he/she has, you have"],
-             ["nosotros/as", "somos · we are", "nos llamamos · our names are", "tenemos · we have"],
-             ["vosotros/as", "sois · you are", "os llamáis · your names are", "tenéis · you have"],
-             ["ellos / Uds.", "son · they are, you are", "se llaman · their/your names are", "tienen · they have, you have"]],
-    "n": ["Ask and answer|¿Cómo te llamas? — Me llamo Ana. · ¿De dónde eres? — Soy de Panamá. · ¿Cuántos años tienes? — Tengo 25 años."]}, at=1)
+# v343: the separate «What each form means» table repeated ser · llamarse · tener; the one table now shows the English
+# (index.html cjAugment). Remove it from saved LXS and keep its «Ask and answer» note in the base block.
+G = u.get("gat", [])
+if any(x["b"]["t"] == "What each form means" for x in G):
+    u["gat"] = [x for x in G if x["b"]["t"] != "What each form means"]; done.append("a1-u2: removed the duplicate «What each form means» table")
 PRON = "Write the subject pronoun."
 add_items(u, "x", [
     ["___ soy de Colombia. (I)", "yo|Yo", "soy is the yo form of ser.", PRON],
