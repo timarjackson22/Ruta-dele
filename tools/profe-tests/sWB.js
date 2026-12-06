@@ -83,6 +83,35 @@ const { open } = require("./h.js");
   const rv = await p.evaluate(() => ({ step: __wb.pr().step, ok: __wb.pr().fb.ok }));
   const order = []; for (let i = 0; i < 4; i++) { await p.evaluate(() => { __wb.answer("skip"); __wb.next(); }); await H.wait(120); const w = await p.evaluate(() => __wb.pr().it.w); order.push(w); await p.evaluate(() => { const it = __wb.pr().it; __wb.answer(it.w); }); await H.wait(80); }
   rec("Recall: «Show the answer» → the word comes back after three other words", rv.step === "use" && !rv.ok && order.indexOf(k1) === 3, k1 + " → " + order.join(", "));
+  // v337: the sentence is said back, checked and every correction is said
+  let T0 = 0; const tail = async () => (await H.tts()).slice(T0).map((e) => e.text).join(" ");
+  await p.evaluate(() => __wb.start({ mode: "list", id: "cion" })); await H.wait(500);
+  await p.evaluate(() => { const P = __wb.pr(); P.it = P.pool.find((x) => x.w === "educación"); P.step = "build"; P.tries = 0; __wb.answer("educación"); }); await H.wait(400); T0 = (await H.tts()).length;
+  await p.evaluate(() => __wb.answer("Mi hermana estudia educación")); await H.wait(5000);
+  const ok1 = await p.evaluate(() => ({ said: (document.querySelector("#tutor .wbsaid") || {}).textContent, note: !!document.querySelector("#tutor .wbnoai"), res: __wb.pr().ufb.res }));
+  const sp1 = await tail();
+  rec("Use: Profe says it back («¡Bien usado! Dijiste: Mi hermana estudia educación.») and shows «you said»; no AI → the offline checker, said so on screen", ok1.said === "Mi hermana estudia educación" && /Bien usado! Dijiste: Mi hermana estudia educación\./.test(sp1) && ok1.note && ok1.res && ok1.res.by === "checker", JSON.stringify(ok1) + " / " + sp1);
+  await p.evaluate(() => { __wb.next(); const it = __wb.pr().it; __wb.answer(it.w); }); await H.wait(400); T0 = (await H.tts()).length;
+  const w2 = await p.evaluate(() => __wb.pr().it.w);
+  await p.evaluate((w) => __wb.answer("Yo tiene una " + w + " importante"), w2); await H.wait(9000);
+  const ok2 = await p.evaluate(() => ({ res: __wb.pr().ufb.res, fix: (document.querySelector("#tutor .wbfix") || {}).innerText }));
+  const sp2 = await tail();
+  rec("A slip the checker knows («yo tiene») is shown (tiene → tengo, the corrected sentence) and said: «Say | tengo | instead of | tiene» … «So the sentence is:»", ok2.res && ok2.res.fixes.some((f) => /tengo/.test(f.to)) && /tengo/.test(ok2.fix || "") && /Say [^|]*tengo[^|]* instead of [^|]*tiene/.test(sp2) && /So the sentence is: Yo tengo/.test(sp2), JSON.stringify(ok2) + " / " + sp2);
+  // with an AI brain: the S24 sentence
+  await p.evaluate(() => { window.__wbAI = async () => JSON.stringify({ ok: false, fixed: "Cada día me enfoco en la educación, especialmente en el español.", fixes: [{ from: "yo foco", to: "me enfoco", why: "enfocarse is reflexive; «foco» is a noun" }, { from: "en educación", to: "en la educación", why: "abstract nouns take the article" }, { from: "sobre español", to: "en el español", why: "enfocarse en, and languages take el" }], better: "Todos los días me concentro en la educación, sobre todo en el español." }); });
+  await p.evaluate(() => { __wb.start({ mode: "list", id: "cion" }); }); await H.wait(400);
+  await p.evaluate(() => { const P = __wb.pr(); P.it = P.pool.find((x) => x.w === "educación"); P.step = "build"; P.tries = 0; __wb.answer("educación"); }); await H.wait(400); T0 = (await H.tts()).length;
+  await p.evaluate(() => __wb.answer("Cada día yo foco en educación especialmente sobre español")); await H.wait(20000);
+  const ai = await p.evaluate(() => ({ res: __wb.pr().ufb.res, fix: (document.querySelector("#tutor .wbfix") || {}).innerText, more: document.querySelector("#tutor .wbuse").innerText, noai: !!document.querySelector("#tutor .wbnoai") }));
+  const sp3 = await tail();
+  rec("With an AI brain («Cada día yo foco en educación…»): three fixes with reasons, the corrected sentence and a more natural one, on screen", ai.res && ai.res.by === "ai" && ai.res.fixes.length === 3 && /me enfoco/.test(ai.fix) && /article/.test(ai.fix) && /Cada día me enfoco en la educación/.test(ai.fix) && /Even more natural/.test(ai.more) && !ai.noai, JSON.stringify(ai));
+  rec("…and all of it said aloud: Dijiste + the sentence, «Let's fix 3 things», each «Say X instead of Y» + why, «So the sentence is», «Even more natural»", /Dijiste: Cada día yo foco/.test(sp3) && /Let's fix 3 things/.test(sp3) && /Say me enfoco instead of yo foco\. enfocarse is reflexive/.test(sp3) && /Say en la educación instead of en educación/.test(sp3) && /So the sentence is: Cada día me enfoco en la educación/.test(sp3) && /Even more natural: Todos los días me concentro/.test(sp3), sp3);
+  await p.evaluate(() => { window.__wbAI = async () => JSON.stringify({ ok: true, fixed: "Mi madre trabaja en educación.", fixes: [], better: "" }); __wb.start({ mode: "list", id: "cion" }); }); await H.wait(400);
+  await p.evaluate(() => { const P = __wb.pr(); P.it = P.pool.find((x) => x.w === "educación"); P.step = "build"; P.tries = 0; __wb.answer("educación"); }); await H.wait(400); T0 = (await H.tts()).length;
+  await p.evaluate(() => __wb.answer("Mi madre trabaja en educación")); await H.wait(5000);
+  const sp4 = await tail();
+  rec("A correct sentence with the AI: «¡Perfecto! No hay errores.» said and shown", /Perfecto! No hay errores/.test(sp4) && await p.evaluate(() => /No mistakes/.test(document.querySelector("#tutor .wbuse").innerText)), sp4);
+  await p.evaluate(() => { delete window.__wbAI; });
   // false friends: English meaning
   await p.evaluate(() => __wb.start({ mode: "list", id: "falsos" })); await H.wait(600);
   const f0 = await p.evaluate(() => ({ it: __wb.pr().it.w, q: document.querySelector("#tutor .wbq").innerText, intro: (document.querySelector("#tutor .wbintro") || {}).textContent }));

@@ -68,4 +68,8 @@ body.wb-on .ui-page.wb { padding-bottom: 120px }
 #tutor .wbwrap .wbans.ok { background: rgba(52, 195, 143, .12) }
 #tutor .wbwrap .wbans p { margin: 3px 0 }
 #tutor .wbwrap .wbnote { color: inherit; opacity: .85 }
+.wbwrap .wbsaid { font-size: 1.05rem; margin: 2px 0 8px; padding: 8px 10px; border-radius: 10px; background: rgba(16, 35, 63, .05) }
+.wbwrap .wbfix { margin: 6px 0 8px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 196, 0, .12) }
+.wbwrap .wbfix ul { margin: 6px 0 8px; padding-left: 18px } .wbwrap .wbfix li { margin: 3px 0 }
+.wbwrap .wbfix s { color: #b42318 } .wbwrap .wbchk { font-style: italic }
 /* ==/WORDBUILDER-CSS== */

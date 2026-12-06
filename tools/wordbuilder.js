@@ -120,8 +120,8 @@
     wbSay(P, true);
   }
   const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
-  function wbSay(parts, thenListen) {
-    try { speakMixed(parts, () => { if (thenListen && PR && PR.kind === "wb" && PR.autoMic && CAN_MIC && !PR.over && !PR.end) listen(prAnswer); }); } catch (e) {}
+  function wbSay(parts, thenListen, done) {
+    try { speakMixed(parts, () => { if (done) done(); if (thenListen && PR && PR.kind === "wb" && PR.autoMic && CAN_MIC && !PR.over && !PR.end) listen(prAnswer); }); } catch (e) { if (done) done(); }
   }
   const WB_SHOW = /^(no s[eé]|no lo s[eé]|ni idea|show( me)?( the)? answer|i don'?t know|dime( la respuesta)?|me rindo|give up|reveal)(?![\p{L}])/iu, WB_NEXT = /^(siguiente|next|otra|vale|ok|sigue|continue)(?![\p{L}])/iu, WB_END = /^(termina(r)?|terminamos|basta|stop|end( the)? (practice|session)|i'?m done|that'?s all)$/i, WB_SKIP = /^(skip|salta|pasa|paso)$/i;
   function wbAnswer(said) {
@@ -171,23 +171,49 @@
     const it = PR.it; if (WB_SKIP.test(s)) return wbUseDone(false, true);
     PR.utries++;
     const words = wbN(s).split(" ").filter(Boolean).length, used = wbUsed(s, it);
-    if (used && words >= 2) {
-      let fix = null; try { fix = (quickFixes(s) || [])[0] || null; } catch (e) {}
-      return wbUseDone(true, false, s, fix);
-    }
+    if (used && words >= 2) return wbUseDone(true, false, s);
     if (PR.utries >= 2) return wbUseDone(false, false, s);
     PR.ufb = { ok: false, line: used ? "Make it a short sentence, not just the word." : "I didn't hear «" + it.w + "» in your sentence." };
     tRender();
     wbSay([[used ? "Make it a short sentence." : "I didn't hear the word. Try once more.", false]], true);
   }
-  function wbUseDone(ok, skipped, said, fix) {
-    const it = PR.it; PR.over = true; PR.done++; PR.ufb = { ok, skipped, said, fix };
+  // v337: a sentence that uses the word is said back («Dijiste: …»), then checked — by the AI brain when there is one, else by the
+  // offline checker — and every correction and a more natural version are shown AND said, one by one.
+  function wbUseDone(ok, skipped, said) {
+    const it = PR.it; PR.over = true; PR.done++; PR.ufb = { ok, skipped, said, checking: ok };
     try { stopListening(); } catch (e) {}
     tRender();
-    const P = ok ? [["¡Bien usado!", true]] : [["Here's an example:", false]];
-    if (ok && fix) P.push(["Just one thing:", false], ["«" + fix.to + "».", true]);
-    if (!ok) P.push([it.ex[0], true]);
-    wbSay(P, false);
+    if (!ok) { wbSay([["Here's an example:", false], [it.ex[0], true]], false); return; }
+    const g = PR.ugen = (PR.ugen || 0) + 1, sameItem = () => PR && PR.kind === "wb" && PR.ugen === g && PR.it === it;
+    let spoke = false, res = null;
+    const part2 = () => { if (!spoke || !res || !sameItem()) return; PR.ufb.checking = false; PR.ufb.res = res; tRender(); const P = wbCorrSpeech(res); if (P.length) wbSay(P, false); };
+    wbCheck(said, it).then((r) => { res = r || { fixes: [], fixed: said, better: "", by: "none" }; part2(); });
+    wbSay([["¡Bien usado!", true], ["Dijiste:", true], [said.replace(/[.!?]*$/, "") + ".", true]], false, () => { spoke = true; part2(); });
+  }
+  // the learner's sentence, checked: { fixes: [{from, to, why}], fixed, better, ok, by: "ai" | "checker" }
+  async function wbCheck(said, it) {
+    let tb = null; try { tb = resolveTB(); } catch (e) {}
+    const ask = window.__wbAI || (tb && typeof aiText === "function" ? aiText : null);
+    if (ask) {
+      const sys = "You are an expert, encouraging teacher of Spanish (" + (S.region === "es" ? "Spain" : "Latin America") + " norms). A learner whose first language is English said a short sentence to practise the word «" + it.w + "» (" + it.en + "). The sentence came from speech recognition: ignore missing punctuation, capital letters and accents. Correct grammar, word choice and meaning with the fewest changes. Reply with ONE line of JSON only: {\"ok\":true|false,\"fixed\":\"<the corrected sentence, or the same sentence if it is right>\",\"fixes\":[{\"from\":\"<the learner's words>\",\"to\":\"<the right words>\",\"why\":\"<the reason in simple English, at most 12 words>\"}],\"better\":\"<a more natural way a native speaker would say it, or empty>\"}. At most 3 fixes. Don't correct anything that is already right.";
+      try { if (!window.__wbAI) aiText.cap = 220; const t = await Promise.race([ask(sys, "Learner: " + said), new Promise((r) => setTimeout(() => r(""), 20000))]); if (!window.__wbAI) aiText.cap = 0;
+        const m = /\{[\s\S]*\}/.exec(t || ""); if (m) { const j = JSON.parse(m[0]); const fixes = (Array.isArray(j.fixes) ? j.fixes : []).filter((f) => f && f.from && f.to && wbN(f.from) !== wbN(f.to)).slice(0, 3).map((f) => ({ from: String(f.from), to: String(f.to), why: String(f.why || "") }));
+          const fixed = String(j.fixed || said).trim(), better = String(j.better || "").trim();
+          return { by: "ai", ok: !fixes.length && wbN(fixed) === wbN(said), fixes, fixed: fixes.length ? fixed : said, better: better && wbN(better) !== wbN(fixed) && wbN(better) !== wbN(said) ? better : "" }; } } catch (e) { try { aiText.cap = 0; } catch (x) {} }
+    }
+    let fx = []; try { fx = quickFixes(said) || []; } catch (e) {}
+    let fixed = said; fx.forEach((f) => { fixed = fixed.replace(new RegExp("(^|[^\\p{L}])" + f.from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}])", "iu"), (m0, a) => a + f.to); });
+    return { by: "checker", ok: !fx.length, fixes: fx.slice(0, 3).map((f) => ({ from: f.from, to: f.to, why: f.why || "" })), fixed, better: "" };
+  }
+  function wbCorrSpeech(r) {
+    const P = [];
+    if (r.fixes.length) {
+      P.push([r.fixes.length === 1 ? "One thing to fix." : "Let's fix " + r.fixes.length + " things.", false]);
+      r.fixes.forEach((f) => { P.push(["Say", false], [f.to, true], ["instead of", false], [f.from + ".", true]); if (f.why) P.push([f.why.replace(/[.]*$/, "."), false]); });
+      P.push(["So the sentence is:", false], [r.fixed.replace(/[.!?]*$/, "") + ".", true]);
+    } else if (r.by === "ai") P.push(["¡Perfecto! No hay errores.", true]);
+    if (r.better) P.push(["Even more natural:", false], [r.better.replace(/[.!?]*$/, "") + ".", true]);
+    return P;
   }
   function wbSayEnd() { const n = PR.hist.length; wbSay([["¡Buen trabajo!", true], [n ? "You practised " + new Set(PR.hist.map((h) => h.k)).size + " words." : "Nothing to practise here yet.", false]], false); }
   function wbEndNow() { if (!PR) return; try { stopListening(); } catch (e) {} PR.end = true; PR.it = null; tRender(); }
@@ -229,7 +255,11 @@
       h += '<div class="prbox ' + (fb.ok ? "ok" : "") + '"><p><b>' + esc(fb.ok ? fb.praise : "Here's the word.") + '</b></p><p>Now use <b lang="es">' + esc(it.w) + "</b>" + (wbFem(it) ? ' or <b lang="es">' + esc(wbFem(it)) + "</b>" : "") + " " + esc(L.use) + ".</p>" + (PR.ufb ? '<p class="small">' + esc(PR.ufb.line) + "</p>" : "") + "</div>";
     }
     if (PR.over) {
-      const u = PR.ufb; h += '<div class="prbox ' + (u.ok ? "ok" : "") + ' wbuse">' + (u.ok ? "<p><b>¡Bien usado!</b> <span lang=\"es\">«" + esc(u.said) + "»</span></p>" + (u.fix ? '<p class="small">Just one thing: <s lang="es">' + esc(u.fix.from) + '</s> → <b lang="es">' + esc(u.fix.to) + "</b>" + (u.fix.why ? " · " + esc(u.fix.why) : "") + "</p>" : "") : "") +
+      const u = PR.ufb, r = u.res; h += '<div class="prbox ' + (u.ok ? "ok" : "") + ' wbuse">' + (u.ok ? '<p><b>¡Bien usado!</b></p><p class="small muted">Dijiste · you said:</p><p class="wbsaid" lang="es">' + esc(u.said) + "</p>" +
+        (u.checking ? '<p class="small muted wbchk">Checking your sentence…</p>' : r && r.fixes.length ? '<div class="wbfix"><p><b>' + (r.fixes.length === 1 ? "One thing to fix" : "Let's fix " + r.fixes.length + " things") + "</b></p><ul>" + r.fixes.map((f) => '<li><s lang="es">' + esc(f.from) + '</s> → <b lang="es">' + esc(f.to) + "</b>" + (f.why ? ' <span class="small muted">· ' + esc(f.why) + "</span>" : "") + "</li>").join("") + '</ul><p class="small muted">Corrected:</p><p lang="es"><b>' + esc(r.fixed) + "</b> " + sayBtn(r.fixed) + "</p></div>"
+          : r && r.by === "ai" ? '<p class="small">✓ No mistakes. ¡Perfecto!</p>' : "") +
+        (r && r.better ? '<p class="small muted">Even more natural:</p><p lang="es">' + esc(r.better) + " " + sayBtn(r.better) + "</p>" : "") +
+        (r && r.by === "checker" ? '<p class="small muted wbnoai">Checked by the offline checker, which catches only common slips. Turn on an AI brain in Profe › Settings for full corrections.</p>' : "") : "") +
         '<p class="small muted">' + (u.ok ? "Another example:" : "An example:") + '</p><p lang="es">' + esc(it.ex[0]) + " " + sayBtn(it.ex[0]) + '</p><p class="small muted">' + esc(it.ex[1]) + "</p></div>";
     }
     h += "</div>";
@@ -319,5 +349,5 @@
     else if (a === "wb-ra-rate") { WBR.rate = WBR_RATES[(WBR_RATES.indexOf(WBR.rate) + 1) % WBR_RATES.length]; wbRaBar(); if (!WBR.paused) wbRaGo(WBR.i); }
     else if (a === "wb-ra-x") wbRaStop();
   });
-  window.__wb = { data: () => WB.map((L) => ({ id: L.id, mode: L.mode, g: L.g, items: L.items.map((it) => ({ w: it.w, wm: it.wm, src: it.src, en: it.en, ex: it.ex, n: it.n })) })), lists: () => WB.map((L) => ({ id: L.id, g: L.g, n: L.items.length })), all: () => WB_ALL.length, st: (w) => { const it = WB_ALL.find((x) => x.w === w); return it ? wbSt(it) : null; }, start: (src) => startWb(src), pr: () => PR, answer: (s) => wbAnswer(s), next: () => wbNext(), forms: (w) => { const it = WB_ALL.find((x) => x.w === w); return it ? [...wbForms(it)] : []; }, used: (s, w) => wbUsed(s, WB_ALL.find((x) => x.w === w)), means: (s, w) => wbMeans(s, WB_ALL.find((x) => x.w === w)), ra: () => ({ on: WBR.on, i: WBR.i, seq: window.__wbSeq }) };
+  window.__wb = { data: () => WB.map((L) => ({ id: L.id, mode: L.mode, g: L.g, items: L.items.map((it) => ({ w: it.w, wm: it.wm, src: it.src, en: it.en, ex: it.ex, n: it.n })) })), lists: () => WB.map((L) => ({ id: L.id, g: L.g, n: L.items.length })), all: () => WB_ALL.length, st: (w) => { const it = WB_ALL.find((x) => x.w === w); return it ? wbSt(it) : null; }, start: (src) => startWb(src), pr: () => PR, answer: (s) => wbAnswer(s), next: () => wbNext(), forms: (w) => { const it = WB_ALL.find((x) => x.w === w); return it ? [...wbForms(it)] : []; }, used: (s, w) => wbUsed(s, WB_ALL.find((x) => x.w === w)), means: (s, w) => wbMeans(s, WB_ALL.find((x) => x.w === w)), ra: () => ({ on: WBR.on, i: WBR.i, seq: window.__wbSeq }), check: (said, w) => wbCheck(said, WB_ALL.find((x) => x.w === w)) };
   /* ==/WORDBUILDER== */
