@@ -15,6 +15,7 @@ window.__pxCheck = function (tag) {
     if (el.closest("script,style,noscript,svg title,[aria-hidden=true] .sr-only")) continue;
     if (el.closest(".sr-only, .chpgin, .lh-meta, #px-dock")) continue;
     if (!vis(el)) continue;
+    if (el.checkVisibility && !el.checkVisibility()) continue; // v338: text in a closed <details> keeps a size but is not shown
     const rg = document.createRange(); rg.selectNodeContents(n); const rs = [...rg.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
     if (!rs.length) continue;
     const dockTop = vh - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock-h")) || 0) + 14; const onScreen = rs.filter((r) => r.bottom > 0 && r.top < vh && r.bottom < dockTop + 6); if (!onScreen.length) continue;

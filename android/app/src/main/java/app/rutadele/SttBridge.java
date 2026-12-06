@@ -44,6 +44,14 @@ public class SttBridge {
     @JavascriptInterface
     public boolean available() { return SpeechRecognizer.isRecognitionAvailable(act); }
 
+    /** v338: this version falls back to the phone's offline recogniser after a network error (the page reads this flag) */
+    @JavascriptInterface
+    public boolean offline() { return true; }
+    // v338 (S24 vitals 5 Dec 20:48: four «network» errors in a row, ~5 s each, though the offline Spanish model is installed):
+    // after a network error the same session is restarted at once with EXTRA_PREFER_OFFLINE, and the next sessions stay offline
+    // for 5 minutes, so the learner doesn't wait 5 s for Google's servers on every tap.
+    boolean offline = false; long offlineUntil = 0;
+
     @JavascriptInterface
     public void start(final String lang, final boolean interim, final boolean continuous) {
         main.post(() -> {
@@ -51,7 +59,7 @@ public class SttBridge {
             this.interim = interim;
             this.continuous = continuous;
             wasOpen = !this.ended; // a session still open: cancel it and give the service a moment before the next one
-            sid++; ready = false; retried = false; tries = 0;
+            sid++; ready = false; retried = false; tries = 0; offline = System.currentTimeMillis() < offlineUntil;
             this.ended = false;
             if (!SpeechRecognizer.isRecognitionAvailable(act)) { js("error", "service-not-allowed"); end(); return; }
             if (!act.hasMic()) { pending = true; act.askMic(); return; }
@@ -141,6 +149,14 @@ public class SttBridge {
             @Override public void onError(int e) {
                 if (!mine() || ended) return;
                 js("note", "error " + e + (ready ? " after open" : " before open")); // v328: every native error is in Session vitals
+                // v338: no connection to Google's servers: the phone's offline recogniser, now and for the next 5 minutes
+                if ((e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER) && active && !offline) {
+                    offline = true; offlineUntil = System.currentTimeMillis() + 5 * 60 * 1000;
+                    js("note", "network error " + e + ": switching to the phone's offline recogniser");
+                    if (!lastPartial.isEmpty()) { js("final", lastPartial); lastPartial = ""; }
+                    main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 150);
+                    return;
+                }
                 // the service dropped this client: rebuild the recogniser once the old connection has gone, then try again (silently)
                 // a "client" error right at the start is usually the echo of cancelling the previous session: just start again
                 if (e == SpeechRecognizer.ERROR_CLIENT && !ready && active && tries == 0) { tries++; main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 200); return; }
@@ -193,7 +209,8 @@ public class SttBridge {
         String[] langs = lang.split("\\|"); String primary = langs[0];
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, primary);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, primary);
-        if (langs.length > 1 && android.os.Build.VERSION.SDK_INT >= 34) {
+        if (offline) i.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
+        if (langs.length > 1 && android.os.Build.VERSION.SDK_INT >= 34 && !offline) {
             ArrayList<String> all = new ArrayList<>(java.util.Arrays.asList(langs));
             i.putExtra(RecognizerIntent.EXTRA_ENABLE_LANGUAGE_DETECTION, true);
             i.putStringArrayListExtra(RecognizerIntent.EXTRA_LANGUAGE_DETECTION_ALLOWED_LANGUAGES, all);

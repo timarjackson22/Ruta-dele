@@ -4,7 +4,7 @@
      [brackets] mark the part that changes; a source may carry its meaning in parentheses: «casa (house)». Keep each family's entries
      next to each other. Edit here, then: python3 tools/patch_wordbuilder.py index.html */
   const WB_DATA = [
-  { g: "en", id: "cion", t: "-tion → -ción", ex: ["information", "información"], lv: "a1", use: "in a short sentence about your day or your plans",
+  { g: "en", id: "cion", pts: ["r|Stress on the end, so always a tilde: *información*", "s|-ction → -cción: *acción, dirección*", "g|Always feminine: *la información*", "w|question → *pregunta*"], t: "-tion → -ción", ex: ["information", "información"], lv: "a1", use: "in a short sentence about your day or your plans",
     how: "Most English nouns ending in -tion end in -ción in Spanish, and -sion becomes -sión. The stress always falls on the last syllable, so these words carry a tilde: información, decisión.",
     lim: "Not every -tion word follows it: question is «pregunta» («cuestión» means a matter or issue). Some Spanish words differ by region: reservation is «reserva» in Spain and «reservación» in much of Latin America.",
     sp: "-ction often becomes -cción (two c's): acción, dirección, protección. All these nouns are feminine: la información. The tilde goes in the plural: informaciones, decisiones.",
@@ -20,7 +20,7 @@ prote[ction] | prote[cción] | protection | Usa protección solar en la playa. |
 televi[sion] | televi[sión] | television | Casi no veo televisión. | I hardly watch television.
 deci[sion] | deci[sión] | decision | Fue una decisión difícil. | It was a difficult decision.
 reserva[tion] | reserva[ción] | reservation | Tengo una reservación para dos. | I have a reservation for two. | Latin America. In Spain people say «una reserva».` },
-  { g: "en", id: "idad", t: "-ity → -idad", ex: ["curiosity", "curiosidad"], lv: "a2", use: "in a short sentence about yourself or your town",
+  { g: "en", id: "idad", pts: ["r|Also -dad / -tad: *variedad, libertad*", "s|Double letters go: *comunidad, dificultad*", "g|Always feminine: *la universidad*", "w|*en realidad* = actually"], t: "-ity → -idad", ex: ["curiosity", "curiosidad"], lv: "a2", use: "in a short sentence about yourself or your town",
     how: "English -ity usually becomes -idad in Spanish. A few words take -dad or -tad instead: variety → variedad, liberty → libertad.",
     lim: "Some -ity words have a different Spanish word: city is «ciudad», but security is «seguridad», not «securidad». «En realidad» means «actually», not «in reality» only.",
     sp: "All these nouns are feminine: la universidad. Double consonants are simplified: community → comunidad, difficulty → dificultad.",
@@ -36,7 +36,7 @@ prior[ity] | prior[idad] | priority | La salud es mi prioridad. | Health is my p
 vari[ety] | vari[edad] | variety | En el mercado hay mucha variedad de frutas. | There's a great variety of fruit at the market.
 liber[ty] | liber[tad] | freedom, liberty | La libertad de expresión es importante. | Freedom of speech is important.
 difficul[ty] | dificul[tad] | difficulty | Tengo dificultad para dormir. | I have trouble sleeping.` },
-  { g: "en", id: "oso", t: "-ous → -oso / -osa", ex: ["famous", "famoso / famosa"], lv: "a2", adj: 1, use: "to describe something or someone you know",
+  { g: "en", id: "oso", pts: ["r|It agrees: *famoso · famosa · famosos · famosas*", "s|-ious keeps the i: *nervioso, delicioso*", "s|y → i, t → c: *misterioso, ambicioso*", "w|dangerous → *peligroso* · *precioso* = lovely"], t: "-ous → -oso / -osa", ex: ["famous", "famoso / famosa"], lv: "a2", adj: 1, use: "to describe something or someone you know",
     how: "English adjectives in -ous usually end in -oso in Spanish. They agree with the noun: famoso, famosa, famosos, famosas.",
     lim: "It doesn't always work: dangerous is «peligroso», not «dangeroso». «Precioso» usually means beautiful or lovely, not precious.",
     sp: "-ious often keeps the i: nervous → nervioso, delicious → delicioso. Watch the spelling: mysterious → misterioso (i, not y), ambitious → ambicioso (c, not t).",
@@ -51,7 +51,7 @@ ambiti[ous] | ambici[oso] | ambitious | Es un proyecto muy ambicioso. | It's a v
 numer[ous] | numer[oso] | numerous | Hubo numerosos problemas. | There were numerous problems.
 marvell[ous] | maravill[oso] | marvellous, wonderful | Pasamos un día maravilloso. | We had a wonderful day.
 preci[ous] | preci[oso] | lovely, beautiful | ¡Qué vestido tan precioso! | What a lovely dress! | Usually means beautiful or lovely; «valioso» is closer to valuable.` },
-  { g: "en", id: "ico", t: "-ic → -ico / -ica", ex: ["basic", "básico / básica"], lv: "a2", adj: 1, use: "to describe a place, a thing or an experience",
+  { g: "en", id: "ico", pts: ["r|-ical too: *típico, político*", "s|Tilde three syllables from the end: *básico, público*", "r|It agrees: *básico · básica*", "w|*económico* also = cheap · music → *la música*"], t: "-ic → -ico / -ica", ex: ["basic", "básico / básica"], lv: "a2", adj: 1, use: "to describe a place, a thing or an experience",
     how: "English -ic (and -ical) usually becomes -ico in Spanish, which agrees with the noun: básico, básica.",
     lim: "Some change meaning: «económico» also means cheap or affordable. The noun is different from the adjective: music is «la música», and «el músico» is a musician.",
     sp: "Almost all of these words carry a tilde on the third-to-last syllable: básico, público, histórico. sc- loses the s: scientific → científico.",
@@ -66,7 +66,7 @@ polit[ical] | polít[ico] | political | La situación política es tensa. | The 
 econom[ic] | económ[ico] | economic; affordable | Este hotel es muy económico. | This hotel is very affordable. | Often means cheap or good value.
 scientif[ic] | científ[ico] | scientific | Es un estudio científico. | It's a scientific study.
 mus[ic] | mús[ica] | music | ¿Qué música te gusta? | What music do you like? | «El músico» / «la música» is also the musician.` },
-  { g: "en", id: "ismo", t: "-ism → -ismo · -ist → -ista", ex: ["optimism", "optimismo"], lv: "b1", use: "in a short sentence about society, travel or work",
+  { g: "en", id: "ismo", pts: ["r|-ist → -ista: *turista, artista*", "g|*el turismo* · *el / la turista*", "w|journalism → *periodismo*"], t: "-ism → -ismo · -ist → -ista", ex: ["optimism", "optimismo"], lv: "b1", use: "in a short sentence about society, travel or work",
     how: "English -ism becomes -ismo, and the person who believes in it or does it, -ist, becomes -ista: optimismo, optimista.",
     lim: "Not every word follows: journalism is «periodismo» and a journalist «periodista».",
     sp: "-ismo nouns are masculine: el turismo. -ista words are the same for men and women: el turista, la turista. Spelling is simplified: tourism → turismo, pessimism → pesimismo.",
@@ -79,7 +79,7 @@ optim[ist] | optim[ista] | optimist; optimistic | Soy muy optimista. | I'm very 
 tour[ist] | tur[ista] | tourist | Hay muchos turistas en el Casco Viejo. | There are lots of tourists in the Casco Viejo.
 art[ist] | art[ista] | artist | Mi hermana es artista. | My sister is an artist.
 dent[ist] | dent[ista] | dentist | Mañana tengo cita con el dentista. | I have a dentist's appointment tomorrow.` },
-  { g: "en", id: "prefijos", t: "Common prefixes: anti-, pre-, re-", ex: ["recycle", "reciclar"], lv: "b1", use: "to say what you do, did or will do",
+  { g: "en", id: "prefijos", pts: ["r|anti- against · pre- before · re- again", "s|Joined, no hyphen: *antivirus, prepago*", "t|For «again», *volver a leer* is more common than *releer*"], t: "Common prefixes: anti-, pre-, re-", ex: ["recycle", "reciclar"], lv: "b1", use: "to say what you do, did or will do",
     how: "Spanish uses the same prefixes as English: anti- (against), pre- (before) and re- (again). Add them to a Spanish word and the meaning changes the same way.",
     lim: "For «again», Spanish speakers very often say «volver a» + infinitive instead of re-: «volver a leer» is more common than «releer».",
     sp: "Prefixes are written joined to the word, without a hyphen: antivirus, prepago, reabrir. Use a hyphen only before a capital letter or a number: anti-OTAN, sub-21.",
@@ -93,7 +93,7 @@ dent[ist] | dent[ista] | dentist | Mañana tengo cita con el dentista. | I have 
 [re]build | [re]construir | to rebuild | Van a reconstruir el puente. | They're going to rebuild the bridge.
 [re]heat | [re]calentar | to reheat | Recalienta la sopa en el microondas. | Reheat the soup in the microwave.
 [re]open | [re]abrir | to reopen | La tienda reabre el lunes. | The shop reopens on Monday.` },
-  { g: "en", id: "falsos", t: "False friends and exceptions", ex: ["actual", "current"], lv: "a2", mode: "ff", use: "in a short sentence with its real meaning",
+  { g: "en", id: "falsos", pts: ["x|library ≠ *librería* (bookshop)", "x|exit ≠ *éxito* (success)", "x|carpet ≠ *carpeta* (folder)", "w|Learn each one as a pair"], t: "False friends and exceptions", ex: ["actual", "current"], lv: "a2", mode: "ff", use: "in a short sentence with its real meaning",
     how: "Some Spanish words look like English words but mean something else. Learn them as pairs: what the word looks like, and what it really means.",
     lim: "Patterns don't always hold either: question is «pregunta», dangerous is «peligroso».",
     sp: "Say the Spanish word with its own stress and spelling: éxito (tilde), librería (tilde on the í).",
@@ -112,7 +112,7 @@ molest | molestar | to bother | ¿Te molesta la música? | Does the music bother
 constipated | constipado | having a cold (Spain) | Estoy constipado. | I've got a cold. | Constipated = «estreñido». In Latin America «resfriado» is more usual.
 question | pregunta | question | ¿Puedo hacer una pregunta? | Can I ask a question? | «Cuestión» means a matter or issue: «es cuestión de tiempo».
 dangerous | peligroso | dangerous | Esta calle es peligrosa de noche. | This street is dangerous at night. | Not «dangeroso»: the -ous pattern doesn't work here.` },
-  { g: "es", id: "diminutivos", t: "Diminutives: -ito / -ita", ex: ["casa", "casita"], lv: "a2", use: "to talk about something or someone close to you",
+  { g: "es", id: "diminutivos", pts: ["r|Smaller, or more affectionate: *abuelita*", "r|After -e, -n, -r: -cito: *cafecito*", "s|c → qu, g → gu, z → c: *poquito, amiguito, tacita*", "w|*ahorita* = now… or later!"], t: "Diminutives: -ito / -ita", ex: ["casa", "casita"], lv: "a2", use: "to talk about something or someone close to you",
     how: "-ito / -ita makes a word smaller, and very often more affectionate: casa → casita, abuela → abuelita. Words ending in -e, -n or -r usually take -cito: café → cafecito.",
     lim: "Diminutives can change the meaning: «ventanilla» is a ticket window or a car window, and in Mexico and Central America «ahorita» can mean right now or in a little while. In Spain -illo is also common.",
     sp: "Spelling changes keep the sound: c → qu (poco → poquito), g → gu (amigo → amiguito), z → c (taza → tacita).",
@@ -127,7 +127,7 @@ cerca (near) | cerqu[ita] | very near | Vivo cerquita de aquí. | I live really 
 amigo (friend) | amigu[ito] | little friend | Vino con un amiguito del colegio. | He came with a little friend from school.
 taza (cup) | tac[ita] | small cup | ¿Quieres una tacita de té? | Would you like a little cup of tea?
 ventana (window) | ventan[illa] | ticket window; car window | Pague en la ventanilla dos. | Pay at window two. | -illa changes the meaning here.` },
-  { g: "es", id: "superlativos", t: "Superlatives: -ísimo", ex: ["caro", "carísimo"], lv: "a2", adj: 1, use: "to describe something or someone with feeling",
+  { g: "es", id: "superlativos", pts: ["r|= very, really: *caro → carísimo*", "s|c → qu, g → gu: *riquísimo, larguísimo*", "s|-ble → -bilísimo: *amabilísimo*", "x|Never *muy carísimo*"], t: "Superlatives: -ísimo", ex: ["caro", "carísimo"], lv: "a2", adj: 1, use: "to describe something or someone with feeling",
     how: "-ísimo means «very, really»: caro → carísimo (really expensive). Drop the final vowel and add -ísimo; it agrees like any adjective: carísima, carísimos.",
     lim: "Never with «muy»: «muy carísimo» is wrong. Some formal forms are irregular (antiguo → antiquísimo), and everyday speech also uses the regular one (fuerte → fuertísimo).",
     sp: "c → qu (rico → riquísimo), g → gu (largo → larguísimo), -ble → -bilísimo (amable → amabilísimo), and the old tilde disappears (fácil → facilísimo).",
@@ -141,7 +141,7 @@ cansado (tired) | cansad[ísimo] | exhausted | Estoy cansadísimo. | I'm exhaust
 limpio (clean) | limp[ísimo] | spotless | La playa está limpísima. | The beach is spotless. | -io words drop the -io: limpísimo.
 amable (kind) | amabil[ísimo] | extremely kind | La recepcionista fue amabilísima. | The receptionist was extremely kind.
 poco (little) | poqu[ísimo] | very little | Queda poquísimo tiempo. | There's very little time left.` },
-  { g: "es", id: "aumentativos", t: "Augmentatives: -ón, -ote, -azo", ex: ["grande", "grandote"], lv: "b1", use: "in a short, informal sentence",
+  { g: "es", id: "aumentativos", pts: ["r|Bigger or stronger: *grandote, casona*", "r|-azo = a blow: *portazo*", "g|Gender can change: *la silla → el sillón*", "w|Informal, can sound rude"], t: "Augmentatives: -ón, -ote, -azo", ex: ["grande", "grandote"], lv: "b1", use: "in a short, informal sentence",
     how: "-ón / -ona, -ote / -ota and -azo make a word bigger or stronger: grande → grandote. -azo can also mean a blow: puerta → portazo (a slammed door).",
     lim: "They are informal and can sound rude or funny. Many have their own meaning and even change gender: la silla → el sillón (armchair), la caja → el cajón (drawer).",
     sp: "Some stems change: puerta → portazo (ue → o). Feminine forms exist for people and adjectives: grandote, grandota.",
@@ -155,7 +155,7 @@ cuchara (spoon) | cuchar[ón] | ladle | Sirve la sopa con el cucharón. | Serve 
 puerta (door) | port[azo] | door slam | Salió y dio un portazo. | He went out and slammed the door.
 golpe (blow) | golp[azo] | heavy blow | Se dio un golpazo contra la mesa. | He banged himself hard against the table.
 soltero (single) | solter[ón] | confirmed bachelor | Mi tío es un solterón. | My uncle is a confirmed bachelor. | Can sound unkind.` },
-  { g: "es", id: "negativos", t: "Negative prefixes: in-, im-, i-, des-", ex: ["posible", "imposible"], lv: "b1", adj: 1, use: "to describe a situation or a person",
+  { g: "es", id: "negativos", pts: ["r|*posible → imposible* · *conocido → desconocido*", "s|im- before p, b · i- before l, r: *ilegal, irregular*", "s|in + n → nn: *innecesario*", "w|*inflamable* = flammable, not the opposite"], t: "Negative prefixes: in-, im-, i-, des-", ex: ["posible", "imposible"], lv: "b1", adj: 1, use: "to describe a situation or a person",
     how: "in- / im- / i- and des- turn a word into its opposite: posible → imposible, conocido → desconocido.",
     lim: "Not every in- word is negative: «inflamable» means flammable, the same as «flamable».",
     sp: "im- before p and b (imposible, imbatible); i- before l and r, and the r doubles: ilegal, irregular, irresponsable. in- + n gives nn: innecesario.",
@@ -171,7 +171,7 @@ responsable (responsible) | [ir]responsable | irresponsible | Fue una decisión 
 conocido (known) | [des]conocido | unknown, stranger | Me llamó un número desconocido. | An unknown number called me.
 honesto (honest) | [des]honesto | dishonest | Es un negocio deshonesto. | It's a dishonest business.
 flamable (flammable) | [in]flamable | flammable | Cuidado: es un producto inflamable. | Careful: it's a flammable product. | Not negative: «inflamable» = flammable.` },
-  { g: "es", id: "des", t: "Reversal with des-", ex: ["hacer", "deshacer"], lv: "b1", use: "to say what you need to do or did",
+  { g: "es", id: "des", pts: ["r|Undoes the action: *hacer → deshacer*", "s|Keeps the irregular forms: *deshecho, descubierto*", "w|Not always a reversal: *despertar, desayunar*"], t: "Reversal with des-", ex: ["hacer", "deshacer"], lv: "b1", use: "to say what you need to do or did",
     how: "des- added to a verb undoes the action: hacer → deshacer (to undo), conectar → desconectar (to disconnect).",
     lim: "Not every des- verb is a reversal: «despertar» (to wake up) and «desayunar» (to have breakfast, literally to break the fast) are not opposites of anything you use.",
     sp: "des- stays the same before a vowel or h: desatar, deshacer. The verb keeps its irregular forms: deshacer → deshecho, descubrir → descubierto.",
@@ -186,7 +186,7 @@ vestirse (to get dressed) | [des]vestirse | to get undressed | El niño ya sabe 
 obedecer (to obey) | [des]obedecer | to disobey | Mi perro desobedece siempre. | My dog always disobeys.
 confiar (to trust) | [des]confiar | to distrust | Desconfío de esas ofertas. | I don't trust those offers.
 cubrir (to cover) | [des]cubrir | to discover, to uncover | Descubrí un restaurante nuevo. | I discovered a new restaurant. | Usually «discover». Participle: descubierto.` },
-  { g: "es", id: "oficios", t: "People and places: -ero, -ería", ex: ["pan", "panadero → panadería"], lv: "a2", use: "in a short sentence about your neighbourhood or your errands",
+  { g: "es", id: "oficios", pts: ["r|-ero / -era = the person: *panadero*", "r|-ería = the shop: *panadería*", "s|Some stems change: *carnicero, peluquero*", "w|hardware shop → *ferretería*"], t: "People and places: -ero, -ería", ex: ["pan", "panadero → panadería"], lv: "a2", use: "in a short sentence about your neighbourhood or your errands",
     how: "-ero / -era is often the person who makes or sells something, and -ería the shop: pan → panadero → panadería.",
     lim: "Not every shop works like this: a clothes shop is «una tienda de ropa». Some words come from older forms: hierro (iron) → ferretería (hardware shop).",
     sp: "Some stems change: carne → carnicero, carnicería; pelo → peluquero, peluquería; pescado → pescadero, pescadería.",
@@ -206,7 +206,7 @@ joya (jewel) | joy[ero] | jeweller | El joyero arregló mi reloj. | The jeweller
 joya (jewel) | joy[ería] | jeweller's | Compramos los anillos en una joyería. | We bought the rings at a jeweller's.
 helado (ice cream) | helad[ería] | ice-cream shop | Vamos a la heladería. | Let's go to the ice-cream shop.
 hierro (iron) | [ferretería] | hardware shop | Compré tornillos en la ferretería. | I bought screws at the hardware shop. | From «hierro» through the Latin «ferrum».` },
-  { g: "es", id: "verbos", t: "Verbs and related nouns", ex: ["organizar", "organización"], lv: "b1", use: "in a short sentence about your work or your plans",
+  { g: "es", id: "verbos", pts: ["r|-ción: *organizar → organización*", "r|-miento: *mover → movimiento*", "r|-ada / -ida: *llamar → llamada*", "r|Short: *pagar → pago · viajar → viaje*", "w|You can't predict which: learn the pairs"], t: "Verbs and related nouns", ex: ["organizar", "organización"], lv: "b1", use: "in a short sentence about your work or your plans",
     how: "Many nouns come from verbs. The most common endings: -ción (organizar → organización), -miento (mover → movimiento), -ada / -ida (llamar → llamada, salir → salida), and short forms in -o, -a, -e (pagar → pago, ayudar → ayuda, viajar → viaje).",
     lim: "You can't predict which ending a verb takes, so learn the pairs. Some nouns change meaning: «entrada» is an entrance and also a ticket.",
     sp: "-ción and -ada / -ida nouns are feminine; -miento, -o and -e nouns are usually masculine: el pago, el viaje. Some change the stem: decidir → decisión.",

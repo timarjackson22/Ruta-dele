@@ -286,13 +286,23 @@
       WB_GROUPS.map(([g, gt, gd]) => '<section class="wbg"><h2>' + gt + '</h2><p class="small muted">' + gd + '</p><div class="wbls">' + WB.filter((L) => L.g === g).map((L) => { const k = wbCounts(L.items);
         return '<a class="wbl" href="#wordbuilder/' + L.id + '"><span class="wbl-t">' + esc(L.t) + '</span><span class="wbl-ex" lang="es"><span>' + esc(L.ex[0]) + "</span> → <b>" + esc(L.ex[1]) + '</b></span><span class="wbl-m">' + k.n + " words" + (k.started ? " · " + k.started + " started" : "") + (k.due ? ' · <b class="wbdue">' + k.due + " due</b>" : "") + '</span><span class="wbl-bar"><i style="width:' + (k.n ? Math.round(100 * k.started / k.n) : 0) + '%"></i></span><i class="sychev" aria-hidden="true">›</i></a>'; }).join("") + "</div></section>").join("") + "</div>";
   }
+  // v338 (S24: «too wordy, find more succinct, visually clear ways to illustrate the rule»): three worked examples with the change
+  // highlighted, then 3–4 one-line points with a badge (✓ rule · ✎ spelling · el/la gender · ! watch out · ✕ never · ★ tip); the full
+  // explanation stays one tap away under «More about this pattern».
+  const WB_K = { r: ["✓", "Rule"], s: ["✎", "Spelling"], g: ["el/la", "Gender"], w: ["!", "Watch out"], x: ["✕", "Never"], t: ["★", "Tip"] };
+  const wbPt = (t) => esc(t).replace(/\*([^*]+)\*/g, '<b lang="es">$1</b>');
+  function wbRuleCard(L) {
+    const eg = L.mode === "ff" ? L.items.slice(0, 3).map((it) => '<div class="wbx-r"><span class="wbsrc">' + esc(it.src) + '</span><span class="wbx-ar ne" aria-label="is not">≠</span><b lang="es">' + esc(it.w) + '</b><small>' + esc(wbEn(it.en)) + "</small></div>").join("")
+      : L.items.filter((it, i, a) => a.findIndex((x) => x.src === it.src) === i).slice(0, 3).map((it) => '<div class="wbx-r"><span class="wbsrc">' + wbMark(it.srcm) + '</span><span class="wbx-ar" aria-hidden="true">→</span><b lang="es">' + wbMark(it.wm) + "</b></div>").join("");
+    return '<div class="wbrule2"><div class="wbx">' + eg + '</div><ul class="wbpts">' + (L.pts || []).map((p) => { const [k, t] = p.split("|"), K = WB_K[k] || WB_K.r; return '<li class="k-' + k + '"><span class="wbk" title="' + K[1] + '" aria-label="' + K[1] + '">' + K[0] + "</span><span>" + wbPt(t) + "</span></li>"; }).join("") +
+      '</ul><details class="wbmore"><summary>More about this pattern</summary><div class="wbrule"><p><b>How it works</b> ' + esc(L.how) + '</p><p><b>Watch out</b> ' + esc(L.lim) + '</p><p><b>Spelling</b> ' + esc(L.sp) + "</p></div></details></div>";
+  }
   function wbView(id) {
     const L = wbList0(id); if (!L) { location.hash = "#wordbuilder"; return; }
     S.wbLast = id; try { save(); } catch (e) {}
     const c = wbCounts(L.items);
     let h = '<div class="ui-page wb wbv">' + uiTitle(esc(L.t), L.items.length + " words · " + c.started + " started" + (c.due ? " · " + c.due + " due" : ""), "", L.g === "en" ? "English → Spanish" : "Familias de palabras") +
-      '<div class="wbrule"><p class="wbrule-ex" lang="es"><span>' + esc(L.ex[0]) + "</span> → <b>" + esc(L.ex[1]) + "</b></p>" +
-      '<p><b>How it works</b> ' + esc(L.how) + '</p><p><b>Watch out</b> ' + esc(L.lim) + '</p><p><b>Spelling</b> ' + esc(L.sp) + "</p></div>" +
+      wbRuleCard(L) +
       '<div class="row wbacts"><button class="btn primary" data-act="wb-prac" data-l="' + L.id + '">⚡ Practise with Profe</button><button class="btn" data-act="wb-ra">🔊 Listen to the list</button><a class="btn small" href="#repaso-wordbuild">Flashcards</a></div><div class="wbitems">';
     L.items.forEach((it, i) => {
       const fam = i > 0 && L.items[i - 1].src === it.src && L.g === "es", st = wbSt(it);
