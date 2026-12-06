@@ -258,33 +258,56 @@ body.calm-hub #liquid-bg i:nth-child(2) { animation-duration: 96s } body.calm-hu
 :root[data-theme="dark"] body.calm-hub #liquid-bg i { opacity: .24 }
 body.calm-hub .lq-press { animation: lqPressSoft .4s ease-out }
 @keyframes lqPressSoft { 0% { scale: 1 } 35% { scale: .985 } 100% { scale: 1 } }
-.lvcards { display: grid; gap: 14px; grid-template-columns: 1fr; margin: 6px 0 4px }
-
-.lvc { display: block; position: relative; text-decoration: none; color: var(--ink); font-weight: 400; font-size: 15px; line-height: 1.4; background: color-mix(in srgb, var(--surface) 90%, transparent);
-  border: 1px solid color-mix(in srgb, var(--lc) 22%, var(--line)); border-left: 5px solid var(--lc); border-radius: 18px; padding: 14px 16px 14px 15px;
-  box-shadow: 0 6px 20px rgba(20, 30, 60, .06) }
-.lvc:active { transform: scale(.99) }
-.lvc.here { border-color: color-mix(in srgb, var(--lc) 55%, var(--line)); box-shadow: 0 8px 26px color-mix(in srgb, var(--lc) 18%, transparent) }
-.lvc-top { display: flex; align-items: center; gap: 12px }
-.lvc-b { flex: none; width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(160deg, color-mix(in srgb, var(--lc) 85%, #fff), var(--lc)); color: #fff;
-  display: grid; place-items: center; font-weight: 800; font-size: 1rem; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35) }
-.lvc-t { flex: 1; min-width: 0; line-height: 1.25 }
-.lvc-t b { font-size: 1.08rem } .lvc-t .es-n { color: var(--muted); font-size: .92rem }
-.lvc-t small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 500; margin-top: 2px }
-.lvc-t .here { display: inline-block; vertical-align: 2px; font-size: .7rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--lc); color: #fff }
-.lvc-p { flex: none; font-weight: 700; color: var(--muted); font-size: .92rem; display: flex; align-items: center; gap: 6px }
-.lvc-p i { font-style: normal; font-size: 1.3rem; color: color-mix(in srgb, var(--lc) 70%, var(--muted)) }
-.lvc-can { margin: 10px 0 8px; font-size: 14.5px; font-weight: 400; line-height: 1.45; color: var(--ink) }
-.lvc-h { margin: 0 0 5px; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
-.lvc-tops { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px 14px; font-size: 13.5px; line-height: 1.35; counter-reset: lvt }
-@media (min-width: 520px) { .lvc-tops { grid-template-columns: 1fr 1fr } }
-.lvc-tops li { display: flex; gap: 7px; counter-increment: lvt; color: var(--ink) }
-.lvc-tops li::before { content: counter(lvt); flex: none; width: 18px; height: 18px; margin-top: 0; border-radius: 6px; display: grid; place-items: center;
-  font-size: 10.5px; font-weight: 700; background: color-mix(in srgb, var(--lc) 13%, var(--surface)); color: color-mix(in srgb, var(--lc) 70%, var(--ink)) }
-.lvc-tops li.dn { color: var(--muted) }
-.lvc-tops li.dn::before { content: "✓"; background: var(--lc); color: #fff }
-.lvc-gr { margin: 9px 0 0; font-size: 13px; font-weight: 400; color: var(--muted); line-height: 1.4 }
-.lvc-gr span { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-right: 4px }
-.lvc-bar { height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--lc) 12%, var(--line)); margin-top: 12px; overflow: hidden }
-.lvc-bar i { display: block; height: 100%; background: var(--lc); border-radius: 99px }
-.lvc-foot { margin-top: 12px }
+/* v344: Lessons as one route — each level a transit line with stations (units) ending at its DELE terminal */
+.rmap { max-width: 760px; margin: 4px auto 0; padding-bottom: 8px }
+.rm-lv { position: relative; margin: 0; }
+.rm-head { position: sticky; top: var(--rmTop, calc(var(--hdrH, 52px) - 1px)); z-index: 3; display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin: 0 -4px;
+  border-radius: 16px; background: color-mix(in srgb, var(--surface) 86%, transparent); -webkit-backdrop-filter: blur(14px) saturate(140%); backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--lc) 22%, var(--line)); box-shadow: 0 6px 18px rgba(20, 30, 60, .06) }
+.rm-badge { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--lc) 80%, #fff), var(--lc)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35) }
+.rm-ht { flex: 1; min-width: 0; line-height: 1.2 }
+.rm-ht b { display: block; font-size: 16px; font-weight: 700; color: var(--ink) }
+.rm-ht b span { font-weight: 500; color: var(--muted); font-size: 14px; margin-left: 2px }
+.rm-ht small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.rm-hp { flex: none; display: flex; flex-direction: column; align-items: center; gap: 1px; color: var(--muted); font-size: 11px; font-weight: 600 }
+.rm-ring { width: 30px; height: 30px; display: block }
+.rm-ring svg { width: 100%; height: 100%; transform: rotate(-90deg) }
+.rm-ring circle { fill: none; stroke: color-mix(in srgb, var(--lc) 16%, var(--line)); stroke-width: 4 }
+.rm-ring circle.v { stroke: var(--lc); stroke-linecap: round }
+/* the line and its stations */
+.rm-lv { font-weight: 400 }
+.rm-line { list-style: none; margin: 0; padding: 10px 0 0; position: relative }
+.rm-line::before { content: ""; position: absolute; left: 24px; top: 0; bottom: -14px; width: 6px; border-radius: 3px; background: color-mix(in srgb, var(--lc) 28%, var(--surface)) }
+.rm-st { position: relative }
+.rm-st a { display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 6px 10px 6px 12px; text-decoration: none; color: var(--ink); border-radius: 14px }
+.rm-st a:active { background: color-mix(in srgb, var(--lc) 8%, transparent) }
+.rm-dot { position: relative; z-index: 1; flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12.5px; font-weight: 700;
+  background: var(--surface); color: color-mix(in srgb, var(--lc) 70%, var(--ink)); border: 3px solid color-mix(in srgb, var(--lc) 55%, var(--surface)) }
+.rm-st.done .rm-dot { background: var(--lc); border-color: var(--lc); color: #fff }
+.rm-st.done .rm-dot svg { width: 15px; height: 15px; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round }
+.rm-st.prog .rm-dot { border-color: var(--lc); background: color-mix(in srgb, var(--lc) 14%, var(--surface)) }
+.rm-st.now .rm-dot { width: 34px; height: 34px; margin-left: -2px; margin-right: -2px; border-color: var(--lc); box-shadow: 0 0 0 5px color-mix(in srgb, var(--lc) 18%, transparent) }
+@media (prefers-reduced-motion: no-preference) { .rm-st.now .rm-dot { animation: rmPulse 2.4s ease-in-out infinite } }
+@keyframes rmPulse { 50% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--lc) 8%, transparent) } }
+.rm-t { flex: 1; min-width: 0; line-height: 1.25 }
+.rm-t b { display: block; font-size: 15.5px; font-weight: 600 }
+.rm-t small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 1px }
+.rm-st.done .rm-t b { color: color-mix(in srgb, var(--ink) 70%, var(--muted)) }
+.rm-st.now a { background: color-mix(in srgb, var(--lc) 9%, var(--surface)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--lc) 35%, transparent) }
+.rm-go { flex: none; font-size: 13px; font-weight: 700; color: #fff; background: var(--lc); padding: 7px 12px; border-radius: 99px }
+.rm-chev { flex: none; font-style: normal; font-size: 20px; color: color-mix(in srgb, var(--lc) 45%, var(--muted)) }
+/* the terminal: the DELE exam */
+.rm-goal { position: relative; display: flex; gap: 14px; padding: 12px 10px 14px 12px; margin-top: 4px }
+.rm-flag { position: relative; z-index: 1; flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--lc); display: grid; place-items: center; box-shadow: 0 0 0 4px var(--bg) }
+.rm-flag svg { width: 17px; height: 17px; fill: #fff; stroke: #fff; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.rm-gb { flex: 1; min-width: 0; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid color-mix(in srgb, var(--lc) 25%, var(--line)); border-radius: 16px; padding: 12px 14px }
+.rm-gt { margin: 0 0 6px; line-height: 1.25 } .rm-gt b { display: block; font-size: 15.5px } .rm-gt small { color: var(--muted); font-size: 12.5px }
+.rm-tests { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; counter-reset: rmt }
+.rm-tests li { counter-increment: rmt; font-size: 13px; line-height: 1.3; color: var(--ink); display: flex; gap: 7px }
+.rm-tests li::before { content: counter(rmt); flex: none; width: 17px; height: 17px; border-radius: 5px; display: grid; place-items: center; font-size: 10px; font-weight: 700; color: color-mix(in srgb, var(--lc) 70%, var(--ink)); background: color-mix(in srgb, var(--lc) 13%, var(--surface)) }
+.rm-chips { display: flex; flex-wrap: wrap; gap: 6px }
+.rm-chip { font-size: 12px; font-weight: 600; padding: 5px 9px; border-radius: 99px; text-decoration: none; color: color-mix(in srgb, var(--lc) 75%, var(--ink)); background: color-mix(in srgb, var(--lc) 11%, var(--surface)) }
+/* between two levels: the interchange */
+.rm-xfer { height: 34px; margin-left: 24px; width: 6px; border-radius: 3px; background: linear-gradient(var(--lc), var(--lc2)); opacity: .45 }
+:root[data-theme="dark"] .rm-head { background: color-mix(in srgb, var(--surface) 80%, transparent) }

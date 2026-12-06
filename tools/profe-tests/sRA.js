@@ -6,7 +6,7 @@ const SPEECH = () => { class U { constructor(t) { this.text = t; } } window.Spee
   const p = await c.newPage(); const er = []; p.on("pageerror", (x) => er.push(x.message));
   const R = []; const rec = (n, ok, i) => { R.push(ok); console.log((ok ? "PASS " : "FAIL ") + n + (i ? "  " + i : "")); };
   const top = () => p.evaluate(() => { const b = document.getElementById("nb-ra"); if (!b) return null; const r = b.getBoundingClientRect(), h = document.querySelector("header.top").getBoundingClientRect(); return { txt: b.textContent, inHdr: r.top >= h.top && r.bottom <= h.bottom + 1, right: r.right, vis: r.width > 0 && getComputedStyle(b).display !== "none", ra: document.body.classList.contains("ra-on"), bar: !!document.getElementById("ra-bar"), title: (() => { const t = document.getElementById("nb-title"); return t && t.getBoundingClientRect().width; })() }; });
-  for (const r of ["a1-u3", "b1-exam", "guia-ser-estar", "gramatica", "a2", "inicio", "biblioteca"]) {
+  for (const r of ["a1-u3", "b1-exam", "guia-ser-estar", "gramatica", "a2-exam", "inicio", "biblioteca"]) {
     await p.goto("http://localhost:8766/#" + r); await p.waitForTimeout(1200); const t = await top();
     const want = !/inicio|biblioteca/.test(r);
     rec(r + (want ? ": Listen in the top bar" : ": no Listen button"), want ? !!(t && t.vis && t.inHdr && t.right <= 360 && !t.bar) : !t, JSON.stringify(t));

@@ -135,7 +135,10 @@
   }
   const PVH = {
     "nav.home": () => pvGo("inicio", "the home screen"), "nav.course": () => pvGo("curso", "the course"),
-    "nav.level": (s) => pvGo(pvLv(s), "level " + pvLvName(pvLv(s))),
+    "nav.level": (s) => { const lv = pvLv(s), nm = "level " + pvLvName(lv); // v344: a level is a milestone on the Lessons route
+      if (!/^(a1|a2|b1|b2|c1|c2)$/.test(lv)) return pvGo(lv, nm); window.__rmGo = lv;
+      if (location.hash === "#curso") { pvCloseProfe(); dispatchEvent(new HashChangeEvent("hashchange")); return Promise.resolve({ ok: true, say: window.__vcOn ? "¡Listo! Aquí tienes el nivel " + lv.toUpperCase() + "." : "Here's " + nm + "." }); }
+      return pvGo("curso", nm); },
     "nav.unit": (s) => { const lv = pvLv(s) || pvHere() || curLevel(), L = LV[lv], n = pvN(s); if (!L || !n) return { ok: false, say: "Which unit?" }; if (n > L.units.length) return { ok: false, say: pvLvName(lv) + " has " + L.units.length + " units." }; return pvGo(lv + "-u" + n, pvUnitLabel(lv, n - 1)); },
     "lesson.continue": () => { const last = S.last && LV[S.last.l] ? S.last : null; if (!last) return { ok: false, say: "You haven't started a lesson yet. Say “start my next lesson” to begin " + pvLvName(curLevel()) + "." }; return pvGo(last.l + "-u" + (last.i + 1), pvUnitLabel(last.l, last.i)); },
     "lesson.next": () => { const n = pvNext(); return pvGo(n.lv + "-u" + (n.i + 1), pvUnitLabel(n.lv, n.i)); },
