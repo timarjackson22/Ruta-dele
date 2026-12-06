@@ -3,6 +3,14 @@
 const { chromium, devices } = require("playwright");
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" });
   await ctx.addInitScript(() => { window.__uttN = 0; const o = speechSynthesis.speak.bind(speechSynthesis); speechSynthesis.speak = (u) => { window.__uttN++; try { o(u); } catch (e) {} }; });
+  // v346: an Android-like voice (every speak() flushes what is playing, QUEUE_FLUSH) — several queued lines used to leave only the last
+  const actx = await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" });
+  await actx.addInitScript(() => { let cur = null, t = null; window.__played = [];
+    const S = { speaking: false, pending: false, paused: false, onvoiceschanged: null, getVoices: () => [], addEventListener() {}, removeEventListener() {}, pause() {}, resume() {},
+      speak(u) { if (cur) { clearTimeout(t); const p = cur; cur = null; try { p.onerror && p.onerror({ error: "interrupted" }); } catch (e) {} } cur = u; S.speaking = true; try { u.onstart && u.onstart({}); } catch (e) {}
+        t = setTimeout(() => { if (cur !== u) return; cur = null; S.speaking = false; window.__played.push(u.text); try { u.onend && u.onend({}); } catch (e) {} }, 200); },
+      cancel() { if (cur) { clearTimeout(t); const p = cur; cur = null; S.speaking = false; try { p.onerror && p.onerror({ error: "interrupted" }); } catch (e) {} } } };
+    Object.defineProperty(window, "speechSynthesis", { value: S, configurable: true }); });
   const p = await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
   const R = []; const rec = (n, ok, i) => { R.push(ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + i)); };
   const go = async (h) => { await p.evaluate((h) => { location.hash = h; }, h); await p.waitForTimeout(1300); };
@@ -39,5 +47,14 @@ const { chromium, devices } = require("playwright");
   rec("nothing runs off the side on a 360 px phone", fit, "");
   const cj = await p.evaluate(() => { const K = window.__sk, bad = []; let n = 0; COURSE.forEach((c) => c.units.forEach((u, i) => { const id = c.id + "-u" + (i + 1), T = K.topic(id); if (!T) return; T.secs.forEach((_, si) => [1, 2, 3].forEach((sd) => K.bank(id, si, sd).forEach((d) => { if (d.type !== "conj") return; n++; if (!d.tn || /\(|Uds?\./.test(d.verb + d.person)) bad.push(id + " " + d.verb + " · " + d.person); }))); })); return { n, bad }; });
   rec("every conjugation drill names its tense / mood, with the verb alone and the person in full (S24: «tener (-go + e→ie) · ellos / Uds.»)", cj.n > 20 && !cj.bad.length, JSON.stringify(cj).slice(0, 300));
+  { const ap = await actx.newPage(); await ap.goto("http://localhost:8766/#inicio"); await ap.waitForTimeout(1000); const out = [];
+    for (const l of ["a1", "a2", "b1", "b2", "c1", "c2"]) { await ap.evaluate((l) => { location.hash = "#" + l + "-mock"; }, l); await ap.waitForTimeout(1200);
+      out.push(await ap.evaluate(async (l) => { const items = window.__mk.data()[l], res = []; for (let i = 0; i < items.length; i++) { if (items[i].k !== "listen") continue; window.__played = [];
+        document.querySelector('[data-act="mk-play"][data-i="' + i + '"]').click(); const n = items[i].audio.length; for (let w = 0; w < 60 && window.__played.length < n; w++) await new Promise((z) => setTimeout(z, 100)); await new Promise((z) => setTimeout(z, 300));
+        res.push(l + "#" + i + " " + window.__played.length + "/" + n); } return res; }, l)); }
+    const flat = out.flat(), bad = flat.filter((x) => { const m = / (\d+)\/(\d+)$/.exec(x); return m[1] !== m[2]; });
+    await ap.evaluate(() => { location.hash = "#a1-u2"; }); await ap.waitForTimeout(1500);
+    const dl = await ap.evaluate(async () => { const b = document.querySelector('[data-act="play-dlg"]'); if (!b) return "no dialogue"; window.__played = []; b.click(); await new Promise((z) => setTimeout(z, 4000)); const L = COURSE.find((c) => c.id === "a1").units[1]; const D = [L.d].concat(L.dd || []).filter((x) => x && x.l && x.l.length)[+(b.dataset.k || 0)]; return window.__played.length + "/" + D.l.length; });
+    rec("every listening recording plays to the end on an Android-like voice (every line, not just the last), and so do lesson dialogues", flat.length >= 8 && !bad.length && /^(\d+)\/\1$/.test(dl), JSON.stringify({ bad, dl, n: flat.length })); }
   rec("no page errors", !errs.length, errs.join(" | "));
   const ok = R.every(Boolean); console.log(ok ? "ALL " + R.length + " PASS" : R.filter((x) => !x).length + " FAILED"); await b.close(); process.exit(ok ? 0 : 1); })();

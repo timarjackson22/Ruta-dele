@@ -9,13 +9,13 @@
   const mkWords = (t) => (String(t || "").match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:'[a-z]+)?|\d+/g) || []).length;
   const mkSave = (lv, i, v) => { S.mk = S.mk || {}; (S.mk[lv] = S.mk[lv] || {})[i] = v; try { save(); } catch (e) {} };
   function mkVoice(k) { try { return (V2 && (V2[k % 2] || V2[0])) || null; } catch (e) { return null; } }
-  function mkPlay(lines, btn) {
+  function mkPlay(lines, btn) { // v346: one line after another (the Android app keeps only the last of several queued lines)
     try { speechSynthesis.cancel(); } catch (e) {}
     try { hfStopOthers(); } catch (e) {}
-    const who = []; let left = lines.length; if (btn) btn.classList.add("on");
-    lines.forEach(([sp, t]) => { let k = who.indexOf(sp); if (k < 0) { who.push(sp); k = who.length - 1; }
-      const u = utter(t, "es", 0.92, mkVoice(k)); u.onend = u.onerror = () => { if (--left <= 0 && btn) btn.classList.remove("on"); }; speechSynthesis.speak(u); });
-  }
+    const who = []; if (btn) btn.classList.add("on");
+    const us = lines.map(([sp, t]) => { let k = who.indexOf(sp); if (k < 0) { who.push(sp); k = who.length - 1; } return utter(t, "es", 0.92, mkVoice(k)); });
+    const off = () => { const b = document.querySelector(".mk-play.on"); if (b) b.classList.remove("on"); if (btn) btn.classList.remove("on"); };
+    setTimeout(() => speakSeq(us, off), 60); }
   function mkMC(lv, i, it) { const st = MK.st[i] || (MK.st[i] = { a: {} });
     return '<ol class="mk-q">' + it.q.map((q, qi) => { const a = st.a[qi];
       return '<li><p class="mk-qt">' + esc(q[0]) + '</p><div class="mk-opts">' + q[1].map((o, oi) => '<button class="opt mk-opt' + (a != null ? (oi === q[2] ? " right" : oi === a ? " wrong" : "") : "") + '" data-act="mk-opt" data-i="' + i + '" data-q="' + qi + '" data-o="' + oi + '"' + (a != null ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div></li>"; }).join("") + "</ol>"; }
