@@ -88,7 +88,7 @@
     let m = /^(a1|a2|b1|b2|c1|c2)-u(\d+)$/.exec(id);
     if (m) { const L = LV[m[1]], u = L && L.units[+m[2] - 1]; if (!u) return null;
       const secs = [{ name: "Vocabulary", words: [].concat(...(u.v || []).filter(skGlossGroup).map((g) => (g.w || []).filter(skGlossRow))), sents: [], tables: [], text: JSON.stringify(u.v) }]
-        .concat(u.g.map((b) => ({ name: b.t, words: [], sents: [], tables: [b], text: JSON.stringify(b) })))
+        .concat(u.g.map((b) => ({ name: b.t, words: [], sents: [], tables: [b], text: JSON.stringify(b), unitT: u.t })))
         .concat(u.e && u.e.length ? [{ name: "Examples", words: [], sents: [], tables: [], text: JSON.stringify(u.e) }] : [])
         .concat(u.pit && u.pit.length ? [{ name: "Common mistakes", words: [], sents: [], tables: [], text: JSON.stringify(u.pit) }] : []);
       return skFill({ id, kind: "unit", lvl: m[1], title: u.t, link: "#" + id, o: u, ex: u.e || [], secs }); }
@@ -101,6 +101,7 @@
   function skFill(T) { // practice items and example sentences go to the subsection they fit best (the same matcher as the inline checks)
     const items = pxItems(T.o).map((it) => Object.assign(it, { ins: it.t === "x" ? (T.o.xi || "") : "" })), as = (list) => { try { return window.__qc ? window.__qc.assign(list, T.secs) : T.secs.map(() => []); } catch (e) { return T.secs.map(() => []); } };
     as(items).forEach((ks, si) => (T.secs[si].items = ks.map((k) => items[k])));
+    const VD = (x) => !!(window.__pxVosDrop && window.__pxVosDrop(x, T.title)); T.ex = T.ex.filter((e) => !VD(e[0])); // v340: no vosotros sentences in LatAm mode (the lesson hides that row)
     if (T.ex.length) as(T.ex.map((e) => ({ q: e[0], a: [e[1]], why: "" }))).forEach((ks, si) => ks.forEach((k) => T.secs[si].sents.push(T.ex[k])));
     T.secs.forEach((s) => { s.items = s.items || [];
       s.sents = s.sents.map((e) => [skClean(e[0]), skClean(e[1])]).filter((e) => e[0] && e[1]);
@@ -113,7 +114,7 @@
     T.allSents = [].concat(...T.secs.map((s) => s.sents)).filter((e) => skOkSent(e[0], T.lvl));
     return T;
   }
-  function skTabSents(s) { const out = [], seen = new Set(); (s.tables || []).forEach((b) => (b.rows || []).forEach((row) => row.slice(1).forEach((c) => String(c || "").split(/\s+[\/—–·]\s+|\s—\s/).forEach((x) => { x = skClean(x).trim();
+  function skTabSents(s) { const out = [], seen = new Set(); (s.tables || []).forEach((b) => (b.rows || []).filter((row) => !(window.__pxVosDrop && window.__pxVosDrop(String(row[0] || "") + " " + row.slice(1).join(" "), s.unitT))).forEach((row) => row.slice(1).forEach((c) => String(c || "").split(/\s+[\/—–·]\s+|\s—\s/).forEach((x) => { x = skClean(x).trim();
       const w = skWords(x).length; if (w >= 3 && w <= 12 && /^[¿¡A-ZÁÉÍÓÚÑ]/.test(x) && /[.?!]$/.test(x) && !/[+=→…_·\/]|\(|\b(the|is|are|and|of|with|stress|accent|written|word|means)\b/i.test(x) && !seen.has(skN(x))) { seen.add(skN(x)); out.push(x); } }))));
     return out; }
   function skPits(s) { let L = []; try { const j = JSON.parse(s.text || "[]"); if (Array.isArray(j)) L = j.filter((x) => typeof x === "string"); } catch (e) {} if (!/mistake/i.test(s.name || "") && !L.some((x) => /→/.test(x))) return [];
@@ -165,7 +166,7 @@
     if (vw.length >= 4) { const bad = skMisspell(vw[1], r); if (bad) add("R", { type: "misspell", words: skShuf([bad].concat(vw.slice(2, 5)), r), bad, good: vw[1] }, ownV); }
     if (vw[2]) { const w = vw[2].toLowerCase(), syl = skSyl(w), alts = skSylAlts(w, syl, r); if (alts.length >= 2) { const opts = skShuf([syl.join(" · ")].concat(alts.slice(0, 2)), r); add("S", { type: "syll", w, syl, opts, ans: syl.join(" · ") }, ownV); } }
     if (vw[3]) add("S", { type: "stress", w: vw[3].toLowerCase(), syl: skSyl(vw[3].toLowerCase()), k: skStress(vw[3].toLowerCase()) }, ownV);
-    s.tables.forEach((b) => { const PR = /^(yo|tú|él|nosotros|vosotros|ellos)(\/as|\/a| \/|$|,| )/i, INF = /^[a-záéíóúñ]+(ar|er|ir|ír)(se)?(\s*\(.*\))?$/i; const rows = (b.rows || []).filter((row) => PR.test(row[0] || "")), h = b.h || [];
+    s.tables.forEach((b) => { const PR = /^(yo|tú|él|nosotros|vosotros|ellos)(\/as|\/a| \/|$|,| )/i, INF = /^[a-záéíóúñ]+(ar|er|ir|ír)(se)?(\s*\(.*\))?$/i; const rows = (b.rows || []).filter((row) => PR.test(row[0] || "") && !(window.__pxVosDrop && window.__pxVosDrop(row[0], T.title))), h = b.h || [];
       skShuf(rows, r).slice(0, 2).forEach((row) => { const ci = 1 + Math.floor(r() * (row.length - 1)), form = String(row[ci] || "").split(/[\/·,(]/)[0].trim();
         if (form && skWords(form).length <= 3 && h[ci] && INF.test(String(h[ci]).trim()) && /^[a-záéíóúñ ]+$/i.test(form) && !/^(he|has|ha|hemos|habéis|han)$/i.test(form)) add("S", { type: "conj", verb: h[ci], person: row[0], tense: T.title + " · " + b.t, ans: [form], why: b.r || "" }, true); }); });
     // v296: material of the subsection itself — Spanish example sentences inside its grammar tables (listen & build, dictation,

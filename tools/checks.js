@@ -7,8 +7,15 @@
     const idf = (w) => Math.log(1 + secs.length / (df[w] || 1)), cap = Math.ceil(items.length / Math.max(1, secs.length)) + 1;
     const out = secs.map(() => []), scored = items.map((it, k) => { const toks = toksOf([it.q, (it.a || []).join(" "), (it.opts || []).join(" "), it.why].join(" "));
       const sc = T.map((t) => { let n = 0; toks.forEach((w) => { if (t.has(w)) n += idf(w); }); return n; }); return { k, sc, best: Math.max(...sc) }; });
-    scored.sort((a, b) => b.best - a.best).forEach((x) => { const order = x.sc.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0] || a[1] - b[1]); const pick = order.find(([v, i]) => v > 0 && out[i].length < cap);
-      if (pick) out[pick[1]].push(x.k); else { const i = out.map((o, j) => [o.length, j]).sort((a, b) => a[0] - b[0])[0][1]; out[i].push(x.k); } });
+    // v340: never before it is taught. A question that names a verb in brackets («(ser)», «(llamarse — Spain)») goes to the section that
+    // teaches that verb or a later one; a question whose answer uses a word first shown in a later section goes there or later
+    // (A1 unit 2 put «Ellos ___ de Brasil. (ser)» under the subject pronouns, before the ser table).
+    const wset = (t) => new Set(strip(String(t || "").toLowerCase()).match(/[a-zñ]{2,}/g) || []);
+    const head = secs.map((s) => { let h = ""; try { const j = JSON.parse(s.text); h = Array.isArray(j) ? "" : [j.t, (j.h || []).join(" ")].join(" "); } catch (e) {} return wset(h); });
+    const need = items.map((it) => { const hint = /\(([a-záéíóúñ]+(?:ar|er|ir|ír)(?:se)?)(?![a-záéíóúñ])[^)]*\)/i.exec(String(it.q || "")); if (!hint) return 0;
+      const w = strip(hint[1].toLowerCase()), f = head.findIndex((t) => t.has(w)); return f > 0 ? f : 0; });
+    scored.sort((a, b) => b.best - a.best).forEach((x) => { const lo = need[x.k] || 0, order = x.sc.map((v, i) => [v, i]).filter(([, i]) => i >= lo).sort((a, b) => b[0] - a[0] || a[1] - b[1]); const pick = order.find(([v, i]) => v > 0 && out[i].length < cap);
+      if (pick) out[pick[1]].push(x.k); else { const i = out.map((o, j) => [o.length, j]).filter(([, j]) => j >= lo).sort((a, b) => a[0] - b[0])[0]; out[i ? i[1] : out.length - 1].push(x.k); } });
     out.forEach((o) => o.sort((a, b) => a - b));
     return out;
   }
