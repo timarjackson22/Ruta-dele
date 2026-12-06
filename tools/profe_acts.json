@@ -514,6 +514,26 @@
   "voice": "unsuitable",
   "why": "microphone help dialogs (shown when the mic fails, so voice can't reach them)"
  },
+ "mk-ai": {
+  "voice": "pending",
+  "why": "mock test: examiner's feedback from Profe's AI"
+ },
+ "mk-check": {
+  "voice": "pending",
+  "why": "mock test: check a writing/speaking answer"
+ },
+ "mk-mic": {
+  "voice": "pending",
+  "why": "mock test: speak the speaking task"
+ },
+ "mk-opt": {
+  "voice": "pending",
+  "why": "mock test Part 2: answer a reading/listening question (tap)"
+ },
+ "mk-play": {
+  "voice": "pending",
+  "why": "mock test: play the listening recording"
+ },
  "mock-reset": {
   "voice": "pending",
   "why": "mock test reset: will need voice confirmation like exam reset"
