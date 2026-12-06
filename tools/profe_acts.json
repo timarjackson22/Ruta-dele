@@ -1684,5 +1684,25 @@
  "sp-grade": {
   "voice": "complete",
   "why": "DELE oral task steps; the task itself listens for spoken answers"
+ },
+ "mp-go": {
+  "voice": "unsuitable",
+  "why": "mock test pages: back / next / overview"
+ },
+ "mp-k": {
+  "voice": "unsuitable",
+  "why": "mock test knowledge answer buttons"
+ },
+ "mp-reset": {
+  "voice": "unsuitable",
+  "why": "mock test: start again"
+ },
+ "mp-say": {
+  "voice": "unsuitable",
+  "why": "replays Profe's mock review"
+ },
+ "mp-ai": {
+  "voice": "unsuitable",
+  "why": "asks the AI for a detailed mock review"
  }
 }

@@ -16,8 +16,8 @@
     const us = lines.map(([sp, t]) => { let k = who.indexOf(sp); if (k < 0) { who.push(sp); k = who.length - 1; } return utter(t, "es", 0.92, mkVoice(k)); });
     const off = () => { const b = document.querySelector(".mk-play.on"); if (b) b.classList.remove("on"); if (btn) btn.classList.remove("on"); };
     setTimeout(() => speakSeq(us, off), 60); }
-  function mkMC(lv, i, it) { const st = MK.st[i] || (MK.st[i] = { a: {} });
-    return '<ol class="mk-q">' + it.q.map((q, qi) => { const a = st.a[qi];
+  function mkMC(lv, i, it, only) { const st = MK.st[i] || (MK.st[i] = { a: {} });
+    return '<ol class="mk-q"' + (only != null ? ' start="' + (only + 1) + '"' : "") + ">" + it.q.map((q, qi) => { if (only != null && qi !== only) return ""; const a = st.a[qi];
       return '<li><p class="mk-qt">' + esc(q[0]) + '</p><div class="mk-opts">' + q[1].map((o, oi) => '<button class="opt mk-opt' + (a != null ? (oi === q[2] ? " right" : oi === a ? " wrong" : "") : "") + '" data-act="mk-opt" data-i="' + i + '" data-q="' + qi + '" data-o="' + oi + '"' + (a != null ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div></li>"; }).join("") + "</ol>"; }
   /* v347 grader: the app's ONE grader for written and spoken production (deleGrade in index.html — also the Writing tasks and Check yourself):
      the four DELE criteria 0–3 (task fulfilment, organisation, accuracy, range), out of 25, pass = 15 as in the DELE. A point tried with a
@@ -48,13 +48,13 @@
       '<p class="muted small">The checker catches common mistakes only' + (R.sp ? ", and the phone may mishear you" : "") + "." + (typeof resolveTB === "function" && resolveTB() ? " Examiner’s feedback reads everything." : "") + "</p>" +
       ((MK.st[i] || {}).ai ? '<div class="mk-ai">' + MK.st[i].ai + "</div>" : (typeof resolveTB === "function" && resolveTB() ? '<button class="btn small" data-act="mk-ai" data-i="' + i + '">Examiner’s feedback</button>' : '<p class="muted small">Turn on Profe’s AI (Profe › Settings › AI brain) for an examiner’s feedback.</p>')) +
       '<details class="mk-model"><summary>Model answer</summary><p lang="es">' + esc(it.model) + "</p></details></div>"; }
-  function mkCard(L, i, it) { const lv = L.id, es = !/^a|^b1/.test(lv) ? "" : (it.en ? '<p class="mk-en">' + esc(it.en) + "</p>" : ""), st = MK.st[i] || {};
+  function mkCard(L, i, it, only) { const lv = L.id, es = !/^a|^b1/.test(lv) ? "" : (it.en ? '<p class="mk-en">' + esc(it.en) + "</p>" : ""), st = MK.st[i] || {};
     const ic = { read: "📖", listen: "🎧", write: "✍️", speak: "🗣️" }[it.k];
     let body = "";
     if (it.text) body += '<div class="mk-text" lang="es">' + it.text.split("\n").map((p) => "<p>" + esc(p) + "</p>").join("") + "</div>";
     if (it.k === "listen") body += '<button class="btn mk-play" data-act="mk-play" data-i="' + i + '">▶ Play the recording</button>';
     if (it.from != null) body += '<button class="btn small mk-play" data-act="mk-play" data-i="' + it.from + '">▶ Listen to the talk again</button>';
-    if (it.k === "read" || it.k === "listen") { body += mkMC(lv, i, it);
+    if (it.k === "read" || it.k === "listen") { if (only != null && it.q.length > 1) body += '<p class="mk-qn muted small">Question ' + (only + 1) + " of " + it.q.length + " about this " + (it.k === "listen" ? "recording" : "text") + "</p>"; body += mkMC(lv, i, it, only);
       if (it.k === "listen" && Object.keys(st.a || {}).length === it.q.length) body += '<details class="mk-model"><summary>Transcript</summary>' + it.audio.map(([sp, t]) => '<p lang="es">' + (it.audio.length > 1 ? "<b>" + sp + ":</b> " : "") + esc(t) + "</p>").join("") + "</details>"; }
     if (it.k === "write" || it.k === "speak") {
       if (it.scene) body += '<p class="mk-scene">' + esc(it.scene) + "</p>";
@@ -77,10 +77,10 @@
     tests.forEach((t, p) => { let s = 0, of = 0, any = false; items.forEach((it, i) => { if (it.p !== p) return; const st = MK.st[i] || {};
       if (it.q) { of += it.q.length; const a = st.a || {}; Object.keys(a).forEach((qi) => { any = true; if (+a[qi] === it.q[qi][2]) s++; }); } else { of += 25; if (st.R) { any = true; s += st.R.score; } } });
       if (of) R.push('<li><span>' + esc(t.n) + "</span><b>" + (any ? s + " / " + of : "—") + "</b></li>"); });
-    const k = S.m[L.id];
-    return "<h3>Your mock result</h3><ul class=\"mk-sl\"><li><span>Part 1 · Knowledge</span><b>" + (k != null ? k + " / " + L.mock.length : "—") + "</b></li>" + R.join("") + "</ul>" +
+    const ka = (S.mka || {})[L.id] || {}, kn = Object.keys(ka).length, k = kn ? L.mock.filter((q, j) => ka[j] === q[2]).length : S.m[L.id]; /* v350: the paged test's own answers */
+    return "<h3>Your mock result</h3><ul class=\"mk-sl\"><li><span>Part 1 · Knowledge</span><b>" + (k != null ? k + " / " + (kn && kn < L.mock.length ? kn + " answered" : L.mock.length) : "—") + "</b></li>" + R.join("") + "</ul>" +
       (/^(a1|a2|b1|b2)$/.test(L.id) ? '<p class="muted small">In the real DELE ' + L.name + " you pass with 30 of 50 points in each group: reading + writing, and listening + speaking.</p>" : ""); }
-  function mkRefresh(L, i) { const c = document.querySelector('[data-mkc="' + i + '"]'); if (c) { const n = document.createElement("div"); n.innerHTML = mkCard(L, i, MOCK_SK[L.id][i]); c.replaceWith(n.firstElementChild); }
+  function mkRefresh(L, i) { const c = document.querySelector('[data-mkc="' + i + '"]'); if (c) { const n = document.createElement("div"); n.innerHTML = mkCard(L, i, MOCK_SK[L.id][i], MP.cur && MP.cur.i === i ? MP.cur.qi : undefined); c.replaceWith(n.firstElementChild); }
     const s = document.getElementById("mk-sum"); if (s) s.innerHTML = mkSum(L); }
   function mkMic(L, i) { const it = MOCK_SK[L.id][i];
     if (MK.rec) { const r = MK.rec; try { r.r.stop(); } catch (e) {} return; }
@@ -116,4 +116,110 @@
       if (window.__gradeReady) { t.disabled = true; Promise.race([window.__gradeReady().catch(() => 0), new Promise((r) => setTimeout(r, 4000))]).then(() => { t.disabled = false; go(); }); } else go(); }
     else if (a === "mk-ai") mkAI(L, i); });
   window.__mk = { st: () => MK.st, check: (lv, i, txt) => { const L = LV[lv]; MK.lv = lv; return mkCheck(L, i, MOCK_SK[lv][i], txt); }, data: () => MOCK_SK, sum: (lv) => { const e = document.getElementById("mk-sum"); if (e && LV[lv]) e.innerHTML = mkSum(LV[lv]); } };
+  /* v350 (S24: «each question on its own page; position the screen for typing like the quick drills; at the end Profe's overall
+     assessment — what went well, what to focus on, useful tips»). The mock test is a paged runner: an intro page, then ONE page per
+     question (Part 1's 10 knowledge questions, each reading / listening question with its text or recording, each writing /
+     speaking task), a fixed ‹ Back / Next › bar, and a results page with Profe's review. Page = MP.pg (-1 intro, P.length results),
+     kept in S.mkp[level]. While typing (body.kb-open) the bar hides and the answer box is scrolled just above the keyboard. */
+  const MP = { lv: null, pg: -1, cur: null, said: 0 };
+  const mkPN = () => { try { return pName(); } catch (e) { return "Profe"; } };
+  function mkPages(L) { const P = []; (L.mock || []).forEach((q, qi) => P.push({ t: "k", qi })); ((typeof MOCK_SK !== "undefined" && MOCK_SK[L.id]) || []).forEach((it, i) => { if (it.q) it.q.forEach((q, qi) => P.push({ t: "q", i, qi })); else P.push({ t: "p", i }); }); return P; }
+  function mkInit(L) { if (MK.lv === L.id) return; mockSkills(L); } /* restores Part 2 answers (S.mk) into MK.st */
+  const mkKA = (lv) => { S.mka = S.mka || {}; return (S.mka[lv] = S.mka[lv] || {}); };
+  function mkDone(L, pg) { if (pg.t === "k") return mkKA(L.id)[pg.qi] != null; const st = MK.st[pg.i] || {}; return pg.t === "q" ? (st.a || {})[pg.qi] != null : !!st.R; }
+  function mkSec(L, pg) { if (pg.t === "k") return "Part 1 · Knowledge"; const it = MOCK_SK[L.id][pg.i], t = ((L.exam && L.exam.tests) || [])[it.p] || {}; return "Prueba " + (it.p + 1) + " · " + (t.n || it.like); }
+  function mockPaged(L) { mkInit(L); MP.lv = L.id; S.mkp = S.mkp || {}; const P = mkPages(L);
+    if (MP.pg < -1 || MP.pg > P.length || MP.lvSeen !== L.id) { MP.pg = -1; MP.lvSeen = L.id; } mpRender(L); }
+  function mpGo(L, pg) { const P = mkPages(L); MP.pg = Math.max(-1, Math.min(P.length, pg)); S.mkp = S.mkp || {}; if (MP.pg >= 0 && MP.pg < P.length) { S.mkp[L.id] = MP.pg; try { save(); } catch (e) {} }
+    try { speechSynthesis.cancel(); } catch (e) {} if (MK.rec) try { MK.rec.r.stop(); } catch (e) {} mpRender(L); scrollTo(0, 0); }
+  function mpRender(L) { const P = mkPages(L), pg = MP.pg, on = pg >= 0 && pg < P.length; document.body.classList.toggle("mkp-on", on); MP.cur = on ? P[pg] : null;
+    if (pg < 0) app.innerHTML = '<div class="stack">' + levelHead(L, "-mock") + mpIntro(L, P) + "</div>";
+    else if (pg >= P.length) { app.innerHTML = '<div class="stack">' + levelHead(L, "-mock") + mpEnd(L, P) + "</div>"; mpSpeak(L); }
+    else app.innerHTML = mpPage(L, P, pg); }
+  function mpIntro(L, P) { const items = MOCK_SK[L.id] || [], tests = (L.exam && L.exam.tests) || [], done = P.filter((x) => mkDone(L, x)).length, at = (S.mkp || {})[L.id] || 0;
+    const rows = ['<li><span>Part 1 · Knowledge</span><b>' + L.mock.length + " questions</b></li>"].concat(tests.map((t, p) => { const g = items.filter((it) => it.p === p); if (!g.length) return ""; const n = g.reduce((a, it) => a + (it.q ? it.q.length : 1), 0); return "<li><span>Prueba " + (p + 1) + " · " + esc(t.n) + "</span><b>" + n + (n > 1 ? " questions" : " task") + "</b></li>"; }));
+    return '<section class="block mkp-in"><div class="shead"><h2>Mock test <span class="es">(examen de prueba)</span></h2></div><p class="muted">Grammar and vocabulary from every unit, then a short version of each prueba of the real DELE ' + esc(L.name) + ". One question per page; you can go back and change your answers until you check them.</p>" +
+      '<ul class="mk-sl mkp-parts">' + rows.join("") + "</ul>" +
+      '<div class="mkp-prog"><i style="width:' + Math.round((100 * done) / P.length) + '%"></i></div><p class="small muted">' + done + " of " + P.length + " answered</p>" +
+      '<div class="row">' + (done && done < P.length ? '<button class="btn primary" data-act="mp-go" data-p="' + Math.min(at, P.length - 1) + '">Continue · question ' + (Math.min(at, P.length - 1) + 1) + " ›</button>" : "") +
+      (done < P.length ? '<button class="btn' + (done ? "" : " primary") + '" data-act="mp-go" data-p="' + (done ? P.findIndex((x) => !mkDone(L, x)) : 0) + '">' + (done ? "First unanswered" : "Start the mock test ›") + "</button>" : '<button class="btn primary" data-act="mp-go" data-p="' + P.length + '">See your results and Profe\'s review</button>') +
+      (done ? '<button class="btn" data-act="mp-reset">Start again</button>' : "") + "</div></section>"; }
+  function mpPage(L, P, pg) { const x = P[pg], last = pg === P.length - 1; let body = "";
+    if (x.t === "k") { const q = L.mock[x.qi], a = mkKA(L.id)[x.qi];
+      body = '<article class="mk-card mkp-k"><p class="mk-like">🧩 Grammar and vocabulary</p><p class="mq mkp-qt" lang="es">' + blanks(q[0]) + '</p><div class="mk-opts">' + q[1].map((o, j) => '<button class="opt mk-opt' + (a != null ? (j === q[2] ? " right" : j === a ? " wrong" : "") : "") + '" data-act="mp-k" data-q="' + x.qi + '" data-o="' + j + '"' + (a != null ? " disabled" : "") + ">" + esc(o) + "</button>").join("") + "</div>" +
+        (a != null ? '<p class="mkp-fb ' + (a === q[2] ? "ok" : "no") + '">' + (a === q[2] ? "✓ Correct" : "✗ The answer is <b>" + esc(q[1][q[2]]) + "</b>") + "</p>" : "") + "</article>"; }
+    else body = mkCard(L, x.i, MOCK_SK[L.id][x.i], x.t === "q" ? x.qi : undefined);
+    return '<div class="mkp"><div class="mkp-top"><button class="mkp-x" data-act="mp-go" data-p="-1" aria-label="Mock test overview">✕</button><div class="mkp-tl"><b>' + esc(mkSec(L, x)) + '</b><span>' + (pg + 1) + " / " + P.length + '</span></div><div class="mkp-prog"><i style="width:' + Math.round((100 * (pg + 1)) / P.length) + '%"></i></div></div>' +
+      body + '</div><nav class="mkp-nav" aria-label="Mock test pages"><button class="btn" data-act="mp-go" data-p="' + (pg - 1) + '"' + (pg ? "" : " disabled") + '>‹ Back</button><button class="btn primary" data-act="mp-go" data-p="' + (pg + 1) + '">' + (last ? "See results ›" : "Next ›") + "</button></nav>"; }
+  /* ---- the results page and Profe's review ---- */
+  function mkStats(L) { const items = MOCK_SK[L.id] || [], ka = mkKA(L.id), K = { n: 0, ok: 0, of: L.mock.length, miss: [] };
+    L.mock.forEach((q, qi) => { if (ka[qi] == null) return; K.n++; if (ka[qi] === q[2]) K.ok++; else K.miss.push(q); });
+    const sk = { read: { n: 0, ok: 0, of: 0 }, listen: { n: 0, ok: 0, of: 0 }, write: { R: [], of: 0 }, speak: { R: [], of: 0 } };
+    items.forEach((it, i) => { const st = MK.st[i] || {}, s = sk[it.k]; if (it.q) { s.of += it.q.length; it.q.forEach((q, qi) => { const a = (st.a || {})[qi]; if (a == null) return; s.n++; if (a === q[2]) s.ok++; }); } else { s.of++; if (st.R) s.R.push(st.R); } });
+    return { K, sk }; }
+  const MK_TIP = { k: "Go back over the grammar of the units where you slipped — the lesson's «Check yourself» drills target exactly those points.",
+    read: "Reading: read the questions first, then the text; underline the words that answer each one. The wrong options usually repeat words from the text with a different meaning.",
+    listen: "Listening: read the options before you press play and listen for synonyms, not the same words. In the exam you hear each recording twice — use the second time to check.",
+    write: "Writing: before you write, tick off every point of the task, then plan one paragraph for each. Leave two minutes to count the words and check verb endings and accents.",
+    speak: "Speaking: answer in full sentences, link them (porque, además, sin embargo, por ejemplo) and give one example. If you don't understand, ask: «¿Puede repetir, por favor?» — it costs nothing." };
+  const MK_NM = { k: "Knowledge (grammar and vocabulary)", read: "Reading", listen: "Listening", write: "Writing", speak: "Speaking" };
+  const mkPlain = (t) => String(t || "").replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "«$1»");
+  function mkReview(L) { const { K, sk } = mkStats(L), C = window.__WCRIT || [], secs = [];
+    if (K.n) secs.push({ k: "k", r: K.ok / K.n, txt: K.ok + " of " + K.n });
+    ["read", "listen"].forEach((k) => { const s = sk[k]; if (s.n) secs.push({ k, r: s.ok / s.n, txt: s.ok + " of " + s.n + " right" }); });
+    ["write", "speak"].forEach((k) => { const s = sk[k]; if (s.R.length) { const avg = s.R.reduce((a, R) => a + R.score, 0) / s.R.length; secs.push({ k, r: avg / 25, txt: Math.round(avg) + " / 25", R: s.R }); } });
+    const todo = Object.keys(MK_NM).filter((k) => !secs.some((x) => x.k === k) && (k === "k" ? L.mock.length : sk[k].of));
+    const crit = {}; secs.filter((x) => x.R).forEach((x) => x.R.forEach((R) => C.forEach(([c]) => { (crit[c] = crit[c] || []).push(R.G.sc[c]); })));
+    const cAvg = Object.entries(crit).map(([c, v]) => [c, v.reduce((a, b) => a + b, 0) / v.length]).sort((a, b) => b[1] - a[1]), cName = (c) => ((C.find((x) => x[0] === c) || [])[1] || c).toLowerCase();
+    const good = [], work = [], tips = [];
+    secs.slice().sort((a, b) => b.r - a.r).filter((x) => x.r >= 0.7).slice(0, 2).forEach((x) => good.push(MK_NM[x.k] + ": " + x.txt + ({ k: " — your grammar and vocabulary for " + L.name + " are solid.", read: " — you pick out the key information.", listen: " — you follow what you hear.", write: " — clear, complete answers.", speak: " — you get your message across." })[x.k]));
+    if (cAvg.length && cAvg[0][1] >= 2.5) good.push("In writing and speaking your strongest criterion is " + cName(cAvg[0][0]) + " (" + cAvg[0][1].toFixed(1) + " / 3).");
+    secs.slice().sort((a, b) => a.r - b.r).filter((x) => x.r < 0.6).slice(0, 2).forEach((x) => { let w = MK_NM[x.k] + ": " + x.txt + ".";
+      if (x.k === "k" && K.miss.length) w += " Look again at: " + K.miss.slice(0, 2).map((q) => "«" + String(q[0]).replace(/_+/g, "…").slice(0, 60) + "» → " + q[1][q[2]]).join("; ") + ".";
+      if (x.R) { const low = x.R.slice().sort((a, b) => a.score - b.score)[0]; if (low && low.G.tips[0]) w += " " + mkPlain(low.G.tips[0]); }
+      work.push(w); tips.push(MK_TIP[x.k]); });
+    if (cAvg.length > 1 && cAvg[cAvg.length - 1][1] < 2) work.push("Your weakest criterion in writing and speaking is " + cName(cAvg[cAvg.length - 1][0]) + " (" + cAvg[cAvg.length - 1][1].toFixed(1) + " / 3).");
+    if (!good.length && secs.length) { const b = secs.slice().sort((a, c) => c.r - a.r)[0]; good.push("Your best part was " + MK_NM[b.k].toLowerCase() + " (" + b.txt + ") — build from there."); }
+    if (!work.length && secs.length) { const w = secs.slice().sort((a, c) => a.r - c.r)[0]; if (w.r < 1) { work.push("Polish " + MK_NM[w.k].toLowerCase() + " (" + w.txt + ") to make it as strong as the rest."); tips.push(MK_TIP[w.k]); } }
+    if (todo.length) work.push("Not done yet: " + todo.map((k) => MK_NM[k].toLowerCase()).join(", ") + ". The DELE needs every prueba, so try them before you judge your level.");
+    if (tips.length < 3) ["speak", "write", "listen", "read"].forEach((k) => { if (tips.length < 3 && !tips.includes(MK_TIP[k]) && secs.some((x) => x.k === k)) tips.push(MK_TIP[k]); });
+    const all = secs.length ? secs.reduce((a, x) => a + x.r, 0) / secs.length : 0;
+    let verdict = ""; if (/^(a1|a2|b1|b2)$/.test(L.id) && !todo.length) { const g1 = (sk.read.n ? (25 * sk.read.ok) / sk.read.n : 0) + (secs.find((x) => x.k === "write") || { r: 0 }).r * 25, g2 = (sk.listen.n ? (25 * sk.listen.ok) / sk.listen.n : 0) + (secs.find((x) => x.k === "speak") || { r: 0 }).r * 25;
+      verdict = "On this short version: reading + writing " + Math.round(g1) + " / 50, listening + speaking " + Math.round(g2) + " / 50 — " + (g1 >= 30 && g2 >= 30 ? "both at pass level (30 / 50). You look ready for full model exams." : "the DELE needs 30 / 50 in each group, so focus on the group below that first."); }
+    else if (secs.length && !todo.length) verdict = "Overall " + Math.round(all * 100) + " % — " + (all >= 0.6 ? "at the DELE pass level (60 %). Try a full model exam next." : "below the DELE pass level (60 %) on this sample.");
+    const mood = !secs.length ? ["¡Vamos!", "Let's get started"] : all >= 0.85 ? ["¡Excelente trabajo!", "Excellent work"] : all >= 0.65 ? ["¡Muy bien!", "Very good"] : all >= 0.45 ? ["¡Buen trabajo!", "Good work"] : ["¡Ánimo, vamos a mejorar!", "Keep going"];
+    return { good, work, tips: tips.slice(0, 3), verdict, mood, all, secs, todo }; }
+  function mpEnd(L, P) { const V = mkReview(L), face = window.__pvFace ? window.__pvFace("mk" + Date.now().toString(36)) : "";
+    MP.rev = V;
+    const li = (a) => a.map((t) => "<li>" + esc(t) + "</li>").join("");
+    return '<section class="block mkp-end"><div class="shead"><h2>Your mock result</h2></div><div class="mk-sum">' + mkSum(L).replace(/^<h3>[^<]*<\/h3>/, "") + "</div>" +
+      '<div class="mkp-rev"><div class="mkp-rh"><span class="mkp-face" aria-hidden="true">' + face + '</span><div><p class="mkp-es" lang="es">' + esc(V.mood[0]) + '</p><p class="muted small">' + esc(mkPN() + "'s review · " + V.mood[1]) + "</p></div></div>" +
+      (V.good.length ? '<p class="mkp-h">✅ What went well</p><ul>' + li(V.good) + "</ul>" : "") + (V.work.length ? '<p class="mkp-h">🎯 What to focus on</p><ul>' + li(V.work) + "</ul>" : "") +
+      (V.tips.length ? '<p class="mkp-h">💡 Tips for the exam</p><ul>' + li(V.tips) + "</ul>" : "") + (V.verdict ? '<p class="mkp-v">' + esc(V.verdict) + "</p>" : "") +
+      '<div class="row"><button class="btn small" data-act="mp-say">🔊 Hear ' + esc(mkPN()) + "</button>" + (typeof resolveTB === "function" && resolveTB() ? '<button class="btn small" data-act="mp-ai">Detailed review from ' + esc(mkPN()) + "</button>" : "") + "</div>" + (MP.ai ? '<div class="mk-ai">' + MP.ai + "</div>" : "") + "</div>" +
+      '<div class="row"><button class="btn" data-act="mp-go" data-p="0">Review my answers</button><button class="btn" data-act="mp-reset">Try again</button><a class="btn" href="#' + L.id + '-examenes">Full model exams</a></div></section>'; }
+  function mpSpeak(L, force) { const V = MP.rev; if (!V || (!force && MP.said === L.id + ":" + Math.round(V.all * 100) + ":" + V.secs.length)) return; MP.said = L.id + ":" + Math.round(V.all * 100) + ":" + V.secs.length;
+    const parts = [[V.mood[0], true]]; if (V.good[0]) parts.push(["What went well: " + V.good[0], false]); if (V.work[0]) parts.push(["What to focus on: " + V.work[0], false]); if (V.tips[0]) parts.push(["A tip: " + V.tips[0], false]);
+    const go = () => { try { window.__pvSay ? window.__pvSay(parts) : 0; } catch (e) {} }; let lead = 250; try { lead = fxSound("pop") ? 750 : 250; } catch (e) {} setTimeout(() => { if (MP.pg >= mkPages(L).length && MP.lv === L.id) go(); }, lead); }
+  async function mpAI(L) { const V = MP.rev; if (!V) return; MP.ai = '<p class="muted">' + esc(mkPN()) + " is reading your answers…</p>"; mpRender(L);
+    const items = MOCK_SK[L.id] || [], txt = items.map((it, i) => { const st = MK.st[i] || {}; return st.txt ? it.like + ": " + st.txt.slice(0, 600) : ""; }).filter(Boolean).join("\n");
+    const sys = "You are Profe, a warm, expert DELE " + L.name + " teacher. Give the learner an overall assessment of a short mock exam in English: 2 things done well (specific), 2 priorities to improve (specific, with an example correction from their own answers where possible), 2 practical exam tips. Plain text, short bullet lines, no headings beyond «Done well:», «Focus on:», «Tips:». Under 160 words.";
+    const user = "Section results: " + V.secs.map((x) => MK_NM[x.k] + " " + x.txt).join("; ") + (V.todo.length ? ". Not attempted: " + V.todo.join(", ") : "") + ".\nTheir writing/speaking:\n" + (txt || "(none)");
+    let out = ""; try { out = await Promise.race([aiText(sys, user), new Promise((r) => setTimeout(() => r(""), 30000))]); } catch (e) { out = ""; }
+    MP.ai = out ? esc(out).replace(/\n+/g, "<br>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>") : '<p class="muted">' + esc(mkPN()) + " didn’t answer this time. Try again later.</p>"; if (MP.lv === L.id) mpRender(L); }
+  document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest('[data-act^="mp-"]'); if (!t || !MP.lv) return; const L = LV[MP.lv]; if (!L) return; const a = t.dataset.act;
+    if (a === "mp-go") mpGo(L, +t.dataset.p);
+    else if (a === "mp-k") { const qi = +t.dataset.q, ka = mkKA(L.id); if (ka[qi] != null) return; ka[qi] = +t.dataset.o; const q = L.mock[qi], ok = ka[qi] === q[2]; try { sfx(ok); } catch (x) {}
+      const P = Object.keys(ka).length; if (P === L.mock.length) { const sc = L.mock.filter((q2, j) => ka[j] === q2[2]).length; S.m[L.id] = Math.max(S.m[L.id] || 0, sc); }
+      try { save(); } catch (x) {} mpRender(L); }
+    else if (a === "mp-reset") { S.mka = S.mka || {}; S.mka[L.id] = {}; S.mk = S.mk || {}; S.mk[L.id] = {}; (S.mkp || {})[L.id] = 0; MK.lv = null; MK.st = {}; MP.ai = ""; MP.said = 0; try { save(); } catch (x) {} mkInit(L); mpGo(L, 0); }
+    else if (a === "mp-say") mpSpeak(L, true);
+    else if (a === "mp-ai") mpAI(L); });
+  addEventListener("hashchange", () => { if (!/-mock$/.test(location.hash)) { document.body.classList.remove("mkp-on"); MP.lv = null; MP.lvSeen = null; } });
+  /* typing: keep the answer box in view just above the keyboard, under the sticky question bar (like the quick drills) */
+  (function () { const vv = window.visualViewport; if (!vv) return; let tm = null;
+    const fit = () => { const f = document.activeElement; if (!f || !document.body.classList.contains("mkp-on") || !/^(TEXTAREA|INPUT)$/.test(f.tagName)) return; const top = document.querySelector(".mkp-top"), hb = top ? top.getBoundingClientRect().bottom : 0, r = f.getBoundingClientRect();
+      const lo = scrollY + r.bottom - vv.height + 12, hi = scrollY + r.top - hb - 8; let y = Math.min(Math.max(lo, scrollY - 9999), hi); if (Math.abs(y - scrollY) > 4) scrollTo(0, Math.max(0, y)); };
+    vv.addEventListener("resize", () => { clearTimeout(tm); tm = setTimeout(fit, 120); }); document.addEventListener("focusin", () => { clearTimeout(tm); tm = setTimeout(fit, 350); }); })();
+  window.__mp = { go: (pg) => { const L = LV[MP.lv]; if (L) mpGo(L, pg); }, st: () => ({ lv: MP.lv, pg: MP.pg, cur: MP.cur, n: MP.lv ? mkPages(LV[MP.lv]).length : 0 }), pages: (lv) => mkPages(LV[lv]), review: (lv) => mkReview(LV[lv]) };
   /* ==/MOCKSK== */

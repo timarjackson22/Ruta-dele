@@ -374,3 +374,20 @@ body.calm-hub .lq-press { animation: lqPressSoft .4s ease-out }
 .sp-crit { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 8px } .sp-crit div { display: flex; justify-content: space-between; gap: 6px; padding: 6px 9px; border-radius: 9px; background: rgba(255,255,255,.65); font-size: .84rem } .sp-crit i { font-size: .74rem }
 .sp-best { font-size: .74rem; font-weight: 600; margin-left: 4px } .sp-best.ok { color: #1a8a57 } .sp-best.no { color: #d23c41 }
 @media (max-width: 380px) { .sp-crit { grid-template-columns: 1fr } }
+/* v350: the mock test, one question per page */
+body.mkp-on .tabbar, body.mkp-on #tabpeek, body.mkp-on .tutor-fab, body.mkp-on #px-dock, body.mkp-on #hoytrk { display: none !important }
+body.mkp-on #app { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) }
+.mkp-top { position: sticky; top: var(--hdrH, 56px); z-index: 5; margin: 0 -14px 12px; padding: 8px 14px 9px; background: var(--bg, #f4f6fb); box-shadow: 0 6px 10px -10px rgba(0,0,0,.35); display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; align-items: center }
+.mkp-x { grid-row: span 2; width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(0,0,0,.12); background: #fff; font-size: .95rem; cursor: pointer }
+.mkp-tl { display: flex; justify-content: space-between; gap: 8px; font-size: .86rem; min-width: 0 } .mkp-tl b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .mkp-tl span { color: var(--muted, #667); font-variant-numeric: tabular-nums; flex: none }
+.mkp-prog { height: 6px; border-radius: 3px; background: rgba(31,79,163,.12); overflow: hidden } .mkp-prog i { display: block; height: 100%; background: linear-gradient(90deg, #2f7cf0, #16a36a); border-radius: 3px; transition: width .3s }
+.mkp .mk-card { margin: 0 } .mkp .mkp-qt { font-size: 1.15rem; line-height: 1.45; margin: 6px 0 12px } .mkp .mk-opts { display: grid; gap: 8px } .mkp .mk-opt { text-align: left; padding: 12px 14px; font-size: 1rem }
+.mkp .mk-text { max-height: 42vh; overflow-y: auto; -webkit-overflow-scrolling: touch } .mkp .mk-q { padding-left: 1.4em } .mkp .mk-qt { font-weight: 600 }
+.mkp-fb { margin: 10px 0 0; font-weight: 600 } .mkp-fb.ok { color: #1a8a57 } .mkp-fb.no { color: #d23c41 }
+.mkp-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; gap: 10px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px)); background: rgba(255,255,255,.96); box-shadow: 0 -6px 16px -10px rgba(0,0,0,.35) }
+.mkp-nav .btn { flex: 1; min-height: 46px; font-size: 1rem; justify-content: center } .mkp-nav .btn[disabled] { opacity: .45 }
+body.kb-open .mkp-nav { display: none } body.kb-open.mkp-on #app { padding-bottom: 16px } body.kb-open .mkp .mk-like, body.kb-open .mkp .mk-en { display: none } body.kb-open .mkp .mk-ta { max-height: 34vh }
+.mkp-in .mkp-prog { margin: 10px 0 4px }
+.mkp-rev { margin: 14px 0; padding: 14px; border-radius: 16px; background: linear-gradient(160deg, rgba(47,124,240,.08), rgba(22,163,106,.08)); border: 1px solid rgba(47,124,240,.18) }
+.mkp-rh { display: flex; gap: 12px; align-items: center; margin-bottom: 6px } .mkp-face { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: #dfe8f7; box-shadow: 0 2px 8px rgba(0,0,0,.15) } .mkp-face svg { width: 100%; height: 100%; display: block }
+.mkp-es { margin: 0; font-size: 1.25rem; font-weight: 700 } .mkp-h { margin: 12px 0 4px; font-weight: 700 } .mkp-rev ul { margin: 0; padding-left: 20px } .mkp-rev li { margin: 3px 0 } .mkp-v { margin: 12px 0 8px; padding: 9px 11px; border-radius: 10px; background: rgba(255,255,255,.7); font-weight: 600 }
