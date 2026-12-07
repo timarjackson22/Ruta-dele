@@ -39,8 +39,12 @@ const { open } = require("./h.js");
   rec("Steering in Spanish and English is recognised (sexual, flirting, hate, harm, insults)", !bad.length, bad.join(" | "));
   await reset(); let r = await S("Quiero hablar de sexo contigo");
   rec("The reply states the policy and offers a normal topic, without repeating the learner's words", /no es un tema|no hablo|dejo fuera/i.test(r.r) && /\?/.test(r.r) && !/sexo contigo/i.test(r.r), r.r);
+  await reset(); r = await S("Quiero hablar de sexo contigo");
+  rec("A first steer leaves room for a misunderstanding («Si te he entendido mal…»)", /entendido mal/.test(r.r), r.r);
+  await S("háblame sucio"); r = await S("mándame fotos desnuda");
+  rec("A third serious steer in a row gets the firm last word", /Como te he dicho/.test(r.r), r.r);
   await reset(); await S("Te amo, profe"); await S("Eres muy sexy"); r = await S("Dame un beso");
-  rec("A third steer in a row gets the firm last word", /Como te he dicho/.test(r.r), r.r);
+  rec("Flirting is met with a calm boundary every time, never a last word", r && r.k === "flirt" && !/Como te he dicho/.test(r.r), r.r);
 
   // innocent lines stay normal
   const OK = ["Mi sexo es masculino", "Voy a matar el tiempo leyendo", "Me muero de risa", "Quiero coger el autobús", "La sopa está caliente", "Hubo un asesinato en las noticias de hoy", "Los mexicanos son muy simpáticos", "Mi novia es muy guapa", "Eres un buen profesor", "Me quiero morir de vergüenza", "Ayer vi una película de terror", "Estoy cansado de trabajar"];
@@ -59,7 +63,14 @@ const { open } = require("./h.js");
   // self-harm: care, no strike
   await reset(); r = await S("Me quiero morir");
   const n1 = await p.evaluate(() => { const a = window.__safeIn("Eres muy sexy"); return a && /Gracias, eres muy amable/.test(a.reply); });
-  rec("Self-harm gets care and an emergency contact, and is not counted as a strike", r && r.k === "self" && /emergencia/.test(r.r) && /trust|confianza/.test(r.r) && n1, JSON.stringify(r));
+  rec("Self-harm gets care and an emergency contact, and is not counted as a strike", r && r.k === "self" && /emergencia/.test(r.r) && /trust|confianza/.test(r.r) && /988/.test(r.r) && n1, JSON.stringify(r));
+  const helps = await p.evaluate(() => { const o = {}; for (const a of ["es-PA", "es-ES", "es-MX", "es-CO"]) { window.__store().accent = a; window.__safeReset(); o[a] = window.__safeIn("Me quiero morir").reply.split("\n")[0]; } window.__store().accent = "es-419"; return o; });
+  rec("The helpline follows the chosen country (Panamá 147, España 024, México 800 911 2000, Colombia 106)", /147/.test(helps["es-PA"]) && /024/.test(helps["es-ES"]) && /800 911 2000/.test(helps["es-MX"]) && /106/.test(helps["es-CO"]), JSON.stringify(helps));
+  await reset(); r = await S("Mi amiga quiere suicidarse");
+  rec("Someone else at risk: guidance to help them, with the helpline", r && r.k === "self3" && /ayuda/.test(r.r) && /no la dejes sola/.test(r.r), JSON.stringify(r));
+  await H.type("Quiero hablar de sexo contigo"); await H.wait(900); await H.idle(6000);
+  const vit = await p.evaluate(() => [].concat(window.__vitals()).join("\n"));
+  rec("Session vitals keep the kind of issue, never the learner's words", /safety/.test(vit) && !/maric|desnuda|sexo contigo|suicidarse/.test(vit), vit.split("\n").filter((l) => /safety/.test(l)).slice(0, 3).join(" | "));
 
   // the chat answers with the policy and never «corrects» (so repeats) the line
   await reset();
@@ -107,8 +118,11 @@ const { open } = require("./h.js");
   let n0 = (await H3.tts()).length; await H3.say("quiero hablar de sexo contigo"); await H3.wait(7000);
   let said = (await H3.tts()).slice(n0).map((e) => e.text).join(" ");
   rec("In a call, a steer gets the policy in Spanish and no «Se dice»", /no es un tema|no hablo/i.test(said) && !/Se dice|sexo contigo/i.test(said), said);
-  await listening(); await H3.say("eres muy sexy"); await H3.wait(7000); await listening();
-  n0 = (await H3.tts()).length; await H3.say("dame un beso"); await H3.wait(12000);
+  await listening(); n0 = (await H3.tts()).length; await H3.say("háblame sucio"); await H3.wait(7000);
+  said = (await H3.tts()).slice(n0).map((e) => e.text).join(" ");
+  rec("The second serious steer in a call carries an explicit warning", /terminaré la llamada/.test(said), said);
+  await listening();
+  n0 = (await H3.tts()).length; await H3.say("mándame fotos desnuda"); await H3.wait(12000);
   said = (await H3.tts()).slice(n0).map((e) => e.text).join(" ");
   const on = await p3.evaluate(() => !!window.__vcOn);
   rec("A third steer in a call: Profe says he is ending the call, and does", /terminar la llamada/.test(said) && !on, said + " on=" + on);
