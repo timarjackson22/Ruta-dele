@@ -534,6 +534,10 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Library grammar guides in plain sentences, batch 1 — v366
+- Guide notes (`GUIDES[…].sec[…].n`, «label|text») go through the same pipeline as lesson notes: tools/content/notes_g<n>.py (`N = {old: new}`), applied by `python3 tools/content/fix_notes.py index.html`. Batch 1 (notes_g1.py, 108 notes): por y para, ser y estar, pretérito / imperfecto, pronunciación, conjugación. Labels say what the note is about; texts are full sentences with the English for every Spanish example and the reason where there is one (jugar from old «jogar», voy/vas from Latin vadere, the d in tendré, pa' for para, -mente keeping the tilde…). A note identical in a lesson is rewritten there too.
+- 590 telegraphic guide notes were counted (under 10 words, or lists joined by · → ✗); the other 18 guides follow in later batches. The modismos guide's idiom|meaning notes are a glossary and stay as they are.
+
 ## Tables say why — v365
 - tools/content/add_why.py (re-runnable; run it AFTER any content script that rebuilds these blocks) adds a last column «Why» (English, A1–B1) or «Por qué» (B2–C2) to tables whose rows each have a reason: plurals, irregular comparatives (Latin melior, peior, maior, minor), subjunctive and command spelling changes, one sound / two spellings, irregular tú commands, no stem changes in the imperfecto (the stress is on the ending), al / del, irregular future stems (vowel drops, d slips in), irregular participles (rebuilt as Infinitive · Participle · Why, ten verbs, each from its Latin form), and B2/C2 reported-speech and probability tense shifts. It edits both syntaxes (base COURSE `h: […], rows: […]` and LXS JSON).
 - A column headed Why / Por qué is never taken as the table's English column (`tblEnCol` skips it, so the Spanish cells keep their added English) and never gives drill sentences (`skTabSents` skips it).
