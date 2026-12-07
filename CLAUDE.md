@@ -534,6 +534,10 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Library grammar guides in plain sentences, all of them — v367
+- notes_g2.py … notes_g5.py (404 notes) finish the guides: gramática, sustantivos, determinantes, cuantificadores, pronombres, reflexivos y gustar, presente y futuro, pasados, subjuntivo, imperativo, haber y perífrasis, preposiciones, preguntas y comparar, superlativos y diminutivos, conectores, tener / hacer / dar / echar, perífrasis. With batch 1 that is 512 guide notes in plain sentences, every Spanish example with its English and the reason where one exists (hidden nouns behind el lunes / el Chagres, usted from vuestra merced, conmigo from Latin mecum, se lo from old «gelo», -ble → -bilísimo from Latin -bilis, ticos from -ico, y → e / o → u so sounds don't run together…). The WEIRDO acronym labels became plain headings (Wishes and will, Emotions…).
+- Only the modismos guide's idiom|meaning notes keep the glossary format.
+
 ## Library grammar guides in plain sentences, batch 1 — v366
 - Guide notes (`GUIDES[…].sec[…].n`, «label|text») go through the same pipeline as lesson notes: tools/content/notes_g<n>.py (`N = {old: new}`), applied by `python3 tools/content/fix_notes.py index.html`. Batch 1 (notes_g1.py, 108 notes): por y para, ser y estar, pretérito / imperfecto, pronunciación, conjugación. Labels say what the note is about; texts are full sentences with the English for every Spanish example and the reason where there is one (jugar from old «jogar», voy/vas from Latin vadere, the d in tendré, pa' for para, -mente keeping the tilde…). A note identical in a lesson is rewritten there too.
 - 590 telegraphic guide notes were counted (under 10 words, or lists joined by · → ✗); the other 18 guides follow in later batches. The modismos guide's idiom|meaning notes are a glossary and stay as they are.

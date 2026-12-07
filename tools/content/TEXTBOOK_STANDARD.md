@@ -46,5 +46,5 @@ Aim for the quality of the best study guides: clearly organised, insightful, wit
 | A2 and B1 rule boxes with their reasons (29 thin ones) | done (v364) |
 | B2 → C2 rule boxes: the thin ones (6) | done (v364); most B2–C2 rules already state the reason |
 | Tables with a «Why» / «Por qué» column where each row has a reason (13 tables) | done (v365) |
-| Grammar guides: telegraphic notes (590 in 23 guides) | batch 1 done (v366): por y para, ser y estar, pretérito / imperfecto, pronunciación, conjugación — 108 notes; next: the other 18 guides (modismos' idiom|meaning list stays a glossary) |
-| Library pages: guides, verbs, Survival Kit, Word Builder | to do after the lessons |
+| Grammar guides: telegraphic notes (590 in 23 guides) | done (v366–v367): all 22 guides, 512 notes; the modismos guide's idiom|meaning list stays a glossary |
+| Library: verb pages, Survival Kit, Word Builder | next |
