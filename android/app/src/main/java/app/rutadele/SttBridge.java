@@ -191,6 +191,14 @@ public class SttBridge {
                     main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 150);
                     return;
                 }
+                // v374 (S24, 7 Dec 14:15): the offline recogniser answered every session with error 13 «language not supported»:
+                // the call's mic was dead for the 5 offline minutes. Offline without Spanish → back to the online recogniser at once.
+                if (offline && (e == 12 || e == 13) && active) {
+                    offline = false; offlineUntil = 0;
+                    js("note", "offline recogniser has no " + lang + " (error " + e + "): back to the online recogniser");
+                    main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 150);
+                    return;
+                }
                 // the service dropped this client: rebuild the recogniser once the old connection has gone, then try again (silently)
                 // a "client" error right at the start is usually the echo of cancelling the previous session: just start again
                 if (e == SpeechRecognizer.ERROR_CLIENT && !ready && active && tries == 0) { tries++; main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 200); return; }

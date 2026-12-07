@@ -534,6 +534,13 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## A dead mic after a network drop; Profe's own question as the learner's turn — v374 (S24 call log, 7 Dec 2026 14:11–14:17)
+- At 14:15:23 Google's online recogniser lost the network (error 2); SttBridge (v338) switched to the phone's offline recogniser for 5 minutes, and on this S24 that recogniser answers every session with error 13 «language-not-supported». The call looped «Reconnecting…» every ~3 s until it ended (and the next call too): `VC.fails` was reset on every `onstart`, and the error comes after the mic opens.
+- APK (next build, CI on `android/**`): SttBridge `onError` — offline and error 12/13 → `offline = false`, `offlineUntil = 0`, note «offline recogniser has no es-US: back to the online recogniser», restart at once.
+- Page (works with the installed APK): the call counts «language-not-supported» apart (`VC.langFails`, reset by any result and at `vcOpen`); the 2nd → state «paused» with «Your phone's speech service isn't working right now (it lost the internet)…» and a quiet retry every 20 s (`VC.lnT`, cleared in `vcEnd`); logged «speech recogniser refuses Spanish (n×)». The chat mic (`listen0`) shows the same message when the APK has the offline fallback (`AndroidSTT.offline`) instead of switching the learner to es-ES for good (that switch remains only for old APKs without the fallback).
+- Echo: «alguna actividad que te guste» — Profe's question, heard by the open interrupt mic while he spoke — was delivered by the phone 1.9 s after he stopped (with the network error), past the 1.5 s echo window, and answered. `VC.heardAt` is now when the phone began hearing that speech (`r.__spAt` from `onspeechstart`, also on the interrupt mic `vcBargeOn`, which a turn adopts), not when the words arrived.
+- `node tools/profe-tests/sCALL14.js` (5) must pass.
+
 ## The call speaks at the learner's real level — v373 (S24, 7 Dec: a native Panamanian speaker found the call «more basic»; spec tools/CALL_LEVEL_SPEC.md)
 - Cause: the call took its level from the last lesson (`S.last.l`, else A2); the Level menu existed only in the chat panel, «Open» was ignored in calls (`learnerLevel` dropped it), and the phone's AI mostly turned the learner's words into questions («¿Estudias sobre el cfi?»).
 - One level setting, `TS.clvl` ("" Auto · a1–c2 fixed · "open"), now also in Call settings («Level» group, `data-k="clvl"`, with «Now B2 · from how you speak / from your lessons / Fixed» `.vc-lvwhy`). The top bar shows it: «Auto B2 · powered by Gemma» (`#vc-model`, `vcLvlLabel`).

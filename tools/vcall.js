@@ -619,8 +619,8 @@
     if (!seed) VC.heardAt = 0;
     // v348: while the phone still hears speech the turn isn't over (at most 4 × 700 ms more); a final closes a stretch of speech
     const fT = () => { if ((!window.__sttEvOn || window.__sttEvOn()) && r.__spOn && (r.__spX || 0) < 4) { r.__spX = (r.__spX || 0) + 1; clearTimeout(VC.qT); VC.qT = setTimeout(fT, 700); return; } finish(live); };
-    r.onspeechstart = () => { if (!r._vcDead) r.__spOn = true; }; r.onspeechend = () => { if (!r._vcDead) r.__spOn = false; };
-    r.onresult = (e) => { if (r._vcDead) return; if (!VC.heardAt) VC.heardAt = Date.now(); let f = "", im = ""; const fins = [], evs = []; for (let i = skip; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) { fins.push(x); try { evs.push(window.__sttEvOf && window.__sttEvOf(e.results[i])); } catch (y) {} } else im += x + " "; }
+    r.onspeechstart = () => { if (!r._vcDead) { r.__spOn = true; r.__spAt = Date.now(); } }; r.onspeechend = () => { if (!r._vcDead) r.__spOn = false; };
+    r.onresult = (e) => { if (r._vcDead) return; if (!VC.heardAt) VC.heardAt = (r.__spOn && r.__spAt) ? r.__spAt : Date.now(); /* v374: when the phone began hearing it (a final can arrive seconds later, e.g. after a network error) */ VC.langFails = 0; let f = "", im = ""; const fins = [], evs = []; for (let i = skip; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) { fins.push(x); try { evs.push(window.__sttEvOf && window.__sttEvOf(e.results[i])); } catch (y) {} } else im += x + " "; }
       r.__evs = evs; if (fins.length > (r.__nf || 0)) { r.__nf = fins.length; r.__spOn = false; }
       { const nz = (s) => String(s).toLowerCase().replace(/[^a-záéíóúüñ0-9 ]/gi, "").replace(/\s+/g, " ").trim(); const keep = []; fins.forEach((x) => { const k = nz(x), p = keep.length ? nz(keep[keep.length - 1]) : ""; if (!k) return; if (k === p || (p && p.endsWith(k))) return; if (p && k.startsWith(p)) { keep[keep.length - 1] = x; return; } keep.push(x); }); f = keep.join(" ") + (keep.length ? " " : ""); } // v260: «quiero practicar quiero practicar»
       fin = seed ? vcMergeSeed(seed, f) : f.trim(); live = (fin + " " + im).trim(); vcCapYou(fin, im.trim()); VC.lastHeard = Date.now();
@@ -630,6 +630,14 @@
     r.onend = () => { if (r._vcDead || done) return; const er = r._err;
       if (/not-allowed|service-not-allowed/.test(er || "")) { done = true; VC.rec = null; vcSet("disconnected", "The microphone is blocked. Allow it for Ruta DELE, then tap to try again."); VC.blocked = true; return; }
       if (live) { finish(live); return; }
+      /* v374 (S24, 7 Dec 14:15–14:17): after a network error the phone's offline recogniser refused Spanish («language-not-supported») on every
+         session; the mic opened first, so VC.fails was reset each time and the call looped «Reconnecting…» every 3 s. Count these apart,
+         pause with an explanation, and try again quietly every 20 s (the native fix in the next APK goes back online at once). */
+      if (er === "language-not-supported") { done = true; VC.rec = null; VC.langFails = (VC.langFails || 0) + 1;
+        if (VC.langFails >= 2) { try { window.__vlog("call", "speech recogniser refuses Spanish (" + VC.langFails + "×): paused, trying again in 20 s"); } catch (x) {}
+          vcSet("paused", "Your phone's speech service isn't working right now (it lost the internet). Check your connection; I'll try again in a moment, or tap Profe.");
+          clearTimeout(VC.lnT); VC.lnT = setTimeout(() => { if (VC.on && g === VC.gen && VC.st === "paused") vcListen(); }, 20000); return; }
+        vcSet("reconnecting"); setTimeout(() => { if (VC.on && g === VC.gen) vcListen(); }, 1500); return; }
       if (er && !/no-speech|aborted/.test(er)) { done = true; VC.rec = null; VC.fails++; if (VC.fails > 3) { vcSet("paused", "The mic keeps dropping. Tap Profe to try again."); return; } vcSet("reconnecting"); setTimeout(() => { if (VC.on && g === VC.gen) vcListen(); }, 600 * VC.fails); return; }
       done = true; VC.rec = null; if (VC.on && g === VC.gen) vcListen(); };
     if (adopt) { if (adopt._live) r.onstart(); else vcSet("connecting"); try { window.__vlog("call", "the turn kept the open mic (no restart)"); } catch (x) {} return; }
@@ -638,7 +646,7 @@
   // interrupt by voice (headphones): listen while Profe talks; anything that isn't Profe's own words takes the turn
   function vcBargeOn() {
     if (VC.rec || !VC.on || VC.muted) return; const r = new SR(); VC.rec = r; r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; const g = VC.gen;
-    r._barge = 1; r.onstart = () => { r._live = 1; };
+    r._barge = 1; r.onstart = () => { r._live = 1; }; r.onspeechstart = () => { if (!r._vcDead) { r.__spOn = true; r.__spAt = Date.now(); } }; r.onspeechend = () => { if (!r._vcDead) r.__spOn = false; }; /* v374: the turn that adopts this mic knows when speech began */
     r.onresult = (e) => { if (r._vcDead) return; let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " "; t = t.trim(); r._txt = t; r._t = Date.now(); r._nf = [...e.results].filter((x) => x.isFinal).length; r._ftxt = [...e.results].filter((x) => x.isFinal).map((x) => x[0].transcript).join(" ");
       // v302 (S24 log 18:27): Profe has finished and the learner answers before the turn's own mic opens (it waits ~1.2 s on
       // Android): their first words were heard here and then thrown away («estoy bien hoy» → «bien hoy»). Now they start the turn.
@@ -827,7 +835,7 @@
   function vcTimer() { clearInterval(VC.tick); VC.tick = setInterval(() => { const e = document.getElementById("vc-time"); if (!e || !VC.on) return; const s = Math.floor((Date.now() - VC.t0) / 1000); e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000); }
   function vcOpen() {
     if (!vcEnabled()) return; if (VC.on) { vcResume(); return; }
-    VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */
+    VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */ VC.langFails = 0; clearTimeout(VC.lnT);
     try { if (typeof listening !== "undefined" && listening) stopListening(); } catch (e) {}
     try { if (typeof HF !== "undefined" && HF.eng === "on") { VC.wasWake = true; hfWakeStop(); } } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}
@@ -894,6 +902,7 @@
   const vcTxt = () => (!VC.cc ? "off" : TS.vc_you === false ? "pro" : "all");
   function vcToast(t) { const root = document.getElementById("vcall"); if (!root) return; let e = root.querySelector(".vc-toast"); if (!e) { e = document.createElement("p"); e.className = "vc-toast"; e.setAttribute("role", "status"); root.appendChild(e); } e.textContent = t; clearTimeout(VC.tt); VC.tt = setTimeout(() => e.remove(), 4500); }
   function vcEnd() {
+    clearTimeout(VC.lnT);
     try { if (window.__nameReset) window.__nameReset(); } catch (e) {} // a guest's name lasts for their call only
     try { window.__vlog("call", "call ended after " + Math.round((Date.now() - (VC.t0 || Date.now())) / 1000) + " s"); } catch (e) {}
     if (!VC.on) return; const secs = Math.round((Date.now() - VC.t0) / 1000), turns = VC.metrics.length;
