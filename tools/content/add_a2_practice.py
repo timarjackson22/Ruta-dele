@@ -115,7 +115,7 @@ ADD = {
               ["b = v", "b · v", "vómitos · brazo · vacuna: same sound"],
               ["Silent h", "h", "hospital · herida · hinchado"]],
      "n": ["Regional|In Panama and the Caribbean the j is soft, like an English h; in central Spain it is stronger.",
-           "At the doctor's|Me duele la garganta · Tengo alergia · Necesito un jarabe para la tos: say each one aloud."]},
+           "Say these at the doctor's|Me duele la garganta (My throat hurts). Tengo alergia (I have an allergy). Necesito un jarabe para la tos (I need cough syrup). Say each one aloud."]},
   e=[["Me duele la garganta y tengo un poco de fiebre.", "My throat hurts and I have a bit of a fever."],
      ["El médico me ha recetado un jarabe y unas gotas para los ojos.", "The doctor has prescribed me a syrup and some eye drops."],
      ["Tengo alergia al polen, por eso estornudo mucho.", "I'm allergic to pollen, so I sneeze a lot."]],

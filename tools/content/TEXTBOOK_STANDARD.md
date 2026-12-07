@@ -41,6 +41,7 @@ Aim for the quality of the best study guides: clearly organised, insightful, wit
 |---|---|
 | A1 notes | rewritten (v361) |
 | A1 u4 gender | rewritten as the model block (v362) |
-| A1 other blocks: rules, tables, "why" | next |
-| A2 → C2 notes (≈190 shorthand notes) and blocks | to do, one level per release |
+| A1 rule boxes with their reasons | done (v363) |
+| A2 → C2 notes (194) | rewritten (v363) |
+| A2 → C2 rule boxes and tables with reasons | next, one level per release |
 | Library pages: guides, verbs, Survival Kit, Word Builder | to do after the lessons |

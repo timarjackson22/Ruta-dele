@@ -59,8 +59,6 @@ N = {
 "Position|un coche rojo, una chica simpática": "Adjectives usually go after the noun|un coche rojo (a red car), una chica simpática (a nice girl).",
 "Short forms|bueno → buen, malo → mal before a masc. noun: un buen día": "bueno and malo get shorter|before a masculine singular noun they become buen and mal: un buen día (a good day).",
 "Mixed groups|masculine plural: Juan y Ana son altos.": "Mixed groups use the masculine plural|Juan y Ana son altos (Juan and Ana are tall).",
-"el agua|feminine nouns starting with a stressed a- take el in the singular: el agua fría, but las aguas": "el agua (water) is feminine|it takes el only to sound smoother before a stressed a-; the adjective stays feminine: el agua fría, las aguas.",
-"People|el padre / la madre · el hombre / la mujer · el chico / la chica": "People: gender follows the person|el padre / la madre (father / mother), el hombre / la mujer (man / woman), el chico / la chica (boy / girl).",
 "Car|el carro (Panama, most of Latin America) = el coche (Spain) = el auto (Southern Cone)": "“Car” changes by country|el carro (Panama and most of Latin America), el coche (Spain), el auto (Argentina, Chile, Uruguay).",
 "The article changes too|el → los, la → las, un → unos, una → unas": "The article goes plural too|el → los, la → las, un → unos, una → unas.",
 "Adjectives follow the same rules|azul → azules, gris → grises, fácil → fáciles": "Adjectives make their plural the same way|azul → azules, gris → grises, fácil → fáciles.",

@@ -31,8 +31,8 @@ BLOCK = {
         ["A  a", "la mayúscula · la minúscula", "capital letter · small letter. Days, months, languages and nationalities take a small letter: lunes, enero, español"],
     ],
     "n": [
-        "In a dictation|«abre interrogación» = write ¿ · «cierra exclamación» = write ! · «entre comillas» = in quotation marks · «punto y aparte» = new paragraph",
-        "Spelling an email address|ana.lopez@correo.com is said «ana punto lopez arroba correo punto com» · «todo junto» = all one word · «con mayúscula» = with a capital letter",
+        "What the teacher says in a dictation|abre interrogación means write ¿; cierra exclamación means write !; entre comillas means in quotation marks; punto y aparte means start a new paragraph.",
+        "Saying an email address|ana.lopez@correo.com is said “ana punto lopez arroba correo punto com”. Todo junto means all one word, and con mayúscula means with a capital letter.",
     ],
 }
 BLOCK["rows"] = [[r[1], r[0], r[2]] for r in BLOCK["rows"]]

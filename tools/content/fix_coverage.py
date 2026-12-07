@@ -28,15 +28,15 @@ rep('g: [{ t: "ser · llamarse · tener", r: "Three verbs to introduce yourself.
     'g: [{ t: "ser · llamarse · tener", r: "To conjugate a verb is to give it the right ending for each person: ser (to be) → soy (I am), eres (you are)… These three verbs are irregular — their forms follow no pattern, so learn them by heart: they are the first things you say about yourself. Unit 5 teaches the regular pattern for -ar, -er and -ir verbs.",',
     "a1-u2 ser block: what conjugating means")
 rep('n: ["ser (to be)|says who you are, where you are from and your job: Soy Ana (I'm Ana). Soy de Chile (I'm from Chile). Soy profesora (I'm a teacher).", "Age = tener|',
-    'n: ["ser (to be)|says who you are, where you are from and your job: Soy Ana (I'm Ana). Soy de Chile (I'm from Chile). Soy profesora (I'm a teacher).", "llamarse|me, te, se, nos, os, se go before the verb and match the person: me llamo = “I call myself” → my name is. For now learn the six forms as phrases; verbs like this (reflexive verbs) are explained in Unit 8.", "tener (to have)|tengo for “I have”; tienes, tiene and tienen change to tie-; tenemos (we have) keeps te-.", "Age = tener|',
+    'n: ["ser (to be)|says who you are, where you are from and your job: Soy Ana (I'm Ana). Soy de Chile (I'm from Chile). Soy profesora (I'm a teacher).", "Why “me llamo” means “my name is”|Literally it is “I call myself”: me, te, se, nos, os, se go before the verb and match the person. For now, learn the six forms as phrases; verbs like this (reflexive verbs) are explained in Unit 8.", "tener (to have)|tengo for “I have”; tienes, tiene and tienen change to tie-; tenemos (we have) keeps te-.", "Age = tener|',
     "a1-u2 ser block: llamarse and tener notes")
 rep('"Age uses tener, not ser|Tengo 30 años means “I'm 30” (literally “I have 30 years”) — never “soy 30”.", "tú vs usted|',
-    '"Age uses tener, not ser|Tengo 30 años means “I'm 30” (literally “I have 30 years”) — never “soy 30”.", "Ask and answer|¿Cómo te llamas? — Me llamo Ana. · ¿De dónde eres? — Soy de Panamá. · ¿Cuántos años tienes? — Tengo 25 años.", "tú vs usted|',
+    '"Age uses tener, not ser|Tengo 30 años means “I'm 30” (literally “I have 30 years”) — never “soy 30”.", "Three questions you'll hear first|¿Cómo te llamas? — Me llamo Ana (What's your name? — I'm Ana). ¿De dónde eres? — Soy de Panamá (Where are you from? — I'm from Panama). ¿Cuántos años tienes? — Tengo 25 años (How old are you? — I'm 25).", "tú vs usted|',
     "a1-u2 ser block: ask-and-answer note")
 rep('["salir","saldr-","saldré"],["venir","vendr-","vendré"]', '["salir","saldr-","saldré"],["poner","pondr-","pondré"],["venir","vendr-","vendré"]',
     "a2-u7 future stems: poner → pondr-")
-rep('"Same pattern|poder → pude · poner → puse · venir → vine · querer → quise · decir → dije · dar → di"] }],',
-    '"Same pattern|poder → pude · poner → puse · venir → vine · querer → quise · decir → dije · dar → di", "hay → hubo|there was / there were, for one event: Ayer hubo un accidente. (For a description: había mucha gente — Unit 2.)"] }],',
+rep('"Irregulars that follow the same model|poder → pude, poner → puse, venir → vine, querer → quise, decir → dije, dar → di: a new stem, endings with no tilde."] }],',
+    '"Irregulars that follow the same model|poder → pude, poner → puse, venir → vine, querer → quise, decir → dije, dar → di: a new stem, endings with no tilde.", "hay → hubo|there was / there were, for one event: Ayer hubo un accidente. (For a description: había mucha gente — Unit 2.)"] }],',
     "a2-u1 key irregulars: hay → hubo")
 
 # ---------- 2. merge: blocks inserted at a position (gat) and extra vocabulary lists (vx) ----------
@@ -205,7 +205,7 @@ add_block(u, {"t": "Telling what happened: a story in order (narrar)",
              ["Más tarde", "Later", "Más tarde llovió mucho."], ["De repente", "Suddenly", "De repente se fue la luz."],
              ["Al final · Por fin", "In the end · At last", "Al final volvimos a casa muy cansados."], ["Mientras", "While (background)", "Mientras cenábamos, sonó el teléfono."]],
     "n": ["Background or event?|Hacía sol y estábamos en la playa (background: imperfecto). De repente empezó a llover (event: indefinido).",
-          "Después de + infinitive|Después de comer, dormimos la siesta."]})
+          "después de + infinitive|Después de comer, dormimos la siesta (After eating, we had a nap) — the verb stays in the infinitive, as with English “after eating”."]})
 NAR = "Write the verb in the indefinido or the imperfecto."
 add_items(u, "x", [
     ["Primero ___ al mercado. (ir, nosotros)", "fuimos", "One event in the story: indefinido.", NAR],
@@ -223,7 +223,7 @@ add_block(u, {"t": "Asking for things, favours and permission (¿Puedo…? ¿Me 
              ["ask a favour (usted)", "¿Me puede + infinitive?", "¿Me puede decir dónde está la estación?"], ["ask very politely", "¿Podría + infinitive?", "¿Podría repetir, por favor?"],
              ["ask for something", "Quería… · ¿Me da…?", "Quería un billete para Madrid. · ¿Me da una botella de agua?"],
              ["say yes / no", "Claro. · Sí, por supuesto. · Lo siento, no se puede.", "—¿Puedo pasar? —Claro, adelante."]],
-    "n": ["Quería|the imperfecto of querer softens a request: Quería una habitación doble.", "billete / boleto|billete in Spain; boleto in much of Latin America."]})
+    "n": ["Quería|the imperfecto of querer softens a request: Quería una habitación doble.", "“Ticket” by country|billete in Spain, boleto in much of Latin America."]})
 REQ = "Complete the polite request."
 add_items(u, "x", [
     ["¿___ abrir la ventana? Hace calor. (I — permission)", "Puedo|puedo", "Permission: ¿Puedo + infinitive?", REQ],
@@ -243,9 +243,9 @@ add_block(u, {"t": "Perífrasis: empezar a, volver a, dejar de, acabar de, segui
     "rows": [["empezar a + infinitive", "start to", "Empecé a estudiar español en 2023."], ["volver a + infinitive", "do again", "Volvió a llamar a las diez."],
              ["dejar de + infinitive", "stop doing", "Dejé de fumar hace dos años."], ["acabar de + infinitive", "have just done", "Acabo de llegar a casa."],
              ["seguir + gerund", "still be doing", "Sigue viviendo en Colón."], ["llevar + time + gerund", "have been doing (for)", "Llevo tres años trabajando aquí."]],
-    "n": ["Only the first verb changes|Empezamos a comer · Empezaron a comer.",
+    "n": ["Only the first verb is conjugated|Empezamos a comer (We started eating). Empezaron a comer (They started eating). The second verb stays as it is.",
           "acabar de|present = just now: Acabo de comer (I've just eaten); imperfecto = had just: Acababa de salir cuando llamaste.",
-          "seguir + gerund|never “seguir a + infinitive”: Sigo trabajando."]})
+          "seguir takes a gerund|Sigo trabajando (I'm still working / I keep working) — never “seguir a trabajar”."]})
 PER = "Write the perífrasis in the tense shown."
 add_items(u, "x", [
     ["No fumo desde 2024: ___ fumar ese año. (dejar de, yo, indefinido)", "dejé de", "dejar de = stop doing; yo, indefinido: dejé de.", PER],
@@ -264,7 +264,7 @@ add_block(u, {"t": "Wishes and feelings: ojalá, espero que, me alegra que",
              ["Quiero que + subjunctive", "I want (someone) to", "Quiero que vengas a mi cumpleaños."], ["Me alegra que + subjunctive", "I'm glad that", "Me alegra que estés mejor."],
              ["¡Que + subjunctive!", "wishing someone something", "¡Que tengas un buen día! · ¡Que te mejores!"]],
     "n": ["Same person|Espero llegar a tiempo (I hope I arrive on time): infinitive. Another person: Espero que llegues a tiempo.",
-          "ojalá|never takes the indicative: Ojalá venga (not “ojalá viene”)."]})
+          "ojalá always takes the subjunctive|Ojalá venga (I hope she comes) — never “ojalá viene”. The word comes from Arabic “if God wills”: a wish, not a fact."]})
 WIS = "Write the verb in the present subjunctive."
 add_items(u, "x", [
     ["Ojalá ___ sol el sábado. (hacer)", "haga", "ojalá + subjunctive: haga.", WIS],
@@ -289,7 +289,7 @@ add_block(u, {"t": "Valorar una propuesta: ventajas e inconvenientes",
              ["sopesar", "Por un lado… por otro (lado)… · Si bien… · Ahora bien,", "Por un lado es más barato; por otro, es más lento."],
              ["valorar", "Me parece una propuesta acertada / poco realista · Habría que tener en cuenta que", "Habría que tener en cuenta que no todos tienen internet."],
              ["concluir", "En definitiva · A mi juicio · Teniendo todo esto en cuenta", "En definitiva, creo que las ventajas pesan más."]],
-    "n": ["Lo + adjetivo + es que|Lo mejor es que… · Lo peor es que… · Lo curioso es que…", "Si bien = aunque (más formal)|Si bien la idea es buena, es cara."]})
+    "n": ["Lo + adjetivo + es que|Lo mejor es que…, Lo peor es que…, Lo curioso es que… sirven para destacar un aspecto.", "si bien equivale a aunque, en registro formal|Si bien la idea es buena, es cara."]})
 VAL = "Completa con una expresión para valorar."
 add_items(u, "x", [
     ["___ del transporte público es que contamina menos. (lo positivo)", "Lo bueno|lo bueno|Lo mejor|lo mejor|Lo positivo|lo positivo", "Lo + adjetivo + de… es que presenta una ventaja.", VAL],
