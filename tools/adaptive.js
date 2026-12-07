@@ -66,6 +66,9 @@
 
   /* ---------- the bank: what each level teaches ---------- */
   const AD_BANK = {};
+  /* v355: one key per sentence CONTENT — the lessons give most sentences both ways («Nos levantamos tarde los domingos» and
+     «We get up late on Sundays»), and a sentence seen one way counted as new the other way round */
+  const adCk = (es) => "c:" + String(es || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ ]+/g, " ").replace(/^\s*(yo|tu|el|ella|usted|nosotros|nosotras|vosotros|ellos|ellas|ustedes)\s+/, "").replace(/\s+/g, " ").trim();
   function adBank(lv) {
     if (AD_BANK[lv]) return AD_BANK[lv];
     const out = [], L = (typeof LXS !== "undefined" && LXS[lv]) || [];
@@ -79,7 +82,7 @@
     try { LISTEN.filter((x) => x.lvl === lv).forEach((x) => x.paras.forEach((p, pi) => (p.s || []).forEach((s2, si) => {
       const es = s2[0], en = s2[1], w = String(es || "").split(/\s+/).length; if (!es || !en || w < 4 || w > 16 || /[«»"“]/.test(es) || !/^[¿¡A-ZÁÉÍÓÚÑ]/.test(es) || !/[.?!]$/.test(es.trim()) || (pi + si) % 3) return;
       out.push({ id: lv + "-x-" + x.id + "-" + pi + "-" + si, dir: "es-en", src: es, ans: [en], topic: null, ui: Math.floor(n / 2), from: x.t }); }))); } catch (e) {}
-    out.forEach((it) => { const es = it.dir === "en-es" ? it.ans[0] : it.src; it.tags = adTags(es); if (it.topic) it.tags.push(it.topic); it.tags.push("d:" + it.dir); it.len = adToks(es).length; });
+    out.forEach((it) => { const es = it.dir === "en-es" ? it.ans[0] : it.src; it.tags = adTags(es); if (it.topic) it.tags.push(it.topic); it.tags.push("d:" + it.dir); it.len = adToks(es).length; it.ck = adCk(es); });
     return (AD_BANK[lv] = out);
   }
 
@@ -336,26 +339,30 @@
     if (PR && PR.pat) { const f = frPick(lv); if (f) return f; }
     const st = adSt("tr", lv), B = adBank(lv), recent = new Set((PR && PR.recent) || []);
     const maxLen = Math.round(7 + st.diff * 13), nL = (LXS[lv] || []).length || 1, maxUi = Math.max(1, Math.ceil((0.4 + st.diff * 0.6) * nL));
-    const fits = (it) => !recent.has(it.id) && (it.len <= maxLen || st.diff > 0.85) && it.ui < maxUi + 1;
+    const fits = (it) => !recent.has(it.id) && !(it.ck && ((PR && PR.recentCk) || []).includes(it.ck)) && (it.len <= maxLen || st.diff > 0.85) && it.ui < maxUi + 1;
     // v329: «the same translations over and over» — a focus topic often has only a handful of sentences, and every set (today's 10,
     // «Another 10», a bonus session) started with an empty memory. Now: sentences asked in the last 20 h are kept back across sets
     // and days, the least recently seen come first, and when the topic runs dry generated sentences / other topics fill in.
-    const seenAt = (id) => { const v = (S.adSeen || {})[id]; return typeof v === "number" ? (v > 1 ? v : 1) : 0; }, now = Date.now(), fresh = (it) => now - seenAt(it.id) > 20 * 3600e3;
-    if (st.focus) {
-      const f = st.focus, cand0 = B.filter((it) => it.tags.includes(f) && !recent.has(it.id)), cand = cand0.filter(fresh);
+    // v355: seen = this sentence either way round; a sentence you got right rests 4 days, a missed one comes back after 20 h;
+    // a set takes at most half its questions from the focus topic (29 sentences, ~17 different ones, filled whole sets day after day)
+    const SN = S.adSeen || {}, OK = S.adOk || {}, sv = (k) => { const v = SN[k]; return typeof v === "number" ? (v > 1 ? v : 1) : 0; };
+    const seenAt = (it) => Math.max(sv(it.id), it.ck ? sv(it.ck) : 0), now = Date.now(), fresh = (it) => now - seenAt(it) > (OK[it.ck || it.id] ? 96 : 20) * 3600e3;
+    const rck = new Set((PR && PR.recentCk) || []), notRecent = (it) => !recent.has(it.id) && !(it.ck && rck.has(it.ck));
+    const fCap = PR && PR.limit && (PR.fc || 0) >= Math.min(Math.ceil(PR.limit / 2), Math.ceil((PR.k || 1) / 2)); /* every other question */
+    if (st.focus && !fCap) {
+      const f = st.focus, cand0 = B.filter((it) => it.tags.includes(f) && notRecent(it)), cand = cand0.filter(fresh);
       const genOK = /^v:|^g:si$|^r:formal$/.test(f) && (AD_GT[lv] || []).concat(["pres"]).includes(f.split(":")[1] === "formal" ? "imp" : f.split(":")[1]);
       if (genOK && (!cand.length || Math.random() < 0.5)) { const g = adGen(lv, f === "r:formal" ? (Math.random() < 0.5 ? "imp" : "pres") : f.split(":")[1]); if (f === "r:formal" && !g.tags.includes("r:formal")) return adGenFormal(lv); return g; }
-      if (cand.length) return adNear(cand.sort((a, b) => seenAt(a.id) - seenAt(b.id)).slice(0, Math.max(4, Math.ceil(cand.length / 2))), maxLen);
+      if (cand.length) return adNear(cand.sort((a, b) => seenAt(a) - seenAt(b)).slice(0, Math.max(4, Math.ceil(cand.length / 2))), maxLen);
       if (genOK) return adGen(lv, f.split(":")[1]);
       // the topic is used up for today: one in five still from it (the longest ago), the rest from the whole bank below
-      if (cand0.length && Math.random() < 0.2) return cand0.sort((a, b) => seenAt(a.id) - seenAt(b.id))[0];
+      if (cand0.length && Math.random() < 0.2) return cand0.sort((a, b) => seenAt(a) - seenAt(b))[0];
     }
     // no focus: weak skills weigh more, unseen items a little more, generated sentences now and then; directions stay balanced
     if (Math.random() < 0.25) return adGen(lv, null);
     const dirW = { "en-es": 1 + adWeak(st, "d:en-es"), "es-en": 1 + adWeak(st, "d:es-en") };
     const pool = B.filter(fits); if (!pool.length) return adGen(lv, null);
-    const seen = (S.adSeen = S.adSeen || {});
-    const w = pool.map((it) => dirW[it.dir] * (1 + it.tags.reduce((m, k) => Math.max(m, st.mastered[k] ? 0 : adWeak(st, k)), 0) * 2) * (!seen[it.id] ? 1.2 : fresh(it) ? 0.6 : 0.08));
+    const w = pool.map((it) => dirW[it.dir] * (1 + it.tags.reduce((m, k) => Math.max(m, st.mastered[k] ? 0 : adWeak(st, k)), 0) * 2) * (!seenAt(it) ? 1.2 : fresh(it) ? 0.6 : 0.03));
     let r = Math.random() * w.reduce((a, b) => a + b, 0); for (let i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; } return pool[0];
   }
   function adGenFormal(lv) { for (let i = 0; i < 8; i++) { const g = adGen(lv, Math.random() < 0.5 ? "imp" : null); if (g.tags.includes("r:formal")) return g; } return adGen(lv, "imp"); }
@@ -429,7 +436,9 @@
     PR.k = (PR.k || 0) + 1;
     if (!first) adHistPush(); PR.att = []; PR.view = null; PR.um = null;
     PR.it = PR.kind === "tr" ? adPickTr(lv) : adPickCj(lv); PR.tries = 0; PR.fb = null; PR.over = false; PR.ask = null; if (!first) PR.note = PR.note2 || ""; PR.note2 = "";
-    PR.recent.push(PR.it.id); if (PR.kind === "cj") PR.recent.push("v-" + PR.it.v); if (PR.recent.length > 40) PR.recent.splice(0, PR.recent.length - 40);
+    PR.recent.push(PR.it.id); if (PR.it.ck) (PR.recentCk = PR.recentCk || []).push(PR.it.ck);
+    if (PR.kind === "tr" && PR.limit) { const fo = adSt("tr", lv).focus; if (fo && (PR.it.tags || []).includes(fo)) PR.fc = (PR.fc || 0) + 1; }
+    if (PR.kind === "cj") PR.recent.push("v-" + PR.it.v); if (PR.recent.length > 40) PR.recent.splice(0, PR.recent.length - 40);
     tRender(); adAsk();
   }
   // English answers: the phone's recogniser listens for English first, Spanish as a fallback where it can do both (some phones have no offline English)
@@ -510,7 +519,9 @@
     keys.forEach((k) => { const s = (st.sk[k] = st.sk[k] || { n: 0, miss: 0, streak: 0 }); s.n++; if (pass) s.streak++; else { s.miss++; s.streak = 0; } });
     st.n++; if (pass && PR.tries <= 1) st.first++;
     st.diff = Math.max(0, Math.min(1, st.diff + (pass ? (PR.tries <= 1 ? 0.05 : 0.01) : -0.07)));
-    S.adSeen = S.adSeen || {}; S.adSeen[it.id] = Date.now(); // v329: when, not just whether (1 = seen before v329) const ks = Object.keys(S.adSeen); if (ks.length > 3000) ks.slice(0, 1000).forEach((k) => delete S.adSeen[k]);
+    S.adSeen = S.adSeen || {}; S.adSeen[it.id] = Date.now(); /* v329: when, not just whether (1 = seen before v329) */
+    if (it.ck) { S.adSeen[it.ck] = Date.now(); S.adOk = S.adOk || {}; if (pass && PR.tries <= 1) S.adOk[it.ck] = 1; else delete S.adOk[it.ck]; }
+    const ks = Object.keys(S.adSeen); if (ks.length > 4000) ks.sort((a, b) => S.adSeen[a] - S.adSeen[b]).slice(0, 1500).forEach((k) => delete S.adSeen[k]);
     adSave();
   }
   function adFinish(pass, chk, gaveUp) {
