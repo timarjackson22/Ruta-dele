@@ -233,7 +233,7 @@
   const VCTX = [
     [/^pegad(it)?[oa]s?$|^pegaditit[oa]s?$/, /bail|baile|perre|cuerpo|conmigo|contigo|junt|abraz|lent[oa]|cintura|piel|disco|pista|bachata|reggaet|salsa|cumbia/, (w) => (/s$/.test(w) ? "close together" : "close")],
     [/^ric[oa]s?$/, /com(e|i|er|ida)|sab(e|or)|plato|caf[eé]|delicios|cocin|prob(a|ar)|postre|sopa|arroz|pan\b/, "tasty"],
-    [/^ric[oa]s?$/, /bail|cuerpo|mami|papi|beb[eé]|mueve|bes[oa]|piel|perre|cintura|boca/, "hot, sexy"],
+    [/^ric[oa]s?$/, /bail|cuerpo|mami|papi|beb[eé]|mueve|bes[oa]|piel|perre|cintura|boca/, "attractive"],
     [/^ric[oa]s?$/, /diner|plata|millon|pobre|lana|guita|fortuna/, "rich"],
     [/^dur[oa]$/, /bail|perre|dale|suena|fiesta|rumba|party|darle|bajo/, "hard, all out"],
     [/^tiempo$/, /llov|lluvi|sol\b|calor|fr[ií]o|grados|previsi|nubl|tormenta|clima|temperatura/, "weather"],

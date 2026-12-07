@@ -6,7 +6,7 @@
     "flow": ["style, vibe (from English)", "everywhere (music)"], "rumbear": ["to party", "Colombia, Venezuela, Caribbean"], "parche": ["plan, group of friends", "Colombia"], "parchar": ["to hang out", "Colombia"], "vacilar": ["to have fun, to joke; to flirt", "Latin America"], "vacilón": ["fun, a laugh", "Latin America"], "vacile": ["fun, banter", "Latin America"],
     "guaya": ["a sad, heartbroken feeling", "Colombia, Puerto Rico (music)"], "dale": ["go on! let's go! OK!", "everywhere"], "fuego": ["hot, amazing (literally 'fire')", "songs"], "duro": ["great, tough (literally 'hard')", "Caribbean, Latin America"], "nena": ["girl, babe", "everywhere"], "nene": ["boy, babe", "everywhere"],
     "chimba": ["awesome (vulgar); also something bad", "Colombia"], "bandido": ["bad boy, player (literally 'bandit')", "songs"], "bandida": ["bad girl, player", "songs"], "shorty": ["girl (from English)", "songs"], "jevita": ["girlfriend, girl", "Caribbean, Venezuela"], "tiguere": ["street-smart guy", "Dominican Republic"],
-    "bellaco": ["horny (vulgar)", "Puerto Rico"], "bellaca": ["horny (vulgar)", "Puerto Rico"], "wepa": ["yay! woo-hoo!", "Puerto Rico"], "sandunga": ["charm, grace; a party", "Caribbean, Mexico"], "parisear": ["to party", "Caribbean"], "rico": ["tasty; also hot, sexy", "everywhere"], "rica": ["tasty; also hot, sexy", "everywhere"],
+    "bellaco": ["horny (vulgar)", "Puerto Rico"], "bellaca": ["horny (vulgar)", "Puerto Rico"], "wepa": ["yay! woo-hoo!", "Puerto Rico"], "sandunga": ["charm, grace; a party", "Caribbean, Mexico"], "parisear": ["to party", "Caribbean"], "rico": ["tasty; also attractive (slang)", "everywhere"], "rica": ["tasty; also attractive (slang)", "everywhere"],
     "parcerito": ["buddy", "Colombia"], "gonorrea": ["very good or very bad (vulgar)", "Colombia"], "pelada": ["girl (Colombia); also bald, broke", "Colombia"], "pelados": ["kids", "Panama, Colombia"], "chévere": ["great, cool", "Caribbean, Venezuela, Colombia, Panama"],
   });
   Object.assign(VSHORT, { "pa'l": "para el", "toy'": "estoy", "pa'ca": "para acá", "mija'": "mi hija", "na'ita": "nadita (nothing at all)", "pai": "papá (dad)", "mai": "mamá (mum)", "ma": "mamá / mami (mum, babe)" });
@@ -122,7 +122,7 @@
   }
   function infHTML(q) {
     const nq = (x) => String(x).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""), qq = nq(q || "");
-    const rows = infRows().filter((r) => !qq || nq(r[0]).includes(qq) || nq(r[1]).includes(qq));
+    const rows = infRows().filter((r) => qq ? nq(r[0]).includes(qq) || nq(r[1]).includes(qq) : window.__safeWord(r[0], r[1])); // v371: vulgar slang only when searched for
     const nv = Object.keys(vLex()).length;
     return '<p class="muted small winf-note">' + rows.length + " informal words, shortened forms and jargon" + (nv ? " · " + nv + " heard in your videos (coloured in the captions)" : "") + ".</p>" +
       '<div class="tbl"><table class="words inf"><thead><tr><th>Kind</th><th>English</th><th></th><th>Spanish</th></tr></thead><tbody>' +

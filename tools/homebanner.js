@@ -3,7 +3,7 @@
   const CB = { i: 0, t: null, paused: false, hold: 0, user: false, n: 0 };
   const cbMMSS = (s) => Math.floor(s / 60) + ":" + String(Math.floor(s % 60)).padStart(2, "0");
   function wodToday() { // v228: the word of the day, from the learner's level (same pick all day)
-    try { const L = LV[curLevel()], pool = []; L.units.forEach((u) => (u.v || []).forEach((gr) => (gr.w || []).forEach((w) => { if (w[0] && w[0].length >= 4 && w[0].length < 32 && !/[\/…\d]/.test(w[0]) && /[a-záéíóúñ]{3}/i.test(w[0])) pool.push(w); })));
+    try { const L = LV[curLevel()], pool = []; L.units.forEach((u) => (u.v || []).forEach((gr) => (gr.w || []).forEach((w) => { if (w[0] && w[0].length >= 4 && w[0].length < 32 && window.__safeWord(w[0], w[1]) && !/[\/…\d]/.test(w[0]) && /[a-záéíóúñ]{3}/i.test(w[0])) pool.push(w); })));
       if (!pool.length) return null; const d = Math.floor(Date.now() / 864e5), w = pool[(d * 7919) % pool.length]; return { es: w[0], en: String(w[1]).split(/[;(]/)[0].trim(), raw: w[1], saved: wodSaved(w[0]) }; } catch (e) { return null; }
   }
   function cbSlides() { // only real items: nothing invented

@@ -749,8 +749,8 @@
     }
     // v240: English only when asked, or to coach a mistake the learner keeps making (counted across the call)
     VC.wantEn = /\b(in english|en ingl[eé]s|explain (it|that|this)?\s*(to me )?in english|what does .{1,40} mean|qu[eé] significa|no entiendo|i don'?t understand)\b/i.test(t);
-    VC.coachNow = null;
-    try { const thr = vcP("enhelp", "3"); if (thr !== "off" && typeof quickFixes === "function") { VC.errs = VC.errs || {};
+    VC.coachNow = null; const offPol = !!(window.__safeIn && window.__safeIn(t, { peek: 1 })); // v371: an off-policy line is never repeated back as «Se dice…»
+    if (!offPol) try { const thr = vcP("enhelp", "3"); if (thr !== "off" && typeof quickFixes === "function") { VC.errs = VC.errs || {};
       (window.__sttSure ? window.__sttSure(quickFixes(t), t) : quickFixes(t)).forEach((f) => { const k = String(f.why || f.from + "→" + f.to).slice(0, 80); VC.errs[k] = (VC.errs[k] || 0) + 1;
         if (!VC.coachNow && VC.errs[k] >= +thr) { VC.coachNow = { why: String(f.why || ("«" + f.from + "» → «" + f.to + "»")).slice(0, 160), to: f.to, n: VC.errs[k] }; VC.errs[k] = 0; VC.coached = (VC.coached || 0) + 1; } }); } } catch (e) {}
     // v249 «correct me more»: when the app's own checker finds a real mistake, Profe says the right sentence at once
@@ -758,7 +758,7 @@
     // «review at the end» mode, not when English coaching takes this turn.
     VC.fixSaid = null;
     try { const mode = vcP("corr", "every");
-      if (mode !== "end" && mode !== "flow" && !VC.coachNow && !(window.__drillOn && window.__drillOn()) && nW >= 2 && typeof quickFixes === "function" && typeof applyFixes === "function") {
+      if (!offPol && mode !== "end" && mode !== "flow" && !VC.coachNow && !(window.__drillOn && window.__drillOn()) && nW >= 2 && typeof quickFixes === "function" && typeof applyFixes === "function") {
         const fx = window.__sttSure ? window.__sttSure(quickFixes(t), t) : quickFixes(t); const better = fx.length ? applyFixes(t, fx) : ""; // v348
         if (better && better.toLowerCase().replace(/\W+/g, "") !== t.toLowerCase().replace(/\W+/g, "")) { VC.fixSaid = better; try { window.__vlog("call", "correction: «" + t + "» → «" + better + "»"); } catch (e) {} try { window.__ssFix && window.__ssFix(better, String((fx[0] && fx[0].why) || "grammar").slice(0, 70)); } catch (e) {}
           await new Promise((r) => vcSay([["Se dice: «" + better.replace(/^./, (c) => c.toUpperCase()).replace(/[.!?]*$/, "") + "».", true]], r)); if (!VC.on || g !== VC.gen) return; } } } catch (e) {}
