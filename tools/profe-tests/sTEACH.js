@@ -9,7 +9,7 @@ const { open } = require("./h.js");
   await p.evaluate(() => window.__setName("Ana", true));
   await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(3000);
   await p.waitForFunction(() => window.__vc.state() === "listening" && window.__R.on, null, { timeout: 30000 }); // the ring (v258) made the greeting end after 6 s
-  const said = async (fn, ms) => { const n = (await H.tts()).length; await fn(); await H.wait(ms || 7000); return (await H.tts()).slice(n).map((e) => e.text).join(" "); };
+  const said = async (fn, ms) => { await p.waitForFunction(() => window.__vc.state() === "listening" && window.__R.on, null, { timeout: 20000 }).catch(() => {}); /* v375: speak only once the turn's mic is open (said too early, the line was lost) */ const n = (await H.tts()).length; await fn(); await H.wait(ms || 7000); return (await H.tts()).slice(n).map((e) => e.text).join(" "); };
   // 1. the drill starts in Spanish, pronoun last («Presente de «cambiar». Yo…»)
   const s1 = await said(() => H.say("quiero practicar cambiar"), 9000);
   rec("Drill starts in Spanish: tense + «cambiar» + the pronoun (no English labels read aloud)", /practicar «?cambiar»?/.test(s1) && /(Presente|Pretérito|Futuro|Imperfecto|Condicional)/.test(s1) && /(Yo|Tú|Él, ella o usted|Nosotros|Ellos o ustedes|Vosotros)…/.test(s1) && !/he\/she|formal|simple past/i.test(s1), s1);
