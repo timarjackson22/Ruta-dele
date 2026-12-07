@@ -105,3 +105,11 @@ th .cg-en { font-size: .82em; }
 .tbl.cj td .cg-en { display: block; font-size: .8em; line-height: 1.25; margin-top: 1px; }
 .tbl.cj td .cg-dot { display: none; }
 .tbl-stack.cj td .cg-en { grid-column: 2; margin-top: -8px; }
+
+/* v358: English under the Spanish in every table (cg-en from tblAugment); tables of forms get an English column + grouped header */
+.tbl.en2 td .cg-en { display: block; font-size: .8em; line-height: 1.25; margin-top: 2px; }
+.tbl.en2 td .cg-dot { display: none; }
+.tbl-stack.en2 td .cg-en { grid-column: 2; margin-top: -6px; }
+.tbl.tf td:nth-child(2) { color: var(--muted, #6b7280); font-style: italic; }
+.tbl.tf thead th.th-grp { text-align: center; border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); }
+.tbl.tf thead th.th-en { font-style: normal; }
