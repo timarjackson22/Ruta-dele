@@ -73,7 +73,7 @@
     const P = document.getElementById("ra-player"); if (P && P.offsetHeight && getComputedStyle(P).display !== "none") h = Math.max(h, innerHeight - P.getBoundingClientRect().top);
     else h = Math.max(h, LF_RAFOOT); /* pages are cut with room for the player, so starting read-aloud never covers a line and never re-cuts the pages */
     return h || 74; }
-  const LF_RAFOOT = 118;
+  const LF_RAFOOT = 90; /* the player is one row in page view (its time row is hidden), the same height as the pager */
   window.__lfBottom = lfBottom;
   const lfBudget = () => { const R = lfRoot(); let top = 0; try { top = R.getBoundingClientRect().top + scrollY; } catch (e) {} const nh = lfBottom();
     return Math.max(240, innerHeight - (nh + 14) - 12 - Math.max(0, top) - 34); };
@@ -95,16 +95,24 @@
     const held = [], G = (el) => { const t = lfTop(el); return { el, t, b: t + el.offsetHeight, h: el.offsetHeight, sec: lfSec(el, root) }; };
     for (let j = 0; j < geo.length; j++) { const g = geo[j];
       if (!g.h) { if (cur) cur.leaves.push(g.el); else held.push(g.el); continue; } // nothing to show (hidden or empty): rides along, never starts or sizes a page
-      const newSec = cur && g.sec !== cur.sec && g.sec.matches("section.block");
+      const used0 = cur ? Math.max(...cur.leaves.filter((e) => e.offsetHeight).map((e) => lfTop(e) + e.offsetHeight), cur.y0) - cur.y0 : 0;
+      /* v362: a new section starts on a fresh page only when less than about half the page is left; otherwise it carries on below */
+      const newSec = cur && g.sec !== cur.sec && g.sec.matches("section.block") && B - used0 < B * 0.45;
       let fits = cur && g.b - cur.y0 <= B;
       if (cur && !fits && g.el.matches(PG_TAIL) && g.h < 160) { const n = geo[j + 1]; if (g.b - cur.y0 <= B * 1.14 || !n || (n.sec !== g.sec && n.sec.matches("section.block"))) fits = true; } // a small follow-up never sits alone
       if (cur && !fits && g.el.tagName === "TR" && cur.leaves.length && !geo[j + 1]) fits = g.b - cur.y0 <= B * 1.12; // the last row of a table stays with the rest
+      /* v362 (S24: «lots of empty spaces» in page view): a block that won't fit while a good part of the page is still free opens
+         at its own seams (table rows, list items, note cards, sub-blocks), so the page fills up and the rest carries on overleaf */
+      if (cur && !fits && !newSec && g.el.matches(PG_OPEN) && g.el.children.length > 1) { const used = Math.max(...cur.leaves.filter((e) => e.offsetHeight).map((e) => lfTop(e) + e.offsetHeight), cur.y0) - cur.y0, free = B - used;
+        if (free > Math.max(150, B * 0.24)) { const parts = lfLeaves(g.el, 0).filter((e) => e.isConnected); if (parts.length > 1 && parts[0].offsetHeight < free) { geo.splice(j, 1, ...parts.map(G)); j--; continue; } } }
       // a page so far holding only headings: open the block that won't fit at its own seams, so the heading leads straight into it
       if (cur && !fits && !newSec && cur.leaves.filter((e) => e.offsetHeight).every((e) => e.matches(PG_KEEP)) && g.el.matches(PG_OPEN) && g.el.children.length) {
         const parts = lfLeaves(g.el, 0); if (parts.length > 1) { geo.splice(j, 1, ...parts.map(G)); j--; continue; } }
       if (cur && fits && g.el.matches(PG_KEEP)) { // never leave a heading or a rule at the foot of a page
         let k = j + 1; while (geo[k] && (!geo[k].h || geo[k].el.matches(PG_KEEP)) && geo[k].sec === g.sec) k++;
-        const n = geo[k]; if (n && n.sec === g.sec && n.b - g.t <= B && n.b - cur.y0 > B) fits = false; }
+        const n = geo[k]; if (n && n.sec === g.sec && n.b - g.t <= B && n.b - cur.y0 > B) { fits = false;
+          /* …unless what follows can open at its seams and its first part fits under the heading */
+          if (n.el.matches(PG_OPEN) && n.el.children.length > 1) { const p0 = lfLeaves(n.el, 0)[0]; if (p0 && lfTop(p0) + p0.offsetHeight - cur.y0 <= B && B - used0 > Math.max(150, B * 0.24)) fits = true; } } }
       if (!cur || newSec || !fits) { cur = { y0: g.t, sec: g.sec, leaves: pages.length ? [] : held.splice(0) }; pages.push(cur); }
       cur.leaves.push(g.el); }
     LFS.root = root; LFS.leaves = geo.map((g) => g.el); LFS.pages = pages.map((pg) => pg.leaves);
@@ -138,7 +146,10 @@
         while (pg.length > 1 && pg[pg.length - 1].matches(PG_KEEP)) moved.unshift(pg.pop());
         if (!pg.some((e) => e.offsetHeight)) { pg.push(...moved); break; }
         const nx = LFS.pages[k + 1]; if (nx && lfSec(nx[0], root) === lfSec(moved[0], root) && !newSec(moved[0])) nx.unshift(...moved); else LFS.pages.splice(k + 1, 0, moved);
-        lfTag(root); lfApply(); } }
+        lfTag(root); lfApply(); }
+      /* v362: no heading (or rule) is left at the foot of a page — it moves over to lead the next page, which is fitted next */
+      if (k < LFS.pages.length - 1) { const mv = []; while (pg.length > 1 && pg[pg.length - 1].matches(PG_KEEP) && pg.slice(0, -1).some((e) => !e.matches(PG_KEEP) && e.offsetHeight)) mv.unshift(pg.pop());
+        if (mv.length) { LFS.pages[k + 1].unshift(...mv); lfTag(root); lfApply(); } } }
     // a page holding only a "Check yourself" card or a small link takes the last rows of the table before it, so it isn't left on its own
     for (let k = 1; k < LFS.pages.length; k++) { const pg = LFS.pages[k], pv = LFS.pages[k - 1];
       if (!pg.every((e) => e.matches(PG_TAIL)) || lfSec(pg[0], root) !== lfSec(pv[pv.length - 1], root)) continue;
@@ -190,8 +201,8 @@
   function lfTopLeaf() { const root = lfRoot(); if (!root) return null; const hdr = document.querySelector("header.top"), y = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 8;
     const L = lfLeaves(root, lfBudget()); return L.find((el) => el.getBoundingClientRect().bottom > y + 24) || null; }
   function lfToggle() { if (S.paged) { const a = ((LFS.pages || [])[LFS.i] || []).find((e) => e.offsetHeight > 0) || LFS.anchor; S.paged = false; try { save(); } catch (x) {} lfUnwrap(); lfTools(); lfFab();
-      if (a && a.isConnected) { const hdr = document.querySelector("header.top"), off = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 12; scrollTo(0, Math.max(0, a.getBoundingClientRect().top + scrollY - off)); } }
-    else { const a = lfTopLeaf(); S.paged = true; try { save(); } catch (x) {} LFS.busy = true; try { lfBuild(a); } finally { setTimeout(() => { LFS.busy = false; }, 0); } lfTools(); lfFab(); }
+      if (a && a.isConnected) { const hdr = document.querySelector("header.top"), off = (hdr ? hdr.getBoundingClientRect().bottom : 0) + 12; scrollTo(0, Math.max(0, a.getBoundingClientRect().top + scrollY - off)); LFS.swBack = { a, y: scrollY }; } }
+    else { const sb = LFS.swBack; LFS.swBack = null; /* back without scrolling: the same block as before (near the end the page can't scroll it to the top) */ const a = sb && sb.a.isConnected && Math.abs(scrollY - sb.y) < 6 ? sb.a : lfTopLeaf(); S.paged = true; try { save(); } catch (x) {} LFS.busy = true; try { lfBuild(a); } finally { setTimeout(() => { LFS.busy = false; }, 0); } lfTools(); lfFab(); }
     try { if (typeof RA !== "undefined" && RA.on) { raPlayer(); raPlayerUI(); } } catch (e) {} // the player's buttons turn pages in page view, skip parts in scroll view
     try { coachToast(S.paged ? "Page view: one idea at a time" : "Scroll view"); } catch (e) {} }
   let lfT = null; const lfSoon = () => { clearTimeout(lfT); lfT = setTimeout(() => { if (document.body.classList.contains("mastery-on")) return; if (lfPaged()) { lfWrap(); } else if (document.body.classList.contains("paged")) lfUnwrap(); lfTools(); lfFab(); try { lfA11y(); } catch (e) {} }, 60); };

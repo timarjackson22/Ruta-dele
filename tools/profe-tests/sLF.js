@@ -83,7 +83,7 @@ const R = []; const rec = (n, ok, info) => { R.push(!!ok); console.log((ok ? "PA
   // switching back and forth keeps the same block on screen
   const sw = await p.evaluate(async () => { const w = (ms) => new Promise((r) => setTimeout(r, ms)), out = [];
     for (let r = 0; r < 3; r++) { const anc = [...document.querySelectorAll("#app .pg-first")].filter((e) => e.offsetHeight > 0).pop();
-      document.querySelector('[data-act="pg-mode"]').click(); await w(600); const hdr = document.querySelector("header.top").getBoundingClientRect().bottom, top = anc.getBoundingClientRect().top; const scrollOk = !document.body.classList.contains("paged") && top >= hdr - 4 && top < hdr + 220;
+      document.querySelector('[data-act="pg-mode"]').click(); await w(600); const hdr = document.querySelector("header.top").getBoundingClientRect().bottom, top = anc.getBoundingClientRect().top; const scrollOk = !document.body.classList.contains("paged") && top >= hdr - 4 && (top < hdr + 220 || Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 30) && top < innerHeight; /* near the end of the lesson the page can't scroll further: the block just has to be on screen */
       document.querySelector('[data-act="pg-mode"]').click(); await w(1500); const pageOk = document.body.classList.contains("paged") && anc.offsetParent !== null; out.push([scrollOk, pageOk, Math.round(top - hdr)]); }
     return out; });
   rec("Switching to scroll view and back, three times: the same block stays on screen each way", sw.every((x) => x[0] && x[1]), JSON.stringify(sw));

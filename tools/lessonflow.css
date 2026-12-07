@@ -113,3 +113,6 @@ th .cg-en { font-size: .82em; }
 .tbl.tf td:nth-child(2) { color: var(--muted, #6b7280); font-style: italic; }
 .tbl.tf thead th.th-grp { text-align: center; border-bottom: 1px solid var(--line, rgba(0,0,0,.08)); }
 .tbl.tf thead th.th-en { font-style: normal; }
+
+/* v362: in page view the read-aloud player is one row (pages show where you are), so it takes no more room than the pager */
+body.paged #ra-player .rp-top { display: none }
