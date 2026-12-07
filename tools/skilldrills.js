@@ -267,19 +267,40 @@
   }
   async function skSkillStart(comp, lv) { // a mixed session for one skill at a level, from every lesson of the level
     const L = LV[lv]; if (!L) return; const r = skRng(Date.now() % 100000), all = [];
-    L.units.forEach((u, i) => { const id = lv + "-u" + (i + 1), T = skTopic(id); if (!T) return; T.secs.forEach((_, si) => { const C = skGen(T, si, r); C.R.concat(C.S, C.P).forEach((d) => all.push(Object.assign(d, { src: id, si, lvl: lv }))); }); });
+    const words = [];
+    L.units.forEach((u, i) => { const id = lv + "-u" + (i + 1), T = skTopic(id); if (!T) return; T.allWords.forEach((w) => words.push([w[0], w[1], id])); T.secs.forEach((_, si) => { const C = skGen(T, si, r); C.R.concat(C.S, C.P).forEach((d) => all.push(Object.assign(d, { src: id, si, lvl: lv }))); }); });
+    skAccents(words, r).forEach((d) => all.push(Object.assign(d, { lvl: lv })));
     let list = skShuf(all.filter((d) => (SK_T[d.type][2][comp] || 0) >= 0.5 && (skCanMic() || d.type !== "say")), r);
-    const seen = {}; list = list.filter((d) => { const k = d.type + JSON.stringify(d.s || d.w || d.say || d.q || ""); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 10);
+    const seen = {}; list = list.filter((d) => { const k = skKey(d); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 10);
     SK = { id: "skill-" + comp, si: lv, list, i: 0, ok: 0, first: 0, st: {}, retry: [], done: {}, T: { title: SK_SKILL[comp][0] + " · " + lv.toUpperCase(), link: "#ejercicios", lvl: lv }, outs: [], t0: Date.now() };
     if (!list.length) { app.innerHTML = '<div class="stack"><h1>No drills for this skill yet</h1><p><a href="#ejercicios">All drills</a></p></div>'; return; }
     skRender();
   }
   /* v223: skill questions live inside the Quick drill. skPool gives a level's questions (one skill, or "mix");
      skEmbed runs one question in the drill's own frame and hands the result back. */
-  function skPool(lv, comp) { const L = LV[lv]; if (!L) return []; const r = skRng(Date.now() % 100000), all = [];
-    L.units.forEach((u, i) => { const id = lv + "-u" + (i + 1), T = skTopic(id); if (!T) return; T.secs.forEach((_, si) => { const C = skGen(T, si, r); C.R.concat(C.S, C.P).forEach((d) => all.push(Object.assign(d, { src: id, si, lvl: lv }))); }); });
+  /* v354: «Accent or no accent?» from the level's own words (the lessons had three such questions, so every drill showed «canción»).
+     A word with a tilde → its bare spelling as the wrong option; a word that needs none → a wrong tilde on its stressed syllable.
+     Words whose bare form is also a word (papá/papa, está/esta) are left to «Which word do you hear?». */
+  function skAccents(words, r) { const AC = { a: "á", e: "é", i: "í", o: "ó", u: "ú" }, bare = (x) => x.normalize("NFD").replace(/\u0301/g, "").normalize("NFC");
+    const have = new Set(words.map((w) => skNA(w[0]).replace(/^(el|la|los|las|un|una) /, ""))), seen = new Set(), out = []; let VF = null; try { VF = window.__verbForms && window.__verbForms(); } catch (e) {}
+    const real = (x) => have.has(x) || (VF ? VF.has(x) : /[oae]$/.test(x)) || /^(papa|mama|ingles|solo|aun|como|donde|cuando|que|quien|cual|cuanto|este|esta|ese|esa|aquel)$/.test(x);
+    skShuf(words.slice(), r).forEach((w) => { const es = String(w[0]).replace(/^(el|la|los|las|un|una) /i, "").trim().toLowerCase(); if (!/^[a-záéíóúüñ]{4,14}$/.test(es) || seen.has(es)) return;
+      const plain = bare(es), syl = skSyl(plain); if (syl.length < 2) return; seen.add(es); let right = es, wrong;
+      if (es !== plain) { if (real(plain)) return; wrong = plain; }
+      else { if (out.filter((d) => d.nt).length > out.length / 2 || (VF ? VF.has(plain) : /[oae]$/.test(plain)) || /^(papa|mama|ingles|solo|aun|como|donde|cuando|que|quien|cual|cuanto|este|esta|ese|esa|aquel|termino|numero|publico|practico|medico|calculo|deposito|transito)$/.test(plain)) return; const k = skStress(plain), sk = syl[k] || "", m = sk.match(/[aeo]/) || sk.match(/[iu]/); if (!m) return; const s2 = syl.slice(); s2[k] = sk.slice(0, m.index) + AC[m[0]] + sk.slice(m.index + 1); wrong = s2.join(""); }
+      const sy = skSyl(right), st = skStress(right), said = sy.map((x, k) => (k === st ? x.toUpperCase() : x)).join("-"), k0 = skStress(plain);
+      const why = es !== plain ? "Said " + said + ". Without the tilde the stress would fall on «" + skSyl(plain)[k0] + "», so «" + right + "» needs one." : "Said " + said + ": the normal rule already puts the stress there, so no tilde.";
+      out.push({ type: "gap", q: "Which spelling is right?", word: right, ans: right, opts: skShuf([right, wrong], r), why, ins: "Accent or no accent?", en: w[1], src: w[2], si: 0, nt: es === plain ? 1 : 0 }); });
+    return out.slice(0, 60); }
+  function skPool(lv, comp) { const L = LV[lv]; if (!L) return []; const r = skRng(Date.now() % 100000), all = [], words = [];
+    L.units.forEach((u, i) => { const id = lv + "-u" + (i + 1), T = skTopic(id); if (!T) return; T.allWords.forEach((w) => words.push([w[0], w[1], id])); T.secs.forEach((_, si) => { const C = skGen(T, si, r); C.R.concat(C.S, C.P).forEach((d) => all.push(Object.assign(d, { src: id, si, lvl: lv }))); }); });
+    skAccents(words, r).forEach((d) => all.push(Object.assign(d, { lvl: lv })));
     let list = skShuf(all.filter((d) => SK_T[d.type] && !/^ex|^readq|^lisq/.test(d.type) && (comp === "mix" || (SK_T[d.type][2][comp] || 0) >= 0.5) && (skCanMic() || d.type !== "say")), r);
-    const seen = {}; return list.filter((d) => { const k = d.type + JSON.stringify(d.s || d.w || d.say || d.q || ""); if (seen[k]) return false; seen[k] = 1; return true; }); }
+    const seen = {}; return list.filter((d) => { const k = skKey(d); if (seen[k]) return false; seen[k] = 1; return true; }); }
+  /* v354: one key per real question (the old key — type + s/w/say/q — made every «Which spelling is right?» the same question,
+     so a level's pool kept ONE accent item and the mixed drill showed it every time: «canción»). Volatile fields left out. */
+  function skKey(d) { const o = {}; Object.keys(d || {}).sort().forEach((k) => { if (/^(src|si|lvl|it|own|why|ins|from)$/.test(k)) return; let v = d[k];
+      if (k === "opts" && Array.isArray(v)) v = v.map((x) => JSON.stringify(x)).sort(); o[k] = v; }); return d.type + ":" + JSON.stringify(o).slice(0, 400); }
   // v316: My mistakes replays the saved exercises themselves, in this same frame
   function skRun(list, T) { SK = { id: "errores", si: (list[0] && list[0].lvl) || "a1", list: list.map((d) => Object.assign({}, d)), i: 0, ok: 0, first: 0, st: {}, retry: [], done: {}, T: Object.assign({ title: "My mistakes", link: "#errores", lvl: (list[0] && list[0].lvl) || "a1" }, T || {}), outs: [], t0: Date.now(), mx: 1 }; skRender(); scrollTo(0, 0); }
   function skEmbed(d, qd) { SK = { id: "drill", si: d.lvl, list: [d], i: 0, ok: 0, first: 0, st: {}, retry: [], done: {}, T: { title: "Quick drill", link: "#drill", lvl: d.lvl }, outs: [], t0: Date.now(), qd }; skRender(); scrollTo(0, 0); }
@@ -505,4 +526,4 @@
     const w = t.match(/[a-z]+/g) || []; return w.length > 0 && w.every((x) => x.length > 3 && /(ar|er|ir|ado|ido|ito|ita|ón|ción|mente|ero|era|oso|osa)$/.test(x)) && !/\b(car|bar|star|guitar|sugar|dollar|regular|popular|similar|particular|computer|teacher|other|water|after|over|never|ever|paper|tired)\b/.test(t); }
   function skGlossRow(w) { return Array.isArray(w) && /[a-záéíóúñ]/i.test(String(w[0])) && !skEsLike(w[1]); }
   function skGlossGroup(g) { const W = (g && g.w) || []; if (!W.length) return false; const bad = W.filter((w) => !skGlossRow(w)).length; return bad / W.length < 0.4; }
-  window.__sk = { run: skRun, pool: skPool, audit: skAudit, embed: skEmbed, skills: SK_SKILL, reset: () => { SK = null; }, check: ansCheck, render: () => skRender(), bank: skBank, review: skReview, topic: skTopic, gen: skGen, types: SK_T, syl: skSyl, stress: skStress, moveStress: skMoveStress, misspell: skMisspell, outcomes: skOutcomes, state: () => SK, P: SK_P };
+  window.__sk = { acc: skAccents, key: skKey, run: skRun, pool: skPool, audit: skAudit, embed: skEmbed, skills: SK_SKILL, reset: () => { SK = null; }, check: ansCheck, render: () => skRender(), bank: skBank, review: skReview, topic: skTopic, gen: skGen, types: SK_T, syl: skSyl, stress: skStress, moveStress: skMoveStress, misspell: skMisspell, outcomes: skOutcomes, state: () => SK, P: SK_P };
