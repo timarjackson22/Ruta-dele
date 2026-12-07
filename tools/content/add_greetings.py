@@ -79,13 +79,22 @@ def dlg(c, lines):
 u, st, en = unit_at("Saludos y presentaciones")
 G = u["g"]
 gt = next(g for g in G if g["t"] == "Greetings and goodbyes")
-gt["rows"], n1 = add_items(gt["rows"], [
-    ["Buen día", "good morning (Argentina, Uruguay and much of Latin America)"],
-    ["Hasta luego · Nos vemos", "See you later · See you"],
-    ["Que te vaya bien · Que le vaya bien", "Have a good day / Take care (to a friend · formal)"],
-    ["Cuídate · Cuídese", "Take care (informal · formal)"],
-    ["Bienvenido / Bienvenida", "Welcome (agrees with the person you welcome)"],
-])
+# v360 (Tab S9 FE: «this table is clearly mixed up»): one column per kind of content — the Spanish, its English, when you use it
+gt["h"] = ["Spanish", "English", "When you use it"]
+gt["rows"] = [
+    ["Buenos días", "Good morning", "until about noon"],
+    ["Buenas tardes", "Good afternoon", "from noon until it gets dark"],
+    ["Buenas noches", "Good evening / Good night", "after dark, to say hello or goodbye"],
+    ["Mucho gusto — Igualmente", "Nice to meet you — Likewise", "meeting someone; very common in Panama; the same for men and women"],
+    ["Hasta mañana / Hasta pronto", "See you tomorrow / See you soon", "saying goodbye"],
+    ["Chao", "Bye", "informal; very common in Latin America (chau in Argentina and Uruguay)"],
+    ["Buen día", "Good morning", "Argentina, Uruguay and much of Latin America"],
+    ["Hasta luego / Nos vemos", "See you later / See you", "saying goodbye"],
+    ["Que te vaya bien / Que le vaya bien", "Have a good day / Take care", "to a friend / formal"],
+    ["Cuídate / Cuídese", "Take care", "informal / formal"],
+    ["Bienvenido / Bienvenida", "Welcome", "agrees with the person you welcome"],
+]
+n1 = 0
 if not any(g["t"] == "Asking how someone is — and answering" for g in G):
     G.append({"t": "Asking how someone is — and answering",
               "r": "Ask, answer, then ask back: ¿y tú? (informal) or ¿y usted? (formal).",
