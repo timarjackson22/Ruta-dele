@@ -1,16 +1,16 @@
 # Sentence patterns 245–260: high-frequency expressions that glue everyday talk together.
 P = [
-("conversacion", "a2", "Depende de + noun / si + verb", "It depends on …", "¿Vienes? —Depende. A very common short answer.", [
+("conversacion", "a2", "Depende de + noun / si + verb", "It depends on …", "Depender takes de: Depende del tiempo. On its own it's a very common short answer: ¿Vienes? —Depende.", [
  ("pres", "Depende del tiempo.", "It depends on the weather."),
  ("pres", "Depende de si tengo trabajo.", "It depends on whether I have work."),
  ("impf", "Todo dependía de él.", "Everything depended on him."),
  ("fut", "Dependerá del precio.", "It will depend on the price.")]),
-("conversacion", "a2", "No tengo ni idea de + noun / question word", "I have no idea …", "Ni idea on its own = no idea.", [
+("conversacion", "a2", "No tengo ni idea de + noun / question word", "I have no idea …", "No tengo ni idea means “I have no idea”. Ni idea on its own is a common short answer.", [
  ("pres", "No tengo ni idea de dónde está.", "I have no idea where it is."),
  ("pres", "¿Qué hora es? —Ni idea.", "What time is it? —No idea."),
  ("impf", "No tenía ni idea de que eras su hermano.", "I had no idea you were his brother."),
  ("pres", "No tengo ni idea de cocinar.", "I haven't a clue about cooking.")]),
-("conversacion", "b1", "Me di cuenta de que + indicative", "I realised that …", "Darse cuenta de = to realise / notice.", [
+("conversacion", "b1", "Me di cuenta de que + indicative", "I realised that …", "Darse cuenta de que means to realise or notice: Me di cuenta de que era tarde. Don't drop the de.", [
  ("pret", "Me di cuenta de que no tenía las llaves.", "I realised I didn't have the keys."),
  ("pres", "¿Te das cuenta de lo que dices?", "Do you realise what you're saying?"),
  ("perf", "¿Te has dado cuenta de que no está?", "Have you noticed he isn't here?"),
@@ -20,7 +20,7 @@ P = [
  ("pret", "Valió la pena esperar.", "It was worth the wait."),
  ("pres", "No vale la pena discutir.", "It's not worth arguing."),
  ("fut", "Va a valer la pena, ya verás.", "It's going to be worth it, you'll see.")]),
-("conversacion", "a2", "Se trata de + noun / infinitive", "It's about … / It's a matter of …", "Se trata de is always impersonal (no subject).", [
+("conversacion", "a2", "Se trata de + noun / infinitive", "It's about … / It's a matter of …", "Se trata de means “it's about”: Se trata de una historia de amor. It never has a person as subject: not “la película se trata de…”.", [
  ("pres", "Se trata de una película sobre una familia en guerra.", "It's a film about a family at war."),
  ("pres", "Se trata de llegar a un acuerdo.", "It's a matter of reaching an agreement."),
  ("impf", "¿De qué se trataba?", "What was it about?"),
@@ -50,12 +50,12 @@ P = [
  ("pres", "Por poco me caigo.", "I nearly fell."),
  ("pret", "Casi perdimos el tren.", "We almost missed the train."),
  ("impf", "Estaba a punto de rendirme.", "I was about to give up.")]),
-("pedir", "a2", "¿Me avisas cuando + subjunctive?", "Will you let me know when …?", "Avisar = to let someone know.", [
+("pedir", "a2", "¿Me avisas cuando + subjunctive?", "Will you let me know when …?", "Avisar means to let someone know; cuando takes the subjunctive for a future moment: ¿Me avisas cuando llegues?", [
  ("subj", "¿Me avisas cuando llegues?", "Will you let me know when you arrive?"),
  ("pres", "Te aviso si hay algún cambio.", "I'll let you know if anything changes."),
  ("pret", "Nadie me avisó.", "Nobody told me."),
  ("imp", "Avísame si necesitas algo.", "Let me know if you need anything.")]),
-("pedir", "a2", "¿Me prestas + noun?", "Can I borrow …? / Can you lend me …?", "Prestar = lend; pedir prestado = borrow.", [
+("pedir", "a2", "¿Me prestas + noun?", "Can I borrow …? / Can you lend me …?", "Prestar means to lend: ¿Me prestas tu bolígrafo? To borrow, use pedir prestado.", [
  ("pres", "¿Me prestas tu cargador?", "Can I borrow your charger?"),
  ("pret", "Le presté dinero y no me lo devolvió.", "I lent him money and he didn't pay it back."),
  ("cond", "¿Me prestarías tu carro el sábado?", "Would you lend me your car on Saturday?"),
@@ -65,7 +65,7 @@ P = [
  ("pres", "Tengo muchas ganas de verte.", "I can't wait to see you."),
  ("impf", "Tenía ganas de que terminara la clase.", "I couldn't wait for the class to end."),
  ("pres", "¡Qué ganas de vacaciones!", "I'm so ready for a holiday!")]),
-("sentimientos", "b1", "Me sorprende que + subjunctive", "I'm surprised that …", "Emotion + que + subjunctive.", [
+("sentimientos", "b1", "Me sorprende que + subjunctive", "I'm surprised that …", "A reaction to someone else's action takes the subjunctive: Me sorprende que no haya venido.", [
  ("subj", "Me sorprende que no lo sepas.", "I'm surprised you don't know."),
  ("impsub", "Me sorprendió que llegara tan temprano.", "I was surprised he arrived so early."),
  ("pres", "No me sorprende nada.", "It doesn't surprise me at all."),

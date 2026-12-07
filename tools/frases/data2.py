@@ -5,17 +5,17 @@ P = [
  ("impf", "Tenía que estudiar, pero salí.", "I had to study, but I went out."),
  ("pret", "Tuve que esperar una hora.", "I had to wait an hour."),
  ("fut", "Vas a tener que hablar con él.", "You're going to have to talk to him.")]),
-("obligacion", "a1", "Hay que + infinitive", "You have to / One must …", "Impersonal: a general rule, nobody in particular.", [
+("obligacion", "a1", "Hay que + infinitive", "You have to / One must …", "Hay que states a general rule for everyone, nobody in particular: Hay que llegar temprano. For a person's own obligation, use tener que.", [
  ("pres", "Hay que llegar temprano.", "You have to arrive early."),
  ("impf", "Había que esperar mucho.", "You had to wait a long time."),
  ("pret", "Hubo que cancelar el viaje.", "The trip had to be cancelled."),
  ("fut", "Habrá que pensarlo.", "We'll have to think about it.")]),
-("obligacion", "a2", "Debo / Debería + infinitive", "I must / I should …", "Debería is softer: advice and self-advice.", [
+("obligacion", "a2", "Debo / Debería + infinitive", "I must / I should …", "Debo is a duty; debería, the conditional, is softer advice: Deberías descansar (You should rest).", [
  ("pres", "Debes descansar más.", "You must rest more."),
  ("cond", "Deberías ir al médico.", "You should go to the doctor."),
  ("impf", "Debía pagar el alquiler ayer.", "I was supposed to pay the rent yesterday."),
  ("cond", "No deberías haber dicho eso.", "You shouldn't have said that.")]),
-("obligacion", "a2", "Es necesario / importante + infinitive / que + subjunctive", "It's necessary / important to …", "With que, the verb goes into the subjunctive.", [
+("obligacion", "a2", "Es necesario / importante + infinitive / que + subjunctive", "It's necessary / important to …", "With a person after que, the verb goes into the subjunctive: Es importante que vengas. With no one in particular, use the infinitive: Es importante descansar.", [
  ("pres", "Es importante beber mucha agua.", "It's important to drink plenty of water."),
  ("subj", "Es necesario que traigas tu pasaporte.", "You need to bring your passport."),
  ("impsub", "Era importante que llegaras a tiempo.", "It was important for you to arrive on time."),
@@ -55,12 +55,12 @@ P = [
  ("impf", "Iba a llamarte, pero se me olvidó.", "I was going to call you, but I forgot."),
  ("fut", "¿Qué vas a hacer esta noche?", "What are you going to do tonight?"),
  ("fut", "No vamos a llegar a tiempo.", "We're not going to make it on time.")]),
-("planes", "a2", "Pienso + infinitive", "I'm thinking of … / I plan to …", "Pensar + infinitive = intend to.", [
+("planes", "a2", "Pienso + infinitive", "I'm thinking of … / I plan to …", "Pensar + infinitive means to intend to, to be planning to: Pienso viajar en diciembre.", [
  ("pres", "Pienso estudiar en el extranjero.", "I'm planning to study abroad."),
  ("impf", "Pensaba ir, pero llovió.", "I was planning to go, but it rained."),
  ("pres", "¿Piensas venir a la boda?", "Are you planning to come to the wedding?"),
  ("pres", "No pienso volver a ese restaurante.", "I'm not going back to that restaurant.")]),
-("planes", "a2", "Tengo pensado + infinitive", "I've got it in mind to …", "A firm plan: tengo pensado mudarme en enero.", [
+("planes", "a2", "Tengo pensado + infinitive", "I've got it in mind to …", "Tener pensado presents a plan you've already thought through: Tengo pensado mudarme en enero (I'm planning to move in January).", [
  ("pres", "Tengo pensado mudarme en enero.", "I'm planning to move in January."),
  ("impf", "Tenía pensado llamarte hoy.", "I was planning to call you today."),
  ("pres", "¿Qué tienes pensado hacer en vacaciones?", "What have you got planned for the holidays?"),
@@ -85,12 +85,12 @@ P = [
  ("imp", "¡Vámonos, que es tarde!", "Let's go, it's late!"),
  ("fut", "Vamos a ver qué pasa.", "Let's see what happens."),
  ("imp", "Hagamos una pausa.", "Let's take a break.")]),
-("planes", "a2", "Estoy a punto de + infinitive", "I'm about to …", "Something will happen any second.", [
+("planes", "a2", "Estoy a punto de + infinitive", "I'm about to …", "It means something is about to happen any second: Estoy a punto de salir (I'm just about to leave).", [
  ("pres", "Estoy a punto de salir.", "I'm about to leave."),
  ("impf", "Estaba a punto de llamarte.", "I was just about to call you."),
  ("pret", "Estuve a punto de perder el avión.", "I almost missed the plane."),
  ("pres", "La película está a punto de empezar.", "The film is about to start.")]),
-("planes", "a2", "Cuando + subjunctive, + future", "When I …, I'll …", "Future events after cuando take the subjunctive.", [
+("planes", "a2", "Cuando + subjunctive, + future", "When I …, I'll …", "A future moment after cuando takes the subjunctive, because it hasn't happened yet: Cuando llegues, te llamaré. Never “cuando llegarás”.", [
  ("subj", "Cuando llegue, te llamo.", "When I arrive, I'll call you."),
  ("subj", "Cuando tenga dinero, me compraré un carro.", "When I have money, I'll buy a car."),
  ("pres", "Cuando llego a casa, me ducho.", "When I get home, I shower. (habit)"),
@@ -100,22 +100,22 @@ P = [
  ("subj", "Llámame antes de que salgas.", "Call me before you leave."),
  ("pret", "Antes de irme, cerré todas las ventanas.", "Before leaving, I closed all the windows."),
  ("impsub", "Se fue antes de que yo llegara.", "He left before I arrived.")]),
-("pedir", "a1", "¿Me das + noun?", "Can I have …? / Give me …", "Normal and friendly; ¿me da…? with usted.", [
+("pedir", "a1", "¿Me das + noun?", "Can I have …? / Give me …", "Asking in the present is normal and friendly: ¿Me das un vaso? Use ¿me da…? with usted.", [
  ("pres", "¿Me das un vaso de agua?", "Can I have a glass of water?"),
  ("pres", "¿Me da la cuenta, por favor?", "Can I have the bill, please?"),
  ("cond", "¿Me darías tu número?", "Would you give me your number?"),
  ("imp", "Dame un minuto.", "Give me a minute.")]),
-("pedir", "a1", "¿Me pasas + noun?", "Can you pass me …?", "At the table: ¿me pasas la sal?", [
+("pedir", "a1", "¿Me pasas + noun?", "Can you pass me …?", "The everyday way to ask at the table: ¿Me pasas la sal? (Can you pass me the salt?)", [
  ("pres", "¿Me pasas la sal?", "Can you pass me the salt?"),
  ("imp", "Pásame el control, por favor.", "Pass me the remote, please."),
  ("pres", "¿Me pasa el pan, por favor?", "Could you pass me the bread, please? (formal)"),
  ("pret", "¿Me pasaste el archivo?", "Did you send me the file?")]),
-("pedir", "a1", "Quisiera + noun / infinitive", "I would like …", "The polite form for shops, restaurants and offices.", [
+("pedir", "a1", "Quisiera + noun / infinitive", "I would like …", "Quisiera is a softened form of querer, more polite than quiero: Quisiera un café, por favor. Use it in shops, restaurants and offices.", [
  ("cond", "Quisiera una habitación doble.", "I'd like a double room."),
  ("cond", "Quisiera hablar con el señor Pérez.", "I'd like to speak to Mr Pérez."),
  ("cond", "Quisiera saber el precio.", "I'd like to know the price."),
  ("cond", "Quisiéramos hacer una reserva.", "We'd like to make a reservation.")]),
-("pedir", "a2", "¿Te importa si + present?", "Do you mind if I …?", "¿Le importa…? with usted. Answer: No, para nada.", [
+("pedir", "a2", "¿Te importa si + present?", "Do you mind if I …?", "It asks “Do you mind if…?”: ¿Te importa si abro la ventana? With usted: ¿Le importa…? The polite answer is No, para nada (Not at all).", [
  ("pres", "¿Te importa si abro la ventana?", "Do you mind if I open the window?"),
  ("pres", "¿Le importa si me siento aquí?", "Do you mind if I sit here? (formal)"),
  ("cond", "¿Te importaría esperar un momento?", "Would you mind waiting a moment?"),
@@ -125,7 +125,7 @@ P = [
  ("cond", "¿Me harías un favor?", "Would you do me a favour?"),
  ("pret", "Me hizo un gran favor.", "He did me a big favour."),
  ("fut", "Te voy a pedir un favor.", "I'm going to ask you a favour.")]),
-("pedir", "a1", "¿Quieres + noun / infinitive?", "Do you want …? / Would you like …?", "Offering: ¿quieres un café? ¿quieres venir?", [
+("pedir", "a1", "¿Quieres + noun / infinitive?", "Do you want …? / Would you like …?", "The simplest way to offer something or invite someone: ¿Quieres un café? ¿Quieres venir?", [
  ("pres", "¿Quieres un café?", "Would you like a coffee?"),
  ("pres", "¿Quieres venir con nosotros?", "Do you want to come with us?"),
  ("impf", "¿Querías algo más?", "Did you want anything else?"),
@@ -140,7 +140,7 @@ P = [
  ("impsub", "Me pidió que la llamara.", "She asked me to call her."),
  ("subj", "Les pido que apaguen el celular.", "I ask you all to switch off your phones."),
  ("impsub", "Nos pidieron que esperáramos afuera.", "They asked us to wait outside.")]),
-("pedir", "a1", "¿Puedo + infinitive?", "May I …? / Can I …?", "Asking permission.", [
+("pedir", "a1", "¿Puedo + infinitive?", "May I …? / Can I …?", "Poder in the present asks for permission: ¿Puedo pasar? (May I come in?) ¿Podría…? is even more polite.", [
  ("pres", "¿Puedo pasar?", "May I come in?"),
  ("pres", "¿Puedo probarme esta camisa?", "Can I try on this shirt?"),
  ("cond", "¿Podría usar el baño?", "Could I use the bathroom?"),
@@ -150,12 +150,12 @@ P = [
  ("pres", "¿Te llevo a tu casa?", "Shall I give you a ride home?"),
  ("subj", "¿Quieres que te ayude?", "Do you want me to help you?"),
  ("fut", "Ahora te ayudo, espera un momento.", "I'll help you in a moment, wait a sec.")]),
-("preguntas", "a1", "¿Dónde está + noun?", "Where is …?", "Estar for location: ¿dónde está el banco?", [
+("preguntas", "a1", "¿Dónde está + noun?", "Where is …?", "Location always takes estar: ¿Dónde está el banco? To ask whether one exists at all, use hay: ¿Hay un banco por aquí?", [
  ("pres", "¿Dónde está la parada del autobús?", "Where's the bus stop?"),
  ("impf", "¿Dónde estabas anoche?", "Where were you last night?"),
  ("pret", "¿Dónde estuviste de vacaciones?", "Where were you on holiday?"),
  ("fut", "¿Dónde vas a estar mañana?", "Where are you going to be tomorrow?")]),
-("preguntas", "a1", "¿Cuánto cuesta + noun?", "How much is …?", "Cuesta (one thing) / cuestan (several).", [
+("preguntas", "a1", "¿Cuánto cuesta + noun?", "How much is …?", "The verb agrees with what you're buying: ¿Cuánto cuesta el libro? (one thing), ¿Cuánto cuestan los libros? (several).", [
  ("pres", "¿Cuánto cuesta esta camisa?", "How much is this shirt?"),
  ("pres", "¿Cuánto cuestan los zapatos?", "How much are the shoes?"),
  ("pret", "¿Cuánto te costó el viaje?", "How much did the trip cost you?"),
@@ -165,7 +165,7 @@ P = [
  ("pret", "¿A qué hora llegaste?", "What time did you arrive?"),
  ("fut", "¿A qué hora vas a salir?", "What time are you going to leave?"),
  ("impf", "¿A qué hora cerraban antes?", "What time did they use to close?")]),
-("preguntas", "a1", "¿Qué hora es?", "What time is it?", "Es la una; son las dos, las tres…", [
+("preguntas", "a1", "¿Qué hora es?", "What time is it?", "Only one o'clock is singular: Es la una. From two onward it's plural, because you're counting hours: Son las dos, son las tres.", [
  ("pres", "¿Qué hora es? —Son las tres y media.", "What time is it? —It's half past three."),
  ("impf", "Eran las diez cuando llegué.", "It was ten o'clock when I arrived."),
  ("pres", "¿Tienes hora?", "Have you got the time?"),
@@ -180,7 +180,7 @@ P = [
  ("pret", "¿Cuándo llegaste a Panamá?", "When did you get to Panama?"),
  ("fut", "¿Cuándo vas a volver?", "When are you going to come back?"),
  ("pres", "¿Cuándo es tu cumpleaños?", "When's your birthday?")]),
-("preguntas", "a1", "¿Cómo se dice + word + en español?", "How do you say … in Spanish?", "Also: ¿qué significa…? (what does … mean?)", [
+("preguntas", "a1", "¿Cómo se dice + word + en español?", "How do you say … in Spanish?", "Use it to ask for a word you don't know: ¿Cómo se dice “key” en español? To ask what a word means: ¿Qué significa…?", [
  ("pres", "¿Cómo se dice «window» en español?", "How do you say 'window' in Spanish?"),
  ("pres", "¿Qué significa «chévere»?", "What does 'chévere' mean?"),
  ("pres", "¿Cómo se escribe tu apellido?", "How do you spell your surname?"),
@@ -195,7 +195,7 @@ P = [
  ("pres", "¿Cuál prefieres, el rojo o el azul?", "Which do you prefer, the red or the blue?"),
  ("pret", "¿Cuál fue el mejor momento del viaje?", "What was the best moment of the trip?"),
  ("impf", "¿Cuál era tu comida favorita de niño?", "What was your favourite food as a child?")]),
-("preguntas", "a1", "¿Quién + verb?", "Who …?", "Plural: ¿quiénes?", [
+("preguntas", "a1", "¿Quién + verb?", "Who …?", "Quién agrees in number: ¿Quién viene? (one person), ¿Quiénes vienen? (several).", [
  ("pres", "¿Quién es esa chica?", "Who's that girl?"),
  ("pret", "¿Quién llamó?", "Who called?"),
  ("perf", "¿Quién ha dejado esto aquí?", "Who left this here?"),
@@ -205,7 +205,7 @@ P = [
  ("pret", "¿Cuánto tiempo estuviste en México?", "How long were you in Mexico?"),
  ("pres", "¿Cuánto tiempo hace que vives aquí?", "How long have you lived here?"),
  ("fut", "¿Cuánto tiempo te vas a quedar?", "How long are you going to stay?")]),
-("preguntas", "a2", "¿Sabes si + verb?", "Do you know if …?", "Indirect yes/no questions use si (no tilde).", [
+("preguntas", "a2", "¿Sabes si + verb?", "Do you know if …?", "An indirect yes/no question uses si, without a tilde, like English “whether”: ¿Sabes si abre hoy? (Do you know if it's open today?)", [
  ("pres", "¿Sabes si la farmacia está abierta?", "Do you know if the pharmacy is open?"),
  ("pret", "¿Sabes si llegó el paquete?", "Do you know if the parcel arrived?"),
  ("fut", "¿Sabes si va a llover?", "Do you know if it's going to rain?"),
@@ -215,7 +215,7 @@ P = [
  ("impf", "Había mucha gente en la playa.", "There were a lot of people at the beach."),
  ("pret", "Hubo un accidente en la autopista.", "There was an accident on the motorway."),
  ("fut", "Va a haber una fiesta el sábado.", "There's going to be a party on Saturday.")]),
-("ubicacion", "a1", "¿Hay + noun + por aquí?", "Is there … around here?", "Perfect for asking directions.", [
+("ubicacion", "a1", "¿Hay + noun + por aquí?", "Is there … around here?", "Hay asks whether something exists nearby: ¿Hay una farmacia por aquí? (Is there a pharmacy around here?) — perfect for asking directions.", [
  ("pres", "¿Hay un cajero por aquí?", "Is there an ATM around here?"),
  ("pres", "¿Hay wifi en el hotel?", "Is there wifi in the hotel?"),
  ("impf", "¿Había algo interesante?", "Was there anything interesting?"),
@@ -235,7 +235,7 @@ P = [
  ("pres", "Queda a dos cuadras de aquí.", "It's two blocks from here."),
  ("impf", "La tienda quedaba en la esquina.", "The shop was on the corner."),
  ("pres", "Me queda muy lejos.", "It's very far for me.")]),
-("ubicacion", "a2", "Se encuentra + location", "It's located …", "A more formal way to give a location.", [
+("ubicacion", "a2", "Se encuentra + location", "It's located …", "Encontrarse means “to be located”, more formal than estar: La oficina se encuentra en el segundo piso.", [
  ("pres", "El museo se encuentra en el casco antiguo.", "The museum is located in the old town."),
  ("pres", "La oficina se encuentra en el tercer piso.", "The office is on the third floor."),
  ("impf", "El edificio se encontraba en mal estado.", "The building was in poor condition."),

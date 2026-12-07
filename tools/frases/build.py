@@ -29,10 +29,12 @@ def rep(a, b):
     global s
     assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
 view = "  const FRASES = " + data + ";\n" + open(os.path.join(T, "frases.js"), encoding="utf-8").read()
-s = re.sub(r"  const FRASES = .*?/\* ==/FRASES== \*/\n", "", s, flags=re.S)  # remove any earlier copy, then insert one
-rep("  /* ==CURRIC== */", view + "  /* ==CURRIC== */")
+if re.search(r"  const FRASES = .*?/\* ==/FRASES== \*/\n", s, flags=re.S): s = re.sub(r"  const FRASES = .*?/\* ==/FRASES== \*/\n", lambda m: view, s, count=1, flags=re.S)  # replace in place
+else: rep("  /* ==CURRIC== */", view + "  /* ==CURRIC== */")
 css = open(os.path.join(T, "frases.css"), encoding="utf-8").read()
-s = re.sub(r"/\* ==FRASES-CSS== \*/.*?/\* ==/FRASES-CSS== \*/\n", "", s, flags=re.S); i = s.rfind("</style>"); s = s[:i] + "/* ==FRASES-CSS== */\n" + css + "/* ==/FRASES-CSS== */\n" + s[i:]
+blk = "/* ==FRASES-CSS== */\n" + css + "/* ==/FRASES-CSS== */\n"
+if "/* ==FRASES-CSS== */" in s: s = re.sub(r"/\* ==FRASES-CSS== \*/.*?/\* ==/FRASES-CSS== \*/\n", lambda m: blk, s, count=1, flags=re.S)  # replace in place (later <style> blocks must stay last)
+else: i = s.rfind("</style>"); s = s[:i] + blk + s[i:]
 if 'h === "frases"' not in s:
     rep('    else if (h === "biblioteca") { setSec("biblioteca"); navChips(null); libraryHub(); }', '    else if (h === "biblioteca") { setSec("biblioteca"); navChips(null); libraryHub(); }\n    else if (h === "frases") { setSec("biblioteca"); navChips(null); frasesView(); }')
 if '"#frases"' not in s:
@@ -49,7 +51,7 @@ if "opts && opts.pat" not in s:
         '    tCur = null; PR = { kind, lv, recent: [], done: 0, first: 0, fb: null, autoMic: true, hist: adHistLoad(kind, lv), view: null, att: [], pat: (opts && opts.pat) || null };\n    ensureSession(PR.pat ? "Survival Kit" : kind === "tr" ? "Sentence translation" : "Conjugation drill", (PR.pat ? "Survival Kit · " : kind === "tr" ? "Sentence translation · " : "Conjugation · ") + lv.toUpperCase()); tView = "practice";')
     rep('  function adPickTr(lv) {\n', '  function adPickTr(lv) {\n    if (PR && PR.pat) { const f = frPick(lv); if (f) return f; }\n')
     rep('const title = PR.kind === "tr" ? "Sentence translation" : "Conjugation";', 'const title = PR.pat ? "Survival Kit" : PR.kind === "tr" ? "Sentence translation" : "Conjugation";')
-if 'data-act="pr-pat"' not in s:
+if '"pr-pat"' not in s:
     rep('<button class="prc" data-act="pr-conj">', '<button class="prc" data-act="pr-pat"><i class="pri pr-i6" aria-hidden="true"></i><b>Survival Kit</b><span>' + "Profe says an everyday sentence in English; you say it in Spanish, in every tense.</span></button><button class=\"prc\" data-act=\"pr-conj\">")
     rep('    else if (act === "pr-conj") startConj();', '    else if (act === "pr-conj") startConj();\n    else if (act === "pr-pat") startPatterns({});')
 open(P, "w", encoding="utf-8").write(s)

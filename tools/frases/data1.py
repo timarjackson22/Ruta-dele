@@ -47,7 +47,7 @@ P = [
  ("pres", "Nos vemos el lunes en la oficina.", "See you on Monday at the office."),
  ("fut", "Nos veremos pronto.", "We'll see each other soon."),
  ("pret", "Nos vimos la semana pasada.", "We saw each other last week.")]),
-("cortesia", "a1", "Bienvenido a + place", "Welcome to …", "Agrees: bienvenido, bienvenida, bienvenidos.", [
+("cortesia", "a1", "Bienvenido a + place", "Welcome to …", "It is an adjective, so it agrees with the people welcomed: bienvenido (a man), bienvenida (a woman), bienvenidos (a group).", [
  ("pres", "Bienvenidos a Panamá.", "Welcome to Panama."),
  ("pres", "Bienvenida a la empresa.", "Welcome to the company."),
  ("perf", "Siempre te hemos recibido con los brazos abiertos.", "We've always welcomed you with open arms."),
@@ -62,17 +62,17 @@ P = [
  ("pres", "¿De dónde eres?", "Where are you from?"),
  ("impf", "Mis abuelos eran de España.", "My grandparents were from Spain."),
  ("perf", "He vivido aquí cinco años.", "I've lived here for five years.")]),
-("identidad", "a1", "Tengo + number + años", "I'm … years old", "Spanish uses tener for age: tengo treinta años.", [
+("identidad", "a1", "Tengo + number + años", "I'm … years old", "Spanish “has” years rather than “is” them: tengo treinta años (I'm thirty). Never “soy treinta”.", [
  ("pres", "Tengo treinta y dos años.", "I'm thirty-two years old."),
  ("pres", "¿Cuántos años tienes?", "How old are you?"),
  ("impf", "Cuando tenía diez años, vivía en el campo.", "When I was ten, I lived in the countryside."),
  ("fut", "El mes que viene voy a cumplir cuarenta.", "Next month I'm going to turn forty.")]),
-("identidad", "a1", "Soy + profession / Trabajo de + profession", "I'm a … / I work as a …", "No article: soy enfermera (not una enfermera).", [
+("identidad", "a1", "Soy + profession / Trabajo de + profession", "I'm a … / I work as a …", "No article with a bare job: soy enfermera (I'm a nurse). Add una only with an adjective: soy una enfermera muy paciente.", [
  ("pres", "Soy enfermera y trabajo en un hospital.", "I'm a nurse and I work in a hospital."),
  ("pres", "Trabajo de profesor en un colegio.", "I work as a teacher at a school."),
  ("impf", "Antes era contador.", "I used to be an accountant."),
  ("fut", "Algún día seré abogado.", "Some day I'll be a lawyer.")]),
-("identidad", "a1", "Vivo en + place / con + people", "I live in / with …", "Vivir is regular: vivo, vives, vive, vivimos, viven.", [
+("identidad", "a1", "Vivo en + place / con + people", "I live in / with …", "Vivir is a regular -ir verb: vivo, vives, vive, vivimos, viven. Use en for the place and con for the people.", [
  ("pres", "Vivo en un apartamento con mi hermana.", "I live in an apartment with my sister."),
  ("impf", "Antes vivía con mis padres.", "I used to live with my parents."),
  ("perf", "Siempre he vivido en la ciudad.", "I've always lived in the city."),
@@ -107,12 +107,12 @@ P = [
  ("impf", "Quería hablar contigo.", "I wanted to talk to you."),
  ("pret", "Quise llamarte, pero no tenía batería.", "I tried to call you, but I had no battery."),
  ("cond", "Quisiera reservar una mesa para dos.", "I'd like to book a table for two.")]),
-("deseos", "a1", "Quiero que + subjunctive", "I want you/him to …", "A different subject after que needs the subjunctive.", [
+("deseos", "a1", "Quiero que + subjunctive", "I want you/him to …", "When you want someone else to do something, the second verb goes into the subjunctive: Quiero que vengas (I want you to come). With the same person, use the infinitive: Quiero venir.", [
  ("subj", "Quiero que vengas a mi fiesta.", "I want you to come to my party."),
  ("impsub", "Quería que me ayudaras.", "I wanted you to help me."),
  ("subj", "¿Quieres que te acompañe?", "Do you want me to go with you?"),
  ("impsub", "Mis padres querían que estudiara medicina.", "My parents wanted me to study medicine.")]),
-("deseos", "a1", "Necesito + noun / infinitive", "I need …", "Necesitar + infinitive, no preposition: necesito descansar.", [
+("deseos", "a1", "Necesito + noun / infinitive", "I need …", "Necesitar takes the infinitive straight after it, with no “to”: necesito descansar (I need to rest).", [
  ("pres", "Necesito descansar un poco.", "I need to rest a bit."),
  ("impf", "Necesitaba tu ayuda.", "I needed your help."),
  ("fut", "Vas a necesitar un abrigo.", "You're going to need a coat."),
@@ -132,7 +132,7 @@ P = [
  ("impsub", "Ojalá tuviera más tiempo libre.", "I wish I had more free time."),
  ("subj", "Ojalá que te vaya bien.", "I hope it goes well for you."),
  ("pqp", "Ojalá hubiera estudiado más.", "I wish I had studied more.")]),
-("deseos", "a1", "Me gustaría + infinitive", "I'd like to …", "Polite and very common for wishes and plans.", [
+("deseos", "a1", "Me gustaría + infinitive", "I'd like to …", "The conditional softens the wish, like English “I'd like”: Me gustaría viajar. It works like gustar.", [
  ("cond", "Me gustaría viajar a México.", "I'd like to travel to Mexico."),
  ("cond", "¿Te gustaría cenar conmigo?", "Would you like to have dinner with me?"),
  ("cond", "Nos gustaría hablar con el gerente.", "We'd like to speak to the manager."),
@@ -142,12 +142,12 @@ P = [
  ("subj", "Espero que te guste.", "I hope you like it."),
  ("impf", "Esperaba verte en la fiesta.", "I was hoping to see you at the party."),
  ("impsub", "Esperaba que me llamaras.", "I was hoping you'd call me.")]),
-("deseos", "a2", "Prefiero + noun / infinitive", "I prefer …", "Preferir: prefiero, prefieres, prefiere, preferimos, prefieren.", [
+("deseos", "a2", "Prefiero + noun / infinitive", "I prefer …", "Preferir changes e to ie when the stem is stressed: prefiero, prefieres, prefiere — but preferimos.", [
  ("pres", "Prefiero el té al café.", "I prefer tea to coffee."),
  ("pres", "Prefiero quedarme en casa esta noche.", "I'd rather stay home tonight."),
  ("impf", "De joven prefería la playa.", "When I was young I preferred the beach."),
  ("subj", "Prefiero que me lo digas en persona.", "I'd rather you tell me in person.")]),
-("deseos", "a2", "Me encantaría + infinitive", "I'd love to …", "Warmer than me gustaría: perfect for accepting invitations.", [
+("deseos", "a2", "Me encantaría + infinitive", "I'd love to …", "Encantar is stronger than gustar, so it sounds warmer: ¡Me encantaría ir! (I'd love to go!) — perfect for accepting invitations.", [
  ("cond", "Me encantaría ir contigo.", "I'd love to go with you."),
  ("cond", "Nos encantaría conocer a tu familia.", "We'd love to meet your family."),
  ("pres", "¡Claro! Me encanta la idea.", "Of course! I love the idea."),
@@ -192,7 +192,7 @@ P = [
  ("pret", "Lo que más me gustó fue la comida.", "What I liked most was the food."),
  ("impf", "Lo que más me gustaba era la playa.", "What I used to like most was the beach."),
  ("pres", "Lo que menos me gusta es madrugar.", "What I like least is getting up early.")]),
-("gustos", "a2", "Me da igual + noun / infinitive", "I don't mind / It's all the same to me", "Also: me da lo mismo.", [
+("gustos", "a2", "Me da igual + noun / infinitive", "I don't mind / It's all the same to me", "It means “it's all the same to me”: Me da igual el color. Me da lo mismo means the same.", [
  ("pres", "Me da igual dónde comamos.", "I don't mind where we eat."),
  ("pres", "¿Café o té? —Me da igual.", "Coffee or tea? —I don't mind."),
  ("pret", "Le dio igual lo que dijimos.", "He didn't care what we said."),
@@ -237,7 +237,7 @@ P = [
  ("pret", "Fue capaz de terminar la maratón.", "She managed to finish the marathon."),
  ("fut", "Serás capaz de hacerlo.", "You'll be able to do it."),
  ("impf", "No era capaz de concentrarme.", "I wasn't able to concentrate.")]),
-("capacidad", "a2", "Logré / Conseguí + infinitive", "I managed to …", "Lograr and conseguir are interchangeable here.", [
+("capacidad", "a2", "Logré / Conseguí + infinitive", "I managed to …", "Lograr and conseguir both mean to manage to, after some effort: Logré terminar a tiempo (I managed to finish on time).", [
  ("pret", "Por fin conseguí hablar con él.", "I finally managed to speak to him."),
  ("perf", "He logrado ahorrar un poco.", "I've managed to save a bit."),
  ("fut", "Vas a conseguir ese trabajo.", "You're going to get that job."),

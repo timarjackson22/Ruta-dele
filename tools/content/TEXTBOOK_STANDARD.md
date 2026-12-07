@@ -47,4 +47,5 @@ Aim for the quality of the best study guides: clearly organised, insightful, wit
 | B2 → C2 rule boxes: the thin ones (6) | done (v364); most B2–C2 rules already state the reason |
 | Tables with a «Why» / «Por qué» column where each row has a reason (13 tables) | done (v365) |
 | Grammar guides: telegraphic notes (590 in 23 guides) | done (v366–v367): all 22 guides, 512 notes; the modismos guide's idiom|meaning list stays a glossary |
-| Library: verb pages, Survival Kit, Word Builder | next |
+| Library: Survival Kit tips (119 short tips) | done (v368) |
+| Library: Word Builder rule cards, verb pages | already to the standard (full-sentence how / watch-out / spelling cards; verb forms with their English since v343) |

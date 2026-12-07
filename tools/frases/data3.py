@@ -10,12 +10,12 @@ P = [
  ("pret", "Nos conocimos hace diez años.", "We met ten years ago."),
  ("pret", "Lo vi hace un momento.", "I saw him a moment ago."),
  ("pret", "¿Cuándo pasó? —Hace un rato.", "When did it happen? —A while ago.")]),
-("tiempo", "b1", "Llevo + time + gerund", "I've been …ing for (time)", "Very natural: llevo una hora esperando.", [
+("tiempo", "b1", "Llevo + time + gerund", "I've been …ing for (time)", "Llevar + time + gerund says how long something has been going on: Llevo una hora esperando (I've been waiting for an hour).", [
  ("pres", "Llevo una hora esperando el autobús.", "I've been waiting for the bus for an hour."),
  ("pres", "Llevamos tres años viviendo juntos.", "We've been living together for three years."),
  ("impf", "Llevaba días sin dormir bien.", "I had gone days without sleeping well."),
  ("pres", "¿Cuánto tiempo llevas trabajando aquí?", "How long have you been working here?")]),
-("tiempo", "a2", "Acabo de + infinitive", "I've just …", "Something that has just happened.", [
+("tiempo", "a2", "Acabo de + infinitive", "I've just …", "Acabar de + infinitive means to have just done something: Acabo de llegar (I've just arrived).", [
  ("pres", "Acabo de llegar a casa.", "I've just got home."),
  ("impf", "Acababa de salir cuando llamaste.", "I had just left when you called."),
  ("pres", "¿Acabas de despertarte?", "Have you just woken up?"),
@@ -35,22 +35,22 @@ P = [
  ("pres", "No dejes de llamarme.", "Don't forget to call me. / Make sure you call me."),
  ("perf", "Ha dejado de llover.", "It has stopped raining."),
  ("fut", "Voy a dejar de comer azúcar.", "I'm going to stop eating sugar.")]),
-("tiempo", "a2", "Empecé a + infinitive", "I started to …", "Empezar a / comenzar a + infinitive.", [
+("tiempo", "a2", "Empecé a + infinitive", "I started to …", "Empezar and comenzar both need a before the infinitive: Empecé a estudiar en enero.", [
  ("pret", "Empecé a estudiar español el año pasado.", "I started studying Spanish last year."),
  ("pres", "Empieza a hacer frío.", "It's starting to get cold."),
  ("perf", "Ha empezado a llover.", "It's started to rain."),
  ("fut", "Mañana voy a empezar a correr.", "Tomorrow I'm going to start running.")]),
-("tiempo", "a2", "Mientras + verb, + verb", "While …", "Mientras for two things at the same time.", [
+("tiempo", "a2", "Mientras + verb, + verb", "While …", "Mientras joins two things happening at the same time: Mientras cocino, escucho la radio.", [
  ("pres", "Escucho música mientras cocino.", "I listen to music while I cook."),
  ("impf", "Mientras yo trabajaba, él dormía.", "While I was working, he was sleeping."),
  ("impf", "Mientras esperaba, leí el periódico.", "While I was waiting, I read the paper."),
  ("subj", "Mientras estés aquí, puedes usar mi carro.", "As long as you're here, you can use my car.")]),
-("tiempo", "b1", "Desde que + verb", "Since …", "Desde que llegué = since I arrived.", [
+("tiempo", "b1", "Desde que + verb", "Since …", "Desde que + a verb means “since”: Desde que llegué, hace calor (Since I arrived, it's been hot).", [
  ("pret", "Desde que llegué, no ha parado de llover.", "Since I arrived, it hasn't stopped raining."),
  ("pres", "Desde que tengo perro, salgo más.", "Since I've had a dog, I go out more."),
  ("impf", "Desde que era niño, quería ser piloto.", "Ever since I was a child, I wanted to be a pilot."),
  ("perf", "Desde que te fuiste, todo ha cambiado.", "Since you left, everything has changed.")]),
-("rutina", "a1", "Normalmente + present", "Normally / Usually I …", "Adverbs of frequency: siempre, normalmente, a veces, nunca.", [
+("rutina", "a1", "Normalmente + present", "Normally / Usually I …", "Habits take the present with a frequency word: siempre (always), normalmente (usually), a veces (sometimes), nunca (never).", [
  ("pres", "Normalmente desayuno a las siete.", "I normally have breakfast at seven."),
  ("impf", "Normalmente íbamos en autobús.", "We usually went by bus."),
  ("pres", "¿Qué haces normalmente los domingos?", "What do you normally do on Sundays?"),
@@ -65,7 +65,7 @@ P = [
  ("pres", "Nunca como carne.", "I never eat meat."),
  ("pres", "No bebo café nunca.", "I never drink coffee."),
  ("perf", "Nunca he estado en Europa.", "I've never been to Europe.")]),
-("rutina", "a1", "Todos los días / Cada + time + verb", "Every day / Every …", "Todos los lunes, cada semana, cada dos días.", [
+("rutina", "a1", "Todos los días / Cada + time + verb", "Every day / Every …", "Todos los / todas las + plural, or cada + singular: todos los lunes, cada semana, cada dos días (every other day).", [
  ("pres", "Corro todos los días.", "I run every day."),
  ("pres", "Voy al mercado cada semana.", "I go to the market every week."),
  ("impf", "Todos los veranos íbamos a la playa.", "Every summer we went to the beach."),
@@ -75,17 +75,17 @@ P = [
  ("pres", "De vez en cuando vamos al cine.", "We go to the cinema from time to time."),
  ("impf", "A veces mi padre nos llevaba al río.", "Sometimes my father took us to the river."),
  ("pres", "Casi nunca veo la tele.", "I hardly ever watch TV.")]),
-("rutina", "a1", "Me levanto / Me acuesto a las + time", "I get up / go to bed at …", "Reflexive verbs for routine: levantarse, ducharse, acostarse.", [
+("rutina", "a1", "Me levanto / Me acuesto a las + time", "I get up / go to bed at …", "Daily routines use reflexive verbs, because you do them to yourself: me levanto, me ducho, me acuesto.", [
  ("pres", "Me levanto a las seis y me ducho.", "I get up at six and have a shower."),
  ("pret", "Ayer me acosté muy tarde.", "Yesterday I went to bed very late."),
  ("impf", "De niño me acostaba a las ocho.", "As a child I went to bed at eight."),
  ("fut", "Mañana me voy a levantar temprano.", "Tomorrow I'm going to get up early.")]),
-("rutina", "a2", "Tardo + time + en + infinitive", "It takes me (time) to …", "Tardar en = take time to do something.", [
+("rutina", "a2", "Tardo + time + en + infinitive", "It takes me (time) to …", "Tardar en says how long something takes: Tardo veinte minutos en llegar (It takes me twenty minutes to get there).", [
  ("pres", "Tardo media hora en llegar al trabajo.", "It takes me half an hour to get to work."),
  ("pret", "Tardé mucho en encontrar la casa.", "It took me a long time to find the house."),
  ("pres", "¿Cuánto tardas en arreglarte?", "How long does it take you to get ready?"),
  ("fut", "No tardo nada, ya vuelvo.", "I won't be long, I'll be right back.")]),
-("rutina", "a2", "Estoy + gerund", "I'm …ing (right now)", "Estar + gerund for actions in progress.", [
+("rutina", "a2", "Estoy + gerund", "I'm …ing (right now)", "Estar + gerund stresses that the action is happening right now: Estoy cocinando (I'm cooking).", [
  ("pres", "Estoy cocinando, te llamo después.", "I'm cooking, I'll call you later."),
  ("impf", "Estaba durmiendo cuando sonó el teléfono.", "I was sleeping when the phone rang."),
  ("pret", "Estuve trabajando toda la tarde.", "I was working all afternoon."),
@@ -105,7 +105,7 @@ P = [
  ("fut", "Creo que va a llover.", "I think it's going to rain."),
  ("impf", "Creía que eras de aquí.", "I thought you were from here."),
  ("subj", "No creo que sea tan difícil.", "I don't think it's that difficult.")]),
-("opinion", "a1", "Me parece + adjective / que + indicative", "I think … / It seems …", "Me parece bien = it's fine with me.", [
+("opinion", "a1", "Me parece + adjective / que + indicative", "I think … / It seems …", "Parecer works like gustar: Me parece bien (It's fine with me). For an opinion: Me parece que va a llover.", [
  ("pres", "Me parece bien.", "That's fine with me."),
  ("pres", "Me parece que tienes razón.", "I think you're right."),
  ("pret", "La película me pareció aburrida.", "I found the film boring."),
@@ -115,7 +115,7 @@ P = [
  ("pres", "Para mí, lo más importante es la familia.", "For me, the most important thing is family."),
  ("pret", "Desde mi punto de vista, fue un error.", "From my point of view, it was a mistake."),
  ("cond", "En mi opinión, sería mejor esperar.", "In my opinion, it would be better to wait.")]),
-("opinion", "a2", "Estoy de acuerdo con + noun / que + subjunctive", "I agree with …", "No estoy de acuerdo = I disagree.", [
+("opinion", "a2", "Estoy de acuerdo con + noun / que + subjunctive", "I agree with …", "Estar de acuerdo con + a person or idea: Estoy de acuerdo contigo. No estoy de acuerdo means I disagree.", [
  ("pres", "Estoy de acuerdo contigo.", "I agree with you."),
  ("pres", "No estoy de acuerdo con esa decisión.", "I don't agree with that decision."),
  ("subj", "Estoy de acuerdo en que lo hagamos así.", "I agree that we do it like that."),
@@ -130,7 +130,7 @@ P = [
  ("subj", "Es una pena que no puedas venir.", "It's a shame you can't come."),
  ("impsub", "Era raro que no contestara.", "It was strange that he didn't answer."),
  ("subj", "Es mejor que lo hablemos.", "It's better that we talk about it.")]),
-("opinion", "b1", "Dudo que + subjunctive", "I doubt that …", "Doubt always takes the subjunctive.", [
+("opinion", "b1", "Dudo que + subjunctive", "I doubt that …", "Doubt always takes the subjunctive, because you don't present it as a fact: Dudo que venga.", [
  ("subj", "Dudo que llegue a tiempo.", "I doubt he'll arrive on time."),
  ("impsub", "Dudaba que fuera verdad.", "I doubted it was true."),
  ("subj", "No estoy seguro de que sea buena idea.", "I'm not sure it's a good idea."),
@@ -160,7 +160,7 @@ P = [
  ("impf", "Tenía tanto sueño que me dormí.", "I was so sleepy that I fell asleep."),
  ("pret", "Ayer tuve mucho calor en el bus.", "Yesterday I was really hot on the bus."),
  ("pres", "¿Tienes frío?", "Are you cold?")]),
-("sentimientos", "a2", "Tengo miedo de + noun / infinitive", "I'm afraid of …", "Also: me da miedo + noun / infinitive.", [
+("sentimientos", "a2", "Tengo miedo de + noun / infinitive", "I'm afraid of …", "Two ways to say it: Tengo miedo de volar, or Me da miedo volar (Flying scares me).", [
  ("pres", "Tengo miedo de volar.", "I'm afraid of flying."),
  ("pres", "Me dan miedo las arañas.", "Spiders scare me."),
  ("impf", "De niño me daba miedo la oscuridad.", "As a child I was afraid of the dark."),
@@ -175,12 +175,12 @@ P = [
  ("subj", "Me alegro de que estés mejor.", "I'm glad you're better."),
  ("impsub", "Me alegré de que vinieras.", "I was glad you came."),
  ("pret", "Se alegró mucho de la noticia.", "She was really pleased with the news.")]),
-("sentimientos", "a2", "Me preocupa + noun / que + subjunctive", "I'm worried about …", "Works like gustar.", [
+("sentimientos", "a2", "Me preocupa + noun / que + subjunctive", "I'm worried about …", "Preocupar works like gustar: the thing that worries you is the subject. Me preocupa el examen; me preocupan los exámenes.", [
  ("pres", "Me preocupa la salud de mi madre.", "I'm worried about my mother's health."),
  ("subj", "Me preocupa que no conteste.", "I'm worried he isn't answering."),
  ("impf", "Me preocupaba no encontrar trabajo.", "I was worried about not finding work."),
  ("imp", "No te preocupes.", "Don't worry.")]),
-("sentimientos", "a1", "¡Qué + adjective / noun!", "How …! / What a …!", "¡Qué bonito! ¡Qué calor! ¡Qué bien!", [
+("sentimientos", "a1", "¡Qué + adjective / noun!", "How …! / What a …!", "Qué + an adjective, noun or adverb makes an exclamation: ¡Qué bonito! (How pretty!) ¡Qué calor! (It's so hot!) No un after qué.", [
  ("pres", "¡Qué bonito es esto!", "How beautiful this is!"),
  ("pres", "¡Qué calor hace hoy!", "It's so hot today!"),
  ("pret", "¡Qué bien la pasamos!", "What a great time we had!"),
@@ -190,12 +190,12 @@ P = [
  ("pres", "Echo de menos la comida de mi país.", "I miss the food from my country."),
  ("impf", "Te extrañaba mucho.", "I missed you a lot."),
  ("fut", "Te voy a extrañar.", "I'm going to miss you.")]),
-("sentimientos", "b1", "Me da vergüenza + infinitive", "I'm embarrassed to …", "Also: me da pena (Latin America, 'I'm shy/embarrassed').", [
+("sentimientos", "b1", "Me da vergüenza + infinitive", "I'm embarrassed to …", "Dar vergüenza works like gustar: Me da vergüenza hablar en público. In much of Latin America people also say me da pena.", [
  ("pres", "Me da vergüenza hablar en público.", "I'm embarrassed to speak in public."),
  ("pres", "Me da pena pedirle dinero.", "I feel awkward asking him for money."),
  ("pret", "Me dio mucha vergüenza.", "I was really embarrassed."),
  ("impf", "De niño me daba vergüenza todo.", "As a child everything embarrassed me.")]),
-("sentimientos", "a2", "Estoy harto de + noun / infinitive", "I'm fed up with …", "Colloquial and very common.", [
+("sentimientos", "a2", "Estoy harto de + noun / infinitive", "I'm fed up with …", "Estar harto de means to be fed up with: Estoy harto del tráfico. It's colloquial and very common.", [
  ("pres", "Estoy harto de esperar.", "I'm fed up with waiting."),
  ("pres", "Estoy harta de este calor.", "I'm sick of this heat."),
  ("impf", "Estaba harto de su actitud.", "I was fed up with his attitude."),
@@ -205,27 +205,27 @@ P = [
  ("pret", "Anoche cenamos en casa de unos amigos.", "Last night we had dinner at some friends' house."),
  ("pret", "El lunes pasado empecé un curso.", "Last Monday I started a course."),
  ("pret", "¿Qué hiciste el fin de semana?", "What did you do at the weekend?")]),
-("pasado", "a2", "Cuando era + adjective / noun, + imperfect", "When I was …, I used to …", "Imperfect for background and habits in the past.", [
+("pasado", "a2", "Cuando era + adjective / noun, + imperfect", "When I was …, I used to …", "The imperfect describes what things were like and what used to happen: Cuando era niño, vivía en el campo.", [
  ("impf", "Cuando era niño, vivía en el campo.", "When I was a child, I lived in the countryside."),
  ("impf", "Cuando era joven, salía todas las noches.", "When I was young, I went out every night."),
  ("impf", "Cuando éramos estudiantes, no teníamos dinero.", "When we were students, we had no money."),
  ("impf", "Cuando tenía tu edad, trabajaba en una tienda.", "When I was your age, I worked in a shop.")]),
-("pasado", "a2", "Estaba + gerund + cuando + preterite", "I was …ing when …", "Background (imperfect) interrupted by an event (preterite).", [
+("pasado", "a2", "Estaba + gerund + cuando + preterite", "I was …ing when …", "The action in progress is imperfect and the one that interrupts it is preterite: Estaba durmiendo cuando sonó el teléfono.", [
  ("impf", "Estaba duchándome cuando sonó el teléfono.", "I was having a shower when the phone rang."),
  ("impf", "Íbamos a la playa cuando empezó a llover.", "We were going to the beach when it started to rain."),
  ("impf", "Dormía cuando llegaste.", "I was asleep when you arrived."),
  ("impf", "Estábamos cenando cuando se fue la luz.", "We were having dinner when the power went out.")]),
-("pasado", "a2", "He + participle (alguna vez / nunca / ya / todavía no)", "I have …", "Pretérito perfecto for experiences and recent events.", [
+("pasado", "a2", "He + participle (alguna vez / nunca / ya / todavía no)", "I have …", "The perfecto links the past to now: ¿Has estado alguna vez en Perú? (Have you ever been to Peru?) Ya he comido.", [
  ("perf", "¿Has estado alguna vez en Cuba?", "Have you ever been to Cuba?"),
  ("perf", "Ya he terminado el informe.", "I've already finished the report."),
  ("perf", "Todavía no he comido.", "I haven't eaten yet."),
  ("perf", "Nunca he visto la nieve.", "I've never seen snow.")]),
-("pasado", "a2", "La última vez que + preterite", "The last time I …", "Also: la primera vez que …", [
+("pasado", "a2", "La última vez que + preterite", "The last time I …", "La última vez que + preterite: La última vez que fui… (The last time I went…). Also la primera vez que (the first time).", [
  ("pret", "La última vez que la vi, estaba bien.", "The last time I saw her, she was fine."),
  ("pret", "La primera vez que viajé solo, tenía veinte años.", "The first time I travelled alone, I was twenty."),
  ("pret", "¿Cuándo fue la última vez que fuiste al médico?", "When was the last time you went to the doctor?"),
  ("fut", "Esta va a ser la última vez.", "This is going to be the last time.")]),
-("pasado", "b1", "Ya había + participle + cuando …", "I had already … when …", "Pluscuamperfecto: one past action before another.", [
+("pasado", "b1", "Ya había + participle + cuando …", "I had already … when …", "The pluscuamperfecto puts one past action before another: Ya había salido cuando llegaste (I had already left when you arrived).", [
  ("pqp", "Cuando llegué, la película ya había empezado.", "When I arrived, the film had already started."),
  ("pqp", "Nunca había comido algo tan rico.", "I had never eaten anything so delicious."),
  ("pqp", "Me dijo que ya había pagado.", "He told me he had already paid."),
@@ -240,7 +240,7 @@ P = [
  ("pret", "Se me olvidaron las llaves.", "I forgot my keys."),
  ("perf", "Se me ha olvidado tu nombre.", "I've forgotten your name."),
  ("subj", "Que no se te olvide.", "Don't forget.")]),
-("pasado", "b1", "Me acuerdo de + noun / infinitive", "I remember …", "Acordarse de; also recordar (without de).", [
+("pasado", "b1", "Me acuerdo de + noun / infinitive", "I remember …", "Acordarse takes de: Me acuerdo de ti. Recordar means the same but takes no de: Te recuerdo.", [
  ("pres", "Me acuerdo de mi primer día de colegio.", "I remember my first day at school."),
  ("pres", "¿Te acuerdas de mí?", "Do you remember me?"),
  ("pret", "No me acordé de llamarla.", "I didn't remember to call her."),

@@ -534,6 +534,11 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Survival Kit tips with their reasons; the Library is done — v368
+- tools/frases/tips_v368.py (`T = {old tip: new tip}`), applied to data*.py by `python3 tools/frases/fix_tips.py` (re-runnable), then `python3 tools/frases/build.py index.html`: the 119 short tips now say why the pattern works (tener for age, quisiera as a softened querer, accidental se, cuando + subjunctive, como first for a cause, se trata de with no subject…), each with an example.
+- build.py now replaces its view and CSS blocks IN PLACE (it used to remove them and re-add the CSS before the last </style> and the view before CURRIC, moving them on every run), and its Profe-practice guard tests `"pr-pat"` (the old button markup is gone since v221, so the script stopped with an assertion).
+- Word Builder rule cards and the verb pages already meet the textbook standard; with v363–v368 every lesson and Library page has been through it.
+
 ## Library grammar guides in plain sentences, all of them — v367
 - notes_g2.py … notes_g5.py (404 notes) finish the guides: gramática, sustantivos, determinantes, cuantificadores, pronombres, reflexivos y gustar, presente y futuro, pasados, subjuntivo, imperativo, haber y perífrasis, preposiciones, preguntas y comparar, superlativos y diminutivos, conectores, tener / hacer / dar / echar, perífrasis. With batch 1 that is 512 guide notes in plain sentences, every Spanish example with its English and the reason where one exists (hidden nouns behind el lunes / el Chagres, usted from vuestra merced, conmigo from Latin mecum, se lo from old «gelo», -ble → -bilísimo from Latin -bilis, ticos from -ico, y → e / o → u so sounds don't run together…). The WEIRDO acronym labels became plain headings (Wishes and will, Emotions…).
 - Only the modismos guide's idiom|meaning notes keep the glossary format.
