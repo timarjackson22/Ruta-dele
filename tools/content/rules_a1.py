@@ -16,14 +16,5 @@ R = {
 "The easiest way to talk about the future: just conjugate ir.": "The easiest way to talk about the future: conjugate ir (to go) and add a + the infinitive — exactly like English “I'm going to…”: Voy a estudiar (I'm going to study).",
 "jugar for games and sports, tocar for instruments, quedar to arrange to meet.": "jugar is for games and sports (to play a game), tocar for instruments (literally “to touch”), and quedar to arrange to meet someone.",
 }
-p = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "index.html")
-enc = lambda x: json.dumps(x, ensure_ascii=False)
-s = open(p, encoding="utf-8").read(); n = 0
-for o, w in R.items():
-    hit = False
-    for pre in ('"r":', 'r: '):
-        a, b = pre + enc(o), pre + enc(w)
-        if a in s: n += s.count(a); s = s.replace(a, b); hit = True
-        elif b in s: hit = True
-    if not hit: print("not found:", o[:60])
-open(p, "w", encoding="utf-8").write(s); print("rules", n)
+if __name__ == "__main__":
+    import subprocess; subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "fix_rules.py")] + sys.argv[1:])

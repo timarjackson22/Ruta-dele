@@ -43,5 +43,7 @@ Aim for the quality of the best study guides: clearly organised, insightful, wit
 | A1 u4 gender | rewritten as the model block (v362) |
 | A1 rule boxes with their reasons | done (v363) |
 | A2 → C2 notes (194) | rewritten (v363) |
-| A2 → C2 rule boxes and tables with reasons | next, one level per release |
+| A2 and B1 rule boxes with their reasons (29 thin ones) | done (v364) |
+| B2 → C2 rule boxes: the thin ones (6) | done (v364); most B2–C2 rules already state the reason |
+| Tables with a «why» column where it helps | next |
 | Library pages: guides, verbs, Survival Kit, Word Builder | to do after the lessons |
