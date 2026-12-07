@@ -654,14 +654,24 @@
   function vcHoldStop() { const r = VC.hold; VC.hold = null; if (r) { r._dead = 1; try { r.abort(); } catch (e) {} } }
   // v245: a name from «me llamo Ana», «soy Ana», «I'm Ana» or just «Ana», as speech recognition writes it
   function vcNameFrom(t) {
-    const s = String(t || "").trim().replace(/[.!?¡¿,]/g, ""); const STOP = /^(profe|hola|hello|hi|bien|muy|yes|no|si|sí|gracias|thanks|okay|ok|vale|el|la|un|una|yo|me|my|name|is|soy|llamo|i|am|im|bueno|what|que|qué|como|cómo)$/i;
+    /* v353 (S24 call: «Hola profe soy timer» went to the AI, which said «Mucho gusto, timer»): a greeting and «profe» in front don't hide the name */
+    const s = String(t || "").trim().replace(/[.!?¡¿,]/g, "").replace(/^(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|hi|hello|hey|oye)\s+)?(?:profe(?:sor|sora)?\s+)?/i, ""); const STOP = /^(profe|hola|hello|hi|bien|muy|yes|no|si|sí|gracias|thanks|okay|ok|vale|el|la|un|una|yo|me|my|name|is|soy|llamo|i|am|im|bueno|what|que|qué|como|cómo)$/i;
     const ADJ = /^(cansad[oa]s?|bien|mal|feliz|contento|contenta|nervios[oa]|de|del|estudiante|profesor|profesora|nuevo|nueva|tired|good|fine|ok|happy|sad|from|a|an|the|not|very|so|here|ready|listo|lista)$/i;
     let m = /\b(?:me llamo|mi nombre es|my name is|my name's|i'?m called|ll[aá]mame|call me)\s+(?:(?:to|a|the|is|es|el|la|de)\s+)?([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})/i.exec(s);
     if (!m) m = /\bmi nombre es([a-záéíóúñ]{3,20})\b/i.exec(s); // «mi nombre estimar» = «mi nombre es Timar» run together
     // «soy Ana» / «I'm Ana» only in a short answer, and not «soy cansado» / «I'm tired»
     if (!m && s.split(/\s+/).length <= 3) { const m2 = /\b(?:soy|i am|i'?m)\s+([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})/i.exec(s); if (m2 && !ADJ.test(m2[1])) m = m2; }
     vcNameFrom.sure = !!m; let n = m && m[1]; if (!n) { const w = s.split(/\s+/).filter(Boolean); if (w.length && !STOP.test(w[w.length - 1]) && !ADJ.test(w[w.length - 1]) && (w.length === 1 || (w.length === 2 && /^(hola|hi|hello|hey|bueno|pues|ah|oh|eh|um|mm|ok|vale)$/i.test(w[0])))) n = w[w.length - 1]; } // v248: «me gusta» / «number Smart» are not names
-    if (!n || STOP.test(n)) return ""; return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
+    if (!n || STOP.test(n)) return "";
+    /* v353: the phone heard «timer» but its alternatives say «timar»: a name that is an ordinary word gives way to the alternative that isn't, and is confirmed */
+    try { const isWord = (x) => { x = x.toLowerCase(); const L = typeof raLex === "function" ? raLex() : null; return !!((L && (L.en && L.en.has && L.en.has(x))) || (typeof TG !== "undefined" && TG[x])); };
+      const alts = (window.__sttLast && Date.now() - (window.__sttLast.at || 0) < 15000 && window.__sttLast.alts) || [];
+      const cands = []; for (const a of alts) { const m3 = new RegExp("(?:soy|llamo|es|am|is)\\s+([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})", "i").exec(a); const c = m3 && m3[1]; if (c && !STOP.test(c) && !cands.some((x) => x.toLowerCase() === c.toLowerCase())) cands.push(c); }
+      if (cands.length > 1 || (cands.length === 1 && cands[0].toLowerCase() !== n.toLowerCase())) { vcNameFrom.sure = false; /* the phone isn't sure of the name: confirm it */
+        const enLike = (x) => isWord(x) || /(er|or|ing|th|w|y)$/i.test(x) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(x);
+        if (enLike(n)) { const c = cands.find((x) => x.toLowerCase() !== n.toLowerCase() && !enLike(x)); if (c) n = c; } }
+    } catch (e) {}
+    return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
   }
   window.__vcNameFrom = vcNameFrom;
   async function vcTurn(text) {
@@ -673,6 +683,8 @@
       VC.barged = false;
       if (vcIsEcho(text)) try { window.__vlog("call", "sounds like Profe's words (heard " + (dt < 0 ? "while he was speaking" : dt + " ms after he stopped") + ")"); } catch (e) {} }
     if (vcIsEcho(text) && (VC.heardAt || Date.now()) - (AV.lastEnd || 0) < 1500 && /* v256: was 3 s; learners repeating a modelled sentence were dropped */ !/\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "")) { try { window.__vlog("call", "ignored Profe's own voice: «" + String(text).slice(0, 60) + "»"); } catch (e) {} vcListen(); return; }
+    /* v353 (S24 call 19:23:41: the mic came back after the app was in the background and heard «ba»; the AI answered «¿Baile?»): a scrap of a syllable is not a turn */
+    if (/^\s*[a-záéíóúñ]{1,3}\s*$/i.test(text) && !/^\s*(s[ií]|no|ya|yo|ok|bien|mal|vale|hola|qu[eé]|t[uú]|eso|yes|uno|dos|par|mas|más|pan|sol|mar|luz|fin|voy|soy|veo|hay)\s*$/i.test(text)) { try { window.__vlog("call", "ignored a scrap «" + String(text).trim() + "» (not a word); listening on"); } catch (e) {} if (VC.on) vcListen(); return; }
     if (!VC.on) return; const g = ++VC.gen; VC.nodN = 0; vcCap(text, ""); vcStopMic();
     const t = text.trim(), low = t.toLowerCase();
     // a command is a short utterance; inside a longer sentence ("…habla despacio y explica mis errores") it's an instruction
