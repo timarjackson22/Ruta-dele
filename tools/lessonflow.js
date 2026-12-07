@@ -66,7 +66,16 @@
   const PG_OPEN = ".stack, .callout > .lx, .lx-intro, .exlist, section.block, .gblock, .callout, .lx, .notes2, .tbl, table, tbody, ul, ol, .fx-pts, .grules, .gsec, .extbl, .dlg, .dlgcard, .lxsec";
   const lfRoot = () => { const A = document.getElementById("app"); if (!A) return null; const s = A.querySelector(":scope > .stack"); return s || A; };
   // the room a page has: from where the lesson's content starts to just above the page bar, less the padding of the boxes a block sits in
-  const lfBudget = () => { const R = lfRoot(); let top = 0; try { top = R.getBoundingClientRect().top + scrollY; } catch (e) {} const N = document.getElementById("lf-nav"), nh = N ? N.offsetHeight : 74;
+  /* v361 (S24: «text partially covered» — page view with read-aloud on): the room the bottom controls take is the TALLEST of the
+     pager and the read-aloud player (the pager is hidden while reading, and its height read as 0, so a page rebuilt during
+     read-aloud filled the screen down to the edge, under the player). Pages always leave room for the player. */
+  function lfBottom() { let h = 0; const N = document.getElementById("lf-nav"); if (N && N.offsetHeight) h = N.offsetHeight;
+    const P = document.getElementById("ra-player"); if (P && P.offsetHeight && getComputedStyle(P).display !== "none") h = Math.max(h, innerHeight - P.getBoundingClientRect().top);
+    else h = Math.max(h, LF_RAFOOT); /* pages are cut with room for the player, so starting read-aloud never covers a line and never re-cuts the pages */
+    return h || 74; }
+  const LF_RAFOOT = 118;
+  window.__lfBottom = lfBottom;
+  const lfBudget = () => { const R = lfRoot(); let top = 0; try { top = R.getBoundingClientRect().top + scrollY; } catch (e) {} const nh = lfBottom();
     return Math.max(240, innerHeight - (nh + 14) - 12 - Math.max(0, top) - 34); };
   function lfLeaves(root, B) { const out = [];
     const walk = (el, depth) => { [...el.children].forEach((c) => {
@@ -109,7 +118,7 @@
   function lfTag(root) { LFS.tag = new Map(); LFS.pages.forEach((pg, k) => pg.forEach((el) => { let e = el; while (e && e !== root) { const r = LFS.tag.get(e); if (r) { r[0] = Math.min(r[0], k); r[1] = Math.max(r[1], k); } else LFS.tag.set(e, [k, k]); e = e.parentElement; } })); }
   // check each page as it really draws (a table's header, the padding of the boxes) and move blocks on until it fits above the page bar
   function lfFit(root) { LFS.fitting = true; try { lfFit0(root); } finally { LFS.fitting = false; } }
-  function lfFit0(root) { lfTag(root); const N = document.getElementById("lf-nav"), limit = innerHeight - (N ? N.offsetHeight : 74) - 14 - 16;
+  function lfFit0(root) { lfTag(root); const limit = innerHeight - lfBottom() - 14 - 16;
     for (let k = 0; k < LFS.pages.length && k < 400; k++) { LFS.i = k; lfApply(); scrollTo(0, 0);
       const pg = LFS.pages[k]; let guard = 0;
       while (pg.length > 1 && guard++ < 60) { const last = pg[pg.length - 1], bot = Math.max(0, ...pg.filter((e) => e.offsetHeight).map((e) => e.getBoundingClientRect().bottom)); if (window.__lfDbg) console.log('fit', k, pg.length, Math.round(bot), Math.round(limit), last.className || last.tagName);
@@ -134,7 +143,7 @@
     for (let k = 1; k < LFS.pages.length; k++) { const pg = LFS.pages[k], pv = LFS.pages[k - 1];
       if (!pg.every((e) => e.matches(PG_TAIL)) || lfSec(pg[0], root) !== lfSec(pv[pv.length - 1], root)) continue;
       const take = []; while (take.length < 2 && pv.length > 3 && /^(TR|LI)$/.test(pv[pv.length - 1].tagName) && pv[pv.length - 1].parentElement === pv[pv.length - 2].parentElement) take.unshift(pv.pop());
-      if (take.length) { pg.unshift(...take); lfTag(root); LFS.i = k; lfApply(); scrollTo(0, 0); const N = document.getElementById("lf-nav"), limit = innerHeight - (N ? N.offsetHeight : 74) - 30;
+      if (take.length) { pg.unshift(...take); lfTag(root); LFS.i = k; lfApply(); scrollTo(0, 0); const limit = innerHeight - lfBottom() - 30;
         if (Math.max(...pg.map((e) => e.getBoundingClientRect().bottom)) > limit) { pv.push(...pg.splice(0, take.length)); lfTag(root); } } }
     LFS.i = -1; }
   function lfLabel(el, root) { const sec = lfSec(el, root); let s = ""; try { const h = sec && sec.querySelector(".shead h2, h2"); s = h ? h.childNodes[0].textContent.trim() : ""; } catch (e) {}
@@ -143,7 +152,7 @@
   function lfApply() { const k = LFS.i; if (!LFS.tag) return; LFS.tag.forEach((r, e) => e.classList.toggle("pg-off", k < r[0] || k > r[1]));
     // the screen never slides in page view: a single block taller than the page scrolls inside its own box
     document.querySelectorAll(".pg-tall").forEach((e) => { e.classList.remove("pg-tall"); e.style.maxHeight = ""; });
-    if (!LFS.fitting && !document.body.classList.contains("pg-measure") && LFS.pages && LFS.pages[k]) { const N = document.getElementById("lf-nav"), lim = innerHeight - (N ? N.offsetHeight : 74) - 30;
+    if (!LFS.fitting && !document.body.classList.contains("pg-measure") && LFS.pages && LFS.pages[k]) { const lim = innerHeight - lfBottom() - 30;
       LFS.pages[k].forEach((e) => { if (!e.offsetHeight) return; const r = e.getBoundingClientRect(); if (r.bottom > lim + 1 && r.top < lim) { e.classList.add("pg-tall"); e.style.maxHeight = Math.max(160, lim - r.top) + "px"; } }); }
     // the first thing on a page sits at the top of the page, without the gap it had below the block before it
     const R = LFS.root; if (!R) return; R.querySelectorAll(".pg-first").forEach((e) => e.classList.remove("pg-first")); let e = R;

@@ -109,7 +109,7 @@ if not any(g["t"] == "Asking how someone is — and answering" for g in G):
                   ["Muy bien, gracias. ¿Y tú? / ¿Y usted?", "answer", "Very well, thanks. And you?"],
                   ["Bien · Todo bien · Más o menos · Regular", "answer", "Fine · All good · So-so · Not great"],
               ],
-              "n": ["Ask back|it's polite to return the question: ¿y tú? / ¿y usted?",
+              "n": ["Ask back|it's polite to return the question: ¿y tú? (and you?), or ¿y usted? to someone you speak to formally.",
                     "¿Qué pasa?|in Spain a friendly «what's up?»; in much of Latin America it sounds like «what's wrong?»",
                     "Buenas|on its own works as «hi» at any time of day, very common in Panama and the Caribbean"]})
 u["e"], n2 = add_items(u["e"], [

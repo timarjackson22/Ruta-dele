@@ -36,7 +36,7 @@ ADD = {
       ["¿Qué forma lleva tilde?", ["comí", "fui", "vio"], 0, "Comí is stressed on the last syllable and ends in a vowel. Fui and vio have one syllable: no tilde."]]),
  "El pretérito imperfecto": dict(
   g={"t": "Pronunciación: -ía, dos vocales que no se juntan", "r": "In -er and -ir imperfect endings (-ía, -ías, -íamos, -ían) the í is stressed and pronounced apart from the a: it always carries a tilde. -ar endings (-aba) have none, except nosotros (-ábamos).",
-     "h": ["Verb", "Imperfecto", "Say it"],
+     "h": ["Verb", "Imperfecto", "Pronunciation"],
      "rows": [["tener", "tenía · teníamos", "te-NÍ-a (three syllables)"],
               ["vivir", "vivía · vivían", "vi-VÍ-a"],
               ["hablar", "hablaba · hablábamos", "ha-BLA-ba · ha-BLÁ-ba-mos"],
@@ -60,7 +60,7 @@ ADD = {
       ["¿Qué forma está bien escrita?", ["vivíamos", "viviamos", "vivíamós"], 0, "Vivíamos: the stressed í carries the tilde; no other tilde."]]),
  "El pretérito perfecto": dict(
   g={"t": "Pronunciación: la h muda y el enlace", "r": "The h in haber (he, has, ha, hemos, han) is silent, so the words join: «lo he hecho» sounds like lo-e-E-cho. Vowels that meet across words run together.",
-     "h": ["Written", "Said", "Note"],
+     "h": ["Written", "Pronounced", "Note"],
      "rows": [["He hecho", "e-E-cho", "Both h silent."],
               ["Ha ido", "a-I-do", "One smooth sound, no pause."],
               ["Lo he visto", "lo-e-BIS-to", "b and v sound the same."],
@@ -132,7 +132,7 @@ ADD = {
       ["«Me ___ la cabeza.»", ["duele", "duelen", "duelo"], 0, "Doler works like gustar: the thing that hurts is the subject. La cabeza (singular) → duele."]]),
  "Viajes y transporte": dict(
   g={"t": "Pronunciación: la entonación de las preguntas", "r": "Yes/no questions rise at the end (¿Sale el tren a las ocho? ↗). Questions with a question word fall (¿A qué hora sale el tren? ↘). Spanish marks both ends: ¿…?",
-     "h": ["Type", "Example", "Tune"],
+     "h": ["Type", "Example", "Intonation"],
      "rows": [["Yes/no question", "¿Hay un autobús al aeropuerto?", "Rises at the end ↗"],
               ["Question word", "¿Dónde está la estación?", "Falls at the end ↘"],
               ["Statement", "El vuelo sale a las diez.", "Falls ↘"],

@@ -163,7 +163,7 @@ RD = {"id": "reading-a2-06", "cat": "reading", "lvl": "a2", "country": "España"
 OBL = {"t": "Obligation in the daily routine: tener que, hay que", "r": "tener que + infinitive = someone has to (personal); hay que + infinitive = one has to, in general (impersonal, never changes).",
        "h": ["Structure", "Use", "Example"],
        "rows": [["tengo que + infinitive", "my obligation", "Tengo que levantarme a las seis."], ["tienes / tiene que…", "your / his, her obligation", "¿Tienes que trabajar el sábado?"], ["tenemos que…", "our obligation", "Tenemos que comprar pan."], ["hay que + infinitive", "general rule, for everyone", "En la biblioteca hay que hablar bajo."]],
-       "n": ["Not «hay que» + person|Hay que estudiar (one has to). For a person, use tener que: Juan tiene que estudiar."]}
+       "n": ["hay que or tener que?|Hay que estudiar means “you have to study” in general; for a particular person use tener que: Juan tiene que estudiar."]}
 
 def jload(name, close):
     i = s.index(name); j = s.index(close, i); return i + len(name), j

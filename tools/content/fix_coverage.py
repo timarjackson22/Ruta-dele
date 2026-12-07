@@ -27,11 +27,11 @@ def rep(old, new, label):
 rep('g: [{ t: "ser · llamarse · tener", r: "Three verbs to introduce yourself. Learn all six forms of each.",',
     'g: [{ t: "ser · llamarse · tener", r: "To conjugate a verb is to give it the right ending for each person: ser (to be) → soy (I am), eres (you are)… These three verbs are irregular — their forms follow no pattern, so learn them by heart: they are the first things you say about yourself. Unit 5 teaches the regular pattern for -ar, -er and -ir verbs.",',
     "a1-u2 ser block: what conjugating means")
-rep('n: ["ser|identity, origin, profession: Soy Ana. Soy de Chile. Soy profesora.", "Age = tener|',
-    'n: ["ser|identity, origin, profession: Soy Ana. Soy de Chile. Soy profesora.", "llamarse|me, te, se, nos, os, se go before the verb and match the person: me llamo = “I call myself” → my name is. For now learn the six forms as phrases; verbs like this (reflexive verbs) are explained in Unit 8.", "tener|tengo, then tie- in tienes, tiene, tienen; nosotros tenemos keeps te-.", "Age = tener|',
+rep('n: ["ser (to be)|says who you are, where you are from and your job: Soy Ana (I'm Ana). Soy de Chile (I'm from Chile). Soy profesora (I'm a teacher).", "Age = tener|',
+    'n: ["ser (to be)|says who you are, where you are from and your job: Soy Ana (I'm Ana). Soy de Chile (I'm from Chile). Soy profesora (I'm a teacher).", "llamarse|me, te, se, nos, os, se go before the verb and match the person: me llamo = “I call myself” → my name is. For now learn the six forms as phrases; verbs like this (reflexive verbs) are explained in Unit 8.", "tener (to have)|tengo for “I have”; tienes, tiene and tienen change to tie-; tenemos (we have) keeps te-.", "Age = tener|',
     "a1-u2 ser block: llamarse and tener notes")
-rep('"Age = tener|Tengo 30 años, never “soy 30”.", "tú vs usted|',
-    '"Age = tener|Tengo 30 años, never “soy 30”.", "Ask and answer|¿Cómo te llamas? — Me llamo Ana. · ¿De dónde eres? — Soy de Panamá. · ¿Cuántos años tienes? — Tengo 25 años.", "tú vs usted|',
+rep('"Age uses tener, not ser|Tengo 30 años means “I'm 30” (literally “I have 30 years”) — never “soy 30”.", "tú vs usted|',
+    '"Age uses tener, not ser|Tengo 30 años means “I'm 30” (literally “I have 30 years”) — never “soy 30”.", "Ask and answer|¿Cómo te llamas? — Me llamo Ana. · ¿De dónde eres? — Soy de Panamá. · ¿Cuántos años tienes? — Tengo 25 años.", "tú vs usted|',
     "a1-u2 ser block: ask-and-answer note")
 rep('["salir","saldr-","saldré"],["venir","vendr-","vendré"]', '["salir","saldr-","saldré"],["poner","pondr-","pondré"],["venir","vendr-","vendré"]',
     "a2-u7 future stems: poner → pondr-")
@@ -90,11 +90,11 @@ add_block(u, {"t": "Who's who: subject pronouns (yo, tú, él…)",
              ["nosotros · nosotras", "we", "a group you are in (nosotras: only women)"],
              ["vosotros · vosotras", "you (plural)", "a group you know well — only in Spain"],
              ["ustedes (Uds.)", "you (plural)", "any group in Latin America; a polite group in Spain"], ["ellos · ellas", "they", "other people (ellas: only women)"]],
-    "n": ["usted and ustedes|mean “you” but take the él/ellos form of the verb: usted es, ustedes son.",
+    "n": ["usted and ustedes|both mean “you”, but the verb takes the él / ellos form: usted es (you are), ustedes son (you all are).",
           "Leave them out|the verb ending already shows the person, so Spanish usually drops the pronoun: Soy Ana (I'm Ana). Use it for emphasis or contrast: Yo soy de Panamá, ¿y tú?",
           "No “it”|Spanish has no subject pronoun for “it”: Es grande = It's big.",
-          "Mixed groups|a group of men and women is nosotros / ellos.",
-          "Tilde|tú (you) and él (he) have one; tu (your) and el (the) don't."]}, at=0)
+          "Mixed groups|a group of men and women uses the masculine forms nosotros (we) and ellos (they).",
+          "Same words, different meanings|tú (you) and él (he) have a tilde; tu (your) and el (the) don't."]}, at=0)
 # v343: the separate «What each form means» table repeated ser · llamarse · tener; the one table now shows the English
 # (index.html cjAugment). Remove it from saved LXS and keep its «Ask and answer» note in the base block.
 G = u.get("gat", [])
@@ -122,13 +122,13 @@ replace_item(u, "tr", "They are English, but they live in Panama.", ["They are E
 u = unit("a1", "Nombres, artículos y adjetivos")
 add_block(u, {"t": "muy, mucho, poco",
     "r": "muy goes with adjectives and adverbs; mucho goes with nouns (and agrees with them) or after a verb.",
-    "h": ["Word", "With", "Example"],
+    "h": ["Word", "Goes with", "Example"],
     "rows": [["muy", "an adjective or adverb", "La casa es muy grande. · Hablas muy bien."],
              ["mucho / mucha / muchos / muchas", "a noun (agrees with it)", "Tengo muchos amigos. · Hay mucha gente."],
              ["mucho", "after a verb (never changes)", "Trabajo mucho."],
              ["poco / poca / pocos / pocas", "a noun: not much, few", "Tengo poco tiempo. · Hay pocas tiendas."],
              ["un poco", "a little", "Hablo un poco de español."]],
-    "n": ["Never “muy mucho”|say muchísimo: Te quiero muchísimo.", "Answering|¿Es caro? — Sí, muy caro (not “mucho caro”)."]})
+    "n": ["Never “muy mucho”|say muchísimo (very much): Te quiero muchísimo.", "muy before an adjective|¿Es caro? — Sí, muy caro (Yes, very expensive), not “mucho caro”."]})
 MUY = "Write muy, mucho, mucha, muchos or muchas."
 add_items(u, "x", [
     ["Madrid es ___ bonita.", "muy", "Before an adjective: muy.", MUY],
@@ -144,7 +144,7 @@ add_block(u, {"t": "Joining ideas: y, o, pero, porque",
     "h": ["Word", "Meaning", "Example"],
     "rows": [["y", "and", "Hablo inglés y español."], ["o", "or", "¿Café o té?"], ["pero", "but", "Vivo en Panamá, pero soy de Chile."],
              ["porque", "because", "Estudio español porque trabajo en México."]],
-    "n": ["y → e|before a word that starts with the sound i: Ana e Isabel · padres e hijos.", "o → u|before a word that starts with the sound o: siete u ocho.",
+    "n": ["y becomes e before an “i” sound|Ana e Isabel, padres e hijos (parents and children).", "o becomes u before an “o” sound|siete u ocho (seven or eight).",
           "porque or ¿por qué?|porque (because) answers ¿por qué? (why?): ¿Por qué estudias español? — Porque vivo en Panamá."]})
 CON = "Write the connector: y (or e), o (or u), pero or porque."
 add_items(u, "x", [
@@ -174,9 +174,9 @@ add_block(u, {"t": "Demonstratives: este, ese (this, that)",
     "h": ["", "this (near me)", "that (near you)"],
     "rows": [["masc. sing.", "este", "ese"], ["fem. sing.", "esta", "esa"], ["masc. plural", "estos", "esos"], ["fem. plural", "estas", "esas"],
              ["a thing you don't name", "esto", "eso"]],
-    "n": ["Agreement|they agree with the noun: este pan, esta manzana, estos tomates, estas naranjas.",
-          "Without the noun|Quiero este. ¿Y esa? (no tilde)", "esto / eso|for things you don't name: ¿Qué es esto? · Eso es todo, gracias.",
-          "aquel|“that over there” (aquel, aquella…) comes in A2 Unit 4."]})
+    "n": ["They match the noun|este pan, esta manzana, estos tomates, estas naranjas (this bread, this apple, these tomatoes, these oranges).",
+          "Without the noun|Quiero este (I want this one). ¿Y esa? (And that one?) — no tilde needed.", "esto and eso|for something you don't name: ¿Qué es esto? (What's this?) Eso es todo, gracias (That's all, thanks).",
+          "aquel (that one over there)|you'll meet aquel and aquella in A2 Unit 4."]})
 DEM = "Write the demonstrative (this, that, these, those)."
 add_items(u, "x", [
     ["¿Cuánto cuesta ___ camisa? (this)", "esta", "camisa is feminine singular: esta.", DEM],
@@ -194,7 +194,7 @@ add_block(u, {"t": "Looking ahead: today's past and right now",
     "h": ["You may see", "It means", "Taught in"],
     "rows": [["Hoy he trabajado mucho.", "I've worked a lot today.", "A2 Unit 3"], ["¿Qué estás haciendo?", "What are you doing (right now)?", "A2 Unit 6"],
              ["Ayer fui al cine.", "Yesterday I went to the cinema.", "A2 Unit 1"]],
-    "n": ["Clues|time words tell you when: hoy, esta semana (he trabajado) · ahora (estoy haciendo) · ayer (fui)."]})
+    "n": ["Time words are clues|hoy and esta semana go with he trabajado (I've worked), ahora with estoy haciendo (I'm doing), ayer with fui (I went)."]})
 
 # --- A2 unit 2: telling a story in order ---
 u = unit("a2", "El pretérito imperfecto")
@@ -218,7 +218,7 @@ add_items(u, "x", [
 u = unit("a2", "Viajes y transporte")
 add_block(u, {"t": "Asking for things, favours and permission (¿Puedo…? ¿Me puede…?)",
     "r": "Use poder in the present to ask, and add por favor. ¿Podría…? is even more polite — learn it as a phrase for now (the conditional comes in B1).",
-    "h": ["To…", "Say", "Example"],
+    "h": ["When you want to…", "Pattern", "Example"],
     "rows": [["ask permission", "¿Puedo + infinitive?", "¿Puedo abrir la ventana?"], ["ask a favour (tú)", "¿Me puedes + infinitive?", "¿Me puedes ayudar con la maleta?"],
              ["ask a favour (usted)", "¿Me puede + infinitive?", "¿Me puede decir dónde está la estación?"], ["ask very politely", "¿Podría + infinitive?", "¿Podría repetir, por favor?"],
              ["ask for something", "Quería… · ¿Me da…?", "Quería un billete para Madrid. · ¿Me da una botella de agua?"],

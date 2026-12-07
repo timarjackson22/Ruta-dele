@@ -26,7 +26,7 @@ ADD = {
   fix=[["Quiero que me devuelven el dinero.", "Quiero que me devuelvan el dinero.", "After «quiero que» the verb goes in the subjunctive: devuelvan."]]),
  ("c1", "Conectores y cohesión"): dict(
   g={"t": "Persuadir y convencer: argumentar", "r": "To persuade, concede the other view, counter it with a reason and its consequence, then propose: soften with the conditional, propose with the subjunctive.",
-     "h": ["Move", "Expressions", "Example"],
+     "h": ["Strategy", "Expressions", "Example"],
      "rows": [["Concede, then counter", "Es cierto que…; sin embargo… / Si bien…", "Si bien la medida es cara, a largo plazo ahorraría dinero."],
               ["Give a strong reason", "Lo fundamental es que… / No hay que olvidar que…", "No hay que olvidar que el 60 % de los vecinos lo ha pedido."],
               ["Show the consequence", "De ahí que + subjuntivo / Por consiguiente", "Los alquileres suben; de ahí que tantos jóvenes no puedan independizarse."],
@@ -40,7 +40,7 @@ ADD = {
   fix=[["Los precios suben, de ahí que la gente compra menos.", "Los precios suben, de ahí que la gente compre menos.", "«De ahí que» always takes the subjunctive."]]),
  ("c2", "Refranes y registro coloquial"): dict(
   g={"t": "Ironía, humor y doble sentido", "r": "Irony says the opposite of what is meant: the situation, the tone and a few set phrases give it away. A double meaning plays on a word or phrase with two senses.",
-     "h": ["Resource", "Example", "What it really means"],
+     "h": ["Device", "Example", "What it really means"],
      "rows": [["Ironic praise", "¡Qué puntual! (to someone two hours late)", "You're very late."],
               ["Exaggerated thanks", "Muchas gracias por avisar con tanta antelación.", "You told me far too late."],
               ["Set ironic phrases", "¡Lo que faltaba! · ¡Estamos buenos! · ¡Hombre, claro! (ironic)", "That's all we needed · We're in trouble · Obviously not."],
