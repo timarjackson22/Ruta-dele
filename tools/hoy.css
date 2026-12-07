@@ -390,7 +390,10 @@ body.kb-open .mkp-nav { display: none } body.kb-open.mkp-on #app { padding-botto
 .mkp-in .mkp-prog { margin: 10px 0 4px }
 .mkp-rev { margin: 14px 0; padding: 14px; border-radius: 16px; background: linear-gradient(160deg, rgba(47,124,240,.08), rgba(22,163,106,.08)); border: 1px solid rgba(47,124,240,.18) }
 .mkp-rh { display: flex; gap: 12px; align-items: center; margin-bottom: 6px } .mkp-face { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: #dfe8f7; box-shadow: 0 2px 8px rgba(0,0,0,.15) } .mkp-face svg { width: 100%; height: 100%; display: block }
-.mkp-es { margin: 0; font-size: 1.25rem; font-weight: 700 } .mkp-h { margin: 12px 0 4px; font-weight: 700 } .mkp-rev ul { margin: 0; padding-left: 20px } .mkp-rev li { margin: 3px 0 } .mkp-v { margin: 12px 0 8px; padding: 9px 11px; border-radius: 10px; background: rgba(255,255,255,.7); font-weight: 600 }
+.mkp-es { margin: 0; font-size: 1.2rem; font-weight: 700 } .mkp-v { margin: 2px 0 0; font-size: .92rem; font-weight: 600; color: #234 }
+.mkp-r { display: flex; gap: 10px; margin: 10px 0 0; font-size: .95rem; line-height: 1.45 } .mkp-ri { flex: none; width: 22px; text-align: center } .mkp-r b { display: block; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; color: #4a5a70 }
+.mkp-r ul { margin: 2px 0 0; padding-left: 18px } .mkp-r li { margin: 2px 0 } .mkp-btns { margin-top: 12px }
+.mkp-ai { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.75); font-size: .92rem } .mkp-ai p { margin: 4px 0 } .mkp-ai ul { margin: 4px 0; padding-left: 18px } .mkp-aih { font-weight: 700 }
 /* v351: one «done» mark everywhere */
 .done-tag { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 2px 9px 2px 5px; border-radius: 999px; background: #e1f4e8; color: #136b41; font-size: .74rem; font-weight: 700; line-height: 1.4; white-space: nowrap; vertical-align: middle; font-family: inherit; letter-spacing: 0; text-transform: none }
 .done-tag svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; flex: none }

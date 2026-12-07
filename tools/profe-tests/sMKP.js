@@ -10,11 +10,13 @@ const { open } = require("./h.js");
     P.forEach((x, k) => { __mp.go(k); if (x.t === "k") document.querySelector('[data-act="mp-k"][data-o="' + L.mock[x.qi][2] + '"]').click();
       else if (x.t === "q") document.querySelector('[data-act="mk-opt"][data-i="' + x.i + '"][data-q="' + x.qi + '"][data-o="' + D[x.i].q[x.qi][2] + '"]').click();
       else __mk.check("b1", x.i, D[x.i].model); }); });
-  await H.tts(); await p.evaluate(() => __mp.go(__mp.st().n)); await H.wait(4500);
+  await H.tts(); await p.evaluate(() => __mp.go(__mp.st().n)); for (let w = 0; w < 60; w++) { await H.wait(500); if (await p.evaluate(() => (window.__mkSpoke() || []).some((x) => /^Tip:/.test(x)))) break; } await H.wait(2500);
   const A = await p.evaluate(() => { const r = document.querySelector(".mkp-rev"); return { txt: r.innerText, face: !!r.querySelector(".mkp-face svg"), sum: document.querySelector(".mkp-end .mk-sum").innerText }; });
   const said = (await H.tts()).map((e) => e.text).join(" | ");
-  rec("Results page: Profe's review with his face — «¡Excelente trabajo!», what went well, tips, the DELE verdict (both groups at pass level)", A.face && /Excelente/.test(A.txt) && /What went well/.test(A.txt) && /Tips for the exam/.test(A.txt) && /both at pass level/.test(A.txt) && /Knowledge\s*10 \/ 10/.test(A.sum), A.txt.slice(0, 600));
-  rec("Profe says the review aloud (Spanish headline, then what went well)", /Excelente/.test(said) && /What went well/.test(said), said.slice(0, 300));
+  const words = A.txt.replace(/Hear Profe|Detailed notes/g, "").split(/\s+/).length;
+  rec("Results page: a SHORT review with his face — «¡Excelente trabajo!», the verdict first (pass level in both groups), one «Strong» line, one tip; under 70 words", A.face && /Excelente/.test(A.txt) && /Pass level in both groups/.test(A.txt) && /STRONG/i.test(A.txt) && /TIP/i.test(A.txt) && words < 70 && /Knowledge\s*10 \/ 10/.test(A.sum), words + " words: " + A.txt.slice(0, 600));
+  const sp = await p.evaluate(() => window.__mkSpoke());
+  rec("He says EVERY line of the review (headline, verdict, strong, tip) — nothing left unsaid", sp.length >= 4 && /Excelente/.test(sp[0]) && /Pass level/.test(sp[1]) && sp.some((x) => /^Strong:/.test(x)) && /^Tip:/.test(sp[sp.length - 1]) && sp.every((t) => said.includes(t.slice(0, 20))), JSON.stringify(sp) + " / " + said.slice(0, 300));
   // a weak run
   await p.evaluate(() => document.querySelector('[data-act="mp-reset"]').click()); await H.wait(400);
   await p.evaluate(() => { const L = COURSE.find((c) => c.id === "b1"), D = __mk.data().b1, P = __mp.pages("b1");
@@ -23,7 +25,8 @@ const { open } = require("./h.js");
       else __mk.check("b1", x.i, "Yo bien. Me gusta."); }); __mp.go(P.length); });
   await H.wait(800);
   const B = await p.evaluate(() => document.querySelector(".mkp-rev").innerText);
-  rec("A weak run: «What to focus on» names the weak parts with the questions to look at again, exam tips, and the verdict says which group to work on", /What to focus on/.test(B) && /Look again at/.test(B) && /Tips for the exam/.test(B) && /30 \/ 50/.test(B) && !/Excelente/.test(B), B.slice(0, 700));
+  const bn = (B.match(/^(Knowledge|Reading|Listening|Writing|Speaking) \d/gm) || []).length;
+  rec("A weak run: at most two «Next» points, each concrete (a missed question with its answer, or a fix from the learner's own text); the verdict names the group below 30", /NEXT/i.test(B) && /review “|fix “/.test(B) && /below the 30 needed/.test(B) && bn <= 2 && !/Excelente/.test(B), B.slice(0, 700));
   // typing: the keyboard
   const wi = await p.evaluate(() => { const P = __mp.pages("b1"), k = P.findIndex((x) => x.t === "p"); __mp.go(k); return k; }); await H.wait(300);
   const K = await p.evaluate(async () => { const ta = document.querySelector(".mkp .mk-ta"); ta.focus(); const vv = window.visualViewport; const h = Math.round(innerHeight * 0.55);
