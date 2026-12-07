@@ -119,7 +119,7 @@
     T.allSents = [].concat(...T.secs.map((s) => s.sents)).filter((e) => skOkSent(e[0], T.lvl));
     return T;
   }
-  function skTabSents(s) { const out = [], seen = new Set(); (s.tables || []).forEach((b) => (b.rows || []).filter((row) => !(window.__pxVosDrop && window.__pxVosDrop(String(row[0] || "") + " " + row.slice(1).join(" "), s.unitT))).forEach((row) => row.slice(1).forEach((c) => String(c || "").split(/\s+[\/—–·]\s+|\s—\s/).forEach((x) => { x = skClean(x).trim();
+  function skTabSents(s) { const out = [], seen = new Set(); (s.tables || []).forEach((b) => (b.rows || []).filter((row) => !(window.__pxVosDrop && window.__pxVosDrop(String(row[0] || "") + " " + row.slice(1).join(" "), s.unitT))).forEach((row) => row.slice(1).forEach((c, ci) => (/^(why|por qué)$/i.test(String(((b.h || [])[ci + 1]) || "").trim()) ? "" : String(c || "")).split(/\s+[\/—–·]\s+|\s—\s/).forEach((x) => { x = skClean(x).trim();
       const w = skWords(x).length; if (w >= 3 && w <= 12 && /^[¿¡A-ZÁÉÍÓÚÑ]/.test(x) && /[.?!]$/.test(x) && !/[+=→…_·\/]|\(|\b(the|is|are|and|of|with|stress|accent|written|word|means)\b/i.test(x) && !seen.has(skN(x))) { seen.add(skN(x)); out.push(x); } }))));
     return out; }
   function skPits(s) { let L = []; try { const j = JSON.parse(s.text || "[]"); if (Array.isArray(j)) L = j.filter((x) => typeof x === "string"); } catch (e) {} if (!/mistake/i.test(s.name || "") && !L.some((x) => /→/.test(x))) return [];

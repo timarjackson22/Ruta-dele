@@ -45,5 +45,6 @@ Aim for the quality of the best study guides: clearly organised, insightful, wit
 | A2 → C2 notes (194) | rewritten (v363) |
 | A2 and B1 rule boxes with their reasons (29 thin ones) | done (v364) |
 | B2 → C2 rule boxes: the thin ones (6) | done (v364); most B2–C2 rules already state the reason |
-| Tables with a «why» column where it helps | next |
+| Tables with a «Why» / «Por qué» column where each row has a reason (13 tables) | done (v365) |
+| Library pages: grammar guides first | next |
 | Library pages: guides, verbs, Survival Kit, Word Builder | to do after the lessons |
