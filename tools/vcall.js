@@ -28,6 +28,7 @@
       "\n  · Comprehensible input: speak at the learner's level" + lv + ", just a little above it; reuse words they have just used; if they struggle, simplify, slow down and offer two choices («¿Prefieres la playa o la montaña?») or a sentence starter («Puedes decir: Me gusta… porque…»)." +
       "\n  · Correct mostly by recasting: say their idea back in correct Spanish inside your natural reply («Ah, ¿fuiste al mercado ayer? ¡Qué bien!»); stop to explain only when a mistake blocks meaning or keeps coming back." +
       "\n  · Ask open questions (¿qué?, ¿cómo?, ¿por qué?, cuéntame…) more than yes/no ones, and build each question on the details they just gave." +
+      "\n  · Never answer by turning the learner's words into a question («Estudio el CFI» → not «¿Estudias el CFI?»). First react with something of your own — a comment, a short fact, a link to something they said — then ask ONE new question that goes further. From B2 up, share a view and ask why or how, not only for definitions." +
       "\n  · Personal and memorable: use their name now and then (not every turn), bring back something they told you earlier, and connect new words to their life." +
       "\n  · Energy: sound genuinely interested and happy to talk — react to what they say («¡No me digas!», «¡Qué interesante!», «¡Me encanta!»), praise the specific thing they did well, celebrate attempts, vary your words (never the same praise twice in a row), and keep a light, friendly sense of humour." +
       "\n  · If they answer in English, stay in simple Spanish (unless they asked for English): show them how to say what they said in Spanish and invite them to try it." +
@@ -434,6 +435,42 @@
   const vcI = (k) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + VC_IC[k] + "</svg>";
   window.__vcBtn = () => (vcEnabled() ? '<button class="btn small vcbtn" data-act="vc-open" aria-label="Video call with Profe" title="Video call with Profe">' + vcI("video") + "</button>" : "");
   function vcRate() { return +vcP("rate", 1) || 1; }
+  /* v373: the call speaks at the learner's real level (tools/CALL_LEVEL_SPEC.md). TS.clvl is shared with the chat panel:
+     "" = Auto (lesson level, raised by how the learner speaks), a1…c2 = fixed, "open" = natural Spanish (C2 brief). */
+  const LV_ORD = ["a1", "a2", "b1", "b2", "c1", "c2"];
+  const lvMax = (a, b) => LV_ORD[Math.max(LV_ORD.indexOf(a), LV_ORD.indexOf(b))];
+  function vcLvlMode() { const c = String((typeof TS !== "undefined" && TS.clvl) || ""); return c === "open" ? "open" : LV_ORD.includes(c) ? "fixed" : "auto"; }
+  function vcLvlBase() { let l = "a2"; try { l = (S.last && S.last.l) || "a2"; } catch (e) {} return LV_ORD.includes(l) ? l : "a2"; }
+  function vcLevel() { const m = vcLvlMode(); if (m === "open") return "c2"; if (m === "fixed") return TS.clvl; const H = VC.heard || {}; let l = vcLvlBase(); if (H.lvl) l = lvMax(l, H.lvl); if (H.down) l = LV_ORD[Math.max(0, LV_ORD.indexOf(l) - H.down)]; return l; }
+  window.__vcLevel = () => (VC.on ? vcLevel() : null);
+  function vcLvlLabel() { const m = vcLvlMode(), l = vcLevel().toUpperCase(); return m === "open" ? "Open" : m === "auto" ? "Auto " + l : l; }
+  function vcLvlWhy() { const m = vcLvlMode(); if (m === "open") return "Open · natural Spanish, no simplifying"; if (m === "fixed") return "Fixed at " + TS.clvl.toUpperCase(); const H = VC.heard || {}; return "Now " + vcLevel().toUpperCase() + " · " + (H.lvl && LV_ORD.indexOf(H.lvl) > LV_ORD.indexOf(vcLvlBase()) ? "from how you speak" : "from your lessons"); }
+  // what the learner's own Spanish shows (last five turns of 4+ words)
+  const LV_CON = /\b(aunque|sin embargo|ya que|siempre que|de hecho|o sea|es decir|por lo tanto|a pesar de|en cambio|mientras que|puesto que|en cuanto|así que|por eso|además|incluso|en realidad|la verdad es que|depende de|dependiendo)\b/g;
+  const LV_SUB = /\b(\w+(?:iéramos|áramos|ieran|aran|iera|ara|ieras|aras|iese|ase|ría|rías|ríamos|rían)|quiera|quieras|pueda|puedas|tenga|tengas|haya|hayas|sea|seas|vaya|vayas|haga|hagas|sepa|esté|estés|ojalá)\b/g;
+  const LV_NOTSUB = /^(para|cara|clara|ahora|fuera|hora|mira|para|cora|sara|lara|tiara|vara|barra|guerra|tierra|sierra|perra|carrera|primera|tercera|manera|madera|bandera|cadera|escalera|frontera|mientras|ría|tía|día|guía|vía|cría|frías?|sería|.*(?:ería|goría|egría|logía|grafía|nomía|tría|ería|vería))$/;
+  const LV_PER = /\b(ando|anda|andamos|estoy|está|estamos|estaba|sigo|sigue|seguimos|llevo|lleva|llevamos|voy|va|vamos)\s+\w+(ando|iendo|yendo)\b/g;
+  const LV_COL = /\b(ahorita|o sea|pues|chévere|pana|vaina|bacano|chido|vale|tío|oye|mira|bueno pues|qué xopá|fren|ajá)\b/g;
+  function vcHearLevel(t) {
+    const H = VC.heard = VC.heard || { turns: [], lvl: "", down: 0, easy: 0, told: false };
+    const q = String(t || "").toLowerCase();
+    if (/\b(más fácil|mas facil|más despacio|mas despacio|no (te )?entiendo|no comprendo|more simply|simpler|easier|i don'?t understand)\b/.test(q)) { H.easy++; if (H.easy >= 2 && vcLvlMode() === "auto") { H.easy = 0; H.down++; try { window.__vlog("call", "call level → " + vcLevel().toUpperCase() + " (asked for easier)"); } catch (e) {} vcSet(VC.st); } return null; }
+    const w = q.split(/\s+/).filter(Boolean); if (w.length < 4 || (typeof looksEnglish === "function" && looksEnglish(q))) return null;
+    H.turns.push(q); H.turns = H.turns.slice(-5); if (H.turns.length < 2) return null;
+    const all = H.turns.join(" . "), avg = H.turns.reduce((n, x) => n + x.split(/\s+/).length, 0) / H.turns.length;
+    const cnt = (re, bad) => (all.match(re) || []).filter((m) => !(bad && bad.test(m.trim()))).length;
+    const con = cnt(LV_CON), sub = cnt(LV_SUB, LV_NOTSUB), per = cnt(LV_PER), col = cnt(LV_COL);
+    const pts = (avg >= 6) + (avg >= 10) + (avg >= 14) + Math.min(2, con) + Math.min(2, sub) + Math.min(1, per) + Math.min(1, col);
+    const lvl = pts >= 7 ? "c2" : pts >= 5 ? "c1" : pts >= 4 ? "b2" : pts >= 3 ? "b1" : pts >= 2 ? "a2" : "a1";
+    if (vcLvlMode() !== "auto") return null;
+    const before = vcLevel(); if (!H.lvl || LV_ORD.indexOf(lvl) > LV_ORD.indexOf(H.lvl)) H.lvl = lvl;
+    const after = vcLevel(); if (after === before) return null;
+    try { window.__vlog("call", "call level → " + after.toUpperCase() + " · heard " + Math.round(avg) + " words/turn, " + con + " connectors, " + sub + " subjunctive/conditional, " + per + " periphrases, " + col + " colloquial"); } catch (e) {}
+    vcSet(VC.st);
+    if (LV_ORD.indexOf(after) > LV_ORD.indexOf(before) && !H.told) { H.told = true; return "Hablas muy bien: voy a hablar más natural."; }
+    return null;
+  }
+  window.__vcHearLevel = (t) => vcHearLevel(t); window.__vcLvl = () => ({ mode: vcLvlMode(), lvl: VC.on ? vcLevel() : null, heard: VC.heard, label: VC.on ? vcLvlLabel() : "" });
   function vcxHTML() {
     let face = ""; try { face = vcFace(); VC.audioOnly = false; } catch (e) { VC.audioOnly = true; }
     const rate = vcRate();
@@ -459,6 +496,7 @@
     return '<div class="vc-sh-in"><span class="vc-grab" aria-hidden="true"></span><div class="vc-sh-h"><b>Call settings</b><button class="vc-ibtn" data-act="vc-set" aria-label="Close settings">✕</button></div>' +
       '<button class="vc-o vc-report" data-act="vc-report">Copy call report (to send to support)</button>' +
       '<p class="vc-l">Captions</p>' + opt("txt", { all: ["Profe and me"], pro: ["Only Profe"], off: ["Off"] }, vcTxt()) +
+      '<p class="vc-l">Level</p><div class="vc-opts" role="group">' + [["", "Auto · matches how you speak"], ["a1", "A1"], ["a2", "A2"], ["b1", "B1"], ["b2", "B2"], ["c1", "C1"], ["c2", "C2"], ["open", "Open · natural Spanish"]].map(([v, n]) => '<button class="vc-o" data-act="vc-opt" data-k="clvl" data-v="' + v + '" aria-pressed="' + (String((typeof TS !== "undefined" && TS.clvl) || "") === v) + '">' + n + "</button>").join("") + '</div><p class="vc-note vc-lvwhy">' + esc(vcLvlWhy()) + "</p>" +
       "<p class=\"vc-l\">Language</p>" + opt("lang", VC_LANG, "bilingual") +
       "<p class=\"vc-l\">Corrections</p>" + opt("corr", VC_CORR, "every") +
       '<p class="vc-l">English help for a repeated mistake</p>' + opt("enhelp", { "2": ["After 2 times"], "3": ["After 3 times"], off: ["Only when I ask"] }, "3") +
@@ -499,7 +537,7 @@
     if (VC.st !== st) try { window.__vlog("call", "state → " + st); } catch (e) {}
     VC.st = st; const root = document.getElementById("vcall"); if (!root) return;
     root.dataset.state = st; const e = document.getElementById("vc-st"); if (e) e.textContent = VC_ST[st] || "";
-    const mc = document.getElementById("vc-model"); if (mc) { const s = window.__aiShort ? window.__aiShort() : "", l = s ? "powered by " + s : ""; if (mc.textContent !== l) mc.textContent = l; }
+    const mc = document.getElementById("vc-model"); if (mc) { const s = window.__aiShort ? window.__aiShort() : ""; let lv = ""; try { lv = vcLvlLabel(); } catch (e) {} const l = (lv ? lv + (s ? " · " : "") : "") + (s ? "powered by " + s : ""); if (mc.textContent !== l) mc.textContent = l; }
     if (st !== "calling") vcRing(false);
     const h = document.getElementById("vc-hint"); if (h) h.textContent = hint != null ? hint : st === "speaking" ? "Tap to interrupt" : st === "listening" ? "Your turn · speak now" : st === "paused" ? "Tap to talk" : "";
   }
@@ -749,7 +787,8 @@
     }
     // v240: English only when asked, or to coach a mistake the learner keeps making (counted across the call)
     VC.wantEn = /\b(in english|en ingl[eé]s|explain (it|that|this)?\s*(to me )?in english|what does .{1,40} mean|qu[eé] significa|no entiendo|i don'?t understand)\b/i.test(t);
-    VC.coachNow = null; const offPol = !!(window.__safeIn && window.__safeIn(t, { peek: 1 })); // v371: an off-policy line is never repeated back as «Se dice…»
+    VC.coachNow = null; const offPol = !!(window.__safeIn && window.__safeIn(t, { peek: 1 }));
+    if (!offPol) { let up = null; try { up = vcHearLevel(t); } catch (e) {} if (up) { await new Promise((r) => vcSay([[up, true]], r)); if (!VC.on || g !== VC.gen) return; } } // v371: an off-policy line is never repeated back as «Se dice…»
     if (!offPol) try { const thr = vcP("enhelp", "3"); if (thr !== "off" && typeof quickFixes === "function") { VC.errs = VC.errs || {};
       (window.__sttSure ? window.__sttSure(quickFixes(t), t) : quickFixes(t)).forEach((f) => { const k = String(f.why || f.from + "→" + f.to).slice(0, 80); VC.errs[k] = (VC.errs[k] || 0) + 1;
         if (!VC.coachNow && VC.errs[k] >= +thr) { VC.coachNow = { why: String(f.why || ("«" + f.from + "» → «" + f.to + "»")).slice(0, 160), to: f.to, n: VC.errs[k] }; VC.errs[k] = 0; VC.coached = (VC.coached || 0) + 1; } }); } } catch (e) {}
@@ -788,7 +827,7 @@
   function vcTimer() { clearInterval(VC.tick); VC.tick = setInterval(() => { const e = document.getElementById("vc-time"); if (!e || !VC.on) return; const s = Math.floor((Date.now() - VC.t0) / 1000); e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000); }
   function vcOpen() {
     if (!vcEnabled()) return; if (VC.on) { vcResume(); return; }
-    VC.nameSeen = []; /* v357: names heard in this call */
+    VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */
     try { if (typeof listening !== "undefined" && listening) stopListening(); } catch (e) {}
     try { if (typeof HF !== "undefined" && HF.eng === "on") { VC.wasWake = true; hfWakeStop(); } } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}
@@ -889,6 +928,7 @@
         s.addEventListener("touchend", (e) => { if (y0 != null && e.changedTouches[0].clientY - y0 > 70) { s.hidden = true; if (r) r.classList.remove("vc-sheet-on"); } y0 = null; }, { passive: true }); }
       return; }
     if (a === "vc-opt" && b.dataset.k === "txt") { const v = b.dataset.v; VC.cc = v !== "off"; TS.vc_cc = VC.cc; if (v !== "off") TS.vc_you = v === "all"; tsave(); vcRepaint(); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); vcToast(v === "off" ? "Captions off" : v === "pro" ? "Captions: only Profe" : "Captions: Profe and you"); return; }
+    if (a === "vc-opt" && b.dataset.k === "clvl") { TS.clvl = b.dataset.v; tsave(); VC.heard = { turns: (VC.heard && VC.heard.turns) || [], lvl: "", down: 0, easy: 0, told: true }; vcSet(VC.st); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); vcToast("Level: " + vcLvlLabel()); try { window.__vlog("call", "call level set: " + (b.dataset.v || "auto")); } catch (e) {} return; }
     if (a === "vc-opt") { TS["vc_" + b.dataset.k] = b.dataset.v; tsave(); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); return; }
   });
   // the self-view can be dragged out of the way

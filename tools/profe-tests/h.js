@@ -51,7 +51,7 @@ const MOCKS = () => {
   };
   window.AndroidLLM = {
     status: () => JSON.stringify({ state: "loaded" }), hasChat: () => true, canLm: () => true, preload() {}, resetChat() {}, tokens: (t) => Math.ceil(String(t).length / 4),
-    chat(id, key, sys, user) { L.sys = sys; run(id, user); }, generate(id, prompt) { run(id, prompt); },
+    chat(id, key, sys, user) { L.sys = sys; (L.keys = L.keys || []).push(key); run(id, user); }, generate(id, prompt) { run(id, prompt); },
     cancel() { const j = L.cur; if (j) { j.cancelled = 1; clearTimeout(j.tm); L.cur = null; setTimeout(() => __allm.ev("done", j.id, ""), 30); } },
   };
 };

@@ -20,7 +20,7 @@ const { open } = require("./h.js");
   await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(400);
   const st0 = await p.evaluate(() => ({ st: document.getElementById("vcall").dataset.state, ring: window.__vcRingOn(), chip: document.getElementById("vc-model").textContent }));
   rec("The call opens on «Calling…» with a ringback tone", st0.st === "calling" && st0.ring, JSON.stringify(st0));
-  rec("The top bar shows which AI is answering («powered by Sonnet 5.5»)", /^powered by Sonnet 5\.5$/.test(st0.chip), st0.chip);
+  rec("The top bar shows which AI is answering («powered by Sonnet 5.5»)", /^(Auto [ABC][12]|[ABC][12]|Open) · powered by Sonnet 5\.5$/.test(st0.chip), st0.chip);
   await H.wait(7000); await listening();
   rec("…then the ring stops", !(await p.evaluate(() => window.__vcRingOn())));
   let s = await said(() => H.say("ayer fui al mercado con mi hermana"), 7000);
