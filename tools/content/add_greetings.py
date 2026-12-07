@@ -110,8 +110,8 @@ if not any(g["t"] == "Asking how someone is — and answering" for g in G):
                   ["Bien · Todo bien · Más o menos · Regular", "answer", "Fine · All good · So-so · Not great"],
               ],
               "n": ["Ask back|it's polite to return the question: ¿y tú? (and you?), or ¿y usted? to someone you speak to formally.",
-                    "¿Qué pasa?|in Spain a friendly «what's up?»; in much of Latin America it sounds like «what's wrong?»",
-                    "Buenas|on its own works as «hi» at any time of day, very common in Panama and the Caribbean"]})
+                    "¿Qué pasa? depends on where you are|In Spain it's a friendly “what's up?”. In much of Latin America it sounds like “what's wrong?”, so use ¿Qué tal? there instead.",
+                    "Buenas on its own|It works as “hi” at any time of day — a shortened buenos días / buenas tardes. It's very common in Panama and the Caribbean."]})
 u["e"], n2 = add_items(u["e"], [
     ["Buenas, ¿qué tal? — Todo bien, gracias.", "Hi, how's it going? — All good, thanks."],
     ["Mucho gusto, señor Pérez. — El gusto es mío.", "Nice to meet you, Mr Pérez. — The pleasure is mine."],

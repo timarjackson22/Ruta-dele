@@ -12,7 +12,7 @@ FIX = [
      "is silent: queso sounds like ‘KEH-so’, guitarra like ‘ghee-TAH-rra’ (hard g, as in «get»)"),
     # A1 unit 1 · syllables
     ("A tilde breaks a diphthong|dí-a, pa-ís, Ma-rí-a (two syllables where the tilde is)",
-     "A tilde splits two vowels|dí-a, pa-ís, Ma-rí-a: the vowel with the tilde is a syllable of its own"),
+     "A tilde splits two vowels|In dí-a, pa-ís and Ma-rí-a the vowel with the tilde is a syllable of its own. Without it, i and a would be said together as one syllable."),
     # A1 unit 1 · common mistakes
     ("Silent h|«Hhotel» (English h) → «otel» (sound): h is never pronounced: hola, hotel, ahora.",
      "Silent h|saying the h of «hotel» as in English → say «otel»: Spanish h is never pronounced (hola, hotel, ahora)."),
