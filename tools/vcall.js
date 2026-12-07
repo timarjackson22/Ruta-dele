@@ -661,18 +661,32 @@
     if (!m) m = /\bmi nombre es([a-záéíóúñ]{3,20})\b/i.exec(s); // «mi nombre estimar» = «mi nombre es Timar» run together
     // «soy Ana» / «I'm Ana» only in a short answer, and not «soy cansado» / «I'm tired»
     if (!m && s.split(/\s+/).length <= 3) { const m2 = /\b(?:soy|i am|i'?m)\s+([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})/i.exec(s); if (m2 && !ADJ.test(m2[1])) m = m2; }
-    vcNameFrom.sure = !!m; let n = m && m[1]; if (!n) { const w = s.split(/\s+/).filter(Boolean); if (w.length && !STOP.test(w[w.length - 1]) && !ADJ.test(w[w.length - 1]) && (w.length === 1 || (w.length === 2 && /^(hola|hi|hello|hey|bueno|pues|ah|oh|eh|um|mm|ok|vale)$/i.test(w[0])))) n = w[w.length - 1]; } // v248: «me gusta» / «number Smart» are not names
+    vcNameFrom.sure = !!m; vcNameFrom.ex = !!m; let n = m && m[1];
+    /* v357 (Tab S9 FE call: «me llamo estimar» → «¿Te llamas Estimar?»): «es» + name run together into a dictionary word */
+    if (m && n && /^es[a-záéíóúñ]{4,}$/i.test(n)) { try { const lx = n.toLowerCase(); if ((typeof TG !== "undefined" && TG[lx]) || (window.__verbForms && window.__verbForms() && window.__verbForms().has(lx))) n = n.slice(2); } catch (e) {} } if (!n) { const w = s.split(/\s+/).filter(Boolean); if (w.length && !STOP.test(w[w.length - 1]) && !ADJ.test(w[w.length - 1]) && (w.length === 1 || (w.length === 2 && /^(hola|hi|hello|hey|bueno|pues|ah|oh|eh|um|mm|ok|vale)$/i.test(w[0])))) n = w[w.length - 1]; } // v248: «me gusta» / «number Smart» are not names
     if (!n || STOP.test(n)) return "";
     /* v353: the phone heard «timer» but its alternatives say «timar»: a name that is an ordinary word gives way to the alternative that isn't, and is confirmed */
+    let enLike0 = () => false;
     try { const isWord = (x) => { x = x.toLowerCase(); const L = typeof raLex === "function" ? raLex() : null; return !!((L && (L.en && L.en.has && L.en.has(x))) || (typeof TG !== "undefined" && TG[x])); };
+      enLike0 = (x) => isWord(x) || /(er|or|ing|th|w|y)$/i.test(x) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(x);
       const alts = (window.__sttLast && Date.now() - (window.__sttLast.at || 0) < 15000 && window.__sttLast.alts) || [];
       const cands = []; for (const a of alts) { const m3 = new RegExp("(?:soy|llamo|es|am|is)\\s+([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})", "i").exec(a); const c = m3 && m3[1]; if (c && !STOP.test(c) && !cands.some((x) => x.toLowerCase() === c.toLowerCase())) cands.push(c); }
       if (cands.length > 1 || (cands.length === 1 && cands[0].toLowerCase() !== n.toLowerCase())) { vcNameFrom.sure = false; /* the phone isn't sure of the name: confirm it */
         const enLike = (x) => isWord(x) || /(er|or|ing|th|w|y)$/i.test(x) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(x);
         if (enLike(n)) { const c = cands.find((x) => x.toLowerCase() !== n.toLowerCase() && !enLike(x)); if (c) n = c; } }
+      /* v357: a name heard earlier in this call that sounds like this one wins over an English-looking word («timer» after «soy timar») */
+      VC.nameSeen = VC.nameSeen || []; const seen = VC.nameSeen;
+      const enW = (x) => { x = x.toLowerCase(); const L = typeof raLex === "function" ? raLex() : null; return !!(L && L.en && L.en.has && L.en.has(x)) || /(er|or|ing|th|w|y)$/i.test(x) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(x); };
+      if (enW(n)) { const c = seen.find((x) => x.toLowerCase() !== n.toLowerCase() && !enW(x) && vcNameNear(x, n, 1)); if (c) n = c; }
+      [n].concat(cands).forEach((x) => { if (x && !STOP.test(x) && !seen.some((y) => y.toLowerCase() === x.toLowerCase())) seen.push(x); });
     } catch (e) {}
     return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
   }
+  // two spellings of one name as the phone hears it (timar / timer / chimar): close in letters, same ending sound
+  function vcNameNear(a, b, strict) { a = String(a).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); b = String(b).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; }
+    const L = Math.min(a.length, b.length); return d[a.length][b.length] <= (strict ? Math.max(1, Math.floor(L / 3)) : Math.max(1, Math.min(2, Math.floor(L / 2)))); }
+  window.__vcNameNear = vcNameNear;
   window.__vcNameFrom = vcNameFrom;
   async function vcTurn(text) {
     VC.turns = (VC.turns || 0) + 1;
@@ -691,12 +705,18 @@
     const nW = (low.match(/\S+/g) || []).length;
     const cmd = (VC_CMD.find(([re, k]) => re.test(low) && (k === "end" ? nW <= 6 : nW <= 4)) || [])[1];
     if (VC.askName === "confirm" && cmd !== "end") { // v248: «¿Te llamas Smart?»
-      const yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)\b/i.test(low), better = vcNameFrom(t), fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
-      if (yes && !(better && vcNameFrom.sure)) { const nm3 = VC.nameGuess; VC.askName = 0; TS.lname = nm3; tsave(); vcSay([["¡Mucho gusto, " + nm3 + "! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
+      /* v357: «Sí me llamo chimar» was not a yes — JS \b after «í» never matches — and «chimar» is the phone's spelling of the same name */
+      const yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])/i.test(low), better = vcNameFrom(t), fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
+      if (yes && !(better && vcNameFrom.sure && !vcNameNear(better, VC.nameGuess || ""))) { const nm3 = VC.nameGuess; VC.askName = 0; TS.lname = nm3; tsave(); vcSay([["¡Mucho gusto, " + nm3 + "! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       if (better && vcNameFrom.sure) { VC.askName = 0; TS.lname = better; tsave(); vcSay([["¡Ah, " + better + "! ¡Mucho gusto! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       VC.askName = 2; vcSay([["Perdona. ¿Cómo te llamas? Dime «me llamo…» y tu nombre.", true], ["Say «me llamo» and your name.", false]], () => vcListen()); return;
     }
     if (window.__notMyName && window.__notMyName(t) && !(vcNameFrom(t) && vcNameFrom.sure && !/no me llamo/i.test(low))) { TS.lname = ""; tsave(); VC.askName = 2; vcSay([["¡Perdona! ¿Cómo te llamas? Dime «me llamo…» y tu nombre.", true]], () => vcListen()); return; }
+    /* v357: «Mi nombre es Timar» after Profe said «Timer»: a correction — fix the name, say sorry, ask his last question again */
+    if (!VC.askName && TS.lname && cmd !== "end" && nW <= 6) { const nm5 = vcNameFrom(t); if (nm5 && vcNameFrom.ex && nm5.toLowerCase() !== String(TS.lname).toLowerCase()) {
+      TS.lname = nm5; tsave(); try { window.__vlog("call", "name corrected to «" + nm5 + "»"); } catch (e) {}
+      const lq = (String(VC.lastPro || "").match(/¿[^?]*\?/g) || []).pop();
+      vcSay([["¡Perdona, " + nm5 + "! Ya lo tengo.", true]].concat(lq && !/llamas/i.test(lq) ? [[lq, true]] : []), () => vcListen()); return; } }
     // v252: no name yet and they say «me llamo Timar» later in the call → greet them by name (the AI answered it before)
     if (!VC.askName && !TS.lname && cmd !== "end" && nW <= 6) { const nm4 = vcNameFrom(t); if (nm4 && vcNameFrom.sure) { const fem4 = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })(); TS.lname = nm4; tsave();
       vcSay([["¡Mucho gusto, " + nm4 + "! " + (fem4 ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; } }
@@ -768,6 +788,7 @@
   function vcTimer() { clearInterval(VC.tick); VC.tick = setInterval(() => { const e = document.getElementById("vc-time"); if (!e || !VC.on) return; const s = Math.floor((Date.now() - VC.t0) / 1000); e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000); }
   function vcOpen() {
     if (!vcEnabled()) return; if (VC.on) { vcResume(); return; }
+    VC.nameSeen = []; /* v357: names heard in this call */
     try { if (typeof listening !== "undefined" && listening) stopListening(); } catch (e) {}
     try { if (typeof HF !== "undefined" && HF.eng === "on") { VC.wasWake = true; hfWakeStop(); } } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}

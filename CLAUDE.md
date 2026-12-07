@@ -534,6 +534,11 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Names in calls, screen on during calls — v357 (Galaxy Tab S9 FE call log, 6 Dec 21:23; «screen keeps timing out when talking on video with Profe»)
+- The screen stays on for the whole call: `awActive()` is true while `window.__vcOn` (native `keepScreenOn` + screen wake lock), and a call never dims (`AW.last` refreshed). Released when the call ends.
+- Names (tools/vcall.js): «me llamo estimar» → Timar («es» + name run together into a dictionary word or verb form; Esteban / Estela stay). In the «¿Te llamas X?» step, «Sí, me llamo chimar» is a yes — the yes test used `\b` after «í», which never matches in JS — and a spelling the phone heard close to the guess (`vcNameNear`: edit distance) keeps the guess. Names heard in this call (`VC.nameSeen`, reset in `vcOpen`) win over a later English-looking word one letter away («timer» after «soy timar»). Mid-call «mi nombre es X» / «me llamo X» with a different name (`vcNameFrom.ex`) is a correction: «¡Perdona, X! Ya lo tengo.» + Profe's last question again, not sent to the AI (it said «Mucho gusto, Timer» and introduced itself again).
+- `node tools/profe-tests/sCALL12.js` (9) must pass.
+
 ## Empty mic sessions reopened — v356 (S24 Session vitals 6 Dec 20:11–20:30)
 - Three turns ended «panel mic → nothing»: the phone ended the session with no result and NO error event (its «no match», native error 7 sent only as a note) 0.2 s after opening (20:17:01, 20:21:46), or after hearing speech it couldn't make out (20:28:28–40). The guard's v227 retry only reacted to error events. Now `r.onend` in `micGuard._spawn`: no result, not stopped by the page, not retried yet, and (opened < 2.5 s ago or the phone reported speech, `me._spk` from `onspeechstart`) → reopen once, silently («retry after an empty end» in Session vitals). Never a loop (one retry per turn); a session the page stops itself is not reopened.
 - `node tools/profe-tests/sEMPTY.js` (6) must pass (mock phone: early empty end, speech with no match, always empty, page stop).
