@@ -56,7 +56,7 @@ const NATIVE = (cfg) => {
   rec("Role-play: the model answer is not in the recogniser's bias words (only conversation words)", t5.model && t5.bias.length > 0 && !t5.leak.filter((w) => !/^(buenos|días|bienvenido|que|qué|sirvo|por|favor)$/.test(w)).length, JSON.stringify(t5).slice(0, 300));
   // 6) calls: the recogniser's own full stop is no longer «finished» after 800 ms; ? and ! still end sooner
   const t6 = await p.evaluate(() => { const e = window.__vcEot; return e ? { dot: e("Ayer fui al cine con mis amigos.", true), q: e("¿Y tú qué hiciste ayer?", true), open: e("Ayer fui al cine con.", true) } : null; });
-  rec("Call end-of-turn: «… amigos.» waits 900 ms (was 800), «…?» 800, «… con.» counts as unfinished (+1.3 s)", t6 && t6.dot === 900 && t6.q === 800 && t6.open >= 2200, JSON.stringify(t6));
+  rec("Call end-of-turn: a trailing «.» is not a clear end («…?» ends no later), «… con.» counts as unfinished (v377: waits follow the role-play rule)", t6 && t6.dot >= t6.q && t6.open >= t6.dot + 1500, JSON.stringify(t6));
   rec("No page errors (evidence APK)", !er.length, er.join(" | ")); await c.close();
   // 7) an older APK (no evidence) or the setting off: nothing changes — no confidence, no uncertain words, corrections kept
   { const { p, c, er } = await page(false);

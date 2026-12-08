@@ -585,18 +585,25 @@
   // unfinished too — but a one-word answer («no», «yo», «ya») is complete
   const VC_OPEN_END2 = /\s(?:yo|tú|tu|él|ella|nosotros|nosotras|ellos|ellas|usted|ustedes|me|te|se|le|les|lo|nos|no|también|ya|entonces|después|luego|we|they|he|she)$/i;
   function vcEot(t, isFinal) {
-    // v237: shorter than v235 (the learner found Profe slow); safe because more speech while Profe prepares continues the turn (vcHold)
-    // v348: a full stop at the end is usually the recogniser's own punctuation, not the learner finishing (a thinking pause read as
-    // «done» after 800 ms): only ? and ! count as a clear end, and an open ending is judged with the full stop removed
-    t = String(t || "").trim(); const n = (t.match(/\S+/g) || []).length, ev = !window.__sttEvOn || window.__sttEvOn(), tt = ev ? t.replace(/\.+$/, "") : t; let w = isFinal ? (/[?!]$/.test(t) ? 800 : /\.$/.test(t) ? (ev ? 900 : 800) : 1100) : 1700;
-    if (n <= 2) w += 400; if ((VC_OPEN_END.test(tt.replace(/[.,;:!?…]+$/, "")) || (n >= 2 && VC_OPEN_END2.test(tt.replace(/[.,;:!?…]+$/, "")))) && !/[.?!]$/.test(tt)) w += 1300; else if (/[,…-]$/.test(tt)) w += 600;
-    if ((VC.patient || 0) > Date.now()) w += 2500; return w;
+    /* v377 (S24, 7 Dec: «Profe video does not give sufficient time for me to talk. It should give as much time as the role-play
+       exercises»): the call waited 1.1 s after the last words (v237 shortened it); role-plays wait 3 s (the learner's «pause before
+       Profe answers», TS.waitMs) + 1 s for a word or two + 2.5 s when the sentence goes on, up to 9 s. The call now uses the same
+       rule (endWait); a trailing «.» is the recogniser's punctuation, so it is judged without it, as before. */
+    t = String(t || "").trim(); const n = (t.match(/\S+/g) || []).length, ev = !window.__sttEvOn || window.__sttEvOn(), tt = ev ? t.replace(/\.+$/, "") : t;
+    if (window.__eotFast) { /* tests only (h.js): the pre-v377 waits, so tests written around them stay fast; sCALL17 checks the real ones */ let f = isFinal ? (/[?!]$/.test(t) ? 800 : /\.$/.test(t) ? 900 : 1100) : 1700; if (n <= 2) f += 400; if ((VC_OPEN_END.test(tt.replace(/[.,;:!?…]+$/, "")) || (n >= 2 && VC_OPEN_END2.test(tt.replace(/[.,;:!?…]+$/, "")))) && !/[.?!]$/.test(tt)) f += 1300; else if (/[,…-]$/.test(tt)) f += 600; if ((VC.patient || 0) > Date.now()) f += 2500; return f; }
+    let w = window.__endWait ? window.__endWait(tt) : 3000;
+    if (/[?!]$/.test(t) && n >= 3) w -= 500; // a clear question or exclamation ends the sentence
+    if (n >= 2 && VC_OPEN_END2.test(tt.replace(/[.,;:!?…]+$/, "")) && !/[.?!]$/.test(tt) && !(window.__endWait && window.__endWait(tt) >= 5000)) w += 1300;
+    if (!isFinal) w += 500; // still provisional: the phone usually sends the final words first
+    if ((VC.patient || 0) > Date.now()) w += 2500;
+    return Math.max(1500, Math.min(w, 11000));
   }
   window.__vcEot = vcEot;
   function vcListen(seed) {
     if (!seed && (AV.speaking || AV.q > 0 || (window.__spkBusy && window.__spkBusy()))) { vcQuietThen(() => vcListen()); return; } // v260
     vcRing(false); // v259: never open the mic while the ring's audio is still held (Android's recogniser couldn't start)
     if (!VC.on || VC.paused) return;
+    if (document.hidden) { try { window.__vlog("call", "not listening: the app is in the background (it listens again when you come back)"); } catch (e) {} return; } // v377
     // v302 (S24 log 18:27): the learner often answers the moment Profe stops; the interrupt-by-voice mic is still open then.
     // Closing it and opening a new one lost what was in flight («estoy bien hoy» → «bien hoy»), so the turn takes that same
     // session over: finals heard before now are skipped (his own words; anything of the learner's in them becomes the seed).
@@ -627,7 +634,7 @@
         VC.askedRep = true; done = true; clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {}
         try { window.__vlog("call", "the phone heard " + (dur / 1000).toFixed(1) + " s of speech but no words: Profe asks again"); } catch (e) {}
         vcSay([["Perdona, no te he oído bien. ¿Puedes repetirlo?", true]], () => vcListen()); }, 3500); } };
-    r.onresult = (e) => { if (r._vcDead) return; if (!VC.heardAt) VC.heardAt = (r.__spOn && r.__spAt) ? r.__spAt : Date.now(); /* v374: when the phone began hearing it (a final can arrive seconds later, e.g. after a network error) */ VC.langFails = 0; let f = "", im = ""; const fins = [], evs = []; for (let i = skip; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) { fins.push(x); try { evs.push(window.__sttEvOf && window.__sttEvOf(e.results[i])); } catch (y) {} } else im += x + " "; }
+    r.onresult = (e) => { if (r._vcDead) return; if (!VC.heardAt) VC.heardAt = (r.__spAt && r.__spAt > (r.__resAt || 0)) ? r.__spAt : Date.now(); r.__resAt = Date.now(); /* v377: the start of the speech these words came from, even when the phone has already said the speech ended (S24 21:11:37: Profe's own question, heard while he spoke, arrived after «speech end» and was answered) */ /* v374: when the phone began hearing it (a final can arrive seconds later, e.g. after a network error) */ VC.langFails = 0; let f = "", im = ""; const fins = [], evs = []; for (let i = skip; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) { fins.push(x); try { evs.push(window.__sttEvOf && window.__sttEvOf(e.results[i])); } catch (y) {} } else im += x + " "; }
       r.__evs = evs; if (fins.length > (r.__nf || 0)) { r.__nf = fins.length; r.__spOn = false; }
       { const nz = (s) => String(s).toLowerCase().replace(/[^a-záéíóúüñ0-9 ]/gi, "").replace(/\s+/g, " ").trim(); const keep = []; fins.forEach((x) => { const k = nz(x), p = keep.length ? nz(keep[keep.length - 1]) : ""; if (!k) return; if (k === p || (p && p.endsWith(k))) return; if (p && k.startsWith(p)) { keep[keep.length - 1] = x; return; } keep.push(x); }); f = keep.join(" ") + (keep.length ? " " : ""); } // v260: «quiero practicar quiero practicar»
       fin = seed ? vcMergeSeed(seed, f) : f.trim(); live = (fin + " " + im).trim(); vcCapYou(fin, im.trim()); VC.lastHeard = Date.now();
@@ -653,7 +660,7 @@
   }
   // interrupt by voice (headphones): listen while Profe talks; anything that isn't Profe's own words takes the turn
   function vcBargeOn() {
-    if (VC.rec || !VC.on || VC.muted) return; const r = new SR(); VC.rec = r; r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; const g = VC.gen;
+    if (VC.rec || !VC.on || VC.muted || document.hidden) return; const r = new SR(); VC.rec = r; r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; const g = VC.gen;
     r._barge = 1; r.onstart = () => { r._live = 1; }; r.onspeechstart = () => { if (!r._vcDead) { r.__spOn = true; r.__spAt = Date.now(); } }; r.onspeechend = () => { if (!r._vcDead) r.__spOn = false; }; /* v374: the turn that adopts this mic knows when speech began */
     r.onresult = (e) => { if (r._vcDead) return; let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " "; t = t.trim(); r._txt = t; r._t = Date.now(); r._nf = [...e.results].filter((x) => x.isFinal).length; r._ftxt = [...e.results].filter((x) => x.isFinal).map((x) => x[0].transcript).join(" ");
       // v302 (S24 log 18:27): Profe has finished and the learner answers before the turn's own mic opens (it waits ~1.2 s on

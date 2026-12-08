@@ -39,7 +39,7 @@ const { open } = require("./h.js");
   rec("«ayer yo» … pause … «viajé a Panamá» is one turn", l2.length === 1 && /ayer yo.*viaj[eé] a panam[aá]/i.test(l2[0]), JSON.stringify(l2) + " · " + await vit());
   const u = await p.evaluate(() => [window.__vcOwnSeed("qué te gustó de panamá ah"), window.__vcOwnSeed("sí"), window.__vcOwnSeed("me gusta mucho la playa")]);
   rec("One misheard word of Profe's doesn't start a turn; «sí» and a real sentence do", u[0] === "" && u[1] === "sí" && u[2] === "me gusta mucho la playa", JSON.stringify(u));
-  rec("Waiting rule: a sentence ending on «yo» waits longer than a finished one", await p.evaluate(() => window.__vcEot("ayer yo", true) >= 2500 && window.__vcEot("estoy bien hoy", true) < 2000));
+  rec("Waiting rule: a sentence ending on «yo» waits longer than a finished one", await p.evaluate(() => window.__vcEot("ayer yo", true) >= window.__vcEot("estoy bien hoy", true) + 1000));
   await p.evaluate(() => document.querySelector('[data-act="vc-end"]').click()); await H.wait(1200);
   rec("No page errors", !H.errs.length, H.errs.join(" | "));
   await H.close(); const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);
