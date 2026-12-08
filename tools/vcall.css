@@ -128,4 +128,7 @@ body.vc-open .tabbar, body.vc-open .tutor-fab, body.vc-open #tabpeek { visibilit
 .vc-tsend svg { width: 20px; height: 20px; }
 .vc-b[aria-pressed="true"][data-act="vc-kb"] { background: rgba(255, 255, 255, .85); color: #0b1220; }
 @media (max-width: 420px) { .vc-bar { gap: 6px } .vc-b { width: 46px; height: 46px } .vc-endb { width: 56px; height: 56px } }
+/* v380: the «Tap to interrupt» pill is a button */
+button.vc-hint { border: 0; color: #fff; font-family: inherit; font-weight: 500; min-height: 34px; cursor: pointer; -webkit-tap-highlight-color: transparent }
+button.vc-hint:active { transform: scale(.96) }
 /* ==/VCALL-CSS== */

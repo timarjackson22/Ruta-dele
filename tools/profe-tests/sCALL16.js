@@ -31,7 +31,7 @@ const { open } = require("./h.js");
   await p.evaluate(() => window.__L.replies.push({ text: "Jamaica es un país muy bonito. ¿Te gusta viajar?" }));
   await H.say("soy de Jamaica"); await H.wait(2500); await listening();
   const sys = await p.evaluate(() => window.__L.sys || "");
-  rec("The phone AI's call prompt is under 2,800 characters (was 3,539) and keeps the new rules", sys.length < 2800 && /know their own country/.test(sys) && /mishears names and places/.test(sys) && /Never say a sentence you already said/.test(sys), sys.length);
+  rec("The phone AI's call prompt is under 2,800 characters (was 3,539) and keeps the new rules", sys.length < 2800 && /know their own country/.test(sys) && /The phone mishears/.test(sys) && /¿Dijiste/.test(sys) && /Never say a sentence you already said/.test(sys), sys.length);
   // Profe says the same thing again → only the new part is spoken
   await p.evaluate(() => window.__L.replies.push({ text: "Timar, el río Grande está en Estados Unidos. ¿El río Grande es grande o pequeño?" }));
   await H.say("Río Grande"); await H.wait(2500); await listening();
@@ -46,10 +46,12 @@ const { open } = require("./h.js");
   const rq = (await H.reqs()).slice(n0), s3 = await spoken(2);
   rec("«No estoy de acuerdo»: the AI is told the learner may be right; a reply that only repeats gets one fresh try", rq.length === 2 && /disagrees with what you said/.test(rq[0].user) && /You already said/.test(rq[1].user) && /Tienes razón/.test(s3) && !/Estados Unidos/.test(s3), JSON.stringify({ n: rq.length, u0: (rq[0] || {}).user, s3 }));
   // a misheard word: the AI is asked to check, not adopt it
+  await p.evaluate(() => window.__tsSet("vc_hear", "off")); // v380: by default the app itself asks «¿Dijiste…?» (sCALL20); with the check off the AI gets the note
   const n1 = (await H.reqs()).length;
   await p.evaluate(() => window.__L.replies.push({ text: "¿Quieres decir Negril? Es una playa preciosa." }));
   await H.say("sí networld"); await H.wait(2500); await listening();
   const rq2 = (await H.reqs()).slice(n1);
+  await p.evaluate(() => window.__tsSet("vc_hear", "unsure"));
   rec("A misheard word goes to the AI with a note to check it (and Jamaica's places as hints)", rq2.length === 1 && /looks partly misheard/.test(rq2[0].user) && /networld/.test(rq2[0].user) && /Negril/.test(rq2[0].user), JSON.stringify(rq2.map((x) => x.user.slice(0, 400))));
   // speech with no words → Profe asks again, then listens
   await listening(); await H.wait(2500); await listening(); const sid = await p.evaluate(() => window.__R.sid);
