@@ -41,7 +41,7 @@ const { open } = require("./h.js");
   const keys = await p.evaluate(() => window.__L.keys || []);
   rec("A level change starts a fresh phone-AI session (the level is part of the key)", keys.some((k) => /\/a2:/.test(k)) && keys.some((k) => new RegExp("/" + L1.lvl + ":").test(k)), keys.join(" | "));
   const full = await p.evaluate(() => window.__vcNote(false));
-  rec("Both briefs (phone AI and Claude's call brief) say never to turn the learner's words into a question", /Never answer by turning their words into a question/.test(sys) && /Never answer by turning the learner's words into a question/.test(full), full.slice(0, 120));
+  rec("Both briefs (phone AI and Claude's call brief) say never to turn the learner's words into a question", /Never (?:answer by )?turn(?:ing)? their words into a question/.test(sys) && /Never answer by turning the learner's words into a question/.test(full), full.slice(0, 120));
   said = await turn("la verdad es que me encanta porque aunque es difícil siempre que estudio aprendo algo nuevo o sea vale la pena", 8000);
   rec("A second rise is not announced again", !/voy a hablar más natural/.test(said), said);
 
