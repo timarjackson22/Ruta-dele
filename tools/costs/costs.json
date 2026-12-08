@@ -942,18 +942,18 @@
   {
    "id": "avatar",
    "name": "Profe's video-call face",
-   "today": "An original animated character drawn on the phone in code (6 looks): lip sync from the phone's voice, blinking, gaze, smiles and nods. Free, offline, nothing sent anywhere.",
-   "gap": "It looks like a stylised drawing, not a lifelike 3D or photoreal tutor like Praktika's; lip sync is only as exact as the word timing the phone's voice reports.",
+   "today": "Lifelike (v381): the six photographed teachers animated on the phone — each photo on a 3D face mesh (MediaPipe points, WebGL): lip sync from the phone's voice, the inside of the mouth, smiles that reach the eyes, blinks, gaze, head turns and nods from Profe's moods. Free, offline, nothing sent anywhere; the drawn character is the fallback.",
+   "gap": "A single photo has no hidden sides: big head turns and the inside of the mouth are approximated, so it is not a neural video like HeyGen or Tavus; lip sync is only as exact as the word timing the phone's voice reports.",
    "driver": "per video-call minute (streamed avatars) or one-off (characters drawn on the phone)",
    "tiers": [
     {
      "t": "cheap",
-     "name": "Licensed 3D characters drawn on the phone (three.js + TalkingHead, MIT)",
+     "name": "Licensed 3D characters drawn on the phone (three.js + TalkingHead, MIT) — now behind the photo faces",
      "unit": "≈$600 one-off: 6 rigged characters with ARKit face shapes at ~$50–150 each + fitting (estimate); +5–10 MB download; still free per minute",
      "src": "https://superhivemarket.com/products/business-casual-woman-rigged-3d-character",
      "impact": {
-      "teach": 1,
-      "voice": 6,
+      "teach": 0,
+      "voice": 1,
       "rel": 7,
       "scale": 9,
       "legal": 7
@@ -972,11 +972,11 @@
     {
      "t": "modest",
      "name": "Simli streamed face (we keep our own voice and AI)",
-     "unit": "$0.05 / call minute, pay as you go",
-     "src": "https://www.heygen.com/blog/best-real-time-ai-avatar-platforms",
+     "unit": "$0.009–0.01 / call minute, pay as you go",
+     "src": "https://www.stork.ai/blog/real-time-talking-avatars-compared",
      "impact": {
-      "teach": 2,
-      "voice": 8,
+      "teach": 1,
+      "voice": 4,
       "rel": 6,
       "scale": 5,
       "legal": 4
@@ -985,21 +985,21 @@
      "quote": false,
      "once": false,
      "year": {
-      "test": 453.6,
-      "soft": 10800.0,
-      "launch": 97200.0,
-      "growth": 432000.0,
-      "mature": 864000.0
+      "test": 90.72,
+      "soft": 2160.0,
+      "launch": 19440.0,
+      "growth": 86400.0,
+      "mature": 172800.0
      }
     },
     {
      "t": "best",
      "name": "HeyGen LiveAvatar photoreal 1080p (or Tavus, $0.37/min with its own AI)",
-     "unit": "≈$0.10 / call minute (Essential plan, LITE mode)",
-     "src": "https://www.sitepal.com/blog/?p=577",
+     "unit": "$0.079–0.095 / call minute (LiveAvatar LITE); Tavus $0.24–0.37 with its own AI",
+     "src": "https://talking-avatar.dev/compare/avatar-api-pricing",
      "impact": {
-      "teach": 3,
-      "voice": 9,
+      "teach": 2,
+      "voice": 5,
       "rel": 6,
       "scale": 4,
       "legal": 4
@@ -1008,11 +1008,11 @@
      "quote": false,
      "once": false,
      "year": {
-      "test": 907.2,
-      "soft": 21600.0,
-      "launch": 194400.0,
-      "growth": 864000.0,
-      "mature": 1728000.0
+      "test": 816.48,
+      "soft": 19440.0,
+      "launch": 174960.0,
+      "growth": 777600.0,
+      "mature": 1555200.0
      }
     }
    ]
@@ -1126,56 +1126,56 @@
   },
   "modest": {
    "test": {
-    "sum": 7995.89,
+    "sum": 7633.01,
     "quotes": 1,
-    "per_mau": 380.76
+    "per_mau": 363.48
    },
    "soft": {
-    "sum": 59112.57,
+    "sum": 50472.57,
     "quotes": 1,
-    "per_mau": 118.23
+    "per_mau": 100.95
    },
    "launch": {
-    "sum": 286191.35,
+    "sum": 208431.35,
     "quotes": 1,
-    "per_mau": 63.6
+    "per_mau": 46.32
    },
    "growth": {
-    "sum": 1087881.64,
+    "sum": 742281.64,
     "quotes": 1,
-    "per_mau": 54.39
+    "per_mau": 37.11
    },
    "mature": {
-    "sum": 2042795.56,
+    "sum": 1351595.56,
     "quotes": 1,
-    "per_mau": 51.07
+    "per_mau": 33.79
    }
   },
   "best": {
    "test": {
-    "sum": 42857.89,
+    "sum": 42767.17,
     "quotes": 4,
-    "per_mau": 2040.85
+    "per_mau": 2036.53
    },
    "soft": {
-    "sum": 93472.62,
+    "sum": 91312.62,
     "quotes": 4,
-    "per_mau": 186.95
+    "per_mau": 182.63
    },
    "launch": {
-    "sum": 516142.57,
+    "sum": 496702.57,
     "quotes": 4,
-    "per_mau": 114.7
+    "per_mau": 110.38
    },
    "growth": {
-    "sum": 2153988.64,
+    "sum": 2067588.64,
     "quotes": 4,
-    "per_mau": 107.7
+    "per_mau": 103.38
    },
    "mature": {
-    "sum": 4267338.4,
+    "sum": 4094538.4,
     "quotes": 4,
-    "per_mau": 106.68
+    "per_mau": 102.36
    }
   }
  }

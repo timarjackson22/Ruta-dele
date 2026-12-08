@@ -223,8 +223,11 @@
   }
   // v329: the phone's recogniser writes numbers as digits («me levanto a las 7»): compare them as words, both sides
   const adNumW = (x) => { try { return window.__numsEs && /\d/.test(x) ? window.__numsEs(String(x)) : x; } catch (e) { return x; } };
+  /* v381 (Tab S9 FE log: «quizá están en casa» was marked wrong for «Maybe they're at home», model «A lo mejor están en casa»):
+     a lo mejor / quizá(s) / tal vez are the same «maybe» (RAE: indicative fine after each when they come first) */
+  const adMaybe = (t) => String(t).replace(/(^|[^a-záéíóúñü])(a lo mejor|tal vez|quiz[aá]s?)(?![a-záéíóúñü])/gi, (m, a) => a + "quizá");
   function adCheckEs(said, it) {
-    said = adNumW(said); it = Object.assign({}, it, { ans: it.ans.map(adNumW) });
+    said = adMaybe(adNumW(said)); it = Object.assign({}, it, { ans: it.ans.map((a) => adMaybe(adNumW(a))) });
     try { said = spokenAs(said, it.ans[0]); } catch (e) {}
     const L0 = adToks(said); let best = null;
     const dropSubj = (t) => (t.length > 1 && AD_SUBJ.has(t[0]) ? t.slice(1) : t);

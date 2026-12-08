@@ -784,13 +784,13 @@
   {
    "id": "avatar",
    "name": "Profe's video-call face",
-   "today": "An original animated character drawn on the phone in code (6 looks): lip sync from the phone's voice, blinking, gaze, smiles and nods. Free, offline, nothing sent anywhere.",
-   "gap": "It looks like a stylised drawing, not a lifelike 3D or photoreal tutor like Praktika's; lip sync is only as exact as the word timing the phone's voice reports.",
+   "today": "Lifelike (v381): the six photographed teachers animated on the phone — each photo on a 3D face mesh (MediaPipe points, WebGL): lip sync from the phone's voice, the inside of the mouth, smiles that reach the eyes, blinks, gaze, head turns and nods from Profe's moods. Free, offline, nothing sent anywhere; the drawn character is the fallback.",
+   "gap": "A single photo has no hidden sides: big head turns and the inside of the mouth are approximated, so it is not a neural video like HeyGen or Tavus; lip sync is only as exact as the word timing the phone's voice reports.",
    "driver": "per video-call minute (streamed avatars) or one-off (characters drawn on the phone)",
    "tiers": [
     {
      "t": "cheap",
-     "name": "Licensed 3D characters drawn on the phone (three.js + TalkingHead, MIT)",
+     "name": "Licensed 3D characters drawn on the phone (three.js + TalkingHead, MIT) — now behind the photo faces",
      "unit": "≈$600 one-off: 6 rigged characters with ARKit face shapes at ~$50–150 each + fitting (estimate); +5–10 MB download; still free per minute",
      "calc": {
       "type": "once",
@@ -798,8 +798,8 @@
      },
      "src": "https://superhivemarket.com/products/business-casual-woman-rigged-3d-character",
      "impact": {
-      "teach": 1,
-      "voice": 6,
+      "teach": 0,
+      "voice": 1,
       "rel": 7,
       "scale": 9,
       "legal": 7
@@ -808,16 +808,16 @@
     {
      "t": "modest",
      "name": "Simli streamed face (we keep our own voice and AI)",
-     "unit": "$0.05 / call minute, pay as you go",
+     "unit": "$0.009–0.01 / call minute, pay as you go",
      "calc": {
       "type": "per",
-      "per": 0.05,
+      "per": 0.01,
       "qty": "call_min"
      },
-     "src": "https://www.heygen.com/blog/best-real-time-ai-avatar-platforms",
+     "src": "https://www.stork.ai/blog/real-time-talking-avatars-compared",
      "impact": {
-      "teach": 2,
-      "voice": 8,
+      "teach": 1,
+      "voice": 4,
       "rel": 6,
       "scale": 5,
       "legal": 4
@@ -826,16 +826,16 @@
     {
      "t": "best",
      "name": "HeyGen LiveAvatar photoreal 1080p (or Tavus, $0.37/min with its own AI)",
-     "unit": "≈$0.10 / call minute (Essential plan, LITE mode)",
+     "unit": "$0.079–0.095 / call minute (LiveAvatar LITE); Tavus $0.24–0.37 with its own AI",
      "calc": {
       "type": "per",
-      "per": 0.1,
+      "per": 0.09,
       "qty": "call_min"
      },
-     "src": "https://www.sitepal.com/blog/?p=577",
+     "src": "https://talking-avatar.dev/compare/avatar-api-pricing",
      "impact": {
-      "teach": 3,
-      "voice": 9,
+      "teach": 2,
+      "voice": 5,
       "rel": 6,
       "scale": 4,
       "legal": 4

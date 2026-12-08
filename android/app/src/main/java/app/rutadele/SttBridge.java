@@ -1,6 +1,8 @@
 package app.rutadele;
 
+import android.content.Context;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -30,6 +32,33 @@ public class SttBridge {
     SttBridge(MainActivity act, WebView web) { this.act = act; this.web = web; main.postDelayed(() -> { try { if (act.hasMic()) ensure(); } catch (Exception ignored) { } }, 1500); }
 
     void end() { if (ended) return; ended = true; js("end", null); }
+
+    /* v381 (Tab S9 FE call log, 8 Dec): the recogniser plays a beep each time it starts listening, and in a call it restarts
+       about every 5 s of silence («no match»): a beep again and again. The streams that carry it (system, notification and,
+       on Samsung, media) are muted from just before startListening until the mic is open, never longer than 1.5 s. Media is
+       left alone while anything plays on it (Profe's voice). Unmuted on every path; nothing else is changed. */
+    boolean[] quietM = new boolean[3]; boolean quiet = false;
+    static final int[] QS = { AudioManager.STREAM_SYSTEM, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_MUSIC };
+    void hush() {
+        try {
+            AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE); if (am == null) return;
+            if (!quiet) for (int k = 0; k < QS.length; k++) {
+                quietM[k] = false;
+                if (QS[k] == AudioManager.STREAM_MUSIC && am.isMusicActive()) continue;
+                try { if (!am.isStreamMute(QS[k])) { am.adjustStreamVolume(QS[k], AudioManager.ADJUST_MUTE, 0); quietM[k] = true; } } catch (Exception ignored) { } // DND can refuse
+            }
+            quiet = true; main.removeCallbacks(unhushR); main.postDelayed(unhushR, 1500);
+        } catch (Exception ignored) { }
+    }
+    final Runnable unhushR = this::unhush;
+    void unhush() {
+        main.removeCallbacks(unhushR); if (!quiet) return; quiet = false;
+        try { AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE); if (am == null) return;
+            for (int k = 0; k < QS.length; k++) if (quietM[k]) { quietM[k] = false; try { am.adjustStreamVolume(QS[k], AudioManager.ADJUST_UNMUTE, 0); } catch (Exception ignored) { } } } catch (Exception ignored) { }
+    }
+    /** the page can ask whether this app hushes the beep and reports restarts (APK v381) */
+    @JavascriptInterface
+    public boolean hushes() { return true; }
 
     void js(String type, String arg) {
         String a = arg == null ? "null" : JSONObject.quote(arg);
@@ -146,7 +175,10 @@ public class SttBridge {
         if (settle) { try { rec.cancel(); } catch (Exception ignored) { } } // end what the previous session left open; same connection
         rec.setRecognitionListener(new RecognitionListener() {
             boolean mine() { return my == sid; }
-            @Override public void onReadyForSpeech(Bundle b) { if (!mine()) return; boolean first = !ready; ready = true; tries = 0; if (first) js("start", null); }
+            @Override public void onReadyForSpeech(Bundle b) { if (!mine()) return; boolean first = !ready; ready = true; tries = 0;
+                // the start beep plays right after this: unmute a moment later. A restart tells the page it is listening again.
+                main.removeCallbacks(unhushR); main.postDelayed(unhushR, 450);
+                if (first) js("start", null); else js("note", "ready again"); }
             @Override public void onBeginningOfSpeech() { if (mine() && evidence) js("speech", "start"); }
             @Override public void onRmsChanged(float v) { }
             @Override public void onBufferReceived(byte[] b) { }
@@ -218,6 +250,7 @@ public class SttBridge {
                 if (!lastPartial.isEmpty() && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) { js("final", lastPartial); lastPartial = ""; if (!continuous || !active) { active = false; end(); return; } }
                 if (!active && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT || e == SpeechRecognizer.ERROR_CLIENT)) { end(); return; }
                 if (continuous && active && ready && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
+                    js("note", "reopen after error " + e); // v381: the page shows «one moment» until «ready again»
                     main.postDelayed(() -> { if (active && my == sid) listenOnce(); }, 60);
                     return;
                 }
@@ -273,6 +306,7 @@ public class SttBridge {
             i.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS);
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000); // v329: a thinking pause of 1.2–2 s no longer splits the sentence (words were lost at the joins)
         }
+        hush();
         try { rec.startListening(i); }
         catch (Exception e) { rebuild(); final int my = sid; main.postDelayed(() -> { if (sid == my && active) { ensure(); begin(); } }, 350); }
     }
@@ -295,7 +329,7 @@ public class SttBridge {
     public void stop() {
         main.post(() -> {
             if (rec == null) return;
-            active = false;
+            active = false; hush(); main.removeCallbacks(unhushR); main.postDelayed(unhushR, 400); // the closing beep only: Profe may answer soon
             rec.stopListening();
             final int my = sid;
             // the recogniser never sent a result after Stop: the words shown so far become the final result instead of being lost
@@ -307,10 +341,10 @@ public class SttBridge {
     public void cancel() {
         main.post(() -> {
             active = false;
-            if (rec != null) rec.cancel();
+            if (rec != null) { hush(); rec.cancel(); main.removeCallbacks(unhushR); main.postDelayed(unhushR, 400); }
             end();
         });
     }
 
-    void destroy() { if (rec != null) { rec.destroy(); rec = null; } }
+    void destroy() { unhush(); if (rec != null) { rec.destroy(); rec = null; } }
 }

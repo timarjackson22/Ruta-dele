@@ -26,7 +26,9 @@ import json, unicodedata
 D = json.load(open(os.path.join(T, "..", "dictdata", "es-en.json"), encoding="utf-8")); real = set(x[0].lower() for x in D["L"])
 try: real |= set(k.lower() for k in json.load(open(os.path.join(T, "..", "dictdata", "es-xf.json"), encoding="utf-8")))
 except Exception: pass
-words = set(w.lower() for w in re.findall(r"[a-záéíóúüñ]{3,14}", s, flags=re.I))
+# v381: base64 pictures (the photo faces) are not text: their letter runs would fill the taboo list with nonsense
+_txt = re.sub(r"/\* ==VCPHOTO-DATA \(v381\)==[\s\S]*?/\* ==/VCPHOTO-DATA== \*/", "", s); _txt = re.sub(r"data:[a-z/+]+;base64,[A-Za-z0-9+/=]+", "", _txt)
+words = set(w.lower() for w in re.findall(r"[a-záéíóúüñ]{3,14}", _txt, flags=re.I))
 RULES = [("á", "a"), ("é", "e"), ("í", "i"), ("ó", "o"), ("ú", "u"), ("v", "b"), ("b", "v"), ("ll", "y"), ("ñ", "n"), ("z", "s"), ("ce", "se"), ("ci", "si"), ("qu", "k"), ("rr", "r"), ("j", "g"), ("ge", "je"), ("gi", "ji"), ("gue", "ge"), ("gui", "gi")]
 strip = lambda w: "".join(c for c in unicodedata.normalize("NFD", w) if unicodedata.category(c) != "Mn").replace("n\u0303", "ñ")
 AC = {"a": "á", "e": "é", "i": "í", "o": "ó", "u": "ú"}

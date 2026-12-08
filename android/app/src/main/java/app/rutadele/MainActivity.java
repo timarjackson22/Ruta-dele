@@ -279,6 +279,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
+        try { if (stt != null) stt.unhush(); } catch (Exception ignored) { } // v381: never leave a stream muted
         // hands-free: never keep the microphone while the app isn't in front; the page restarts it when it's visible again
         if (wake != null) wake.pause();
         if (erec != null && erec.running) erec.stop(); // leaving mid-answer: keep what was said

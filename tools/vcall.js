@@ -209,9 +209,9 @@
           // enthusiasm: a brighter voice in a call (higher on ¡exclamations!, a lift on questions)
           try { const tx = String(u.text || ""), p0 = +u.pitch || 1; if (!u.__vcp) { u.__vcp = 1; u.pitch = Math.min(1.25, p0 * (/[!¡]/.test(tx) ? 1.12 : /[?¿]/.test(tx) ? 1.07 : 1.05)); } } catch (x) {}
           // v247: a sentence's own start always takes the mouth (unless it already has it)
-          u.onstart = function (ev) { try { if (u.__vd) u.__vd.start = performance.now(); if (!(AV.cur && AV.cur.u === u)) { u.__vcs = 1; avBegin(u); } else if (u.__vd && AV.cur.noStart) u.__vd.lead = Math.round(performance.now() - AV.cur.t0); /* v380: how long before «start» the mouth began on the sound signal */ } catch (x) {} if (o.s) return o.s.call(this, ev); };
+          u.onstart = function (ev) { try { AV.startSeen = true; if (u.__vd) u.__vd.start = performance.now(); if (!(AV.cur && AV.cur.u === u)) { u.__vcs = 1; avBegin(u); } else if (u.__vd && AV.cur.noStart) u.__vd.lead = Math.round(performance.now() - AV.cur.t0); /* v380: how long before «start» the mouth began on the sound signal */ } catch (x) {} if (o.s) return o.s.call(this, ev); };
           u.onboundary = function (ev) { try { const d = u.__vd; if (d) { const tt = performance.now() - (d.start || d.tq); d.words++; if (d.w1 == null) d.w1 = tt; d.wN = tt; } if (!ev || ev.name === "word" || ev.name == null) avWord(u, ev ? ev.charIndex : 0); } catch (x) {} if (o.b) return o.b.call(this, ev); };
-          u.onend = function (ev) { try { avUnq(u); AV.lastEndP = performance.now(); if (u.__vd) { const d = u.__vd; d.end = performance.now(); window.__vlog("speak", "#" + d.n + " " + d.len + " chars · start " + (d.start != null ? "+" + Math.round(d.start - d.tq) + " ms" : "NONE") + " · " + (d.start != null ? ((d.end - d.start) / 1000).toFixed(1) + " s" : "?") + " · word events " + d.words + " · sound yes " + d.natYes + "/" + (d.natYes + d.natNo) + (d.silent ? " · LIPS STILL " + Math.round(d.silent) + " ms" : " · lips ok") + (d.how ? " · " + d.how : "") + (d.lead != null ? " (" + d.lead + " ms before «start»)" : "") + " · rate " + (u.rate || 1) + " · voice " + ((u.voice && u.voice.name) || u.lang || "?") + " · «" + String(u.text || "").slice(0, 50) + "»"); } if (AV.pend === u) AV.pend = null; avDone(u); } catch (x) {} if (o.e) return o.e.call(this, ev); };
+          u.onend = function (ev) { try { if (!(u.__vd && u.__vd.start)) AV.startSeen = false; } catch (x) {} /* v381: this voice skipped «start»: no waiting for it */ try { avUnq(u); AV.lastEndP = performance.now(); if (u.__vd) { const d = u.__vd; d.end = performance.now(); window.__vlog("speak", "#" + d.n + " " + d.len + " chars · start " + (d.start != null ? "+" + Math.round(d.start - d.tq) + " ms" : "NONE") + " · " + (d.start != null ? ((d.end - d.start) / 1000).toFixed(1) + " s" : "?") + " · word events " + d.words + " · sound yes " + d.natYes + "/" + (d.natYes + d.natNo) + (d.silent ? " · LIPS STILL " + Math.round(d.silent) + " ms" : " · lips ok") + (d.how ? " · " + d.how : "") + (d.lead != null ? " (" + d.lead + " ms before «start»)" : "") + " · rate " + (u.rate || 1) + " · voice " + ((u.voice && u.voice.name) || u.lang || "?") + " · «" + String(u.text || "").slice(0, 50) + "»"); } if (AV.pend === u) AV.pend = null; avDone(u); } catch (x) {} if (o.e) return o.e.call(this, ev); };
           u.onerror = function (ev) {
             // v251 (S24 log: the first greeting failed with «synthesis-failed» and the call went silent): try once more
             if (ev && ev.error === "synthesis-failed") AV.synthFail = Date.now(); // vcSay says the line again
@@ -352,7 +352,184 @@
     return '<svg class="vc-scene vc-svg" viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(pName()) + ', AI tutor">' + B.join("") + '<g class="vc-char" transform="translate(200 300) scale(.82) translate(-200 -300)">' + C.join("") + "</g>" + '<rect width="400" height="860" fill="url(#vcVig)" pointer-events="none"/></svg>';
   }
   const vcFace = vcScene;
-  let VC_RAF = 0, VC_BLINK = 0, VC_BLINKT = 0, VC_GAZE = { x: 0, y: 0, tx: 0, ty: 0, t: 0 };
+  let VC_RAF = 0, VC_BLINK = 0, VC_BLINKT = 0, VC_BLINKF = -1, VC_GAZE = { x: 0, y: 0, tx: 0, ty: 0, t: 0 };
+  /* ---------- v381: Profe as a real person — the learner's chosen photo on a 3D face mesh (WebGL) ----------
+     Each photo carries 478 face points with depth (MediaPipe Face Mesh, found once, offline: tools/vcphoto/build.py) and a
+     triangle mesh over the whole picture. Every frame the mesh is bent from the SAME signals that drove the drawn face —
+     mouth shape and timing (AV.m), smile (AV.sm), brows (AV.bw), blinks, gaze (VC_GAZE), head tilt/nod/thinking turn — so
+     lip-sync, moods, nods, listening and the thinking pose carry over unchanged. Inside the lips is a hole: the mouth's
+     inside (teeth, dark, tongue) is drawn under it when he opens it. The drawn face stays underneath as the fallback
+     (no WebGL, a lost context, any error, or Call settings › «Profe's look: Drawn»). No network, no paid service. */
+  const PH = { on: false, ok: false, ms: 0, n: 0, err: "" };
+  const PH_UPI = [191, 80, 81, 82, 13, 312, 311, 310, 415], PH_LOI = [324, 318, 402, 317, 14, 87, 178, 88, 95];
+  const PH_LIPI = [78, 191, 80, 81, 82, 13, 312, 311, 310, 415, 308, 324, 318, 402, 317, 14, 87, 178, 88, 95];
+  const PH_LIPO = [61, 185, 40, 39, 37, 0, 267, 269, 270, 409, 291, 375, 321, 405, 314, 17, 84, 181, 91, 146];
+  // eyes: [upper lid (outer→inner), lower lid (same order), crease above the lid, iris ring + centre, corners]
+  const PH_EYES = [[[246, 161, 160, 159, 158, 157, 173], [7, 163, 144, 145, 153, 154, 155], [247, 30, 29, 27, 28, 56, 190], [468, 469, 470, 471, 472], [33, 133]],
+                   [[466, 388, 387, 386, 385, 384, 398], [249, 390, 373, 374, 380, 381, 382], [467, 260, 259, 257, 258, 286, 414], [473, 474, 475, 476, 477], [263, 362]]];
+  const PH_BROWS = [[70, 63, 105, 66, 107, 46, 53, 52, 65, 55], [300, 293, 334, 296, 336, 276, 283, 282, 295, 285]];
+  const phWanted = () => { try { return !!window.PV_PHOTO && vcP("look", "photo") !== "drawn" && !window.__noPhoto; } catch (e) { return false; } };
+  const phKey = () => { const k = (typeof pvKey === "function" ? pvKey() : "") || ""; return window.PV_PHOTO && window.PV_PHOTO[k] ? k : "p:luis"; };
+  function phOff(why) {
+    PH.on = false; PH.ok = false; const root = document.getElementById("vcall"); if (root) root.classList.remove("vc-photo");
+    if (PH.cv) { try { PH.cv.remove(); } catch (e) {} } PH.cv = null; PH.gl = null;
+    if (why) { PH.err = why; try { window.__vlog("call", "photo face off: " + why + " (drawn face shown)"); } catch (e) {} }
+  }
+  function phShader(gl, vs, fs) {
+    const mk = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram(); gl.attachShader(p, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p;
+  }
+  function phOpen(root) {
+    phOff();
+    if (!phWanted() || !root) return false;
+    const key = phKey(), D = window.PV_PHOTO[key], face = root.querySelector(".vc-face"); if (!D || !face) return false;
+    const cv = document.createElement("canvas"); cv.className = "vc-phcv"; cv.setAttribute("aria-hidden", "true");
+    let gl = null; try { gl = cv.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: "low-power" }); } catch (e) {}
+    if (!gl) { phOff("no WebGL on this device"); return false; }
+    face.appendChild(cv); PH.cv = cv; PH.gl = gl; PH.key = key; PH.D = D; PH.gen = (PH.gen || 0) + 1; const gen = PH.gen;
+    cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); phOff("graphics context lost"); }, false);
+    try { phSetup(gl, D); } catch (e) { phOff("setup: " + (e && e.message || e)); return false; }
+    // the textures: the photo and its blurred copy; the drawn face stays until both are ready
+    let left = 2; const tex = (src, k) => { const im = new Image(); im.onload = () => { if (gen !== PH.gen || !PH.gl) return; try { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); PH[k] = t;
+        if (--left === 0) { PH.on = true; PH.ok = true; root.classList.add("vc-photo"); try { window.__vlog("call", "Profe's face: photo " + key.slice(2) + " (WebGL mesh, " + D.n + " points)"); } catch (e) {} } } catch (e) { phOff("texture: " + (e && e.message || e)); } };
+      im.onerror = () => phOff("photo didn't load"); im.src = src; };
+    tex(D.img, "tImg"); tex(D.bg, "tBg");
+    return true;
+  }
+  function phSetup(gl, D) {
+    const n = D.n, R = new Float32Array(D.v), Z = D.z, W = D.w;
+    const P = (i) => [R[2 * i], R[2 * i + 1]];
+    const F = P(152)[1] - P(10)[1], mc = [(P(13)[0] + P(14)[0]) / 2, (P(13)[1] + P(14)[1]) / 2], chinY = P(152)[1];
+    const cx = (P(234)[0] + P(454)[0]) / 2;
+    const g = (i, c, r) => { const dx = R[2 * i] - c[0], dy = R[2 * i + 1] - c[1]; return Math.exp(-(dx * dx + dy * dy) / (2 * r * r)); };
+    const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const A = (len) => new Float32Array(len);
+    const wj = A(n), wu = A(n), gm = A(n), gcL = A(n), gcR = A(n), gk = A(n), wll = A(n), gbL = A(n), gbR = A(n), bk = A(n), wiL = A(n), wiR = A(n), sh = A(n);
+    const cL = P(61), cR = P(291), set = (a) => new Set(a);
+    const UP = set(PH_UPI), LO = set(PH_LOI), CORN = set([78, 308, 61, 291]);
+    const upO = set([185, 40, 39, 37, 0, 267, 269, 270, 409]), loO = set([375, 321, 405, 314, 17, 84, 181, 91, 146]);
+    const ck = [P(205), P(425)], br = PH_BROWS.map((b) => { let x = 0, y = 0; b.forEach((i) => { x += R[2 * i]; y += R[2 * i + 1]; }); return [x / b.length, y / b.length]; });
+    const eyeY = (P(159)[1] + P(386)[1]) / 2;
+    // the line where the lips meet (between the inner upper and inner lower lip), as a function of x
+    const seamPts = [[R[2 * 78], R[2 * 78 + 1]], [R[2 * 308], R[2 * 308 + 1]]]; PH_UPI.forEach((u, k) => { const l = PH_LOI[8 - k]; seamPts.push([(R[2 * u] + R[2 * l]) / 2, (R[2 * u + 1] + R[2 * l + 1]) / 2]); }); seamPts.sort((p, q) => p[0] - q[0]);
+    const seam = (x) => { if (x <= seamPts[0][0]) return seamPts[0][1]; for (let k = 1; k < seamPts.length; k++) if (x <= seamPts[k][0]) { const [x0, y0] = seamPts[k - 1], [x1, y1] = seamPts[k]; return y0 + (y1 - y0) * (x - x0) / Math.max(1e-6, x1 - x0); } return seamPts[seamPts.length - 1][1]; };
+    const hw = Math.abs(cR[0] - cL[0]) / 2;
+    for (let i = 0; i < n; i++) { const x = R[2 * i], y = R[2 * i + 1];
+      // the jaw: one smooth field — everything just under the lip line moves down with it (the whole lower lip, chin and
+      // jaw), most in the middle of the mouth, a little at the corners, fading down the neck
+      const lx = Math.abs(x - mc[0]) / hw, d = y - seam(x);
+      const ramp = lx < 1 ? sm(-0.0008, 0.0014, d) : sm(0, 0.07 * F, d);
+      const prof = lx < 1 ? 0.18 + 0.82 * Math.pow(Math.cos(lx * Math.PI / 2), 0.7) : 0.18 + 0.42 * Math.exp(-Math.pow((lx - 1) / 1.1, 2)) * sm(0, 0.12 * F, d);
+      wj[i] = ramp * prof * (y <= chinY ? 1 : Math.max(0, 1 - (y - chinY) / (0.22 * F))) * (W[i] > 0.3 || i < 478 ? 1 : 0.5);
+      wu[i] = lx < 1.3 ? (1 - ramp) * (0.25 + 0.75 * Math.max(0, Math.cos(Math.min(1, lx) * Math.PI / 2))) * sm(-0.09 * F, -0.004, d) : 0;
+      gm[i] = g(i, mc, 0.15 * F);
+      gcL[i] = g(i, cL, 0.085 * F); gcR[i] = g(i, cR, 0.085 * F);
+      gk[i] = g(i, ck[0], 0.11 * F) + g(i, ck[1], 0.11 * F);
+      gbL[i] = g(i, br[0], 0.12 * F) * (1 - sm(eyeY - 0.03 * F, eyeY + 0.02 * F, y)); gbR[i] = g(i, br[1], 0.12 * F) * (1 - sm(eyeY - 0.03 * F, eyeY + 0.02 * F, y));
+      sh[i] = (x - cx) / F; }
+    // blinks: each upper-lid point closes down onto its lower-lid partner; the crease follows half way; the iris squashes into the line
+    PH_EYES.forEach(([up, lo, cr, ir], e) => { const wi = e ? wiR : wiL;
+      up.forEach((u, k) => { const l = lo[k], yc = R[2 * u + 1] * 0.12 + R[2 * l + 1] * 0.88; bk[l] = (R[2 * u + 1] - R[2 * l + 1]) * 0.12; bk[u] = yc + bk[l] - R[2 * u + 1]; const c = cr[k]; bk[c] = bk[u] * 0.62; wll[l] = 1; });
+      const yc = R[2 * up[3] + 1] * 0.12 + R[2 * lo[3] + 1] * 0.88 + (R[2 * up[3] + 1] - R[2 * lo[3] + 1]) * 0.12; ir.forEach((i) => { bk[i] = (yc - R[2 * i + 1]) * 0.95; wi[i] = 1; }); });
+    PH.eyeW = Math.hypot(R[2 * 33] - R[2 * 133], R[2 * 33 + 1] - R[2 * 133 + 1]);
+    Object.assign(PH, { n, R, Z, W, F, mc, chinY, cx, wj, wu, gm, gcL, gcR, gk, wll, gbL, gbR, bk, wiL, wiR, sh, out: new Float32Array(2 * n), shd: new Float32Array(n), pivot: [mc[0], chinY + 0.12 * F, 0.05] });
+    // programs: the photo (mesh and the blurred backdrop) and the inside of the mouth
+    PH.pImg = phShader(gl, "attribute vec2 aP; attribute vec2 aT; attribute float aS; uniform vec4 uM; varying vec2 vT; varying float vS; void main(){ vT=aT; vS=aS; gl_Position=vec4(aP.x*uM.x+uM.z, -(aP.y*uM.y+uM.w), 0.0, 1.0); }",
+      "precision mediump float; uniform sampler2D uX; uniform float uF; uniform vec3 uW; varying vec2 vT; varying float vS; void main(){ vec4 c=texture2D(uX,vT); float e=min(min(vT.x,1.0-vT.x),min(vT.y,1.0-vT.y)); float a=uF>0.5?smoothstep(0.0,0.045,e):1.0;" +
+      " if(uF<0.5){ float o=max(max(-vT.x,vT.x-1.0),-vT.y); c.rgb=mix(c.rgb,uW,smoothstep(0.0,0.22,o)); } gl_FragColor=vec4(c.rgb*vS,a); }");
+    PH.pMo = phShader(gl, "attribute vec2 aP; attribute vec2 aR; uniform vec4 uM; varying float vD; varying float vX; void main(){ vD=aR.x; vX=aR.y; gl_Position=vec4(aP.x*uM.x+uM.z, -(aP.y*uM.y+uM.w), 0.0, 1.0); }",
+      "precision mediump float; uniform float uTe; uniform float uG; varying float vD; varying float vX; void main(){ vec3 dark=vec3(0.1,0.035,0.035); vec3 tng=vec3(0.45,0.16,0.16); vec3 tth=vec3(0.93,0.9,0.84);" +
+      " vec3 c=mix(dark,tng,smoothstep(0.62,1.0,vD/max(uG,0.0001))*0.55); float te=1.0-smoothstep(uTe*0.82,uTe,vD); c*=1.0-0.6*vX*vX; c=mix(c,tth*(0.86+0.14*(1.0-vD/max(uTe,0.0001)))*(1.0-0.3*vX*vX),te*step(0.0001,uTe)); gl_FragColor=vec4(c,1.0); }");
+    const L = (pr, a) => ({ uM: gl.getUniformLocation(pr, "uM"), aP: gl.getAttribLocation(pr, "aP"), ...a });
+    PH.lI = L(PH.pImg, { aT: gl.getAttribLocation(PH.pImg, "aT"), aS: gl.getAttribLocation(PH.pImg, "aS"), uX: gl.getUniformLocation(PH.pImg, "uX"), uF: gl.getUniformLocation(PH.pImg, "uF"), uW: gl.getUniformLocation(PH.pImg, "uW") });
+    PH.lM = L(PH.pMo, { aR: gl.getAttribLocation(PH.pMo, "aR"), uTe: gl.getUniformLocation(PH.pMo, "uTe"), uG: gl.getUniformLocation(PH.pMo, "uG") });
+    PH.q = Math.min(2, window.devicePixelRatio || 1); PH.fi = 0; PH.slowT = 0;
+    PH.bP = gl.createBuffer(); PH.bT = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, PH.bT); gl.bufferData(gl.ARRAY_BUFFER, R, gl.STATIC_DRAW);
+    PH.bS = gl.createBuffer(); PH.bI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, PH.bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(D.t), gl.STATIC_DRAW); PH.nt = D.t.length;
+    PH.bQ = gl.createBuffer(); PH.bQT = gl.createBuffer();
+    // mouth: a fan from the centre of the inner lip line; aR = 0 at the upper lip, 1 at the lower one
+    const m = PH_LIPI.length; PH.bM = gl.createBuffer(); PH.bMR = gl.createBuffer(); const mr = new Float32Array(2 * (m + 1)), hwm = Math.abs(R[2 * 308] - R[2 * 78]) / 2 || 0.01; PH_LIPI.forEach((i, k) => { mr[2 * k + 1] = Math.max(-1, Math.min(1, (R[2 * i] - mc[0]) / hwm)); }); PH.mr = mr; const mi = []; for (let k = 0; k < m; k++) mi.push(m, k, (k + 1) % m);
+    PH.bMI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, PH.bMI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mi), gl.STATIC_DRAW); PH.nm = mi.length; PH.mp = new Float32Array(2 * (m + 1));
+    PH.place = null; PH.placeT = 0;
+  }
+  // where the photo sits: its face on the drawn face's place (so the layout rules — face never under the captions — still hold)
+  function phPlace() {
+    const cv = PH.cv, root = document.getElementById("vcall"); if (!cv || !root) return null;
+    const r = cv.getBoundingClientRect(), fs = root.querySelector(".vc-face-shape"); if (!r.width || !r.height) return null;
+    const dpr = PH.q || Math.min(2, window.devicePixelRatio || 1), W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const R = PH.R, P = (i) => [R[2 * i], R[2 * i + 1]]; const fh = P(152)[1] - P(10)[1];
+    let fr = fs ? fs.getBoundingClientRect() : null; if (!fr || !fr.height) fr = { left: r.left + r.width * 0.25, top: r.top + r.height * 0.2, width: r.width * 0.5, height: r.height * 0.32 };
+    let S = (fr.height / (fh * 1.18)) * dpr; S = Math.max(S, (W * 0.92)); // the picture spans the stage's width
+    const fx = PH.cx, fy = (P(10)[1] + P(152)[1]) / 2 - 0.05 * fh;
+    const X0 = ((fr.left - r.left) + fr.width / 2) * dpr - fx * S, Y0 = ((fr.top - r.top) + fr.height / 2) * dpr - fy * S;
+    return { W, H, S, X0, Y0, M: [2 * S / W, 2 * S / H, 2 * X0 / W - 1, 2 * Y0 / H - 1] };
+  }
+  function phFrame(now, s) {
+    if (!PH.on || !PH.gl) return;
+    if (PH.ms > 8 && (PH.skip = !PH.skip) && !PH.hold) return; // v381: drawing is expensive on this phone: draw every other frame (the lip timing still runs every frame)
+    const t0 = performance.now();
+    // a slow phone: frames further apart than ~45 ms for 1.5 s → a lighter canvas (down to 0.6× the screen's pixels)
+    if (PH.lastNow) { const dt = now - PH.lastNow; PH.fi = PH.fi ? PH.fi * 0.9 + dt * 0.1 : dt; if (PH.fi > 45 && PH.q > 0.6) { if (!PH.slowT) PH.slowT = now; else if (now - PH.slowT > 1500) { PH.q = Math.max(0.6, PH.q * 0.75); PH.slowT = 0; PH.place = null; try { window.__vlog("call", "photo face: lighter canvas (" + PH.q.toFixed(2) + "×) — frames every " + Math.round(PH.fi) + " ms"); } catch (e) {} } } else PH.slowT = 0; }
+    PH.lastNow = now;
+    try {
+      if (!PH.place || now - PH.placeT > 500) { PH.place = phPlace(); PH.placeT = now; } const pl = PH.place; if (!pl) return;
+      const gl = PH.gl, n = PH.n, R = PH.R, Z = PH.Z, W = PH.W, F = PH.F, out = PH.out, shd = PH.shd, mc = PH.mc;
+      const open = Math.max(0, Math.min(1.2, s.h / 5.2)), wid = s.w - 5.2, sm0 = s.sm, br = s.br, bl = Math.max(0, Math.min(1, s.blink));
+      const pk = Math.max(0, Math.min(1, -wid / 2.2)) * 0.42, wd = Math.max(0, Math.min(1, wid)) * 0.06;
+      const smile = sm0 > 0 ? sm0 : sm0 * 0.7, teethSm = !s.speaking && sm0 > 0.62 ? (sm0 - 0.62) * 0.18 : 0;
+      const op = open + teethSm, jaw = 0.1 * F * op, lipUp = 0.013 * F * op;
+      const gx = s.gx * 0.2 * PH.eyeW, gy = s.gy * 0.12 * PH.eyeW;
+      const yaw = s.yaw, pitch = s.pitch, roll = s.roll, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
+      const [px, py, pz] = PH.pivot, ty = s.ty, bre = s.breath;
+      for (let i = 0; i < n; i++) { let x = R[2 * i], y = R[2 * i + 1];
+        let dx = -(x - mc[0]) * pk * PH.gm[i] + (x - mc[0]) * wd * PH.gm[i], dy = jaw * PH.wj[i] - lipUp * PH.wu[i];
+        dx += smile * 0.016 * F * (PH.gcR[i] - PH.gcL[i]); dy -= smile * 0.02 * F * (PH.gcL[i] + PH.gcR[i]) + Math.max(0, smile) * 0.011 * F * PH.gk[i] + Math.max(0, smile) * 0.006 * F * PH.wll[i];
+        dy -= br * 0.02 * F * (PH.gbL[i] + PH.gbR[i]);
+        dy += bl * PH.bk[i]; dx += gx * (PH.wiL[i] + PH.wiR[i]); dy += gy * (PH.wiL[i] + PH.wiR[i]);
+        x += dx; y += dy;
+        const w = W[i]; if (w > 0) { const x1 = x - px, y1 = y - py, z1 = (Z[i] || 0) - pz; const x2 = x1 * cyw + z1 * syw, z2 = -x1 * syw + z1 * cyw; const y3 = y1 * cp - z2 * sp; const x4 = x2 * cr - y3 * sr, y4 = x2 * sr + y3 * cr;
+          x += w * (px + x4 - x); y += w * (py + y4 + ty - y); }
+        else if (y > PH.chinY + 0.25 * F) y += bre * Math.min(1, (y - PH.chinY) / F) * 0.004 * (1 - y);
+        out[2 * i] = x; out[2 * i + 1] = y; shd[i] = 1 - Math.max(-0.08, Math.min(0.08, yaw * 1.6 * PH.sh[i] * w)); }
+      gl.viewport(0, 0, pl.W, pl.H); gl.clearColor(0.85, 0.82, 0.78, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      // 1) the blurred picture behind everything, the same placement (its edges stretch softly past the photo)
+      const pI = PH.pImg, LI = PH.lI, LM = PH.lM; gl.useProgram(pI); gl.uniform4fv(LI.uM, pl.M);
+      const aP = LI.aP, aT = LI.aT, aS = LI.aS;
+      const u0 = -pl.X0 / pl.S, v0 = -pl.Y0 / pl.S, u1 = (pl.W - pl.X0) / pl.S, v1 = (pl.H - pl.Y0) / pl.S, q = new Float32Array([u0, v0, u1, v0, u0, v1, u1, v1]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, PH.bQ); gl.bufferData(gl.ARRAY_BUFFER, q, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, PH.bQT); gl.bufferData(gl.ARRAY_BUFFER, q, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(aT); gl.vertexAttribPointer(aT, 2, gl.FLOAT, false, 0, 0);
+      gl.disableVertexAttribArray(aS); gl.vertexAttrib1f(aS, 0.97);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, PH.tBg); gl.uniform1i(LI.uX, 0); gl.uniform1f(LI.uF, 0); gl.uniform3fv(LI.uW, PH.D.wall || [0.86, 0.83, 0.79]); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      // 2) the inside of the mouth, under the lips
+      const m = PH_LIPI.length, mp = PH.mp; let sx = 0, sy = 0; PH_LIPI.forEach((i, k) => { mp[2 * k] = out[2 * i]; mp[2 * k + 1] = out[2 * i + 1]; sx += out[2 * i]; sy += out[2 * i + 1]; }); mp[2 * m] = sx / m; mp[2 * m + 1] = sy / m;
+      const gap = (out[2 * 14 + 1] - out[2 * 13 + 1]) * pl.S, pM = PH.pMo; gl.useProgram(pM); gl.uniform4fv(LM.uM, pl.M);
+      // each point of the opening: how far below the upper lip it is (teeth along the upper lip, dark below, tongue at the bottom)
+      const mr = PH.mr; let gMax = 0; PH_LIPI.forEach((i, k) => { let dd = 0; const u = PH_LOI.indexOf(i); if (u >= 0) { const up = PH_UPI[8 - u]; dd = Math.max(0, out[2 * i + 1] - out[2 * up + 1]); } mr[2 * k] = dd; gMax = Math.max(gMax, dd); });
+      mr[2 * m] = Math.max(0, out[2 * 14 + 1] - out[2 * 13 + 1]) * 0.5; gl.bindBuffer(gl.ARRAY_BUFFER, PH.bMR); gl.bufferData(gl.ARRAY_BUFFER, mr, gl.DYNAMIC_DRAW);
+      gl.uniform1f(LM.uTe, Math.min(0.03 * PH.F, gMax * 0.42)); gl.uniform1f(LM.uG, gMax);
+      const mP = LM.aP, mR = LM.aR;
+      gl.bindBuffer(gl.ARRAY_BUFFER, PH.bM); gl.bufferData(gl.ARRAY_BUFFER, mp, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(mP); gl.vertexAttribPointer(mP, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, PH.bMR); gl.enableVertexAttribArray(mR); gl.vertexAttribPointer(mR, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, PH.bMI); gl.drawElements(gl.TRIANGLES, PH.nm, gl.UNSIGNED_SHORT, 0); gl.disableVertexAttribArray(mR);
+      // 3) the photo on its mesh (the inside of the lips is a hole)
+      gl.useProgram(pI); gl.bindBuffer(gl.ARRAY_BUFFER, PH.bP); gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, PH.bT); gl.enableVertexAttribArray(aT); gl.vertexAttribPointer(aT, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, PH.bS); gl.bufferData(gl.ARRAY_BUFFER, shd, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(aS); gl.vertexAttribPointer(aS, 1, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, PH.tImg); gl.uniform1f(LI.uF, 1);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, PH.bI); gl.drawElements(gl.TRIANGLES, PH.nt, gl.UNSIGNED_SHORT, 0); gl.disableVertexAttribArray(aS);
+      PH.last = { open: +op.toFixed(3), smile: +smile.toFixed(3), blink: +bl.toFixed(3), brow: +br.toFixed(3), yaw: +yaw.toFixed(3), pitch: +pitch.toFixed(3), roll: +roll.toFixed(3), gap: +gap.toFixed(1) };
+    } catch (e) { phOff("frame: " + (e && e.message || e)); return; }
+    const d = performance.now() - t0; PH.ms = PH.ms ? PH.ms * 0.95 + d * 0.05 : d; PH.n++;
+  }
+  window.__vcPhoto = { on: () => PH.on, hold: (st) => { PH.hold = st ? Object.assign({ h: 0.3, w: 5.2, sm: 0, br: 0, blink: 0, gx: 0, gy: 0, speaking: false, roll: 0, pitch: 0, yaw: 0, ty: 0, breath: 0 }, st) : null; }, st: () => Object.assign({ key: PH.key, ms: +PH.ms.toFixed(2), frames: PH.n, err: PH.err }, PH.last || {}), off: phOff, open: () => phOpen(document.getElementById("vcall")),
+    // tests: where a face point is on screen now (CSS px, relative to the page)
+    pt: (i) => { const pl = PH.place, cv = PH.cv; if (!pl || !cv) return null; const r = cv.getBoundingClientRect(), dpr = pl.W / r.width; return [r.left + (PH.out[2 * i] * pl.S + pl.X0) / dpr, r.top + (PH.out[2 * i + 1] * pl.S + pl.Y0) / dpr]; } };
+
   function vcAnimate() {
     cancelAnimationFrame(VC_RAF);
     const reduce = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
@@ -365,7 +542,16 @@
         const d = AV.cur && AV.cur.u && AV.cur.u.__vd; if (d && AV.nat != null) { if (AV.nat) d.natYes++; else d.natNo++; } }
       // v246: no «start» and no sound signal at all (some engines send neither): begin 0.6 s after Profe started the sentence
       { const hd = AV.pendQ && AV.pendQ[0];
-        if (!AV.cur && hd && !hd.__vcs && (AV.nat || now - Math.max(hd.__vcT || now, AV.lastEndP || 0) > 600)) { try { hd.__vcs = 1; avBegin(hd); AV.cur.noStart = 1; if (hd.__vd) hd.__vd.how = AV.nat ? "began on sound" : "no signals: began after 0.6 s"; } catch (e) {} } }
+        /* v381 (Tab S9 FE log 8 Dec 14:49–14:57, 29 sentences): the phone's «sound» signal (isSpeaking) turns on as soon as a
+           sentence is queued, 0.5–0.9 s BEFORE its «start» — and the audio follows «start»: every sentence «began on sound» and
+           the mouth moved ahead of the voice. On a phone that sends «start», the sound signal only rescues a sentence whose
+           «start» hasn't come 1.2 s after the sound began; with no signal at all, 2.5 s (it was 0.6 s; network voices take 2 s). */
+        if (hd && AV.nat && !hd.__natAt) hd.__natAt = now;
+        // …but on other phones (S24 log, v247) the sound signal comes when the audio really starts and «start» is late. Tell
+        // them apart by WHEN it comes: on within 0.25 s of queueing the sentence = «queued», not sound → wait for «start».
+        const queuedSig = hd && hd.__natAt && hd.__vcT && hd.__natAt - Math.max(hd.__vcT, AV.lastEndP || 0) < 250; // a sentence queued behind another is «queued» from when that one ended
+        const phoneSt = AV.natSeen && AV.startSeen, waitNat = phoneSt && queuedSig ? 1200 : 0, waitNone = phoneSt ? 2500 : 600;
+        if (!AV.cur && hd && !hd.__vcs && ((AV.nat && now - (hd.__natAt || now) >= waitNat) || now - Math.max(hd.__vcT || now, AV.lastEndP || 0) > waitNone)) { try { hd.__vcs = 1; avBegin(hd); AV.cur.noStart = 1; if (hd.__vd) hd.__vd.how = AV.nat ? "began on sound" : "no signals: began after 0.6 s"; } catch (e) {} } }
       AV.lastStep = now;
       let tgt = VIS.rest; const c = AV.cur;
       if (c && c.words.length) {
@@ -393,7 +579,9 @@
           else tgt = c.hasB && !est ? [5, 0.6] : VIS.rest; } // between words / at commas: nearly closed, as in real speech
       }
       { const d = c && c.u && c.u.__vd; if (d) { if (AV.m.h < 0.8) { AV.stillT = AV.stillT || now; if (now - AV.stillT > 600) d.silent += Math.min(100, now - (AV.stillLast || now)); } else AV.stillT = 0; AV.stillLast = now; } else AV.stillT = 0; }
-      const m = AV.m, f = c ? 0.42 : 0.35; m.w += (tgt[0] - m.w) * f; m.h += (tgt[1] - m.h) * f; if (!c && m.h < 0.05) m.h = 0;
+      // v381: the easing follows the clock, not the frame count (same feel at 60 fps; a slow phone no longer lags the voice)
+      const dtm = Math.min(120, Math.max(4, now - (AV.lastMf || now - 16.7))); AV.lastMf = now;
+      const m = AV.m, f = 1 - Math.exp(-dtm / (c ? 30.7 : 38.7)); m.w += (tgt[0] - m.w) * f; m.h += (tgt[1] - m.h) * f; if (!c && m.h < 0.05) m.h = 0;
       const mood = c ? AV.mood : VC.st === "listening" ? "listen" : VC.st === "thinking" ? "think" : AV.after > now ? "joy" : "warm";
       const smileT = { joy: 10, excited: 6.5, ask: 4.2, warm: 4.4, listen: 5, think: 2.2 }[mood] || 4; AV.sm = (AV.sm == null ? smileT : AV.sm + (smileT - AV.sm) * 0.08);
       const smile = AV.sm, W = m.w * 6.4 + smile * 1.2, H = m.h * 5.6, y = 508;
@@ -407,7 +595,8 @@
       if (tg) { tg.setAttribute("cy", (dn - 2).toFixed(1)); tg.setAttribute("rx", H > 9 ? (W * 0.55).toFixed(1) : "0"); tg.setAttribute("ry", H > 9 ? (H * 0.32).toFixed(1) : "0"); }
       // eyelids: natural blinks every 2.5–6 s; a little lower while thinking
       if (now > VC_BLINKT) { VC_BLINK = now; VC_BLINKT = now + 2500 + Math.random() * 3500; }
-      const bl = now - VC_BLINK, closeT = bl < 75 ? bl / 75 : bl < 165 ? 1 - (bl - 75) / 90 : 0;
+      const bl = now - VC_BLINK; let closeT = bl < 75 ? bl / 75 : bl < 165 ? 1 - (bl - 75) / 90 : 0;
+      if (bl < 165 && bl >= 45 && VC_BLINKF !== VC_BLINK) { VC_BLINKF = VC_BLINK; closeT = 1; } // v381: every blink shows one fully closed frame, even on a slow phone
       const think = (VC.posed || VC.st) === "thinking", base = think ? 0.2 : VC.st === "listening" ? 0.02 : 0.06, t = Math.max(base, closeT);
       svg.querySelectorAll(".vc-lid").forEach((l) => { const x = +l.dataset.x, yy = +l.dataset.y, e = yy - 14 + t * 42, mid = e - 16 * (1 - t); l.setAttribute("d", "M" + (x - 36) + " " + (yy - 34) + "H" + (x + 36) + "V" + e.toFixed(1) + "Q" + x + " " + mid.toFixed(1) + " " + (x - 36) + " " + e.toFixed(1) + "Z"); });
       svg.querySelectorAll(".vc-lash").forEach((l) => { const x = +l.dataset.x, yy = +l.dataset.y, e = yy - 14 + t * 42, mid = e - 16 * (1 - t); l.setAttribute("d", "M" + (x - 31) + " " + (e - 1).toFixed(1) + "Q" + x + " " + (mid - 1).toFixed(1) + " " + (x + 31) + " " + (e - 1).toFixed(1)); });
@@ -432,9 +621,14 @@
         const thinkW = (VC.posed || VC.st) === "thinking" ? 1 : 0; AV.think = (AV.think || 0) + (thinkW - (AV.think || 0)) * 0.06; const th = AV.think;
         const rot = (Math.sin(s * 0.8) * 1.4 * amp + (VC.st === "listening" ? 2.5 : mood === "ask" ? -2.5 : 0) + (c ? Math.sin(s * 2.1) * 0.7 : 0)) * (1 - th) + th * (5.5 * (VC.thinkSide || 1) + Math.sin(s * 0.6) * 0.6),
           ty = (Math.sin(s * 1.2) * 1.4 * amp + kick * 5 + Math.sin(nodL * Math.PI) * 7 + (mood === "joy" && c ? Math.abs(Math.sin(s * 5)) * -2 : 0)) * (1 - th) - th * 5;
-        AV.headT = "translate(0 " + ty.toFixed(2) + ") rotate(" + rot.toFixed(2) + " 200 640)";
+        AV.headT = "translate(0 " + ty.toFixed(2) + ") rotate(" + rot.toFixed(2) + " 200 640)"; AV.rot = rot; AV.ty = ty; AV.br8 = Math.sin(s * 1.6);
         const hd = q(".vc-head"); if (hd) hd.setAttribute("transform", AV.headT);
         const bd = q(".vc-body"); if (bd) bd.setAttribute("transform", "translate(0 " + (Math.sin(s * 1.6) * 1.2).toFixed(2) + ")"); }
+      if (reduce) { AV.rot = 0; AV.ty = 0; AV.br8 = 0; }
+      // v381: the photo face follows the same signals (mouth, smile, brows, blink, gaze, head)
+      if (PH.on) { const sd = VC.thinkSide || 1, th = AV.think || 0, ss = now / 1000;
+        if (PH.hold) phFrame(now, PH.hold); else phFrame(now, { h: m.h, w: m.w, sm: (smile - 4.4) / 5.6, br: -(AV.bw || 0) / 8, blink: t, gx: VC_GAZE.x / 7.5, gy: VC_GAZE.y / 7.5, speaking: !!c,
+          roll: (AV.rot || 0) * Math.PI / 180, pitch: (AV.ty || 0) * 0.011, yaw: reduce ? 0 : (Math.sin(ss * 0.45) * 0.035 + VC_GAZE.x / 7.5 * 0.03) * (1 - th) + th * 0.09 * sd, ty: (AV.ty || 0) * 0.0006, breath: AV.br8 || 0 }); }
       VC_RAF = requestAnimationFrame(step);
     };
     VC_RAF = requestAnimationFrame(step);
@@ -503,7 +697,7 @@
     let face = ""; try { face = vcFace(); VC.audioOnly = false; } catch (e) { VC.audioOnly = true; }
     const rate = vcRate();
     return '<button type="button" class="vc-stage" data-act="vc-tap" aria-label="' + esc(pName()) + '. Tap to interrupt or to talk">' +
-        (VC.audioOnly ? '<span class="vc-audio"><span class="vc-aav">' + esc(pName()[0]) + "</span><small>Audio only · the animation couldn’t load</small></span>" : '<span class="vc-face">' + face + "</span>") + "</button>" +
+        (VC.audioOnly ? '<span class="vc-audio"><span class="vc-aav">' + esc(pName()[0]) + "</span><small>Audio only · the animation couldn’t load</small></span>" : '<span class="vc-face">' + face + '<span class="vc-thk" aria-hidden="true"><i></i><i></i><i></i></span></span>') + "</button>" +
       '<div class="vc-top"><span class="vc-who"><b>' + esc(pName()) + '</b><small class="vc-model" id="vc-model"></small></span><span class="vc-pill"><i class="vc-dot" aria-hidden="true"></i><span class="vc-st" id="vc-st" role="status" aria-live="polite"></span><span class="vc-time" id="vc-time">0:00</span></span>' +
         '<button class="vc-ibtn" data-act="vc-set" aria-label="Call settings">' + vcI("gear") + "</button></div>" +
       '<video class="vc-self" id="vc-self" playsinline muted autoplay hidden aria-label="Your camera (only on your screen)"></video>' +
@@ -529,6 +723,7 @@
       '<p class="vc-l">Captions</p>' + opt("txt", { all: ["Profe and me"], pro: ["Only Profe"], off: ["Off"] }, vcTxt()) +
       '<p class="vc-l">Level</p><div class="vc-opts" role="group">' + [["", "Auto · matches how you speak"], ["a1", "A1"], ["a2", "A2"], ["b1", "B1"], ["b2", "B2"], ["c1", "C1"], ["c2", "C2"], ["open", "Open · natural Spanish"]].map(([v, n]) => '<button class="vc-o" data-act="vc-opt" data-k="clvl" data-v="' + v + '" aria-pressed="' + (String((typeof TS !== "undefined" && TS.clvl) || "") === v) + '">' + n + "</button>").join("") + '</div><p class="vc-note vc-lvwhy">' + esc(vcLvlWhy()) + "</p>" +
       "<p class=\"vc-l\">Language</p>" + opt("lang", VC_LANG, "bilingual") +
+      (window.PV_PHOTO ? '<p class="vc-l">Profe’s look</p>' + opt("look", { photo: ["Real person · photo"], drawn: ["Drawn"] }, "photo") : "") + /* v381 */
       '<p class="vc-l">Check what I said</p>' + opt("hear", { unsure: ["When Profe isn’t sure he heard you"], always: ["Always repeat it back"], off: ["Never"] }, "unsure") + /* v380 */
       "<p class=\"vc-l\">Corrections</p>" + opt("corr", VC_CORR, "every") +
       (/^(every|now)$/.test(vcP("corr", "every")) ? '<p class="vc-l">How many corrections</p>' + opt("cxn", { all: ["Every mistake, one by one"], one: ["One now, the rest at the end"] }, "all") +
@@ -567,7 +762,10 @@
     vcBanner(note, (why === "credit" || why === "limit" ? '<button class="vc-bb" data-act="vc-credit">Add credit</button>' : "") + (canPhone && TS.engine === "api" ? '<button class="vc-bb" data-act="vc-free">Use free AI</button>' : ""));
     if (!canPhone) return; vcSet("aiswitch", "Switching to Gemma on your phone…"); setTimeout(() => { if (VC.on && VC.st === "aiswitch") vcAwaitPhoneAI(); }, 900); };
   window.__vcAiBack = () => { if (!VC.on) return; vcToast("Connected · " + (window.__aiShort ? window.__aiShort() : "Claude")); const b = document.querySelector("#vcall .vc-banner"); if (b) b.hidden = true; vcSet(VC.st); };
+  function vcMicWait(on) { VC.micWait = !!on; const root = document.getElementById("vcall"); if (root) { if (on) root.dataset.mic = "wait"; else delete root.dataset.mic; }
+    if (VC.st === "listening") { const h = document.getElementById("vc-hint"); if (h) h.textContent = on ? "One moment… the mic is restarting" : "Your turn · speak now"; } }
   function vcSet(st, hint) {
+    if (VC.micWait && st !== "listening") vcMicWait(false);
     if (VC.st !== st) try { window.__vlog("call", "state → " + st); } catch (e) {}
     VC.st = st; const root = document.getElementById("vcall"); if (!root) return;
     root.dataset.state = st; const e = document.getElementById("vc-st"); if (e) e.textContent = VC_ST[st] || "";
@@ -656,7 +854,9 @@
       text = String(text || "").trim(); if (text) { VC.empties = 0; VC.askedRep = false; vcTurn(text); } else { VC.empties++; if (VC.empties === 2) vcTypeShow(false); if (VC.empties >= 3) vcSet("paused", "Still there? Tap Profe to talk."); else vcListen(); } };
     // the learner's turn ends after a pause; learners pause more, so short or unfinished sentences get longer
     const wait = (t, isFinal) => vcEot(t, isFinal);
-    r.onstart = () => { if (r._vcDead) return; VC.fails = 0; vcSet("listening"); clearTimeout(VC.sT); VC.sT = setTimeout(() => finish(live), 20000);
+    // v381: the phone restarted its listening (or the guard reopened it): not green until it is really listening again
+    r.onreopen = () => { if (r._vcDead || !VC.on) return; vcMicWait(true); };
+    r.onstart = () => { if (r._vcDead) return; if (VC.micWait) { vcMicWait(false); if (VC.st === "listening") return; } VC.fails = 0; vcSet("listening"); clearTimeout(VC.sT); VC.sT = setTimeout(() => finish(live), 20000);
       if (seed) { VC.lastHeard = Date.now(); vcCapYou(seed, ""); clearTimeout(VC.qT); VC.qT = setTimeout(() => finish(live), wait(seed, true)); } }; // a continued turn: answer after the usual pause if nothing more comes
     if (!seed) VC.heardAt = 0;
     // v348: while the phone still hears speech the turn isn't over (at most 4 × 700 ms more); a final closes a stretch of speech
@@ -773,7 +973,7 @@
   // v245: a name from «me llamo Ana», «soy Ana», «I'm Ana» or just «Ana», as speech recognition writes it
   function vcNameFrom(t) {
     /* v353 (S24 call: «Hola profe soy timer» went to the AI, which said «Mucho gusto, timer»): a greeting and «profe» in front don't hide the name */
-    const s = String(t || "").trim().replace(/[.!?¡¿,]/g, "").replace(/^(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|hi|hello|hey|oye)\s+)?(?:profe(?:sor|sora)?\s+)?/i, ""); const STOP = /^(profe|hola|hello|hi|bien|muy|yes|no|si|sí|gracias|thanks|okay|ok|vale|el|la|un|una|yo|me|my|name|is|soy|llamo|i|am|im|bueno|what|que|qué|como|cómo)$/i;
+    const s = String(t || "").trim().replace(/[.!?¡¿,]/g, "").replace(/^(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|hi|hello|hey|oye)\s+)?(?:profe(?:sor|sora)?\s+)?/i, ""); const STOP = /^(sorry|perd[oó]n|perdona|disculpa|disculpe|siento|pardon|excuse|what|qu[eé]|c[oó]mo|eh|um|uh|mm|ah|okey|profe|hola|hello|hi|bien|muy|yes|no|si|sí|gracias|thanks|okay|ok|vale|el|la|un|una|yo|me|my|name|is|soy|llamo|i|am|im|bueno|what|que|qué|como|cómo)$/i;
     const ADJ = /^(cansad[oa]s?|bien|mal|feliz|contento|contenta|nervios[oa]|de|del|estudiante|profesor|profesora|nuevo|nueva|tired|good|fine|ok|happy|sad|from|a|an|the|not|very|so|here|ready|listo|lista)$/i;
     let m = /\b(?:me llamo|mi nombre es|my name is|my name's|i'?m called|ll[aá]mame|call me)\s+(?:(?:to|a|the|is|es|el|la|de)\s+)?([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})/i.exec(s);
     if (!m) m = /\bmi nombre es([a-záéíóúñ]{3,20})\b/i.exec(s); // «mi nombre estimar» = «mi nombre es Timar» run together
@@ -1012,7 +1212,7 @@
     VC.preloadAt = VC.safe ? 0 : 1; if (VC.safe) try { window.__vlog("call", "safe mode (the app restarted during an earlier call)"); } catch (e) {}
     hookSpeech(); window.__vcOn = true; window.__vcRate = vcRate(); VC.cc = vcP("cc", true) !== false;
     let root = document.getElementById("vcall"); if (!root) { root = document.createElement("div"); root.id = "vcall"; root.className = "vc"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Video call with " + pName()); document.body.appendChild(root); }
-    root.innerHTML = vcxHTML(); root.hidden = false; root.classList.toggle("vc-safe", !!VC.safe || !!window.AndroidTTS); /* v251: the lighter scene is the default in the Android app (the full one crashed the S24 with the AI model loaded; the light one ran 13 min) */ document.body.classList.add("vc-open"); root.classList.toggle("vc-noyou", vcTxt() === "pro"); vcSet("connecting"); vcTimer(); vcAnimate();
+    root.innerHTML = vcxHTML(); root.hidden = false; try { phOpen(root); } catch (e) { phOff("open: " + (e && e.message || e)); } /* v381 */ root.classList.toggle("vc-safe", !!VC.safe || !!window.AndroidTTS); /* v251: the lighter scene is the default in the Android app (the full one crashed the S24 with the AI model loaded; the light one ran 13 min) */ document.body.classList.add("vc-open"); root.classList.toggle("vc-noyou", vcTxt() === "pro"); vcSet("connecting"); vcTimer(); vcAnimate();
     { const cb = root.querySelector("#vc-cap"); if (cb) { const hold = () => { cb.__user = true; clearTimeout(cb.__ut); cb.__ut = setTimeout(() => { cb.__user = false; }, 6000); }; cb.addEventListener("touchmove", hold, { passive: true }); cb.addEventListener("wheel", hold, { passive: true }); } }
     const pill = document.getElementById("vc-pill"); if (pill) pill.remove();
     const nm = TS.lname ? ", " + TS.lname : "";
@@ -1121,7 +1321,7 @@
   window.__vcGloss = () => !!(VC.on && VC.ladGloss);
   window.__vcm = (k, n) => { if (!VC.on || !VC.tm) return; if (k === "lostSet") VC.tm.lost = Math.max(0, n - (VC.lost0 || 0)); else VC.tm[k] = (VC.tm[k] || 0) + (n == null ? 1 : n); };
   function vcEnd(o) {
-    o = o || {}; clearTimeout(VC.lnT);
+    o = o || {}; clearTimeout(VC.lnT); try { phOff(); } catch (e) {} /* v381: free the graphics context */
     let R0 = null; if (VC.on) { try { R0 = o.R || vcRecap(); vcSaveRecap(R0); } catch (e) {} }
     try { if (window.__nameReset) window.__nameReset(); } catch (e) {} // a guest's name lasts for their call only
     try { window.__vlog("call", "call ended after " + Math.round((Date.now() - (VC.t0 || Date.now())) / 1000) + " s"); } catch (e) {}
@@ -1167,6 +1367,7 @@
       return; }
     if (a === "vc-opt" && b.dataset.k === "txt") { const v = b.dataset.v; VC.cc = v !== "off"; TS.vc_cc = VC.cc; if (v !== "off") TS.vc_you = v === "all"; tsave(); vcRepaint(); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); vcToast(v === "off" ? "Captions off" : v === "pro" ? "Captions: only Profe" : "Captions: Profe and you"); return; }
     if (a === "vc-opt" && b.dataset.k === "clvl") { TS.clvl = b.dataset.v; tsave(); VC.heard = { turns: (VC.heard && VC.heard.turns) || [], lvl: "", down: 0, easy: 0, told: true }; vcSet(VC.st); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); vcToast("Level: " + vcLvlLabel()); try { window.__vlog("call", "call level set: " + (b.dataset.v || "auto")); } catch (e) {} return; }
+    if (a === "vc-opt" && b.dataset.k === "look") { TS.vc_look = b.dataset.v; tsave(); const root = document.getElementById("vcall"); if (b.dataset.v === "drawn") phOff(); else if (!phOpen(root)) vcToast("This phone can’t show the photo face; the drawn one stays."); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); return; }
     if (a === "vc-opt") { TS["vc_" + b.dataset.k] = b.dataset.v; tsave(); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); return; }
   });
   // the self-view can be dragged out of the way
