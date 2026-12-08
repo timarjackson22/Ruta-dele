@@ -18,7 +18,7 @@
 
   /* ---------- the prompt note for the call ---------- */
   // English in Profe's other voice only for real coaching: an explicit request, a repeated mistake, or the «Mostly English» mode
-  function vcEnOK() { return !!(VC.on && (vcP("lang", "bilingual") === "english" || VC.wantEn || VC.enStay || VC.coachNow)); }
+  function vcEnOK() { return !!(VC.on && (vcP("lang", "bilingual") === "english" || VC.wantEn || VC.enStay || VC.coachNow || VC.ladGloss)); }
   window.__vcEnOK = vcEnOK;
   // v245: spoken-tutoring practice for language learning, added to every call turn
   function vcTeach() {
@@ -54,13 +54,21 @@
       (VC.wantEn ? "\n- THIS TURN they asked for English: explain in 2 short English sentences, give the Spanish, then a short Spanish question." : "") +
       (VC.enStay && !VC.wantEn ? "\n- They asked to talk in English: mostly short English now, with one short Spanish phrase to try each time." : "") +
       (VC.coachNow ? "\n- THIS TURN, in one short English sentence, coach the mistake they keep making (" + VC.coachNow.why + "): correct Spanish «" + VC.coachNow.to + "», invite a retry, then carry on in Spanish." : "") +
-      (VC.instr.length ? "\n- For this call they asked: " + VC.instr.map((x) => "«" + x.slice(0, 80) + "»").join("; ") + "." : "");
+      (VC.instr.length ? "\n- For this call they asked: " + VC.instr.map((x) => "«" + x.slice(0, 80) + "»").join("; ") + "." : "") +
+      (VC.hist && (VC.turnN || 0) < 4 ? "\n- Their history: " + VC.hist + " You may bring it up once, early; don't force it." : "");
     return "\n\nLIVE VIDEO CALL (spoken aloud):\n- You are Profe, an AI Spanish TEACHER, in a live voice call. Usually 1–3 short spoken sentences (up to about 60 words when you explain something they asked or they are stuck): no lists, no markdown, no emojis, no headings.\n- Respond to what the learner actually meant; move the conversation forward with a follow-up that builds on their answer, an example, or — when a topic goes in circles — a related new angle or a short activity; allow them to change topic or stop. You are the teacher: don't talk about yourself learning Spanish and don't invent personal experiences.\n- Never say a sentence you already said. If the learner disagrees or corrects you, don't insist: they know their own country, town and life better than you, and two places can share a name; agree or ask. The phone mishears names and places: an odd word (English words, nonsense) is probably misheard, so ask or guess, never repeat it as real.\n- Follow the SESSION STATE (current activity and item, details they gave, questions already asked, recurring mistakes): keep the activity, never greet again, never repeat a question already asked. During an app-run exercise (translation, verbs), answer side questions briefly — the app then returns to the item.\n- Don't comment on whether every sentence is correct («tu frase es perfecta», «esa frase es correcta»): react to the content; praise now and then, specifically, when they used something new or difficult.\n- If you are not sure what they said, ask one short clarification question. Never invent what they said.\n- What the learner says comes from speech recognition: it may be cut, misheard or mix English and Spanish. Keep their words in the language they used. If a word looks misheard or the meaning is unclear, ask ONE short, specific question instead of guessing; never correct something they may not have said.\n- Facts: check the meaning, not only the grammar. If they state something clearly false (e.g. «Barcelona es la capital de España»), say kindly that the Spanish is fine if it is, give the fact in one line (Madrid), then carry on. Opinions, preferences, jokes, hypotheticals and role-play are not errors. If a fact may be out of date or you're not sure, say so; never invent a source.\n- Corrections, when the mode calls for one: acknowledge what they meant, give the better Spanish, the key point in a few words (English unless they chose Spanish only), offer a quick retry when useful, then go back to the topic. Accept regional usage.\n- Be a good conversation partner: react to the specifics they said, build the next question on their answer, share a short example or a light joke now and then, suggest a role-play or a small challenge when it fits, give hints or an easier question if they struggle, and leave them thinking time. Don't fire question after question, don't lecture, don't repeat the same praise. Every so often, offer to keep going or switch activity.\n- A word they quote («how do you say ‘bookshelf’?») is not a request to switch language; only switch when they ask.\n- Be warm and enthusiastic, like a favourite teacher: notice what the learner did well and say so specifically («¡Muy bien!», «¡Eso es!», «¡Perfecto, «fui» es correcto!»), encourage every attempt, and keep the energy up with exclamations where natural." + vcTeach() + (VC.fixSaid ? "\n- You have JUST told the learner: «Se dice: " + VC.fixSaid + "». Don't repeat that correction; carry on from it." : "") + "\n- Language: " + L[1] + "\n- Corrections: " + C[1] +
       (VC.wantEn ? "\n- THIS TURN the learner explicitly asked for English: explain briefly in English (2–3 sentences), give the Spanish with one example, then invite them back into Spanish with a short question." : "") +
       (VC.enStay && !VC.wantEn ? "\n- The learner asked to talk in English: speak mostly English now (short, natural), and in every reply give one short Spanish phrase for them to try. You are a Spanish teacher: you don't teach English." : "") +
       (VC.coachNow ? "\n- THIS TURN, coach a repeated mistake in English (the learner has made it " + VC.coachNow.n + " times; check it really is in what they said, not a recognition error): say in one short English sentence what keeps going wrong (" + VC.coachNow.why + "), give the correct Spanish «" + VC.coachNow.to + "» in a useful example, invite a quick retry, then carry on in Spanish." : "") +
-      (VC.instr.length ? "\n- The learner asked, for this whole call: " + VC.instr.map((x) => "«" + x + "»").join("; ") + ". Keep doing all of it." : "");
+      (VC.instr.length ? "\n- The learner asked, for this whole call: " + VC.instr.map((x) => "«" + x + "»").join("; ") + ". Keep doing all of it." : "") +
+      (VC.hist && (VC.turnN || 0) < 4 ? "\n- From the learner's history: " + VC.hist + " You may bring it up once, early in the call (for example a question that practises it); don't force the topic." : "");
   };
+  /* v379 (FR-18): one line from the learner's history for the start of a call — the topic most worth working on and one
+     mistake from an earlier call that wasn't said right yet */
+  function vcHistLine() { const P = [];
+    try { const r = window.__tmRecs && window.__tmRecs(1)[0]; if (r) { const lb = (typeof tmLabel === "function" ? tmLabel(r.k) : r.k) || r.k; P.push("topic to work on: " + String(lb).slice(0, 50)); } } catch (e) {}
+    try { const R = (TS.vcRecaps || []).find((x) => x.fixes && x.fixes.some((f) => f.res !== "ok")); const f = R && R.fixes.find((y) => y.res !== "ok"); if (f) P.push("last call they said «" + String(f.w).slice(0, 40) + "» for «" + String(f.r).slice(0, 40) + "»"); } catch (e) {}
+    return P.length ? P.join("; ") + "." : ""; }
 
   /* ---------- watching speech: lip sync from the words actually spoken ---------- */
   const AV = { cur: null, speaking: false, q: 0, lastEnd: 0, m: { w: 5.2, h: 0.3 }, smile: 0 };
@@ -152,6 +160,7 @@
   function avBegin(u) {
     try { const now = Date.now(); AV.recent = (AV.recent || []).filter((x) => now - x.t < 30000); AV.recent.push({ t: now, w: vcEW(u && u.text) }); if (VC.hold) vcHoldStop(); } catch (e) {}
     const en = /^en/i.test(u.lang || "");
+    try { if (VC.on && VC.tm) { const nw = (String(u.text || "").match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length; VC.tm.pw += nw; if (en) VC.tm.enW += nw; } } catch (e) {}
     AV.cur = { u, text: String(u.text || ""), rate: u.rate || 1, en, words: avWords(String(u.text || "")), wi: 0, wStart: performance.now() + 280, t0: performance.now(), hasB: false, bWi: -1, mpc: AV.mpc || 0 };
     AV.speaking = true; AV.lastBegin = Date.now(); AV.smile = /^(¡?muy bien|¡?excelente|¡?perfecto|¡?genial|¡?fenomenal|¡?estupendo|¡?fant[aá]stico|¡?bravo|¡?s[ií]+,|great|well done|nice|perfect|excellent|awesome|¡?eso es|¡?bien hecho|¡?correcto)/i.test(AV.cur.text) ? 1 : 0;
     AV.mood = AV.smile ? "joy" : /[!¡]/.test(AV.cur.text) ? "excited" : /[?¿]\s*$/.test(AV.cur.text) ? "ask" : "warm"; AV.moodT = performance.now();
@@ -431,6 +440,8 @@
     cc: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16 10.5a2 2 0 1 0 0 3"/>',
     cam: '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/>',
     camoff: '<path d="M3 3l18 18M16 16H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2M10 6h4a2 2 0 0 1 2 2v4l6-3v10"/>',
+    kb: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    send: '<path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>',
     end: '<path d="M3 15.5c5-4.7 13-4.7 18 0l-2.4 2.4c-.5.5-1.3.5-1.8.1l-2-1.6c-.4-.3-.6-.8-.5-1.3l.3-1.6a12 12 0 0 0-5.2 0l.3 1.6c.1.5-.1 1-.5 1.3l-2 1.6c-.5.4-1.3.4-1.8-.1z"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
     video: '<rect x="2" y="6" width="14" height="12" rx="2.5"/><path d="m16 10.5 5.5-3.2v9.4L16 13.5z"/>',
@@ -444,7 +455,7 @@
   const lvMax = (a, b) => LV_ORD[Math.max(LV_ORD.indexOf(a), LV_ORD.indexOf(b))];
   function vcLvlMode() { const c = String((typeof TS !== "undefined" && TS.clvl) || ""); return c === "open" ? "open" : LV_ORD.includes(c) ? "fixed" : "auto"; }
   function vcLvlBase() { let l = "a2"; try { l = (S.last && S.last.l) || "a2"; } catch (e) {} return LV_ORD.includes(l) ? l : "a2"; }
-  function vcLevel() { const m = vcLvlMode(); if (m === "open") return "c2"; if (m === "fixed") return TS.clvl; const H = VC.heard || {}; let l = vcLvlBase(); if (H.lvl) l = lvMax(l, H.lvl); if (H.down) l = LV_ORD[Math.max(0, LV_ORD.indexOf(l) - H.down)]; return l; }
+  function vcLevel() { const m = vcLvlMode(); if (m === "open") return "c2"; if (m === "fixed") return TS.clvl; const H = VC.heard || {}; const base = vcLvlBase(); let l = base; if (H.lvl) l = lvMax(l, H.lvl); if (H.tdown) l = LV_ORD[Math.max(LV_ORD.indexOf(base), LV_ORD.indexOf(l) - H.tdown)]; /* v379 (FR-15): never below the lesson level */ if (H.down) l = LV_ORD[Math.max(0, LV_ORD.indexOf(l) - H.down)]; return l; }
   window.__vcLevel = () => (VC.on ? vcLevel() : null);
   function vcLvlLabel() { const m = vcLvlMode(), l = vcLevel().toUpperCase(); return m === "open" ? "Open" : m === "auto" ? "Auto " + l : l; }
   function vcLvlWhy() { const m = vcLvlMode(); if (m === "open") return "Open · natural Spanish, no simplifying"; if (m === "fixed") return "Fixed at " + TS.clvl.toUpperCase(); const H = VC.heard || {}; return "Now " + vcLevel().toUpperCase() + " · " + (H.lvl && LV_ORD.indexOf(H.lvl) > LV_ORD.indexOf(vcLvlBase()) ? "from how you speak" : "from your lessons"); }
@@ -457,7 +468,13 @@
   function vcHearLevel(t) {
     const H = VC.heard = VC.heard || { turns: [], lvl: "", down: 0, easy: 0, told: false };
     const q = String(t || "").toLowerCase();
-    if (/\b(más fácil|mas facil|más despacio|mas despacio|no (te )?entiendo|no comprendo|more simply|simpler|easier|i don'?t understand)\b/.test(q)) { H.easy++; if (H.easy >= 2 && vcLvlMode() === "auto") { H.easy = 0; H.down++; try { window.__vlog("call", "call level → " + vcLevel().toUpperCase() + " (asked for easier)"); } catch (e) {} vcSet(VC.st); } return null; }
+    /* v379 (FR-15): three turns in a row with trouble («no entiendo», a 1–2 word answer to an open question) → one level easier */
+    { const nw = q.split(/\s+/).filter(Boolean).length, openQ = /¿\s*(?:y\s+)?(?:qu[eé]|c[oó]mo|por qu[eé]|d[oó]nde|cu[aá]ndo|cu[aá]l(?:es)?|cu[aá]nt[oa]s?|qui[eé]n(?:es)?|de qu[eé]|a qu[eé]|con qui[eé]n|para qu[eé])(?![a-záéíóúñ])[^?]*\?\s*$/i.test(String(VC.lastPro || ""));
+      const yn = /^(s[ií]|no|vale|ok|claro|bueno|yes)\W*$/i.test(q.trim());
+      const trouble = VC_NU.test(q.trim()) || (openQ && nw <= 2 && !yn);
+      if (trouble) { H.tr = (H.tr || 0) + 1; if (H.tr >= 3 && vcLvlMode() === "auto") { const b4 = vcLevel(); H.tr = 0; H.tdown = (H.tdown || 0) + 1; if (vcLevel() !== b4) { try { window.__vlog("call", "call level → " + vcLevel().toUpperCase() + " (three turns of trouble)"); } catch (e) {} vcSet(VC.st); } else H.tdown--; } }
+      else if (nw >= 4) H.tr = 0; }
+    if (/\b(más fácil|mas facil|más despacio|mas despacio|more simply|simpler|easier)\b/.test(q)) { H.easy++; if (H.easy >= 2 && vcLvlMode() === "auto") { H.easy = 0; H.down++; try { window.__vlog("call", "call level → " + vcLevel().toUpperCase() + " (asked for easier)"); } catch (e) {} vcSet(VC.st); } return null; }
     const w = q.split(/\s+/).filter(Boolean); if (w.length < 4 || (typeof looksEnglish === "function" && looksEnglish(q))) return null;
     H.turns.push(q); H.turns = H.turns.slice(-5); if (H.turns.length < 2) return null;
     const all = H.turns.join(" . "), avg = H.turns.reduce((n, x) => n + x.split(/\s+/).length, 0) / H.turns.length;
@@ -483,13 +500,16 @@
         '<button class="vc-ibtn" data-act="vc-set" aria-label="Call settings">' + vcI("gear") + "</button></div>" +
       '<video class="vc-self" id="vc-self" playsinline muted autoplay hidden aria-label="Your camera (only on your screen)"></video>' +
       '<div class="vc-bottom"><span class="vc-hint" id="vc-hint"></span>' +
+        /* v379 (FR-19): type instead of speaking — hidden until tapped, or shown after two audio failures in a row */
+        '<form class="vc-type" id="vc-type" hidden autocomplete="off"><input id="vc-tin" type="text" lang="es" enterkeyhint="send" placeholder="Escribe aquí…" aria-label="Type your answer to ' + esc(pName()) + '"><button type="submit" class="vc-tsend" data-act="vc-tsend" aria-label="Send">' + vcI("send") + "</button></form>" +
         '<div class="vc-cap" id="vc-cap" aria-live="off"' + (VC.cc ? "" : " hidden") + '><p class="vc-you" id="vc-you"></p><p class="vc-pro" id="vc-pro"></p></div>' +
         '<div class="vc-bar" role="toolbar" aria-label="Call controls">' +
           '<button class="vc-b" data-act="vc-mute" aria-pressed="' + VC.muted + '" aria-label="' + (VC.muted ? "Unmute microphone" : "Mute microphone") + '">' + vcI(VC.muted ? "micoff" : "mic") + "</button>" +
           '<button class="vc-b" data-act="vc-cc" aria-pressed="' + VC.cc + '" aria-label="Captions ' + (VC.cc ? "on" : "off") + '">' + vcI("cc") + "</button>" +
           '<button class="vc-b vc-endb" data-act="vc-end" aria-label="End call">' + vcI("end") + "</button>" +
           '<button class="vc-b" data-act="vc-rate" aria-label="Speech speed ' + rate.toFixed(1) + '×"><b class="vc-rt">' + rate.toFixed(1) + "×</b></button>" +
-          '<button class="vc-b" data-act="vc-cam" aria-pressed="' + !!VC.cam + '" aria-label="' + (VC.cam ? "Turn camera off" : "Turn camera on") + '">' + vcI(VC.cam ? "cam" : "camoff") + "</button></div></div>" +
+          '<button class="vc-b" data-act="vc-cam" aria-pressed="' + !!VC.cam + '" aria-label="' + (VC.cam ? "Turn camera off" : "Turn camera on") + '">' + vcI(VC.cam ? "cam" : "camoff") + "</button>" +
+          '<button class="vc-b" data-act="vc-kb" aria-pressed="false" aria-label="Type instead of speaking">' + vcI("kb") + "</button></div></div>" +
       '<div class="vc-sheet" id="vc-sheet" hidden></div>';
   }
   const vcMed = (k) => { const a = VC.metrics.slice(-20).map((x) => x[k] || 0).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };
@@ -502,6 +522,8 @@
       '<p class="vc-l">Level</p><div class="vc-opts" role="group">' + [["", "Auto · matches how you speak"], ["a1", "A1"], ["a2", "A2"], ["b1", "B1"], ["b2", "B2"], ["c1", "C1"], ["c2", "C2"], ["open", "Open · natural Spanish"]].map(([v, n]) => '<button class="vc-o" data-act="vc-opt" data-k="clvl" data-v="' + v + '" aria-pressed="' + (String((typeof TS !== "undefined" && TS.clvl) || "") === v) + '">' + n + "</button>").join("") + '</div><p class="vc-note vc-lvwhy">' + esc(vcLvlWhy()) + "</p>" +
       "<p class=\"vc-l\">Language</p>" + opt("lang", VC_LANG, "bilingual") +
       "<p class=\"vc-l\">Corrections</p>" + opt("corr", VC_CORR, "every") +
+      (/^(every|now)$/.test(vcP("corr", "every")) ? '<p class="vc-l">How many corrections</p>' + opt("cxn", { all: ["Every mistake, one by one"], one: ["One now, the rest at the end"] }, "all") +
+        '<p class="vc-l">Let me fix it myself first</p>' + opt("cxp", { on: ["On · for things I’ve studied"], off: ["Off · tell me the answer"] }, "on") : "") +
       '<p class="vc-l">English help for a repeated mistake</p>' + opt("enhelp", { "2": ["After 2 times"], "3": ["After 3 times"], off: ["Only when I ask"] }, "3") +
       '<p class="vc-l">Ringing when the call connects</p>' + opt("ring", { on: ["On"], off: ["Off"] }, "on") +
       '<p class="vc-l">Interrupt Profe by speaking</p><div class="vc-opts"><button class="vc-o" data-act="vc-opt" data-k="barge" data-v="' + (vcP("barge", "off") === "on" ? "off" : "on") + '" aria-pressed="' + (vcP("barge", "off") === "on") + '">' + (vcP("barge", "off") === "on" ? "On · best with headphones" : "Off · tap Profe to interrupt") + "</button></div>" +
@@ -606,6 +628,7 @@
     if (!seed && (AV.speaking || AV.q > 0 || (window.__spkBusy && window.__spkBusy()))) { vcQuietThen(() => vcListen()); return; } // v260
     vcRing(false); // v259: never open the mic while the ring's audio is still held (Android's recogniser couldn't start)
     if (!VC.on || VC.paused) return;
+    if (VC.typing) { vcSet("listening", "Type your answer, or tap ⌨ again to talk"); return; } // v379 (FR-19)
     if (document.hidden) { try { window.__vlog("call", "not listening: the app is in the background (it listens again when you come back)"); } catch (e) {} return; } // v377
     // v302 (S24 log 18:27): the learner often answers the moment Profe stops; the interrupt-by-voice mic is still open then.
     // Closing it and opening a new one lost what was in flight («estoy bien hoy» → «bien hoy»), so the turn takes that same
@@ -621,7 +644,7 @@
     const r = adopt || new SR(); VC.rec = r; if (!adopt) { r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; } try { window.__sttEvSync && window.__sttEvSync(); } catch (e) {}
     let fin = seed || "", live = seed || "", done = false; const g = VC.gen; const skip = adopt ? adopt._skip || 0 : 0;
     const finish = (text) => { if (done) return; done = true; try { if (text && window.__sttTurn) window.__sttTurn(String(text).trim(), r.__evs, "call"); } catch (e) {} VC.eot = VC.lastHeard ? Date.now() - VC.lastHeard : 0; try { const tx = String(text || "").trim(); if (tx) window.__vlog("call", "end of turn " + VC.eot + " ms after the last words" + (r.__spX ? " (waited " + r.__spX + "× while the phone heard speech)" : "") + "; last final ends «" + tx.slice(-12) + "»"); } catch (e) {} /* v348 */ clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {} if (!VC.on || g !== VC.gen) return;
-      text = String(text || "").trim(); if (text) { VC.empties = 0; VC.askedRep = false; vcTurn(text); } else { VC.empties++; if (VC.empties >= 3) vcSet("paused", "Still there? Tap Profe to talk."); else vcListen(); } };
+      text = String(text || "").trim(); if (text) { VC.empties = 0; VC.askedRep = false; vcTurn(text); } else { VC.empties++; if (VC.empties === 2) vcTypeShow(false); if (VC.empties >= 3) vcSet("paused", "Still there? Tap Profe to talk."); else vcListen(); } };
     // the learner's turn ends after a pause; learners pause more, so short or unfinished sentences get longer
     const wait = (t, isFinal) => vcEot(t, isFinal);
     r.onstart = () => { if (r._vcDead) return; VC.fails = 0; vcSet("listening"); clearTimeout(VC.sT); VC.sT = setTimeout(() => finish(live), 20000);
@@ -655,7 +678,7 @@
           vcSet("paused", "Your phone's speech service isn't working right now (it lost the internet). Check your connection; I'll try again in a moment, or tap Profe.");
           clearTimeout(VC.lnT); VC.lnT = setTimeout(() => { if (VC.on && g === VC.gen && VC.st === "paused") vcListen(); }, 20000); return; }
         vcSet("reconnecting"); setTimeout(() => { if (VC.on && g === VC.gen) vcListen(); }, 1500); return; }
-      if (er && !/no-speech|aborted/.test(er)) { done = true; VC.rec = null; VC.fails++; if (VC.fails > 3) { vcSet("paused", "The mic keeps dropping. Tap Profe to try again."); return; } vcSet("reconnecting"); setTimeout(() => { if (VC.on && g === VC.gen) vcListen(); }, 600 * VC.fails); return; }
+      if (er && !/no-speech|aborted/.test(er)) { done = true; VC.rec = null; VC.fails++; if (VC.fails === 2) vcTypeShow(false); if (VC.fails > 3) { vcSet("paused", "The mic keeps dropping. Tap Profe to try again."); return; } vcSet("reconnecting"); setTimeout(() => { if (VC.on && g === VC.gen) vcListen(); }, 600 * VC.fails); return; }
       done = true; VC.rec = null; if (VC.on && g === VC.gen) vcListen(); };
     if (adopt) { if (adopt._live) r.onstart(); else vcSet("connecting"); try { window.__vlog("call", "the turn kept the open mic (no restart)"); } catch (x) {} return; }
     try { if (window.AndroidSTT && window.AndroidSTT.setBias && window.__biasWords) window.AndroidSTT.setBias(JSON.stringify(window.__biasWords())); } catch (e) {} // v376: the call's own hint words (Profe's line, the learner's places)
@@ -705,6 +728,28 @@
     [/\b(?:speak|talk|go)\s+(?:more\s+)?slow(?:er|ly)\b|^slower\b|m[aá]s despacio|m[aá]s lento|habla despacio/i, "slower"],
     [/\b(?:speak|talk|go)\s+faster\b|^faster\b|m[aá]s r[aá]pido/i, "faster"],
   ];
+  const VC_NU = /^(?:(?:lo siento|perd[oó]na?|sorry|disculpa|ay),?\s*)?(?:(?:es que |pero |todav[ií]a |a[uú]n )?no (?:te |lo |le )?(?:entiendo|entend[ií]|comprendo|he entendido|capto)(?: (?:nada|bien|eso|esto|la pregunta|lo que (?:dices|dijiste|me dices)))?|sigo sin entender(?:te)?|no s[eé] qu[eé] (?:dices|significa(?: eso)?|quieres decir)|i (?:still )?(?:don'?t|do not) (?:understand|get it)(?: (?:that|you|the question))?|i'?m (?:lost|confused)|¿?qu[eé]\??|what\??|huh\??)(?:,?\s*(?:profe|por favor|please))*\W*$/i;
+  // one step of the ladder; returns true when the call has already answered (step 1), false when the AI answers with a steer
+  function vcLadder(t, isRep, g) {
+    const pt = VC.lad ? VC.lad.pt : String(VC.lastPro || "").trim(); if (!pt) return false;
+    if (!VC.lad) VC.lad = { pt, step: 0 };
+    const imm = vcP("lang", "bilingual") === "immersion"; let st = VC.lad.step + 1; if (!isRep && st < 2) st = 2;
+    if (imm && (st === 3 || st === 4)) st = 5; VC.lad.step = st; if (VC.tm) VC.tm.lad++;
+    try { window.__vlog("call", "ladder step " + st + " for «" + pt.slice(0, 60) + "»"); } catch (e) {}
+    const q = (pt.match(/¿[^?]*\?/g) || []).pop() || pt;
+    if (st === 1) { const r0 = window.__vcRate || 1; window.__vcRate = Math.min(r0, 0.85); vcSay([[pt, true]], () => { window.__vcRate = r0; vcListen(); }); return true; }
+    const gl = (() => { try { const W = (q.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{5,}/g) || []).sort((a, b) => b.length - a.length); for (const w of W) { const x = window.__selPartGloss ? window.__selPartGloss(w) : ""; if (x && !/…/.test(x)) return [w, String(x).split(/[;,(]/)[0].trim()]; } } catch (e) {} return null; })();
+    let steer, reply;
+    if (st === 2) { steer = "(The learner did not understand your last line: «" + pt.slice(0, 300) + "». Say the same thing again in VERY simple Spanish (A1: present tense, short sentences, common words). If it was a question, ask it again simply and offer two possible answers to choose from. No English.)";
+      reply = "Te lo digo más fácil: " + q; }
+    else if (st === 3) { steer = "(The learner still does not understand «" + pt.slice(0, 300) + "». Pick the ONE key word they probably don't know and give its English meaning inside one short Spanish sentence, like: «Madrugar» es «to get up early». Then ask the question again in very simple Spanish. Only that word's meaning in English; everything else in Spanish.)";
+      reply = gl ? "«" + gl[0] + "» es «" + gl[1] + "». " + q : "Más fácil: " + q; VC.ladGloss = true; }
+    else if (st === 4) { steer = "(The learner still does not understand «" + pt.slice(0, 300) + "», even with simpler Spanish and the key word. Explain what you said in one or two short, simple ENGLISH sentences, then ask the question again in simple Spanish.)";
+      VC.ladEn = true; let L = null; try { L = window.__aiLastSaidEn && window.__aiLastSaidEn(); } catch (e) {} reply = L ? "En inglés: " + L + " " + q : gl ? "«" + gl[0] + "» means «" + gl[1] + "». " + q : q; }
+    else { steer = "(The learner could not follow your last question. Say «No pasa nada», then ask a DIFFERENT, much easier question on the same topic (A1 level) with two answers to choose from. No English.)";
+      reply = "No pasa nada. Hablemos de otra cosa. ¿Te gusta más el café o el té?"; VC.lad = null; }
+    window.__vcLad = { steer, reply }; return false;
+  }
   // while Profe is thinking (before any speech), keep listening: more words from the learner mean the turn wasn't over
   function vcHold(text, g) {
     vcHoldStop(); if (VC.muted || !CAN_MIC || window.AndroidTTS || window.AndroidSTT) return; /* v260: off on Android (self-echo loop in the S24 log) */ let r; try { r = new SR(); } catch (e) { return; } VC.hold = r; r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true;
@@ -770,6 +815,8 @@
   async function vcTurn2(text, resumed) {
     if (!VC.on) return; const g = ++VC.gen; VC.nodN = 0; if (!resumed) vcCap(text, ""); vcStopMic();
     const t = text.trim(), low = t.toLowerCase();
+    try { if (!resumed && VC.tm) VC.tm.lw += (t.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length; } catch (e) {}
+    if (!resumed) { VC.turnN = (VC.turnN || 0) + 1; try { vcRcScan(t); } catch (e) {} }
     // a command is a short utterance; inside a longer sentence ("…habla despacio y explica mis errores") it's an instruction
     const nW = (low.match(/\S+/g) || []).length;
     const cmd = (VC_CMD.find(([re, k]) => re.test(low) && (k === "end" ? nW <= 6 : nW <= 4)) || [])[1];
@@ -809,10 +856,15 @@
       VC.askName = 0; // asked twice: carry on without a name
     }
     // v254: a short, evidence-based recap before goodbye (what was practised, what went well, one thing to revisit, next step)
-    if (cmd === "end") { let rc = ""; try { const s = window.__ss && window.__ss(); if (s && (s.done.length || s.revisit.length || s.details.length >= 2)) rc = window.__ssRecap(); } catch (e) {}
-      vcSay((rc ? [[rc, true]] : []).concat([["¡Hasta luego!", true], ["Great talking with you.", false]]), () => vcEnd()); return; }
+    if (cmd === "end") { let R = null; try { R = vcRecap(); } catch (e) {} /* v379 (FR-01): one recap for every way a call ends; said here, shown on the card */
+      vcSay((R && R.say ? [[R.say, true]] : []).concat([["¡Hasta luego!", true], ["Great talking with you.", false]]), () => vcEnd({ R, spoken: 1 })); return; }
     if (cmd === "stop" && !(window.__drillOn && window.__drillOn())) { VC.patient = Date.now() + 30000; vcListen(); return; }
-    if (cmd === "repeat" && !(window.__drillOn && window.__drillOn())) { if (VC.lastPro) { vcSay(VC.lastPro, () => vcListen()); } else vcListen(); return; }
+    if (cmd === "repeat" && !(window.__drillOn && window.__drillOn())) { if (VC.lastPro) { if (vcLadder(t, true, g)) return; vcSay(VC.lastPro, () => vcListen()); } else vcListen(); return; }
+    /* v379 (FR-06–08): «no entiendo» climbs the support ladder (slower → simpler Spanish → the key word in English → English
+       explanation → an easier question) instead of switching to English at once. Explicit «¿qué significa…?» / «en inglés» still
+       get English at once. Any other answer ends the ladder for that point. */
+    if (VC_NU.test(t.trim()) && nW <= 9 && !(window.__drillOn && window.__drillOn()) && VC.lastPro && vcP("lang", "bilingual") !== "english") { if (vcLadder(t, false, g)) return; }
+    else if (VC.lad) { try { window.__vlog("call", "ladder: they answered, back to normal (step " + VC.lad.step + ")"); } catch (e) {} VC.lad = null; }
     if (cmd === "slower" || cmd === "faster") { const r0 = vcRate(), r1 = Math.max(0.7, Math.min(1.2, +(r0 + (cmd === "slower" ? -0.1 : 0.1)).toFixed(1))); TS.vc_rate = r1; tsave(); window.__vcRate = r1; vcPaintBar();
       vcSay(cmd === "slower" ? [["Vale, más despacio.", true], ["Okay, slower.", false]] : [["Vale, más rápido.", true], ["Okay, a bit faster.", false]], () => vcListen()); return; }
     // the learner's own instructions for the call ("you're the waiter", "speak slowly", "explain my mistakes in English")
@@ -823,10 +875,16 @@
       if (/explain (?:my )?(?:mistakes|errors|things) in english|in english/i.test(t) && vcP("lang", "bilingual") === "immersion") { TS.vc_lang = "bilingual"; tsave(); }
     }
     // v240: English only when asked, or to coach a mistake the learner keeps making (counted across the call)
-    VC.wantEn = /\b(in english|en ingl[eé]s|explain (it|that|this)?\s*(to me )?in english|what does .{1,40} mean|qu[eé] significa|no entiendo|i don'?t understand)\b/i.test(t);
+    VC.wantEn = VC.ladEn || /\b(in english|en ingl[eé]s|explain (it|that|this)?\s*(to me )?in english|what does .{1,40} mean|qu[eé] significa)\b/i.test(t) || (vcP("lang", "bilingual") === "english" && /\b(no entiendo|i don'?t understand)\b/i.test(t)); VC.ladEn = false;
     { let I = null; try { I = window.__aiIntent && window.__aiIntent(t); } catch (e) {} // v375: «can we speak English?» lasts until they ask for Spanish again
       if (I && ((I.k === "style" && I.key === "en") || I.k === "learnEn")) { VC.enStay = true; VC.wantEn = true; try { window.__vlog("call", "learner asked for English: English allowed until they ask for Spanish"); } catch (e) {} }
       else if (I && I.k === "style" && I.key === "es") VC.enStay = false; }
+    try { if (VC.tm && (VC.wantEn || VC.enStay)) VC.tm.en++; } catch (e) {}
+    /* v379 (FR-16): after four replies in English, one offer to go back to Spanish */
+    if (VC.enOffer === 1 && VC.enStay) { VC.enOffer = 2; if (/^(s[ií]|yes|yeah|ok(?:ay)?|vale|claro|dale|sure|por qu[eé] no|bueno)(?![a-záéíóúñ])/i.test(low) && nW <= 5) { VC.enStay = false; try { window.__vlog("call", "back to Spanish (accepted the offer)"); } catch (e) {} vcSay([["¡Perfecto! Seguimos en español.", true]].concat(VC.lastQ ? [[VC.lastQ, true]] : []), () => vcListen()); return; } }
+    /* v379 (FR-17): a hesitant or very short answer → the next question easier, with a choice */
+    { const openQ = /¿[^?]*\?\s*$/.test(String(VC.lastPro || "")) && !/^¿\s*(?:te gusta|tienes|eres|est[aá]s|quieres|vives|puedes|sabes|hay)(?![a-záéíóúñ])/i.test((String(VC.lastPro || "").match(/¿[^?]*\?\s*$/) || [""])[0]);
+      window.__vcHes = !resumed && !(window.__drillOn && window.__drillOn()) && (/^(?:e+h*|e+m+|m+|mmm+|este+|pues+|bueno+)\W+(?:e+h*\W+|e+m+\W+|pues\W+)*/i.test(low) && nW <= 5 || (openQ && nW <= 2 && !/^(s[ií]|no)\W*$/i.test(low))); }
     VC.coachNow = null; const offPol = !!(window.__safeIn && window.__safeIn(t, { peek: 1 }));
     if (!offPol && !resumed) { let up = null; try { up = vcHearLevel(t); } catch (e) {} if (up) { await new Promise((r) => vcSay([[up, true]], r)); if (!VC.on || g !== VC.gen) return; } } // v371: an off-policy line is never repeated back as «Se dice…»
     if (!offPol && !resumed) try { const thr = vcP("enhelp", "3"); if (thr !== "off" && typeof quickFixes === "function") { VC.errs = VC.errs || {};
@@ -843,11 +901,15 @@
       if (!offPol && !VC.cxOff && (mode === "every" || mode === "now") && !(window.__drillOn && window.__drillOn()) && nW >= 2 && window.__cx) {
         let ai = null; const tb = (() => { try { return window.__TB ? window.__TB() : ""; } catch (e) { return ""; } })();
         if (tb === "api" || tb === "claude") { vcSet("thinking"); ai = await window.__cx.ai(t, 4500); if (!VC.on || g !== VC.gen) return; }
-        const items = window.__cx.items(t, ai || []);
+        let items = window.__cx.items(t, ai || []);
+        if (items.length > 1 && vcP("cxn", "all") === "one") { vcHold2(items.slice(1)); items = items.slice(0, 1); } // v379 (FR-11/12): the rest wait for the recap
         if (items.length) { const bi = !!VC.coachNow; VC.coachNow = null; VC.cxFixed = window.__cx.apply(t, items);
           try { window.__ssFix && window.__ssFix(VC.cxFixed, String(items[0].why || items[0].en || "grammar").slice(0, 70)); } catch (e) {}
           const parts = window.__cx.start(t, items, "call", { bi }); VC.lastPro = parts.map((x) => x[0]).join(" ");
           vcSay(parts, () => vcListen()); return; } } } catch (e) {}
+    /* v379 (FR-05): «End-of-session review»: nothing is corrected during the call; every mistake is kept for the recap */
+    if (!resumed && !offPol && vcP("corr", "every") === "end" && nW >= 2 && !(window.__drillOn && window.__drillOn()) && window.__cx) try { vcHold2(window.__cx.items(t, []));
+      const tb2 = (() => { try { return window.__TB ? window.__TB() : ""; } catch (e) { return ""; } })(); if (tb2 === "api" || tb2 === "claude") window.__cx.ai(t, 9000).then((ai) => { if (ai && ai.length && VC.on) vcHold2(window.__cx.items(t, ai)); }).catch(() => 0); } catch (e) {}
     if (!resumed) VC.cxFixed = null;
     vcSet("thinking"); VC.tTurn = Date.now(); VC.thinkT = performance.now(); VC.thinkSide = Math.random() < 0.5 ? -1 : 1; VC.handOn = !VC.handLast && Math.random() < 0.6; VC.handLast = VC.handOn; const h0 = location.hash; vcHold(t, g);
     if (window.__vcThinkDelay) await new Promise((r) => setTimeout(r, window.__vcThinkDelay)); // tests: a slow answer
@@ -855,8 +917,12 @@
     let n0 = 0; try { n0 = tCur ? tCur.msgs.length : 0; } catch (e) {}
     // a continued turn replaces the half-sentence that was sent first (so the model sees the learner's words once, complete)
     if (VC.contDrop && t.indexOf(VC.contDrop) === 0) { try { const k = tCur.msgs.map((m) => m.r === "u" && m.c === VC.contDrop).lastIndexOf(true); if (k >= 0) tCur.msgs.splice(k, 1); } catch (e) {} } VC.contDrop = null;
+    window.__vcRc = null; window.__vcRcUsed = false; let rcE = null; try { rcE = vcRcDue(); if (rcE) window.__vcRc = "(When you reply, react to what they said, then ask a question whose natural answer uses «" + rcE.to + "» (as in «" + rcE.r + "»). Do not mention any earlier mistake.)"; } catch (e) {}
     try { await tSend(t, true); } catch (e) {}
-    VC.wantEn = false; VC.coachNow = null; VC.fixSaid = null;
+    window.__vcHes = false;
+    if (VC.enStay && VC.enOffer === 0 && ++VC.enN >= 4) { VC.enOffer = 1; VC.enOfferNow = true; }
+    if (rcE) { if (window.__vcRcUsed) { rcE.rcAsk = 1; rcE.rcAskT = VC.turnN; VC.rcLast = VC.turnN; if (VC.tm) VC.tm.rcN++; try { window.__vlog("call", "re-check asked: a question that needs «" + rcE.to + "»"); } catch (e) {} } window.__vcRc = null; }
+    VC.wantEn = false; VC.coachNow = null; VC.fixSaid = null; window.__vcLad = null; VC.ladGloss = false;
     if (!VC.on || g !== VC.gen) return;
     let m = null; try { m = tCur && tCur.msgs.length > n0 ? [...tCur.msgs].reverse().find((x) => x.r === "a") : null; if (m && m.c && !m.err) VC.lastPro = vcPlain(m.c); } catch (e) {}
     // the chat wrote an answer but didn't say it (no AI engine, a typed-style reply): the call says it
@@ -867,6 +933,8 @@
     }
     // an app command opened something (a lesson, a video, a song): the call steps aside, clearly, until the learner comes back
     const opened = location.hash !== h0 && !/^#?$/.test(location.hash);
+    try { const q0 = (String(VC.lastPro || "").match(/¿[^?]*\?/g) || []).pop(); if (q0) VC.lastQ = q0; } catch (e) {}
+    if (VC.enOfferNow && !opened) { VC.enOfferNow = false; try { window.__vlog("call", "offered to go back to Spanish"); } catch (e) {} vcQuietThen(() => { if (!VC.on || g !== VC.gen) return; vcSay([["¿Volvemos al español?", true], ["Shall we go back to Spanish? Just say «sí».", false, 1]], () => vcListen()); }); return; }
     vcQuietThen(() => { if (!VC.on || g !== VC.gen) return; if (opened) vcMinimize(); else vcListen(); });
   }
 
@@ -880,6 +948,8 @@
     try { if (typeof HF !== "undefined" && HF.eng === "on") { VC.wasWake = true; hfWakeStop(); } } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}
     Object.assign(VC, { on: true, muted: false, paused: false, t0: Date.now(), gen: VC.gen + 1, lastPro: "", turns: 0, instr: [], empties: 0, fails: 0, metrics: [], blocked: false });
+    /* v379 (FR-21): teaching metrics for this call; held corrections («end of session» / «the rest at the end») */
+    VC.tm = { lw: 0, pw: 0, enW: 0, corr: 0, ok: 0, rc: 0, rcN: 0, lad: 0, en: 0, lost: 0 }; VC.held = []; VC.lost0 = (window.__mgLost && window.__mgLost.lost) || 0; VC.recapDone = false; VC.lad = null; VC.ladGloss = false; VC.ladEn = false; window.__vcLad = null; VC.turnN = 0; VC.rcLast = 0; window.__vcRc = null; VC.enN = 0; VC.enOffer = 0; VC.typing = false; VC.hist = ""; VC.errs = {}; /* v379: a repeated mistake is counted within one call (it carried over to the next call) */ try { VC.hist = vcHistLine(); if (VC.hist) window.__vlog("call", "history for the brief: " + VC.hist); } catch (e) {} try { window.__cx && window.__cx.reset && window.__cx.reset(); } catch (e) {}
     try { window.__vlog("call", "call started · Profe " + pName() + " · build " + (window.__BUILD || "?")); } catch (e) {}
     /* v250 (S24 log: two restarts in the first 15 s of a call): loading the AI model (~2 GB) while the scene starts and the
        greeting plays ran the phone out of memory. The model now loads after the greeting, when the call is listening; after
@@ -941,8 +1011,65 @@
   }
   const vcTxt = () => (!VC.cc ? "off" : TS.vc_you === false ? "pro" : "all");
   function vcToast(t) { const root = document.getElementById("vcall"); if (!root) return; let e = root.querySelector(".vc-toast"); if (!e) { e = document.createElement("p"); e.className = "vc-toast"; e.setAttribute("role", "status"); root.appendChild(e); } e.textContent = t; clearTimeout(VC.tt); VC.tt = setTimeout(() => e.remove(), 4500); }
-  function vcEnd() {
-    clearTimeout(VC.lnT);
+  /* ---------- v379 (FR-01–05, FR-12, FR-21): the end-of-call record ---------- */
+  function vcHold2(items) { (items || []).forEach((f) => { if (!f || !f.right) return; const k = String(f.right).toLowerCase(); const h = VC.held.find((x) => x.r.toLowerCase() === k);
+    if (h) { h.n++; return; } VC.held.push({ w: f.wrong, r: f.right, es: f.es || "", en: f.en || "", res: "held", n: 1 }); try { window.__ssFix && window.__ssFix(f.right, String(f.why || f.en || "grammar").slice(0, 70)); } catch (e) {} });
+    if (VC.held.length > 12) VC.held.splice(0, VC.held.length - 12); }
+  // corrections of this call: given (with how the repeat went) + held back, most frequent first
+  function vcFixes() { let L = []; try { L = (window.__cx && window.__cx.log && window.__cx.log()) || []; } catch (e) {}
+    const out = []; L.concat(VC.held || []).forEach((f) => { const k = String(f.r || "").toLowerCase(); if (!k) return; const o = out.find((x) => x.r.toLowerCase() === k); if (o) { o.n += f.n || 1; if (f.res === "ok") o.res = "ok"; return; } out.push(Object.assign({ n: 1 }, f)); });
+    return out.sort((a, b) => (b.n || 1) - (a.n || 1)); }
+  function vcRecap(keep) {
+    const secs = Math.round((Date.now() - (VC.t0 || Date.now())) / 1000), fx = vcFixes(), held = fx.filter((f) => f.res === "held");
+    let base = ""; try { base = window.__ssRecap ? window.__ssRecap() : ""; } catch (e) {}
+    // held corrections are the review itself: say the three most frequent
+    const say = [base].concat(held.length ? ["Tus correcciones: " + held.slice(0, 3).map((f) => "dijiste «" + f.w + "», se dice «" + f.r + "»").join("; ") + "."] : []).filter(Boolean).join(" ");
+    const R = { t: Date.now(), secs, say, fixes: fx.slice(0, 10).map((f) => ({ w: f.w, r: f.r, es: f.es, res: f.res, n: f.n })), m: Object.assign({}, VC.tm || {}), mode: vcP("corr", "every") };
+    return R; }
+  /* v379 (FR-13/14): a corrected form comes back 3–6 turns later (the AI is asked for a question that needs it); using it right
+     later — asked or not — is a passed re-check; using the old form again after the question counts as a recurring mistake */
+  function vcRcScan(t) { const X = window.__cx; if (!X || !X.log) return; const L = X.log(), said = X.snd(t);
+    L.forEach((e) => { if (e.rcAt == null && e.res) e.rcAt = VC.turnN - 1; });
+    L.forEach((e) => { if (e.rcDone || e.rcAt == null || VC.turnN <= e.rcAt + 1 || !e.to || /leave it out|remove/i.test(e.to)) return;
+      const toS = X.snd(e.to), frS = X.snd(e.from).filter((x) => !toS.includes(x)); if (!toS.length) return;
+      if (toS.every((x) => said.includes(x)) && !frS.some((x) => said.includes(x))) { e.rcDone = 1; if (VC.tm) { VC.tm.rc++; if (!e.rcAsk) VC.tm.rcN++; } try { window.__vlog("call", "re-check passed: used «" + e.to + "»" + (e.rcAsk ? "" : " (on their own)")); } catch (x) {} }
+      else if (e.rcAsk && VC.turnN === e.rcAskT + 1 && frS.length && frS.some((x) => said.includes(x))) { e.rcDone = 1; try { window.__ssFix && window.__ssFix(e.r, "used again after a correction"); window.__vlog("call", "re-check missed: «" + e.from + "» again"); } catch (x) {} } }); }
+  function vcRcDue() { const X = window.__cx; if (!X || !X.log || (window.__drillOn && window.__drillOn()) || (VC.rcLast && VC.turnN - VC.rcLast < 3)) return null;
+    return X.log().find((e) => !e.rcDone && !e.rcAsk && e.rcAt != null && e.to && !/leave it out|remove/i.test(e.to) && VC.turnN - e.rcAt >= 3 && VC.turnN - e.rcAt <= 6) || null; }
+  function vcTypeShow(focus) { const f = document.getElementById("vc-type"); if (!f) return; f.hidden = false; const b = document.querySelector('#vcall [data-act="vc-kb"]'); if (b) b.setAttribute("aria-pressed", "true");
+    if (focus) { VC.typing = true; vcStopMic(); vcSet("listening", "Type your answer, or tap ⌨ again to talk"); try { document.getElementById("vc-tin").focus(); } catch (e) {} } }
+  function vcTypeHide() { const f = document.getElementById("vc-type"); if (f) f.hidden = true; const b = document.querySelector('#vcall [data-act="vc-kb"]'); if (b) b.setAttribute("aria-pressed", "false"); if (VC.typing) { VC.typing = false; if (!AV.speaking) vcListen(); } }
+  function vcTypeSend() { const i = document.getElementById("vc-tin"); const t = i ? i.value.trim() : ""; if (!t || !VC.on) return; i.value = ""; VC.typing = true; vcStopMic();
+    try { window.__sttLast = { heard: t, typed: 1, conf: 1, alts: [], unsure: [], low: false, t: Date.now() }; window.__vlog("call", "typed: «" + t.slice(0, 80) + "»"); } catch (e) {}
+    VC.empties = 0; VC.fails = 0; VC.typedTurn = true; vcTurn(t); }
+  window.__cxPromptOn = () => !!(VC.on && vcP("cxp", "on") !== "off");
+  const vcHash = (x) => { let h = 5381; for (const c of String(x)) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return Math.abs(h) % 100000; };
+  function vcSaveRecap(R) {
+    if (!R || VC.recapDone) return; VC.recapDone = true;
+    try { TS.vcRecaps = [R].concat(TS.vcRecaps || []).slice(0, 10); tsave(); } catch (e) {}
+    try { if (tCur) { const fl = R.fixes.length ? "\n\n" + R.fixes.map((f) => "- ~~" + f.w + "~~ → **" + f.r + "**" + (f.res === "ok" ? " ✓" : "")).join("\n") : ""; tCur.msgs.push({ r: "a", c: "📋 **Call summary** (" + Math.floor(R.secs / 60) + ":" + String(R.secs % 60).padStart(2, "0") + ")\n\n" + (R.say || "") + fl, t: Date.now(), local: 1, recap: 1 }); tCur.updated = Date.now(); if (typeof tPush === "function") tPush(tCur); } } catch (e) {}
+    // corrections the learner didn't get right yet go to My mistakes, as «correct what you said»
+    try { R.fixes.filter((f) => f.res !== "ok" && f.w && f.r && f.w.toLowerCase() !== f.r.toLowerCase()).slice(0, 6).forEach((f) => window.__mistakeAdd && window.__mistakeAdd({ t: "fix", k: vcHash(f.r), q: f.w, a: [f.r], ins: "Correct what you said in the call", why: f.es }, "profe-call")); } catch (e) {}
+    try { const m = R.m || {}; window.__vlog("call", "call metrics · you " + (m.lw || 0) + " words, Profe " + (m.pw || 0) + " (English " + (m.enW || 0) + ") · corrections " + (m.corr || 0) + ", repeated right " + (m.ok || 0) + " · re-checks " + (m.rc || 0) + "/" + (m.rcN || 0) + " · ladder steps " + (m.lad || 0) + " · English turns " + (m.en || 0) + " · lost speech " + (m.lost || 0)); } catch (e) {}
+  }
+  function vcRecapCard(R) {
+    if (!R || document.hidden) return; let c = document.getElementById("vc-recap"); if (c) c.remove();
+    const m = R.m || {}, E = (x) => String(x == null ? "" : x).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
+    c = document.createElement("div"); c.id = "vc-recap"; c.className = "vcr"; c.setAttribute("role", "dialog"); c.setAttribute("aria-modal", "true"); c.setAttribute("aria-labelledby", "vcr-h");
+    c.innerHTML = '<div class="vcr-card"><h2 id="vcr-h">Your call with ' + E(pName()) + "</h2>" +
+      '<p class="vcr-meta">' + Math.floor(R.secs / 60) + ":" + String(R.secs % 60).padStart(2, "0") + " · you said " + (m.lw || 0) + " words · " + E(pName()) + " " + (m.pw || 0) + "</p>" +
+      '<p class="vcr-es" lang="es">' + E(R.say || "¡Buen trabajo!") + "</p>" +
+      (R.fixes.length ? '<h3>Corrections</h3><ul class="vcr-fx">' + R.fixes.map((f) => '<li><s lang="es">' + E(f.w) + '</s> → <b lang="es">' + E(f.r) + "</b>" + (f.res === "ok" ? ' <span class="vcr-ok">✓ said right</span>' : f.res === "held" ? "" : ' <span class="vcr-mx">in My mistakes</span>') + "</li>").join("") + "</ul>" : "") +
+      '<p class="vcr-note">Saved in Profe › History. Say «review my call» to hear it again.</p>' +
+      '<div class="vcr-btns"><button type="button" data-act="vc-rhear">🔊 Hear it</button><button type="button" class="primary" data-act="vc-rclose">Close</button></div></div>';
+    document.body.appendChild(c); try { c.querySelector('[data-act="vc-rclose"]').focus(); } catch (e) {} }
+  window.__vcRecapText = () => { try { if (VC.on) return vcRecap().say; const R = (TS.vcRecaps || [])[0]; return R ? R.say : ""; } catch (e) { return ""; } };
+  window.__vcRecapLast = () => (TS.vcRecaps || [])[0] || null;
+  window.__vcGloss = () => !!(VC.on && VC.ladGloss);
+  window.__vcm = (k, n) => { if (!VC.on || !VC.tm) return; if (k === "lostSet") VC.tm.lost = Math.max(0, n - (VC.lost0 || 0)); else VC.tm[k] = (VC.tm[k] || 0) + (n == null ? 1 : n); };
+  function vcEnd(o) {
+    o = o || {}; clearTimeout(VC.lnT);
+    let R0 = null; if (VC.on) { try { R0 = o.R || vcRecap(); vcSaveRecap(R0); } catch (e) {} }
     try { if (window.__nameReset) window.__nameReset(); } catch (e) {} // a guest's name lasts for their call only
     try { window.__vlog("call", "call ended after " + Math.round((Date.now() - (VC.t0 || Date.now())) / 1000) + " s"); } catch (e) {}
     if (!VC.on) return; const secs = Math.round((Date.now() - VC.t0) / 1000), turns = VC.metrics.length;
@@ -951,15 +1078,19 @@
     try { speechSynthesis.cancel(); } catch (e) {} avStopAll();
     const root = document.getElementById("vcall"); if (root) root.remove(); const p = document.getElementById("vc-pill"); if (p) p.remove(); document.body.classList.remove("vc-open");
     try { if (VC.wasWake && typeof hfWakeStart === "function") hfWakeStart(); } catch (e) {} VC.wasWake = false;
-    try { if (typeof coachToast === "function" && secs > 5) coachToast("Call ended · " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + " · " + turns + " answers from " + pName() + (vcP("corr", "flow") === "end" ? " · say or type “review my call” for your feedback" : "")); } catch (e) {}
+    if (R0 && secs > 20 && (turns || (R0.m && R0.m.lw))) { try { vcRecapCard(R0); } catch (e) {} }
+    else try { if (typeof coachToast === "function" && secs > 5) coachToast("Call ended · " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + " · " + turns + " answers from " + pName()); } catch (e) {}
     try { if (typeof tRender === "function" && document.body.classList.contains("tutor-open")) tRender(); } catch (e) {}
   }
   window.__vc = { open: vcOpen, end: vcEnd, state: () => VC.st, st: VC, av: AV, turn: (t) => vcTurn(t), interrupt: vcInterrupt, eot: vcEot, enOK: () => vcEnOK(), pose: (st, side) => { VC.posed = st || null; VC.handOn = true; VC.thinkSide = side || 1; VC.thinkT = performance.now() - 2000; }, minimize: vcMinimize, resume: vcResume, vis: visOf, note: () => window.__vcNote() };
 
+  document.addEventListener("submit", (ev) => { if (ev.target && ev.target.id === "vc-type") { ev.preventDefault(); vcTypeSend(); } }, true);
   document.addEventListener("click", (ev) => {
     const b = ev.target.closest && ev.target.closest("[data-act^='vc-']"); if (!b) return; const a = b.dataset.act;
     if (a === "vc-open") { ev.preventDefault(); vcOpen(); return; }
     if (a === "vc-resume") { vcResume(); return; }
+    if (a === "vc-rclose") { const c = document.getElementById("vc-recap"); if (c) c.remove(); try { speechSynthesis.cancel(); } catch (x) {} return; }
+    if (a === "vc-rhear") { const R = (TS.vcRecaps || [])[0]; if (R && R.say) { window.__pvSayOK = 1; try { speakMixed([[R.say, true]], () => { window.__pvSayOK = 0; }); } catch (x) { window.__pvSayOK = 0; } } return; }
     if (!VC.on) return;
     if (a === "vc-end") { vcEnd(); return; }
     if (a === "vc-tap") { if (VC.st === "speaking" || AV.speaking) vcInterrupt(); else if (VC.blocked) { VC.blocked = false; vcListen(); } else if (/paused|disconnected|reconnecting|muted/.test(VC.st)) { if (VC.muted) { VC.muted = false; vcRepaint(); } VC.empties = 0; VC.fails = 0; vcListen(); } return; }
@@ -967,6 +1098,8 @@
     if (a === "vc-cc") { VC.cc = !VC.cc; TS.vc_cc = VC.cc; tsave(); vcRepaint(); vcToast(VC.cc ? "Captions on" : "Captions off"); return; }
     if (a === "vc-rate") { const R = [0.8, 0.9, 1, 1.1], k = R.indexOf(vcRate()); TS.vc_rate = R[(k + 1) % R.length]; tsave(); window.__vcRate = TS.vc_rate; vcPaintBar(); return; }
     if (a === "vc-cam") { vcCam(); return; }
+    if (a === "vc-kb") { const f = document.getElementById("vc-type"); if (f && !f.hidden && VC.typing) vcTypeHide(); else vcTypeShow(true); return; }
+    if (a === "vc-tsend") { ev.preventDefault(); vcTypeSend(); return; }
     if (a === "vc-report") { const txt = (window.__pvDiagText ? window.__pvDiagText() : (window.__vcLipDiag ? window.__vcLipDiag() : "")); const done = () => vcToast("Call report copied. Paste it into the chat with Claude.");
       try { navigator.clipboard.writeText(txt).then(done, () => { prompt("Copy this report:", txt); }); } catch (x) { try { prompt("Copy this report:", txt); } catch (y) {} } return; }
     if (a === "vc-credit") { try { window.open("https://console.anthropic.com/settings/billing", "_blank", "noopener"); } catch (x) {} return; }

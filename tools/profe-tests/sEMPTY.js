@@ -35,6 +35,10 @@ const INIT = () => {
   rec("A phone that keeps ending empty: only one retry, then the turn ends (never a loop)", e3.starts === 2 && e3.ended === 1 && !e3.got.length, JSON.stringify(e3));
   const st = await p.evaluate(async () => { window.__mode = "early"; window.__starts = 0; const G = new window.__SRG(); let ended = 0; G.onend = () => ended++; G.start(); await new Promise((r) => setTimeout(r, 120)); G.stop(); await new Promise((r) => setTimeout(r, 1500)); return { ended, starts: window.__starts }; });
   rec("A session the page stops itself is not reopened", st.starts === 1 && st.ended === 1, JSON.stringify(st));
+  // v379 (FR-20): lost speech is measured — empty ends, whether speech had started, whether the reopen recovered words
+  const L = await p.evaluate(() => Object.assign({}, window.__mgLost, { v: [].concat(window.__vitals ? window.__vitals() : []).join("\n") }));
+  rec("Lost speech is counted: empty ends, with speech, recovered, lost", L.empty === 3 && L.spk === 2 && L.rec === 2 && L.lost === 1, JSON.stringify(L).slice(0, 300));
+  rec("The vitals say when the empty end came and how it ended", /ms after the mic opened/.test(L.v) && /recovered words/.test(L.v) && /speech was heard but no words came/.test(L.v), L.v.split("\n").filter((l) => /empty|lost/.test(l)).join(" / "));
   rec("No page errors", !er.length, er.join(" | "));
   console.log(R.every(Boolean) ? "ALL " + R.length + " PASS" : R.filter((x) => !x).length + " FAILED of " + R.length); await b.close(); process.exit(R.every(Boolean) ? 0 : 1);
 })();

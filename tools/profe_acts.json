@@ -1720,5 +1720,21 @@
  "cx-prev": {
   "voice": "complete",
   "why": "corrections card: previous correction (the call walks corrections one by one by voice)"
+ },
+ "vc-rhear": {
+  "voice": "complete",
+  "why": "end-of-call card: hear the summary («review my call» by voice)"
+ },
+ "vc-rclose": {
+  "voice": "complete",
+  "why": "end-of-call card: close it (the card only appears after the call; nothing to say)"
+ },
+ "vc-kb": {
+  "voice": "complete",
+  "why": "call: type instead of speaking (the alternative to the voice itself)"
+ },
+ "vc-tsend": {
+  "voice": "complete",
+  "why": "call: send what was typed (speaking does the same)"
  }
 }
