@@ -17,7 +17,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await p.click('button.stile[data-act="t-speak"]'); await H.wait(1000);
   rec("Busy mic: the start is retried once and then listens", await p.evaluate(() => window.__R.log.filter((x) => x[0] === "start").length === 2 && window.__R.on), JSON.stringify(await p.evaluate(() => window.__R.log)));
   // v227: the mic guard retries a busy start once by itself, then the app retries once: the message comes after 4 busy starts
-  await p.evaluate(() => { const b = document.querySelector('[data-act="t-mic"]'); if (b.classList.contains("on")) b.click(); }); await H.wait(400); await p.evaluate(() => { window.__failStarts = 4; document.querySelector('[data-act="t-mic"]').click(); }); await H.wait(2400);
+  await p.evaluate(() => { const b = document.querySelector('[data-act="t-mic"]'); if (b.classList.contains("on")) b.click(); }); await H.wait(400); await p.evaluate(() => { window.__failStarts = 30; document.querySelector('[data-act="t-mic"]').click(); }); /* v378: since v308/v328 the guard retries «busy» twice and the panel mic retries, then hard-resets, before the message */
+  await p.waitForFunction(() => /microphone is busy/i.test((document.getElementById("t-live") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
   const live = await p.evaluate(() => (document.getElementById("t-live") || {}).textContent || "");
   rec("Busy mic twice: Profe says the microphone is busy (and how to see why)", /microphone is busy/i.test(live), live);
   await p.click('[data-act="t-hist"], [data-v="hist"]').catch(() => {}); await H.close();
@@ -172,11 +173,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   // ---------- 5. a whole lesson hands-free ----------
   H = await open({ hash: "#a1-u2", noOpen: true, wake: true }); p = H.p;
   await p.evaluate(() => window.__pv.route("turn on hands-free", "chat")); await p.waitForFunction(() => window.__W.on, null, { timeout: 6000 });
+  await p.evaluate(() => window.__tsSet && window.__tsSet("waitMs", 900)); /* v378: the lesson now has 66 questions and the default 3-s «wait after I stop talking» (v377) made the 7-minute budget too short */
   await p.evaluate(() => window.__hear("ok profe quiz me on this lesson", true));
   const total = await p.waitForFunction(() => window.__pv.px() && window.__pv.px().items && document.querySelector("#runner .pxq") && window.__pv.px().items.length, null, { timeout: 4000 }).then((h) => h.jsonValue()).catch(() => 0);
   let answered = 0, rightN = 0, taps = 0, spokenQ = 0, stuck = 0, wrongOnPurpose = false;
   const t00 = Date.now();
-  while (Date.now() - t00 < 420000) {
+  while (Date.now() - t00 < 900000) {
     const ph = await p.evaluate(() => window.__pv.px().phase); if (ph === "end") break;
     // wait for Profe to read the question and open the mic
     const ok = await p.waitForFunction(() => window.__R.on && !window.speechSynthesis.speaking, null, { timeout: 15000 }).then(() => 1).catch(() => 0);

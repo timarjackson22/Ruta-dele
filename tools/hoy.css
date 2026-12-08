@@ -409,3 +409,13 @@ body.kb-open .mkp-nav { display: none } body.kb-open.mkp-on #app { padding-botto
 body.read-page #app .note2 .nl { font-size: 15px }
 #app .note2 .note-body { line-height: 1.5 }
 #app .note2 .nl + .note-body::first-letter { text-transform: uppercase }
+/* v378: corrections card, one mistake at a time (tools/CORRECTION_SPEC.md §5) */
+.fx.cxc { border-style: solid; border-color: var(--line); display: grid; gap: 6px; padding: 10px 12px; width: min(100%, 420px) }
+.cxc .cx-top { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+.cxc .cx-nav { display: inline-flex; gap: 4px } .cxc .cx-nav button { min-width: 34px; min-height: 34px; padding: 0; border-radius: 10px; font-size: 1.1rem }
+.cxc .cx-row { margin: 0; display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 8px; align-items: baseline }
+.cxc .cx-l { color: var(--muted); font-size: .86rem }
+.cxc .cx-w { font-size: 1.02rem; line-height: 1.4 }
+.cxc .cx-why { margin: 2px 0 0; font-size: .98rem; line-height: 1.45 }
+.cxc .cx-en { margin: 0; font-size: .9rem; line-height: 1.4 }
+.cxc .cx-act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px } .cxc .cx-act button { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: .92rem }

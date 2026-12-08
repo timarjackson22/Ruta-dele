@@ -38,7 +38,10 @@ const { open } = require("./h.js");
   await H.replies([{ text: "¿Y por qué estás cansado? ¿Trabajaste mucho? [[·]]", delay: 60 }]);
   await p.waitForFunction(() => window.__vc.state() === "listening" && window.__R.on, null, { timeout: 20000 });
   const s7 = await said(() => H.say("yo soy cansado hoy"), 10000);
-  rec("A mistake in conversation: «Se dice: …» first, then Profe carries on", /^Se dice: «?Yo estoy cansado hoy/.test(s7.trim()) && /por qué/.test(s7), s7);
+  /* v378: corrections are one at a time (tools/CORRECTION_SPEC.md): «Se dice…» + «Repite», the learner says it, then Profe carries on */
+  await p.waitForFunction(() => window.__vc.state() === "listening" && window.__R.on, null, { timeout: 20000 });
+  const s7b = await said(() => H.say("yo estoy cansado hoy"), 10000);
+  rec("A mistake in conversation: «Se dice: …» + «Repite» first; said right, Profe carries on", /Se dice: «?Yo estoy cansado hoy/.test(s7) && /Repite/.test(s7) && !/por qué/.test(s7) && /sigamos/i.test(s7b) && /por qué/.test(s7b), s7 + " || " + s7b);
   // 7. the learner's words are not echoed back
   const e = await p.evaluate(() => window.__dropEcho("¡Te quiero pan con queso! Es una forma de comer. ¿Te gusta?", "te quiero pan con queso"));
   rec("An echo of the learner's sentence is dropped", e === "Es una forma de comer. ¿Te gusta?", e);

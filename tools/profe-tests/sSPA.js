@@ -17,7 +17,9 @@ const src = fs.readFileSync(__dirname + "/sVC.js", "utf8"); const INIT = eval(sr
   // repeated mistake → coaching turn (English voice allowed for that reply only)
   const co = await p.evaluate(async () => { const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); const out = [];
     for (let i = 0; i < 3; i++) { await new Promise((r) => { const w = () => (window.__vc.state() === "listening" && window.__micOpen() ? r() : setTimeout(w, 100)); w(); });
-      window.__say("Yo soy cansado hoy."); await sleep(200); await new Promise((r) => { const w = () => (window.__vc.state() !== "listening" ? r() : setTimeout(w, 100)); w(); }); out.push(window.__vc.st.coached || 0); }
+      window.__say("Yo soy cansado hoy."); await sleep(200); await new Promise((r) => { const w = () => (window.__vc.state() !== "listening" ? r() : setTimeout(w, 100)); w(); }); out.push(window.__vc.st.coached || 0);
+      /* v378: each mistake now opens a one-at-a-time correction; «siguiente» closes it so the next «soy cansado» is a new sentence */
+      await new Promise((r) => { const w = () => (window.__vc.state() === "listening" && window.__micOpen() ? r() : setTimeout(w, 100)); w(); }); if (window.__cx && window.__cx.on()) { window.__say("siguiente"); await sleep(200); await new Promise((r) => { const w = () => (window.__vc.state() !== "listening" ? r() : setTimeout(w, 100)); w(); }); } }
     return out; });
   rec("A mistake repeated 3 times («soy cansado») triggers one English coaching turn", co[2] >= 1 && co[0] === 0, JSON.stringify(co));
   const ask = await p.evaluate(async () => { await new Promise((r) => { const w = () => (window.__vc.state() === "listening" && window.__micOpen() ? r() : setTimeout(w, 100)); w(); }); window.__vcThinkDelay = 800; window.__say("Can you explain that in English please?"); let seen = false, enOK = false; const t0 = Date.now();

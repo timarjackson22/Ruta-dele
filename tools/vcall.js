@@ -49,7 +49,7 @@
       "\n- Never say a sentence you already said. If they disagree or correct you, don't insist: they know their own country, town and life better than you, and two places can share a name. Agree, or ask them to tell you more." +
       "\n- The phone mishears names and places: if a word looks odd (English words, nonsense), don't repeat it as real; ask what they meant or offer a guess." +
       "\n- Follow the SESSION STATE in their message; don't repeat questions already asked. Unsure what they said? Ask. Never invent facts." +
-      (VC.fixSaid ? "\n- You have JUST told them: «Se dice: " + VC.fixSaid + "». Don't repeat it." : "") +
+      (VC.fixSaid ? "\n- You have JUST corrected their sentence (they practised «" + VC.fixSaid + "»): don't correct it again; answer what they said." : "") +
       "\n- Language: " + String(L[1]).slice(0, 160) + (vcP("corr", "every") === "every" ? "" : "\n- Corrections: " + String(C[1]).slice(0, 140)) +
       (VC.wantEn ? "\n- THIS TURN they asked for English: explain in 2 short English sentences, give the Spanish, then a short Spanish question." : "") +
       (VC.enStay && !VC.wantEn ? "\n- They asked to talk in English: mostly short English now, with one short Spanish phrase to try each time." : "") +
@@ -119,11 +119,14 @@
   function vcStripEcho(text) {
     const raw = String(text || "").trim().split(/\s+/).filter(Boolean); if (raw.length < 2) return text; const now = Date.now();
     const sents = (AV.recent || []).filter((x) => now - x.t < 30000).map((r) => " " + r.w.join(" ") + " ");
-    let i = 0;
-    for (let guard = 0; guard < 4 && i < raw.length; guard++) { let best = 0;
+    /* v378 (S24 call 7 Dec 06:53: «…te gusta mucho cocinar | a mí me gusta cocinar también» → «cocinar también»): after his last words
+       are cut off, a further cut must come from the same sentence or one he said after it — «a mí me gusta» matched his older «Se
+       dice: A mí me gusta la comida…» and the learner's own words were thrown away */
+    let i = 0, from = 0;
+    for (let guard = 0; guard < 4 && i < raw.length; guard++) { let best = 0, bj = -1;
       for (let k = raw.length - i; k >= 2; k--) { const ws = vcEW(raw.slice(i, i + k).join(" ")); if (ws.length < 2) continue; const q = " " + ws.join(" ") + " ";
-        if (sents.some((p) => p.includes(q) && (ws.length >= 3 || p.trim() === ws.join(" ")))) { best = k; break; } }
-      if (!best) break; i += best; }
+        const j = sents.findIndex((p, jj) => jj >= from && p.includes(q) && (ws.length >= 3 || p.trim() === ws.join(" "))); if (j >= 0) { best = k; bj = j; break; } }
+      if (!best) break; i += best; from = bj; }
     return i ? raw.slice(i).join(" ") : text;
   }
   window.__vcStripEcho = vcStripEcho; window.__vcProSet = vcProSet;
@@ -687,7 +690,7 @@
   }
   async function vcSay(parts, then) { // Profe speaks something of the call's own (greeting, confirmations)
     // v240: Spanish first — the English half of a bilingual confirmation is only spoken in «Mostly English» mode
-    if (Array.isArray(parts) && vcP("lang", "bilingual") !== "english") { const es = parts.filter((x) => x[1]); if (es.length) parts = es; }
+    if (Array.isArray(parts) && vcP("lang", "bilingual") !== "english") { const es = parts.filter((x) => x[1] || x[2]); if (es.length) parts = es; } // v378: x[2] = a tag-team English line, always said
     const g = VC.gen; vcStopMic(); vcSet("speaking");
     const t0 = Date.now(); await new Promise((res) => { try { speakMixed(parts, res); } catch (e) { res(); } setTimeout(res, 15000); });
     // v251 (S24 log: the first greeting failed with «synthesis-failed» and the call went silent): one more try
@@ -698,7 +701,7 @@
   const VC_CMD = [
     [/^(?:please\s+)?(?:end|finish|stop)\s+(?:the\s+)?call\b|^hang\s*up\b|^(?:termina|terminar|acaba|acabar|finaliza)\s+(?:la\s+)?llamada\b|^cuelga\b|^colgar\b/i, "end"],
     [/^(?:stop|wait|hold on|one moment|espera|para|un momento|alto)\W*$/i, "stop"],
-    [/^(?:repeat(?: that)?|say (?:that|it) again|again|once more|pardon|what\?|repite(?:lo)?|otra vez|¿?puedes repetir(?:lo)?\??|¿?c[oó]mo\?)\W*$/i, "repeat"],
+    [/^(?:repeat(?: that)?|say (?:that|it) again|again|once more|pardon|what\?|repite(?:lo)?|otra vez|¿?puedes repetir(?:lo)?\??|¿?c[oó]mo\?|(?:pero es|pues|puedo|pued[ea]s?|me puedes?) repet[ií]r(?:lo|me)?)\W*$/i, "repeat"], // v378: «pero es repetir» = «puedes repetir» misheard
     [/\b(?:speak|talk|go)\s+(?:more\s+)?slow(?:er|ly)\b|^slower\b|m[aá]s despacio|m[aá]s lento|habla despacio/i, "slower"],
     [/\b(?:speak|talk|go)\s+faster\b|^faster\b|m[aá]s r[aá]pido/i, "faster"],
   ];
@@ -750,21 +753,32 @@
   window.__vcNameNear = vcNameNear;
   window.__vcNameFrom = vcNameFrom;
   async function vcTurn(text) {
+    const resumed = !!VC.cxBack && VC.cxBack === text; VC.cxBack = null; const cxOn = !!(window.__cx && window.__cx.on()); // v378
+    if (resumed) return vcTurn2(text, true);
     VC.turns = (VC.turns || 0) + 1;
     // echo = 5+ of Profe's words in a row AND first heard within 3 s of him finishing AND he didn't ask for a repeat
-    { const dt = (VC.heardAt || Date.now()) - (AV.lastEnd || 0), rep = /\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "");
+    { const dt = (VC.heardAt || Date.now()) - (AV.lastEnd || 0), rep = cxOn || /\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "");
       // v300: «Jamaica es un país muy Sí pero de dónde eres» — his words heard first, then the learner's: keep the learner's
       if (!rep && (dt < 1500 || VC.barged)) { const st = vcStripEcho(text); if (st !== text && vcEW(st).length >= 1) { try { window.__vlog("call", "cut Profe's own words off the start: «" + String(text).slice(0, 40) + "» → «" + st.slice(0, 40) + "»"); } catch (e) {} text = st; } }
       VC.barged = false;
       if (vcIsEcho(text)) try { window.__vlog("call", "sounds like Profe's words (heard " + (dt < 0 ? "while he was speaking" : dt + " ms after he stopped") + ")"); } catch (e) {} }
-    if (vcIsEcho(text) && (VC.heardAt || Date.now()) - (AV.lastEnd || 0) < 1500 && /* v256: was 3 s; learners repeating a modelled sentence were dropped */ !/\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "")) { try { window.__vlog("call", "ignored Profe's own voice: «" + String(text).slice(0, 60) + "»"); } catch (e) {} vcListen(); return; }
+    if (!cxOn && vcIsEcho(text) && (VC.heardAt || Date.now()) - (AV.lastEnd || 0) < 1500 && /* v256: was 3 s; learners repeating a modelled sentence were dropped */ !/\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "")) { try { window.__vlog("call", "ignored Profe's own voice: «" + String(text).slice(0, 60) + "»"); } catch (e) {} vcListen(); return; }
     /* v353 (S24 call 19:23:41: the mic came back after the app was in the background and heard «ba»; the AI answered «¿Baile?»): a scrap of a syllable is not a turn */
     if (/^\s*[a-záéíóúñ]{1,3}\s*$/i.test(text) && !/^\s*(s[ií]|no|ya|yo|ok|bien|mal|vale|hola|qu[eé]|t[uú]|eso|yes|uno|dos|par|mas|más|pan|sol|mar|luz|fin|voy|soy|veo|hay)\s*$/i.test(text)) { try { window.__vlog("call", "ignored a scrap «" + String(text).trim() + "» (not a word); listening on"); } catch (e) {} if (VC.on) vcListen(); return; }
-    if (!VC.on) return; const g = ++VC.gen; VC.nodN = 0; vcCap(text, ""); vcStopMic();
+    return vcTurn2(text, false);
+  }
+  async function vcTurn2(text, resumed) {
+    if (!VC.on) return; const g = ++VC.gen; VC.nodN = 0; if (!resumed) vcCap(text, ""); vcStopMic();
     const t = text.trim(), low = t.toLowerCase();
     // a command is a short utterance; inside a longer sentence ("…habla despacio y explica mis errores") it's an instruction
     const nW = (low.match(/\S+/g) || []).length;
     const cmd = (VC_CMD.find(([re, k]) => re.test(low) && (k === "end" ? nW <= 6 : nW <= 4)) || [])[1];
+    /* v378 (tools/CORRECTION_SPEC.md): a correction is open, so this turn is the learner's answer to it — right, again, «repite»,
+       «no entiendo» (the Spanish and English voices tag team), «siguiente», or a new sentence (the corrections stop) */
+    if (!resumed && cmd !== "end" && window.__cx && window.__cx.on()) { let r = null; try { r = window.__cx.reply(t); } catch (e) {}
+      if (r && !r.pass) { if (r.off) VC.cxOff = true; VC.lastPro = r.parts.map((x) => x[0]).join(" ");
+        if (r.done) { const back = r.back; vcSay(r.parts, () => { if (!VC.on || g !== VC.gen) return; VC.cxBack = back; vcTurn(back); }); return; }
+        vcSay(r.parts, () => vcListen()); return; } }
     if (VC.askName === "confirm" && cmd !== "end") { // v248: «¿Te llamas Smart?»
       /* v357: «Sí me llamo chimar» was not a yes — JS \b after «í» never matches — and «chimar» is the phone's spelling of the same name */
       const yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])/i.test(low), better = vcNameFrom(t), fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
@@ -814,19 +828,27 @@
       if (I && ((I.k === "style" && I.key === "en") || I.k === "learnEn")) { VC.enStay = true; VC.wantEn = true; try { window.__vlog("call", "learner asked for English: English allowed until they ask for Spanish"); } catch (e) {} }
       else if (I && I.k === "style" && I.key === "es") VC.enStay = false; }
     VC.coachNow = null; const offPol = !!(window.__safeIn && window.__safeIn(t, { peek: 1 }));
-    if (!offPol) { let up = null; try { up = vcHearLevel(t); } catch (e) {} if (up) { await new Promise((r) => vcSay([[up, true]], r)); if (!VC.on || g !== VC.gen) return; } } // v371: an off-policy line is never repeated back as «Se dice…»
-    if (!offPol) try { const thr = vcP("enhelp", "3"); if (thr !== "off" && typeof quickFixes === "function") { VC.errs = VC.errs || {};
+    if (!offPol && !resumed) { let up = null; try { up = vcHearLevel(t); } catch (e) {} if (up) { await new Promise((r) => vcSay([[up, true]], r)); if (!VC.on || g !== VC.gen) return; } } // v371: an off-policy line is never repeated back as «Se dice…»
+    if (!offPol && !resumed) try { const thr = vcP("enhelp", "3"); if (thr !== "off" && typeof quickFixes === "function") { VC.errs = VC.errs || {};
       (window.__sttSure ? window.__sttSure(quickFixes(t), t) : quickFixes(t)).forEach((f) => { const k = String(f.why || f.from + "→" + f.to).slice(0, 80); VC.errs[k] = (VC.errs[k] || 0) + 1;
         if (!VC.coachNow && VC.errs[k] >= +thr) { VC.coachNow = { why: String(f.why || ("«" + f.from + "» → «" + f.to + "»")).slice(0, 160), to: f.to, n: VC.errs[k] }; VC.errs[k] = 0; VC.coached = (VC.coached || 0) + 1; } }); } } catch (e) {}
     // v249 «correct me more»: when the app's own checker finds a real mistake, Profe says the right sentence at once
     // («Se dice: …»), then the AI carries on (told not to repeat it). Not in a drill (it grades its own answers), not in
     // «review at the end» mode, not when English coaching takes this turn.
-    VC.fixSaid = null;
-    try { const mode = vcP("corr", "every");
-      if (!offPol && mode !== "end" && mode !== "flow" && !VC.coachNow && !(window.__drillOn && window.__drillOn()) && nW >= 2 && typeof quickFixes === "function" && typeof applyFixes === "function") {
-        const fx = window.__sttSure ? window.__sttSure(quickFixes(t), t) : quickFixes(t); const better = fx.length ? applyFixes(t, fx) : ""; // v348
-        if (better && better.toLowerCase().replace(/\W+/g, "") !== t.toLowerCase().replace(/\W+/g, "")) { VC.fixSaid = better; try { window.__vlog("call", "correction: «" + t + "» → «" + better + "»"); } catch (e) {} try { window.__ssFix && window.__ssFix(better, String((fx[0] && fx[0].why) || "grammar").slice(0, 70)); } catch (e) {}
-          await new Promise((r) => vcSay([["Se dice: «" + better.replace(/^./, (c) => c.toUpperCase()).replace(/[.!?]*$/, "") + "».", true]], r)); if (!VC.on || g !== VC.gen) return; } } } catch (e) {}
+    /* v378: the learner's mistakes one at a time (tools/CORRECTION_SPEC.md) in «Correct every mistake» and «Immediate coaching»:
+       the app's checker + (with Claude) a short AI check; «Dijiste… Se dice… why… Repite», then the answer goes to window.__cx.
+       The conversation's reply to this sentence comes after the last correction (vcTurn(back) → resumed). */
+    VC.fixSaid = resumed ? VC.cxFixed || null : null;
+    if (!resumed) try { const mode = vcP("corr", "every");
+      if (!offPol && !VC.cxOff && (mode === "every" || mode === "now") && !(window.__drillOn && window.__drillOn()) && nW >= 2 && window.__cx) {
+        let ai = null; const tb = (() => { try { return window.__TB ? window.__TB() : ""; } catch (e) { return ""; } })();
+        if (tb === "api" || tb === "claude") { vcSet("thinking"); ai = await window.__cx.ai(t, 4500); if (!VC.on || g !== VC.gen) return; }
+        const items = window.__cx.items(t, ai || []);
+        if (items.length) { const bi = !!VC.coachNow; VC.coachNow = null; VC.cxFixed = window.__cx.apply(t, items);
+          try { window.__ssFix && window.__ssFix(VC.cxFixed, String(items[0].why || items[0].en || "grammar").slice(0, 70)); } catch (e) {}
+          const parts = window.__cx.start(t, items, "call", { bi }); VC.lastPro = parts.map((x) => x[0]).join(" ");
+          vcSay(parts, () => vcListen()); return; } } } catch (e) {}
+    if (!resumed) VC.cxFixed = null;
     vcSet("thinking"); VC.tTurn = Date.now(); VC.thinkT = performance.now(); VC.thinkSide = Math.random() < 0.5 ? -1 : 1; VC.handOn = !VC.handLast && Math.random() < 0.6; VC.handLast = VC.handOn; const h0 = location.hash; vcHold(t, g);
     if (window.__vcThinkDelay) await new Promise((r) => setTimeout(r, window.__vcThinkDelay)); // tests: a slow answer
     if (!VC.on || g !== VC.gen) return;
@@ -853,7 +875,7 @@
   function vcTimer() { clearInterval(VC.tick); VC.tick = setInterval(() => { const e = document.getElementById("vc-time"); if (!e || !VC.on) return; const s = Math.floor((Date.now() - VC.t0) / 1000); e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000); }
   function vcOpen() {
     if (!vcEnabled()) return; if (VC.on) { vcResume(); return; }
-    VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */ VC.langFails = 0; clearTimeout(VC.lnT); VC.enStay = false; VC.askedRep = false; clearTimeout(VC.nhT);
+    VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */ VC.langFails = 0; clearTimeout(VC.lnT); VC.enStay = false; VC.askedRep = false; clearTimeout(VC.nhT); VC.cxOff = false; VC.cxBack = null; VC.cxFixed = null; try { window.__cx && window.__cx.stop(); } catch (e) {}
     try { if (typeof listening !== "undefined" && listening) stopListening(); } catch (e) {}
     try { if (typeof HF !== "undefined" && HF.eng === "on") { VC.wasWake = true; hfWakeStop(); } } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}

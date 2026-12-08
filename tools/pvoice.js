@@ -210,9 +210,9 @@
   async function pvRate(d) { const sel = pvQ("#pl-rate"); if (!sel) return { ok: false, say: "There's no reading speed here." }; const i0 = sel.selectedIndex, i = Math.max(0, Math.min(sel.options.length - 1, i0 + d)); if (i === i0) return { ok: false, say: d > 0 ? "That's the fastest." : "That's the slowest." };
     sel.selectedIndex = i; sel.dispatchEvent(new Event("change", { bubbles: true })); return { ok: true, say: "Speed " + sel.options[i].textContent.trim() + "." }; }
   function pvScore() { const n = PX.items.length, ok = PX.order.filter((k) => PX.res[k] && PX.res[k].ok).length; return "That's the end: " + ok + " out of " + n + " correct. Say “show my progress”, “next lesson”, or “start the questions again”."; }
-  const PV_EN = /\b(the|which|what|choose|write|asking|in|is|are|you|your|my|name|i|and|with|to|of|for|translate|correct|sentence|friends?)\b/i;
-  function pvSegs(text) { // split on «…» (always Spanish); elsewhere decide by the words
-    return String(text).split(/(«[^»]*»)/).map((x) => x.trim()).filter(Boolean).map((x) => /^«/.test(x) ? [x.slice(1, -1), true] : [x, isSpanish(x) || !PV_EN.test(x)]); }
+  const PV_EN = /\b(the|which|what|choose|write|asking|in|is|are|you|your|my|name|i|and|with|to|of|for|translate|correct|sentence|friends?|means?|says?|word|answer|right|true|false)\b/i;
+  function pvSegs(text) { // split on «…» and “…” (always Spanish); elsewhere decide by the words — v378: «“Me llamo Ana” means:» was read whole in the Spanish voice
+    return String(text).split(/(«[^»]*»|“[^”]*”)/).map((x) => x.trim()).filter(Boolean).map((x) => /^«/.test(x) ? [x.slice(1, -1), true] : /^“/.test(x) ? [x.slice(1, -1), isSpanish(x.slice(1, -1)) || !PV_EN.test(x.slice(1, -1))] : [x, isSpanish(x) || !PV_EN.test(x)]); } // “You” stays English
   function pvQuestionSegs() { if (!pvQ("#runner .pxq")) return [["There's no question on screen.", false]];
     const k = PX.order[PX.i], it = PX.items[k], q = pvQText(), opts = pvOpts(), segs = [["Question " + (PX.i + 1) + ".", false]];
     if (it.t === "tr") segs.push([q, false], ["Say it in Spanish.", false]); else pvSegs(q).forEach((x) => segs.push(x));
@@ -260,6 +260,10 @@
     // command or answer? a bare Spanish word while a question waits for an answer is the answer, or we ask
     if (m.a.bare && pvAnswerCtx(c) && pvSpanishish(raw) && !/^q\.(check|show|skip)$/.test(m.a.id) && m.s.split(" ").length <= 2) {
       if (c.drill && !engaged) return false;
+      /* v378 (sH: «— Gracias. — De ___.» answered «nada» got «Is «nada» your answer, or should I end the exchange?»): a word that is
+         the question's own answer is the answer */
+      try { const it = typeof PX !== "undefined" && PX && PX.items && PX.order ? PX.items[PX.order[PX.i]] : null, nz = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ0-9 ]/g, "").trim();
+        const exp = it ? [].concat(it.a || [], it.opts && it.c != null ? [it.opts[it.c]] : []) : []; if (exp.some((x) => nz(x) && nz(x) === nz(raw))) return false; } catch (e) {}
       PV.clar = { a: m.a, s: m.s, raw, until: now + 20000 };
       pvReply("Is «" + raw.trim() + "» your answer, or should I " + m.a.purpose.toLowerCase().replace(/ \(.*\)$/, "") + "? Say “answer” or “" + m.a.en[0] + "”.", origin, { listen: 1 }); return true;
     }

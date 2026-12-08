@@ -1704,5 +1704,21 @@
  "mp-ai": {
   "voice": "unsuitable",
   "why": "asks the AI for a detailed mock review"
+ },
+ "cx-bi": {
+  "voice": "complete",
+  "why": "corrections card: Spanish + English voices explain («no entiendo» by voice)"
+ },
+ "cx-hear": {
+  "voice": "complete",
+  "why": "corrections card: hear the explanation («repite» by voice)"
+ },
+ "cx-next": {
+  "voice": "complete",
+  "why": "corrections card: next correction («siguiente» by voice)"
+ },
+ "cx-prev": {
+  "voice": "complete",
+  "why": "corrections card: previous correction (the call walks corrections one by one by voice)"
  }
 }
