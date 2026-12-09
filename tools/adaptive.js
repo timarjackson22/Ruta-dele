@@ -202,6 +202,23 @@
       it.ask = "Traduce el verbo: " + en + " (" + V[0] + ")."; it.src = en + " (" + V[0] + ")"; it.ans = [f, P[0] + " " + f]; }
     it.note = ""; it.ck = "form:" + it.ans[0]; return it;
   }
+  /* v383 (S24 log 8 Dec 19:56: after a review of agreement, the practice sentence was «I don't know if it would be worth buying a new
+     car» — nothing to do with agreement): article + noun + adjective sentences that test gender and number */
+  const AG_N = [["casa", "house", "f"], ["libro", "book", "m"], ["mesa", "table", "f"], ["perro", "dog", "m"], ["gato", "cat", "m"], ["ciudad", "city", "f", "ciudades"], ["problema", "problem", "m"], ["mano", "hand", "f"], ["flor", "flower", "f", "flores"], ["árbol", "tree", "m", "árboles"], ["camisa", "shirt", "f"], ["ventana", "window", "f"], ["playa", "beach", "f"], ["día", "day", "m"], ["idea", "idea", "f"], ["edificio", "building", "m"], ["calle", "street", "f"], ["restaurante", "restaurant", "m"], ["mapa", "map", "m"], ["foto", "photo", "f"], ["canción", "song", "f", "canciones"], ["hotel", "hotel", "m", "hoteles"]];
+  const AG_A = [["rojo", "red", "c"], ["blanco", "white", "c"], ["negro", "black", "c"], ["nuevo", "new", "s"], ["viejo", "old", "s"], ["grande", "big", "s"], ["pequeño", "small", "s"], ["bonito", "pretty", "s"], ["caro", "expensive", "s"], ["barato", "cheap", "s"], ["moderno", "modern", "s"], ["famoso", "famous", "s"]];
+  const agF = (a, g, pl) => { let w = a; if (g === "f" && /o$/.test(w)) w = w.slice(0, -1) + "a"; return pl ? w + (/[aeiou]$/.test(w) ? "s" : "es") : w; };
+  const agNP = (n, pl) => pl ? (n[3] || n[0] + "s") : n[0], agEP = (n, pl) => pl ? n[1] + (/(s|sh|ch|x)$/.test(n[1]) ? "es" : "s") : n[1];
+  function adGenAgree(lv) {
+    const n = adPick1(AG_N), pl = Math.random() < 0.5, g = n[2], A = adPick1(AG_A.filter((x) => x[2] === "c" || Math.random() < 0.5)), B = adPick1(AG_A.filter((x) => x[2] === "s" && x[0] !== A[0]));
+    const det = g === "f" ? (pl ? "las" : "la") : (pl ? "los" : "el"), np = agNP(n, pl), it = { id: "ag-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), dir: "en-es", gen: 1, tags: ["gen", "g:agree", "g:article"], ui: 0, t: "agree" };
+    if (Math.random() < 0.5) { const es = det.charAt(0).toUpperCase() + det.slice(1) + " " + np + " " + agF(A[0], g, pl) + " " + (pl ? "son" : "es") + " " + agF(B[0], g, pl) + ".";
+      it.src = "The " + A[1] + " " + agEP(n, pl) + " " + (pl ? "are" : "is") + " " + B[1] + "."; it.ans = [es]; }
+    else { const k = pl ? adPick1([["dos", "two"], ["tres", "three"], [g === "f" ? "unas" : "unos", "some"]]) : [g === "f" ? "una" : "un", /^[aeiou]/.test(A[1]) ? "an" : "a"];
+      const es = "Tengo " + k[0] + " " + np + " " + agF(A[0], g, pl) + ".";
+      it.src = "I have " + k[1] + " " + A[1] + " " + agEP(n, pl) + "."; it.ans = [es, "Yo t" + es.slice(1)]; }
+    it.len = it.ans[0].split(/\s+/).length; it.note = ""; it.ck = "ag:" + it.ans[0]; return it;
+  }
+  window.__adGenAgree = adGenAgree;
   function adGenTrans(lv, t, vInf) {
     const V = adFormVerb(lv, vInf), C = adPick1(V[2]), sub = t === "subj", P = adPick1(adPersons().filter((p) => !p[5] && (!sub || p[0] !== "yo")));
     const from = t === "pres" ? "pret" : "pres", c = adAgree(C[0], P), base = adCap(P[0] + " " + adEsVP(V, from, P, false) + " " + c) + ".";
@@ -265,7 +282,9 @@
   const adNumW = (x) => { try { return window.__numsEs && /\d/.test(x) ? window.__numsEs(String(x)) : x; } catch (e) { return x; } };
   /* v381 (Tab S9 FE log: «quizá están en casa» was marked wrong for «Maybe they're at home», model «A lo mejor están en casa»):
      a lo mejor / quizá(s) / tal vez are the same «maybe» (RAE: indicative fine after each when they come first) */
-  const adMaybe = (t) => String(t).replace(/(^|[^a-záéíóúñü])(a lo mejor|tal vez|quiz[aá]s?)(?![a-záéíóúñü])/gi, (m, a) => a + "quizá");
+  const adMaybe = (t) => String(t).replace(/(^|[^a-záéíóúñü])(a lo mejor|tal vez|quiz[aá]s?)(?![a-záéíóúñü])/gi, (m, a) => a + "quizá")
+    /* v383 (S24 log 8 Dec 19:54: «Yo pienso que…» for «I think…» got «Pista: empieza con Creo que»): «(yo) pienso que» = «(yo) creo que» */
+    .replace(/(^|[^a-záéíóúñü])(?:yo )?(pienso|creo) que(?![a-záéíóúñü])/gi, (m, a) => a + "creo que");
   function adCheckEs(said, it) {
     let A0 = it.ans; if (it.dir === "en-es" && !AD_GEN_EN.test(String(it.src || ""))) { const ex = []; A0.forEach((a) => adGenderAlts(a).forEach((g) => { if (!A0.includes(g) && !ex.includes(g)) ex.push(g); })); A0 = A0.concat(ex); }
     said = adRegW(adMaybe(adNumW(said))); it = Object.assign({}, it, { ans: A0.map((a) => adRegW(adMaybe(adNumW(a)))) });

@@ -11,6 +11,9 @@
   const VC = { on: false, st: "idle", muted: false, cc: true, cam: null, t0: 0, rec: null, gen: 0, lastPro: "", paused: false, metrics: [], instr: [], empties: 0, fails: 0, wasWake: false };
   const VC_FLAG = true; // rollback: set to false (or TS.vcall = false) and the call button disappears
   const vcEnabled = () => VC_FLAG && TS.vcall !== false && !!window.speechSynthesis;
+  const VC_ES = { calling: "Llamando…", aiswitch: "Reconectando…", idle: "", connecting: "Conectando…", reconnecting: "Reconectando el micrófono…", paused: "En pausa", disconnected: "Llamada terminada" };
+  const VC_SAY = { calling: "Llamando…", aiswitch: "Reconectando…", connecting: "Conectando…", listening: "Te escucho · habla ahora", thinking: "Profe está pensando…", speaking: "Profe está hablando", muted: "Micrófono silenciado", reconnecting: "Reconectando el micrófono…", paused: "En pausa · toca para hablar", disconnected: "Llamada terminada" };
+  const vcLook = () => { try { const P = window.PV_PORTRAITS || (typeof PV_PORTRAITS !== "undefined" ? PV_PORTRAITS : {}); const k = (typeof pvKey === "function" ? pvKey() : "") || "p:luis"; return (P[k] || P["p:luis"] || {}).n || "Luis"; } catch (e) { return "Luis"; } };
   const VC_ST = { calling: "Calling…", aiswitch: "Reconnecting…", idle: "", connecting: "Connecting…", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking", muted: "Muted", reconnecting: "Reconnecting the mic…", paused: "Paused", disconnected: "Call ended" };
   const VC_LANG = { immersion: ["Spanish only", "Speak only Spanish, slowly and simply at the learner's level; never switch to English unless they explicitly ask."], bilingual: ["Spanish first", "Speak Spanish the whole call, at the learner's level; don't translate your replies into English. If the learner speaks English, understand them, give them the Spanish way to say it and invite them to say it themselves (e.g. «Puedes decir: “Perdí el autobús”. Ahora inténtalo tú: ¿por qué llegaste tarde?»), warmly, without making it feel like a punishment. One English word inside a Spanish sentence is not a request to switch. Use English only when they explicitly ask for an explanation in English (brief, then back to Spanish) or when told below to coach a repeated mistake."], english: ["Mostly English", "Explain in English and use Spanish for the examples and the practice phrases."] };
   const VC_CORR = { every: ["Correct every mistake (gently)", "Correct real mistakes the app hasn't already corrected: «Se dice: …» with the corrected sentence and the reason in a few words when it helps (recast small slips naturally instead), then carry on with the conversation. Never repeat a wrong sentence back as if it were right. After explaining something new, check it by having them use it; if they are still confused, find which part and explain it another way with one example."], flow: ["Conversation first", "Correct only big or repeated mistakes, in one short phrase, then carry on with the conversation."], now: ["Immediate coaching", "When the learner makes a mistake, give the corrected Spanish and a one-line reason, invite a quick retry, then continue."], end: ["End-of-session review", "Don't correct during the call (only if meaning is unclear); the learner gets a review at the end."] };
@@ -112,7 +115,10 @@
     const ws = vcEW(text), now = Date.now();
     // v254 (7th S24 log): «traduce al español» — Profe's last words, heard 40 ms after the mic opened — was graded as an
     // answer. Two or more words that all come, in order, from what he said in the last 3 s count as his voice too.
-    if (ws.length >= 2 && ws.length < 5 && (VC.heardAt || now) - (AV.lastEnd || 0) < 1500) { for (const r of (AV.recent || []).filter((x) => now - x.t < 15000)) if ((" " + r.w.join(" ") + " ").includes(" " + ws.join(" ") + " ")) return true; }
+    /* v383: an option Profe has just offered («¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?») said back
+       is the learner's choice, not his echo */
+    const offered = (() => { const qs = String(VC.lastPro || "").match(/¿[^?]*\?/g) || []; const q = qs.length ? qs[qs.length - 1] : ""; if (!q || !/(,| o | or )/.test(q)) return false; return (" " + vcEW(q).join(" ") + " ").includes(" " + ws.join(" ") + " "); })();
+    if (ws.length >= 2 && ws.length < 5 && !offered && (VC.heardAt || now) - (AV.lastEnd || 0) < 1500) { for (const r of (AV.recent || []).filter((x) => now - x.t < 15000)) if ((" " + r.w.join(" ") + " ").includes(" " + ws.join(" ") + " ")) return true; }
     if (ws.length < 5) return false;
     for (const r of (AV.recent || []).filter((x) => now - x.t < 30000)) { const pw = " " + r.w.join(" ") + " ";
       for (let i = 0; i + 5 <= ws.length; i++) if (pw.includes(" " + ws.slice(i, i + 5).join(" ") + " ")) return true; }
@@ -448,21 +454,28 @@
        shadow on them, lower teeth when the mouth is wide open, a rounded tongue and a cavity that darkens toward the corners.
        aR = [distance below the upper lip, position across the mouth −1…1, the opening's height there] — all in face units. */
     PH.pMo = phShader(gl, "attribute vec2 aP; attribute vec3 aR; uniform vec4 uM; varying float vD; varying float vX; varying float vG; void main(){ vD=aR.x; vX=aR.y; vG=aR.z; gl_Position=vec4(aP.x*uM.x+uM.z, -(aP.y*uM.y+uM.w), 0.0, 1.0); }",
-      "precision mediump float; uniform float uTe; uniform float uLo; varying float vD; varying float vX; varying float vG; void main(){" +
+      /* v383 (learner: «make teeth look more realistic»): ivory enamel, a translucent grey-blue biting edge, the gap between the two
+         front teeth on the midline, wider front teeth, faint gaps, teeth falling into shadow toward the corners and under the upper
+         lip, dimmer when the mouth is only a little open, and a closed mouth that shows the lips' own shadow, never a black line. */
+      "precision mediump float; uniform float uTe; uniform float uLo; uniform float uOp; uniform float uFs; varying float vD; varying float vX; varying float vG; void main(){" +
       " float ax=abs(vX); float g=max(vG,0.00001); float y=clamp(vD/g,0.0,1.0);" +
-      " vec3 cav=mix(vec3(0.16,0.05,0.055),vec3(0.04,0.012,0.015),smoothstep(0.05,0.85,ax)); cav*=0.65+0.35*(1.0-abs(y-0.5)*1.7);" +
-      " float tr=length(vec2(vX*1.05,(1.0-y)*2.6-0.15)); float tongue=(1.0-smoothstep(0.42,0.68,tr))*smoothstep(0.45,0.8,y);" +
-      " vec3 c=mix(cav,mix(vec3(0.38,0.12,0.14),vec3(0.58,0.24,0.26),smoothstep(0.68,0.1,tr)),tongue*0.75);" +
-      " float an=asin(clamp(vX,-0.995,0.995)); float k=an*3.1; float f=fract(k+0.5)-0.5; float wide=1.0-0.4*ax*ax;" +
-      " float edge=uTe*wide*(0.9+0.1*cos(f*3.14159)); float up=(1.0-smoothstep(edge*0.88,edge,vD))*step(0.00001,uTe);" +
-      " float sep=smoothstep(0.43,0.5,abs(f))*(0.10+0.12*ax); vec3 enamel=vec3(0.95,0.92,0.86);" +
-      " vec3 tooth=enamel*(0.74+0.26*(1.0-ax*ax))*(0.84+0.16*smoothstep(0.0,edge*0.55,vD))*(1.0-sep);" +
+      " vec3 cav=mix(vec3(0.20,0.07,0.07),vec3(0.06,0.02,0.022),smoothstep(0.05,0.85,ax)); cav*=0.62+0.38*(1.0-abs(y-0.45)*1.6);" +
+      " float tr=length(vec2(vX*1.05,(1.0-y)*2.6-0.15)); float tongue=(1.0-smoothstep(0.40,0.70,tr))*smoothstep(0.42,0.82,y);" +
+      " vec3 c=mix(cav,mix(vec3(0.40,0.14,0.15),vec3(0.62,0.28,0.29),smoothstep(0.7,0.1,tr)),tongue*0.7);" +
+      " float an=asin(clamp(vX,-0.995,0.995)); float k=sign(an)*pow(abs(an)*1.12,1.18)*2.6; float f=fract(k)-0.5;" +
+      " float wide=1.0-0.45*ax*ax; float edge=uTe*wide*(0.86+0.14*cos(f*3.14159));" +
+      " float up=(1.0-smoothstep(edge*0.80,edge*1.02,vD))*step(0.00001,uTe);" +
+      " float sep=(1.0-smoothstep(0.035,0.11,0.5-abs(f)))*(0.10+0.25*smoothstep(edge*0.35,edge,vD));" +
+      " vec3 ivory=mix(vec3(0.94,0.90,0.81),vec3(0.86,0.80,0.68),smoothstep(edge*0.5,0.0,vD));" +
+      " vec3 tooth=mix(ivory,vec3(0.74,0.75,0.78),smoothstep(edge*0.72,edge,vD)*0.32);" +
+      " tooth*=(0.70+0.30*smoothstep(0.0,edge*0.55,vD))*mix(1.0,0.32,smoothstep(0.42,0.95,ax))*(0.72+0.28*uOp)*(1.0-sep);" +
       " c=mix(c,tooth,up);" +
-      " float lb=1.0-uLo/g; float lt=step(0.00001,uLo)*smoothstep(lb-0.03,lb+0.02,y)*(1.0-smoothstep(0.3,0.55,ax))*(1.0-tongue*0.85); c=mix(c,enamel*0.62,lt*0.85);" +
+      " float lb=1.0-uLo/g; float lt=step(0.00001,uLo)*smoothstep(lb-0.05,lb+0.03,y)*(1.0-smoothstep(0.28,0.55,ax))*(1.0-tongue*0.85); c=mix(c,vec3(0.62,0.58,0.52)*(0.8-0.3*ax),lt*0.8);" +
+      " c=mix(vec3(0.33,0.15,0.14),c,smoothstep(0.004*uFs,0.016*uFs,vG));" +
       " gl_FragColor=vec4(c,1.0); }");
     const L = (pr, a) => ({ uM: gl.getUniformLocation(pr, "uM"), aP: gl.getAttribLocation(pr, "aP"), ...a });
     PH.lI = L(PH.pImg, { aT: gl.getAttribLocation(PH.pImg, "aT"), aS: gl.getAttribLocation(PH.pImg, "aS"), uX: gl.getUniformLocation(PH.pImg, "uX"), uF: gl.getUniformLocation(PH.pImg, "uF"), uW: gl.getUniformLocation(PH.pImg, "uW") });
-    PH.lM = L(PH.pMo, { aR: gl.getAttribLocation(PH.pMo, "aR"), uTe: gl.getUniformLocation(PH.pMo, "uTe"), uLo: gl.getUniformLocation(PH.pMo, "uLo") });
+    PH.lM = L(PH.pMo, { aR: gl.getAttribLocation(PH.pMo, "aR"), uTe: gl.getUniformLocation(PH.pMo, "uTe"), uLo: gl.getUniformLocation(PH.pMo, "uLo"), uOp: gl.getUniformLocation(PH.pMo, "uOp"), uFs: gl.getUniformLocation(PH.pMo, "uFs") });
     PH.q = Math.min(2, window.devicePixelRatio || 1); PH.fi = 0; PH.slowT = 0;
     PH.bP = gl.createBuffer(); PH.bT = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, PH.bT); gl.bufferData(gl.ARRAY_BUFFER, R, gl.STATIC_DRAW);
     PH.bS = gl.createBuffer(); PH.bI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, PH.bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(D.t), gl.STATIC_DRAW); PH.nt = D.t.length;
@@ -480,9 +493,9 @@
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const R = PH.R, P = (i) => [R[2 * i], R[2 * i + 1]]; const fh = P(152)[1] - P(10)[1];
     let fr = fs ? fs.getBoundingClientRect() : null; if (!fr || !fr.height) fr = { left: r.left + r.width * 0.25, top: r.top + r.height * 0.2, width: r.width * 0.5, height: r.height * 0.32 };
-    let S = (fr.height / (fh * 1.18)) * dpr; S = Math.max(S, (W * 0.92)); // the picture spans the stage's width
-    const fx = PH.cx, fy = (P(10)[1] + P(152)[1]) / 2 - 0.05 * fh;
-    const X0 = ((fr.left - r.left) + fr.width / 2) * dpr - fx * S, Y0 = ((fr.top - r.top) + fr.height / 2) * dpr - fy * S;
+    /* v383: the round portrait — forehead to chin spans 56 % of the circle, the face's middle at 46 % of its height (shoulders show below) */
+    const S = (H * 0.56) / fh, fx = PH.cx, fy = (P(10)[1] + P(152)[1]) / 2 - 0.05 * fh;
+    const X0 = W / 2 - fx * S, Y0 = H * 0.46 - fy * S; void fr;
     return { W, H, S, X0, Y0, M: [2 * S / W, 2 * S / H, 2 * X0 / W - 1, 2 * Y0 / H - 1] };
   }
   function phFrame(now, s) {
@@ -495,7 +508,11 @@
     try {
       if (!PH.place || now - PH.placeT > 500) { PH.place = phPlace(); PH.placeT = now; } const pl = PH.place; if (!pl) return;
       const gl = PH.gl, n = PH.n, R = PH.R, Z = PH.Z, W = PH.W, F = PH.F, out = PH.out, shd = PH.shd, mc = PH.mc;
-      const open = Math.max(0, Math.min(1.2, s.h / 5.2)), wid = s.w - 5.2, sm0 = s.sm, br = s.br, bl = Math.max(0, Math.min(1, s.blink));
+      /* v383 (learner: «improve the motion of the mouth»): the jaw follows the lip-sync through a critically damped spring (opens in
+         ~60 ms, closes a little slower, no snapping or chatter between syllables); width eases the same way */
+      const o0 = Math.max(0, Math.min(1.2, s.h / 5.2)), SP = PH.sp || (PH.sp = { o: o0, v: 0, w: s.w, t: now }), sdt = Math.min(0.05, Math.max(0.001, (now - SP.t) / 1000)); SP.t = now;
+      if (PH.hold) { SP.o = o0; SP.v = 0; SP.w = s.w; } else { const om = o0 > SP.o ? 34 : 24; SP.v += (om * om * (o0 - SP.o) - 2 * om * SP.v) * sdt; SP.o = Math.max(0, SP.o + SP.v * sdt); SP.w += (s.w - SP.w) * (1 - Math.exp(-sdt / 0.07)); }
+      const open = Math.max(0, Math.min(1.2, SP.o)), wid = SP.w - 5.2, sm0 = s.sm, br = s.br, bl = Math.max(0, Math.min(1, s.blink));
       // v382: four mouth shapes eased in and out — «f» (lower lip up to the upper teeth), «m/b/p» (lips pressed), «o/u» (rounded,
       // forward), «e/i» (spread)
       const VW = PH.vw || (PH.vw = { f: 0, m: 0, o: 0, e: 0 }), kk = 1 - Math.exp(-Math.max(4, Math.min(80, now - (PH.vwT || now - 16))) / 45); PH.vwT = now;
@@ -534,7 +551,7 @@
           if (u >= 0) { const up = PH_UPI[8 - u]; dd = lg = Math.max(0, out[2 * i + 1] - out[2 * up + 1]); } else if (v >= 0) { const lo = PH_LOI[8 - v]; lg = Math.max(0, out[2 * lo + 1] - out[2 * i + 1]); }
           mr[3 * k] = dd; mr[3 * k + 2] = lg; gMax = Math.max(gMax, dd); });
       const cg = Math.max(0, out[2 * 14 + 1] - out[2 * 13 + 1]); mr[3 * m] = cg * 0.5; mr[3 * m + 2] = cg; gl.bindBuffer(gl.ARRAY_BUFFER, PH.bMR); gl.bufferData(gl.ARRAY_BUFFER, mr, gl.DYNAMIC_DRAW);
-      gl.uniform1f(LM.uTe, Math.min(0.042 * PH.F, gMax * 0.38)); gl.uniform1f(LM.uLo, gMax > 0.065 * PH.F ? Math.min(0.018 * PH.F, gMax * 0.16) : 0);
+      gl.uniform1f(LM.uTe, Math.min(0.046 * PH.F, gMax * 0.42)); gl.uniform1f(LM.uLo, gMax > 0.06 * PH.F ? Math.min(0.02 * PH.F, gMax * 0.17) : 0); gl.uniform1f(LM.uOp, Math.min(1, gMax / (0.07 * PH.F))); gl.uniform1f(LM.uFs, PH.F);
       const mP = LM.aP, mR = LM.aR;
       gl.bindBuffer(gl.ARRAY_BUFFER, PH.bM); gl.bufferData(gl.ARRAY_BUFFER, mp, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(mP); gl.vertexAttribPointer(mP, 2, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, PH.bMR); gl.enableVertexAttribArray(mR); gl.vertexAttribPointer(mR, 3, gl.FLOAT, false, 0, 0);
@@ -575,7 +592,7 @@
            sentence became the head of the queue; a sound signal already on then (or on within 0.25 s) is «queued», not audio. */
         if (hd && AV.nat && !hd.__natAt) hd.__natAt = now;
         if (!AV.cur && hd && !hd.__vcs) { const base = Math.max(hd.__vcT || now, AV.lastEndP || 0), queued = !hd.__natAt || hd.__natAt - base < 250, noStartVoice = (AV.nsN || 0) >= 2 && (AV.nsN || 0) > (AV.stN || 0);
-          const go = (AV.nat && (!queued || noStartVoice || now - base >= 1500)) || (!AV.nat && now - base > (AV.natSeen && (AV.stN || 0) > 0 && !AV.lastNs && !noStartVoice ? 2500 : 600));
+          const go = (AV.nat && (!queued || noStartVoice || now - base >= 1500)) || (!AV.nat && now - base > ((((AV.natSeen && (AV.stN || 0) > 0) || (window.AndroidTTS && !AV.nsN)) && !AV.lastNs && !noStartVoice) ? 2500 : 600));
           if (go) { try { hd.__vcs = 1; avBegin(hd); AV.cur.noStart = 1; if (hd.__vd) hd.__vd.how = AV.nat ? (queued ? "began on sound after waiting for «start»" : "began on sound") : "no signals: began after the wait"; } catch (e) {} } } }
       AV.lastStep = now;
       let tgt = VIS.rest; const c = AV.cur; AV.vk = "rest";
@@ -721,15 +738,24 @@
   function vcxHTML() {
     let face = ""; try { face = vcFace(); VC.audioOnly = false; } catch (e) { VC.audioOnly = true; }
     const rate = vcRate();
-    return '<button type="button" class="vc-stage" data-act="vc-tap" aria-label="' + esc(pName()) + '. Tap to interrupt or to talk">' +
-        (VC.audioOnly ? '<span class="vc-audio"><span class="vc-aav">' + esc(pName()[0]) + "</span><small>Audio only · the animation couldn’t load</small></span>" : '<span class="vc-face">' + face + '<span class="vc-thk" aria-hidden="true"><i></i><i></i><i></i></span></span>') + "</button>" +
-      '<div class="vc-top"><span class="vc-who"><b>' + esc(pName()) + '</b><small class="vc-model" id="vc-model"></small></span><span class="vc-pill"><i class="vc-dot" aria-hidden="true"></i><span class="vc-st" id="vc-st" role="status" aria-live="polite"></span><span class="vc-time" id="vc-time">0:00</span></span>' +
+    /* v383 (learner's mock-up): header (logo, «Profe», level · Español, settings), a «Conectado · <look>» pill, Profe in a round
+       portrait with a teal ring, a voice wave and what is happening («Profe está hablando»), a «Subtítulos en vivo» card with the
+       speaker's name and «Toca para interrumpir» inside, then the six controls. The call's status words are Spanish (immersion);
+       problem messages stay English. */
+    return '<div class="vc-top"><span class="vc-logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M9 5h15a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H13l-7 5v-5.4A6 6 0 0 1 3 19v-8a6 6 0 0 1 6-6Z"/></svg></span>' +
+        '<span class="vc-who"><b>' + esc(pName()) + '</b><small class="vc-sub" id="vc-sub"></small><small class="vc-model" id="vc-model"></small></span>' +
         '<button class="vc-ibtn" data-act="vc-set" aria-label="Call settings">' + vcI("gear") + "</button></div>" +
+      '<div class="vc-pillrow"><span class="vc-pill"><i class="vc-dot" aria-hidden="true"></i><span class="vc-st" id="vc-st" role="status" aria-live="polite"></span><span class="vc-time" id="vc-time">0:00</span></span></div>' +
+      '<button type="button" class="vc-stage" data-act="vc-tap" aria-label="' + esc(pName()) + '. Tap to interrupt or to talk">' +
+        (VC.audioOnly ? '<span class="vc-audio"><span class="vc-aav">' + esc(pName()[0]) + "</span><small>Audio only · the animation couldn’t load</small></span>" : '<span class="vc-face">' + face + '<span class="vc-thk" aria-hidden="true"><i></i><i></i><i></i></span></span>') + "</button>" +
+      '<div class="vc-say" aria-hidden="true"><span class="vc-wave">' + "<i></i>".repeat(13) + '</span><span class="vc-saytx" id="vc-say"></span></div>' +
       '<video class="vc-self" id="vc-self" playsinline muted autoplay hidden aria-label="Your camera (only on your screen)"></video>' +
-      '<div class="vc-bottom"><button type="button" class="vc-hint" id="vc-hint" data-act="vc-tap"></button>' + /* v380: the pill says «Tap to interrupt», so tapping it must interrupt */
+      '<div class="vc-bottom"><div class="vc-card"' + (VC.cc ? "" : ' data-off="1"') + '><div class="vc-cardh"><span>Subtítulos en vivo</span><span class="vc-ccchip">' + vcI("cc") + "<b>" + (VC.cc ? "activados" : "desactivados") + "</b></span></div>" +
+        '<p class="vc-spk" id="vc-spk"></p>' +
+        '<div class="vc-cap" id="vc-cap" aria-live="off"' + (VC.cc ? "" : " hidden") + '><p class="vc-you" id="vc-you"></p><p class="vc-pro" id="vc-pro"></p></div>' +
+        '<button type="button" class="vc-hint" id="vc-hint" data-act="vc-tap"></button></div>' + /* v380: the pill says «Tap to interrupt», so tapping it must interrupt */
         /* v379 (FR-19): type instead of speaking — hidden until tapped, or shown after two audio failures in a row */
         '<form class="vc-type" id="vc-type" hidden autocomplete="off"><input id="vc-tin" type="text" lang="es" enterkeyhint="send" placeholder="Escribe aquí…" aria-label="Type your answer to ' + esc(pName()) + '"><button type="submit" class="vc-tsend" data-act="vc-tsend" aria-label="Send">' + vcI("send") + "</button></form>" +
-        '<div class="vc-cap" id="vc-cap" aria-live="off"' + (VC.cc ? "" : " hidden") + '><p class="vc-you" id="vc-you"></p><p class="vc-pro" id="vc-pro"></p></div>' +
         '<div class="vc-bar" role="toolbar" aria-label="Call controls">' +
           '<button class="vc-b" data-act="vc-mute" aria-pressed="' + VC.muted + '" aria-label="' + (VC.muted ? "Unmute microphone" : "Mute microphone") + '">' + vcI(VC.muted ? "micoff" : "mic") + "</button>" +
           '<button class="vc-b" data-act="vc-cc" aria-pressed="' + VC.cc + '" aria-label="Captions ' + (VC.cc ? "on" : "off") + '">' + vcI("cc") + "</button>" +
@@ -788,15 +814,17 @@
     if (!canPhone) return; vcSet("aiswitch", "Switching to Gemma on your phone…"); setTimeout(() => { if (VC.on && VC.st === "aiswitch") vcAwaitPhoneAI(); }, 900); };
   window.__vcAiBack = () => { if (!VC.on) return; vcToast("Connected · " + (window.__aiShort ? window.__aiShort() : "Claude")); const b = document.querySelector("#vcall .vc-banner"); if (b) b.hidden = true; vcSet(VC.st); };
   function vcMicWait(on) { VC.micWait = !!on; const root = document.getElementById("vcall"); if (root) { if (on) root.dataset.mic = "wait"; else delete root.dataset.mic; }
-    if (VC.st === "listening") { const h = document.getElementById("vc-hint"); if (h) h.textContent = on ? "One moment… the mic is restarting" : "Your turn · speak now"; } }
+    if (VC.st === "listening") { const h = document.getElementById("vc-hint"); if (h) h.textContent = on ? "Un momento… el micrófono se reinicia" : "Tu turno · habla ahora"; } const y = document.getElementById("vc-say"); if (y && VC.st === "listening") y.textContent = on ? "Un momento…" : VC_SAY.listening; }
   function vcSet(st, hint) {
     if (VC.micWait && st !== "listening") vcMicWait(false);
     if (VC.st !== st) try { window.__vlog("call", "state → " + st); } catch (e) {}
     VC.st = st; const root = document.getElementById("vcall"); if (!root) return;
-    root.dataset.state = st; const e = document.getElementById("vc-st"); if (e) e.textContent = VC_ST[st] || "";
-    const mc = document.getElementById("vc-model"); if (mc) { const s = window.__aiShort ? window.__aiShort() : ""; let lv = ""; try { lv = vcLvlLabel(); } catch (e) {} const l = (lv ? lv + (s ? " · " : "") : "") + (s ? "powered by " + s : ""); if (mc.textContent !== l) mc.textContent = l; }
+    root.dataset.state = st; const e = document.getElementById("vc-st"), on = /^(listening|speaking|thinking|muted)$/.test(st), lk = vcLook(); if (e) { const tx = on ? "Conectado · " + lk : (VC_ES[st] || ""); if (e.textContent !== tx) e.textContent = tx; }
+    { const y = document.getElementById("vc-say"); if (y) { const tx = VC_SAY[st] || ""; if (y.textContent !== tx) y.textContent = tx; } const k = document.getElementById("vc-spk"), kt = (st === "listening" ? "Tú" : pName() + " · " + lk).toUpperCase(); if (k && k.textContent !== kt) k.textContent = kt;
+      const sb = document.getElementById("vc-sub"); if (sb) { let lv = ""; try { lv = (vcLevel() || "").toUpperCase(); } catch (x) {} const t2 = (lv ? lv + " · " : "") + "Español"; if (sb.textContent !== t2) sb.textContent = t2; } }
+    const mc = document.getElementById("vc-model"); if (mc) { const s = window.__aiShort ? window.__aiShort() : ""; let lv = ""; try { lv = vcLvlLabel(); } catch (e) {} const l = (lv ? lv + (s ? " · " : "") : "") + (s ? "powered by " + s : ""); /* v383: shown small under «B2 · Español» */ if (mc.textContent !== l) mc.textContent = l; }
     if (st !== "calling") vcRing(false);
-    const h = document.getElementById("vc-hint"); if (h) h.textContent = hint != null ? hint : st === "speaking" ? "Tap to interrupt" : st === "listening" ? "Your turn · speak now" : st === "paused" ? "Tap to talk" : "";
+    const h = document.getElementById("vc-hint"); if (h) h.textContent = hint != null ? hint : st === "speaking" ? "Toca para interrumpir" : st === "thinking" ? "Toca para interrumpir" : st === "listening" ? "Tu turno · habla ahora" : st === "paused" ? "Toca para hablar" : "";
   }
   const vcPlain = (t) => String(t || "").replace(/\*\*|__|`|#+\s/g, "").replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/\n+/g, " ").replace(/\s{2,}/g, " ").trim();
   const CAP = { gen: -1, text: "", n: 0 };
@@ -876,11 +904,22 @@
     const r = adopt || new SR(); VC.rec = r; if (!adopt) { r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; } try { window.__sttEvSync && window.__sttEvSync(); } catch (e) {}
     let fin = seed || "", live = seed || "", done = false; const g = VC.gen; const skip = adopt ? adopt._skip || 0 : 0;
     const finish = (text) => { if (done) return; done = true; try { if (text && window.__sttTurn) window.__sttTurn(String(text).trim(), r.__evs, "call"); } catch (e) {} VC.eot = VC.lastHeard ? Date.now() - VC.lastHeard : 0; try { const tx = String(text || "").trim(); if (tx) window.__vlog("call", "end of turn " + VC.eot + " ms after the last words" + (r.__spX ? " (waited " + r.__spX + "× while the phone heard speech)" : "") + "; last final ends «" + tx.slice(-12) + "»"); } catch (e) {} /* v348 */ clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {} if (!VC.on || g !== VC.gen) return;
-      text = String(text || "").trim(); if (text) { VC.empties = 0; VC.askedRep = false; vcTurn(text); } else { VC.empties++; if (VC.empties === 2) vcTypeShow(false); if (VC.empties >= 3) vcSet("paused", "Still there? Tap Profe to talk."); else vcListen(); } };
+      text = String(text || "").trim(); if (text) { VC.empties = 0; VC.askedRep = false; VC.lostN = 0; vcTurn(text); } else { VC.empties++; if (VC.empties === 2) vcTypeShow(false); if (VC.empties >= 3) vcSet("paused", "Still there? Tap Profe to talk."); else vcListen(); } };
     // the learner's turn ends after a pause; learners pause more, so short or unfinished sentences get longer
     const wait = (t, isFinal) => vcEot(t, isFinal);
     // v381: the phone restarted its listening (or the guard reopened it): not green until it is really listening again
-    r.onreopen = () => { if (r._vcDead || !VC.on) return; vcMicWait(true); };
+    r.onreopen = () => { if (r._vcDead || !VC.on) return;
+      /* v383 (S24 log 8 Dec 19:56:11–23: three answers of 1.3–3.1 s, each ended by the phone with «no match» (error 7) and a silent
+         restart — the learner's speech was lost three times and the call was ended). Speech that ends in a restart with no words is
+         counted and Profe asks at once; the second time in a turn he also offers the keyboard. */
+      const now = Date.now(), dur = r.__spDur || 0;
+      if (r.__spEnd && now - r.__spEnd < 1500 && dur >= 600 && !((r.__resAt || 0) > (r.__spAt || 0)) && !String(live || "").trim() && !done) {
+        VC.lostN = (VC.lostN || 0) + 1; try { window.__vcm && window.__vcm("nm"); window.__vlog("call", "the phone heard " + (dur / 1000).toFixed(1) + " s of speech and returned no words (no match, " + VC.lostN + "× this turn): Profe asks again"); } catch (e) {}
+        done = true; clearTimeout(VC.qT); clearTimeout(VC.sT); clearTimeout(VC.nhT); VC.askedRep = true; if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {}
+        if (VC.lostN >= 2) { try { vcTypeShow(false); } catch (e) {} vcSay([["Tu teléfono no me deja oírte bien. Dilo otra vez, más despacio, o escríbelo.", true]], () => vcListen()); }
+        else vcSay([["Perdona, no te he oído. ¿Puedes repetirlo?", true]], () => vcListen());
+        return; }
+      vcMicWait(true); };
     r.onstart = () => { if (r._vcDead) return; if (VC.micWait) { vcMicWait(false); if (VC.st === "listening") return; } VC.fails = 0; vcSet("listening"); clearTimeout(VC.sT); VC.sT = setTimeout(() => finish(live), 20000);
       if (seed) { VC.lastHeard = Date.now(); vcCapYou(seed, ""); clearTimeout(VC.qT); VC.qT = setTimeout(() => finish(live), wait(seed, true)); } }; // a continued turn: answer after the usual pause if nothing more comes
     if (!seed) VC.heardAt = 0;
@@ -889,7 +928,7 @@
     /* v376 (Tab S9 FE log 19:45:52: 3.6 s of speech, no words, 20 s of silence until the watchdog): when the phone heard the learner
        speak for a while but returned nothing, Profe asks once — «Perdona, no te he oído bien…» — and listens again. */
     r.onspeechstart = () => { if (!r._vcDead) { r.__spOn = true; r.__spAt = Date.now(); clearTimeout(VC.nhT); } };
-    r.onspeechend = () => { if (r._vcDead) return; r.__spOn = false; const dur = r.__spAt ? Date.now() - r.__spAt : 0;
+    r.onspeechend = () => { if (r._vcDead) return; r.__spOn = false; const dur = r.__spAt ? Date.now() - r.__spAt : 0; r.__spEnd = Date.now(); r.__spDur = dur;
       if (dur >= 1800 && !fin && !live && !VC.askedRep) { clearTimeout(VC.nhT); VC.nhT = setTimeout(() => { if (done || r._vcDead || r.__spOn || fin || live || !VC.on || g !== VC.gen) return;
         VC.askedRep = true; done = true; clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {}
         try { window.__vlog("call", "the phone heard " + (dur / 1000).toFixed(1) + " s of speech but no words: Profe asks again"); } catch (e) {}
@@ -1286,6 +1325,7 @@
   function vcRepaint() { // the bar only, so the face and captions keep their state
     const root = document.getElementById("vcall"); if (!root) return; const tmp = document.createElement("div"); tmp.innerHTML = vcxHTML(); const nb = tmp.querySelector(".vc-bar"), ob = root.querySelector(".vc-bar"); if (nb && ob) ob.replaceWith(nb);
     const cap = root.querySelector("#vc-cap"); if (cap) cap.hidden = !VC.cc; root.classList.toggle("vc-noyou", vcTxt() === "pro");
+    const cd = root.querySelector(".vc-card"); if (cd) { if (VC.cc) delete cd.dataset.off; else cd.dataset.off = "1"; const cb = cd.querySelector(".vc-ccchip b"); if (cb) cb.textContent = VC.cc ? "activados" : "desactivados"; } /* v383 */
   }
   const vcTxt = () => (!VC.cc ? "off" : TS.vc_you === false ? "pro" : "all");
   function vcToast(t) { const root = document.getElementById("vcall"); if (!root) return; let e = root.querySelector(".vc-toast"); if (!e) { e = document.createElement("p"); e.className = "vc-toast"; e.setAttribute("role", "status"); root.appendChild(e); } e.textContent = t; clearTimeout(VC.tt); VC.tt = setTimeout(() => e.remove(), 4500); }
@@ -1328,7 +1368,7 @@
     try { if (tCur) { const fl = R.fixes.length ? "\n\n" + R.fixes.map((f) => "- ~~" + f.w + "~~ → **" + f.r + "**" + (f.res === "ok" ? " ✓" : "")).join("\n") : ""; tCur.msgs.push({ r: "a", c: "📋 **Call summary** (" + Math.floor(R.secs / 60) + ":" + String(R.secs % 60).padStart(2, "0") + ")\n\n" + (R.say || "") + fl, t: Date.now(), local: 1, recap: 1 }); tCur.updated = Date.now(); if (typeof tPush === "function") tPush(tCur); } } catch (e) {}
     // corrections the learner didn't get right yet go to My mistakes, as «correct what you said»
     try { R.fixes.filter((f) => f.res !== "ok" && f.w && f.r && f.w.toLowerCase() !== f.r.toLowerCase()).slice(0, 6).forEach((f) => window.__mistakeAdd && window.__mistakeAdd({ t: "fix", k: vcHash(f.r), q: f.w, a: [f.r], ins: "Correct what you said in the call", why: f.es }, "profe-call")); } catch (e) {}
-    try { const m = R.m || {}; window.__vlog("call", "call metrics · you " + (m.lw || 0) + " words, Profe " + (m.pw || 0) + " (English " + (m.enW || 0) + ") · corrections " + (m.corr || 0) + ", repeated right " + (m.ok || 0) + " · re-checks " + (m.rc || 0) + "/" + (m.rcN || 0) + " · ladder steps " + (m.lad || 0) + " · English turns " + (m.en || 0) + " · lost speech " + (m.lost || 0)); } catch (e) {}
+    try { const m = R.m || {}; window.__vlog("call", "call metrics · you " + (m.lw || 0) + " words, Profe " + (m.pw || 0) + " (English " + (m.enW || 0) + ") · corrections " + (m.corr || 0) + ", repeated right " + (m.ok || 0) + " · re-checks " + (m.rc || 0) + "/" + (m.rcN || 0) + " · ladder steps " + (m.lad || 0) + " · English turns " + (m.en || 0) + " · lost speech " + (m.lost || 0) + " · heard but no words " + (m.nm || 0)); } catch (e) {}
   }
   function vcRecapCard(R) {
     if (!R || document.hidden) return; let c = document.getElementById("vc-recap"); if (c) c.remove();

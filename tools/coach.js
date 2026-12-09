@@ -66,7 +66,7 @@
     let ex = T.ex || [];
     if (!ex.length) { for (let i = 0; i < 6 && ex.length < 2; i++) { try { const g = adGen(lv, k, null, true); const es = g.dir === "en-es" ? g.ans[0] : g.src, en = g.dir === "en-es" ? g.src.replace(/\s*\([^)]*\)/g, "") : g.ans[0]; if (es && !ex.some((x) => x[0] === es)) ex.push([es, en]); } catch (e) {} } }
     if (ex.length) parts.push("Ejemplos: " + ex.slice(0, 3).map((x) => "«" + x[0] + "»" + (x[1] ? ", " + x[1] : "")).join("; ") + ".");
-    parts.push("In English: " + T.en);
+    parts.push(T.en); /* v383: «In English:» was spoken as «In» */
     try { if (window.__vc && window.__vc.st) window.__vc.st.coachNow = 1; } catch (e) {} // the call lets this one English line through
     return parts.join(" ");
   }
@@ -77,10 +77,12 @@
     const seen = (it) => D.seen.includes(it.id);
     if (tense && kind === "form" && k !== "si") { try { return adGenForm(lv, k, v); } catch (e) {} }
     if (tense && kind === "trans" && !/^(si|imp|subjRa|plusc)$/.test(k)) { try { return adGenTrans(lv, k, v); } catch (e) {} }
-    let B = []; try { B = adBank(lv).filter((it) => it.dir === "en-es" && it.len <= max && !seen(it) && it.src.length < 90 && (k ? it.tags.includes(k === "si" ? "g:si" : tense ? "v:" + k : "g:" + k) || (k === "agree" || k === "article") : true) && (!v || String((it.ans || [])[0] || "").toLowerCase().split(/[^a-záéíóúñü]+/).some((w) => { try { return adReadings(w).some((r) => r.v === v); } catch (e) { return false; } }))); } catch (e) {}
+    if ((k === "agree" || k === "article") && kind !== "sent") { try { return adGenAgree(lv); } catch (e) {} } /* v383 */
+    let B = []; try { B = adBank(lv).filter((it) => it.dir === "en-es" && it.len <= max && !seen(it) && it.src.length < 90 && (k ? it.tags.includes(k === "si" ? "g:si" : tense ? "v:" + k : "g:" + k) : true) && (!v || String((it.ans || [])[0] || "").toLowerCase().split(/[^a-záéíóúñü]+/).some((w) => { try { return adReadings(w).some((r) => r.v === v); } catch (e) { return false; } }))); } catch (e) {}
     const genOK = !v || (typeof AD_VERBS !== "undefined" && AD_VERBS.some((x) => x[0] === v));
     if (B.length && (!tense || !genOK || Math.random() < 0.6)) return B[Math.floor(Math.random() * B.length)];
     if ((tense || v) && genOK) { for (let i = 0; i < 8; i++) { try { const g = adGen(lv, k && tense ? k : null, v, true); if (g.dir === "en-es") return g; } catch (e) {} } }
+    if (k === "agree" || k === "article") { try { return adGenAgree(lv); } catch (e) {} }
     return B[0] || null;
   }
   // next() with a focus: 3 items, then «¿seguimos?»
@@ -96,7 +98,7 @@
   // the learner's turn while a focus, an offer or the «¿seguimos?» question is open — or a request to be taught
   function coIn(D, text, q, nw, lv, max, ask, next) {
     if (D.offer) { const k = D.offer; D.offer = null;
-      if (CO_YES.test(q) && !/^no\b/.test(q)) { D.focus = k; D.fverb = null; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k); try { window.__vlog("call", "coach: review of " + k + " accepted"); } catch (e) {} return coLesson(k, D.it, lv) + " Ahora practicamos." + next(D); }
+      if (CO_YES.test(q) && !/^no\b/.test(q)) { D.focus = k; D.fverb = null; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k); try { window.__vlog("call", "coach: review of " + k + " accepted"); } catch (e) {} return coLesson(k, D.it, lv) + " Vamos a practicar." + next(D); }
       if (CO_NO.test(q) || nw <= 3) { D.declined = (D.declined || []).concat(k); return "Vale, seguimos." + next(D); }
     }
     if (D.fq) { D.fq = 0;
@@ -113,7 +115,7 @@
       D.focus = k; if (w.verb) D.fverb = w.verb; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k);
       try { window.__vlog("call", "coach: taught " + k + (w.verb ? " with " + w.verb : "") + " on request"); } catch (e) {}
       const it0 = w.verb ? { verb: w.verb, t: k } : D.it;
-      return coLesson(k, it0, lv) + " Ahora practicamos." + next(D);
+      return coLesson(k, it0, lv) + " Vamos a practicar." + next(D);
     }
     return null;
   }
@@ -135,9 +137,31 @@
     try { const L = window.__sttLast; if (L && !L.typed && Date.now() - (L.at || 0) < 8000 && L.segs && L.segs.length) { const segs = L.segs, pre = segs.slice(0, -1).map((a) => a[0] || "").join(" ");
         (segs[segs.length - 1] || []).slice(1, 5).forEach((a) => { cands.push((pre + " " + a).trim()); cands.push(a); }); } } catch (e) {}
     for (const c of cands.slice(0, 24)) { let r = null; try { r = adCheckEs(c, it); } catch (e) {} if (!r) continue; if (r.ok) { try { window.__vlog("call", "graded the try «" + c.slice(0, 60) + "» (the phone heard more)"); } catch (e) {} r.heardAs = c; return r; } if (!best || (r.best && best.best && r.best.d < best.best.d)) best = r; }
+    /* v383 (S24 log 8 Dec 19:55: «el transporte de public en Panamá a mejorar O mucho» for «…transporte público en Panamá ha mejorado
+       mucho» — the phone wrote «público» as «public» and «ha mejorado» as «a mejorar O»; Profe then offered a review of agreement).
+       A SPOKEN answer whose only differences from the model are sound slips of the phone (coSndOk) is right: Profe says the sentence
+       so the learner hears it, and no grammar point is blamed. A real other word («mejoró», «no», «la») is never excused. */
+    try { const L = window.__sttLast; if (L && !L.typed && Date.now() - (L.at || 0) < 8000) {
+        for (const a of it.ans || []) { if (!coSndOk(text, a)) continue; let r = null; try { r = adCheckEs(a, it); } catch (e) {} if (r && r.ok) { r.snd = true; r.heardAs = text; r.model = a; try { window.__vlog("call", "phone slips only (heard «" + String(text).slice(0, 60) + "»): counted as right"); } catch (e) {} return r; } } } } catch (e) {}
     return best;
   }
-  // «how do you say hire?» while a sentence is on: the word is (or sounds like) one of the sentence's → the sentence's Spanish
+  const coSnd = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zñ]/g, "").replace(/h/g, "").replace(/v/g, "b").replace(/qu/g, "k").replace(/c([ei])/g, "s$1").replace(/z/g, "s").replace(/c/g, "k").replace(/ll/g, "y").replace(/g([ei])/g, "j$1").replace(/(.)\1+/g, "$1");
+  const coW = (t) => (" " + String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zñ ]/g, " ") + " ").replace(/ (?:yo )?(?:pienso|creo) que /g, " creo que ").split(/\s+/).filter(Boolean);
+  const coEs = (w) => { try { const LX = typeof raLex === "function" ? raLex() : null; if (!LX) return null; if (LX.esN && LX.esN.has(w)) return true; if (LX.es && LX.es.has(w)) return true; const vf = window.__verbForms && window.__verbForms(); if (vf && vf.has && vf.has(w)) return true; return /^(?:a|e|o|y|u|de|en|el|la|lo|ha|he|un|mi|tu|su|se|te|me|le|ya|no|si|es)$/.test(w); } catch (e) { return null; } };
+  const CO_FILL = /^(?:ah|eh|um|mm|o|e|de|a)$/;
+  function coSndOk(said, model) {
+    const H = coW(said), M = coW(model); if (!H.length || !M.length) return false;
+    const T = []; for (let i = 0; i <= H.length; i++) { T[i] = []; for (let j = 0; j <= M.length; j++) T[i][j] = !i || !j ? 0 : H[i - 1] === M[j - 1] ? T[i - 1][j - 1] + 1 : Math.max(T[i - 1][j], T[i][j - 1]); }
+    const gaps = []; let i = H.length, j = M.length, h = [], m = [];
+    while (i > 0 || j > 0) { if (i > 0 && j > 0 && H[i - 1] === M[j - 1]) { if (h.length || m.length) gaps.push([h, m]); h = []; m = []; i--; j--; } else if (j > 0 && (i === 0 || T[i][j - 1] >= T[i - 1][j])) { m.unshift(M[--j]); } else { h.unshift(H[--i]); } }
+    if (h.length || m.length) gaps.push([h, m]); if (!gaps.length) return false; // identical words: the normal checker already decided
+    let slips = 0;
+    for (const [hs, ms] of gaps) { const hc = hs.filter((w) => !CO_FILL.test(w));
+      if (!ms.length) { if (hc.length) return false; continue; } if (!hs.length) return false;
+      const odd = hs.some((w) => coEs(w) === false); if (!odd && hs.length === ms.length) return false;
+      const mk = coSnd(ms.join("")), d = Math.min(coLev(coSnd(hs.join("")), mk), coLev(coSnd(hc.join("")), mk)); if (d > Math.max(1, Math.floor(mk.length / 5))) return false; slips++; }
+    return slips > 0 && slips <= Math.max(2, Math.ceil(M.length / 4));
+  }
   const coEnKey = (w) => String(w || "").toLowerCase().replace(/gh/g, "").replace(/ck/g, "k").replace(/(.)\1+/g, "$1").replace(/[aeiouy]+/g, "a").replace(/a$/, "");
   const coLev = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return d[a.length][b.length]; };
   function coSay(D, text, q) {
@@ -151,7 +175,7 @@
     D.retry = 1; try { window.__vlog("call", "coach: «how do you say» → the sentence's word «" + hit + "»"); } catch (e) {}
     return "En esta frase, «" + src + "» se dice: «" + D.it.ans[0] + "». Ahora dilo tú.";
   }
-  window.__coach = { want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
+  window.__coach = { sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
     trd: () => (typeof tCur !== "undefined" && tCur ? tCur.trd : null), // tests: the exercise state; set(item) puts a known sentence on
     set: (it) => { const D = tCur && tCur.trd; if (!D) return false; D.it = Object.assign({ id: "test-" + Math.random(), dir: "en-es", tags: [], len: 6 }, it); D.tries = 0; D.retry = 0; return true; } };
   /* ==/COACH== */
