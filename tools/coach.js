@@ -65,8 +65,11 @@
     if (CO_TENSE.includes(k) && k !== "si") { const f = coForms(v, k); if (f) parts.push("Con «" + v + "»: " + f + "."); }
     let ex = T.ex || [];
     if (!ex.length) { for (let i = 0; i < 6 && ex.length < 2; i++) { try { const g = adGen(lv, k, null, true); const es = g.dir === "en-es" ? g.ans[0] : g.src, en = g.dir === "en-es" ? g.src.replace(/\s*\([^)]*\)/g, "") : g.ans[0]; if (es && !ex.some((x) => x[0] === es)) ex.push([es, en]); } catch (e) {} } }
-    if (ex.length) parts.push("Ejemplos: " + ex.slice(0, 3).map((x) => "«" + x[0] + "»" + (x[1] ? ", " + x[1] : "")).join("; ") + ".");
+    if (ex.length) parts.push("Ejemplos: " + ex.slice(0, 3).map((x) => "«" + String(x[0]).replace(/[.]+$/, "") + "»" + (x[1] ? ", " + String(x[1]).replace(/[.]+$/, "") : "")).join("; ") + ".");
     parts.push(T.en); /* v383: «In English:» was spoken as «In» */
+    /* v388: each part's language is registered, so the Spanish voice says the Spanish and the English voice the English — never cut
+       at a Spanish word inside an English sentence (#41: «Ser says what something is; estar says…») */
+    try { const M = window.__langMark; if (M) { M(T.es, true); M(T.en, false); ex.slice(0, 3).forEach((x) => { M(String(x[0]).replace(/[.]+$/, ""), true); if (x[1]) M(String(x[1]).replace(/[.]+$/, ""), false); }); } } catch (e) {}
     try { if (window.__vc && window.__vc.st) window.__vc.st.coachNow = 1; } catch (e) {} // the call lets this one English line through
     return parts.join(" ");
   }

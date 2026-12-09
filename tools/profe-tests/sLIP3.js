@@ -22,7 +22,7 @@ const INIT = (ms) => {
   const b = await chromium.launch(); const R = []; const rec = (n, ok, i) => { R.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + (i || ""))); };
   for (const ms of [40, 55, 95]) {
     const c = await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" }); await c.addInitScript(INIT, ms); const p = await c.newPage();
-    await p.goto(URL + "#a1-u1"); await p.waitForTimeout(1500); await p.evaluate(() => window.__vc.open()); await p.waitForTimeout(300);
+    await p.goto(URL + "#a1-u1"); await p.waitForTimeout(1500); await p.evaluate(() => window.__vc.open()); await p.waitForTimeout(3500); /* v388: since v258 the call rings ~1.6 s and then says its own greeting, which cut in over this sentence (the «failures» since v355) */
     const r = await p.evaluate(async (TEXT) => { const sleep = (x) => new Promise((y) => setTimeout(y, x)); speechSynthesis.cancel(); await sleep(200); window.__lipLog = [];
       speechSynthesis.speak(new SpeechSynthesisUtterance(TEXT)); const S = []; const t0 = performance.now(); while (performance.now() - t0 < 9500) { S.push([performance.now(), window.__vcMouthH()]); await sleep(30); }
       const L = window.__lipLog[0], d = L.end - L.start, win = (a, z) => { let n = 0, mv = 0; for (let w = L.start + d * a; w < L.start + d * z - 200; w += 200) { const hs = S.filter(([t]) => t >= w && t < w + 200).map(([, h]) => h); if (hs.length < 2) continue; n++; if (Math.max(...hs) - Math.min(...hs) > 0.8) mv++; } return n ? +(mv / n).toFixed(2) : 1; };

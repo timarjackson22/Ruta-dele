@@ -15,7 +15,7 @@ const { open } = require("./h.js");
   rec("…and leaves correct Spanish alone (los jueves, unas amigas, a las ocho, «la fiesta es en», «el café está caliente», «se la envío», names, idioms, el problema, el día)", !ok.length, JSON.stringify(ok));
   const nm = await p.evaluate(() => { const a = window.__vcNameFrom("Hola profe soy timer"), s1 = window.__vcNameFrom.sure; window.__sttLast = { at: Date.now(), alts: ["Hola profe soy timer", "Hola profe soy timar"], heard: "Hola profe soy timer" };
     const b = window.__vcNameFrom("Hola profe soy timer"), s2 = window.__vcNameFrom.sure; window.__sttLast = null; const c = window.__vcNameFrom("hola profe me llamo ana"); return { a, s1, b, s2, c }; });
-  rec("Names: «Hola profe soy timer» is a name answer (not sent to the AI); with the phone's alternative «timar» it becomes «Timar», to be confirmed; «hola profe me llamo ana» → Ana", nm.a === "Timer" && nm.s1 && nm.b === "Timar" && nm.s2 === false && nm.c === "Ana", JSON.stringify(nm));
+  rec("Names: «Hola profe soy timer» is a name answer (not sent to the AI); with the phone's alternative «timar» it becomes «Timar», to be confirmed; «hola profe me llamo ana» → Ana", nm.a === "Timer" && nm.s1 === false /* v388: an English word as a name is checked first */ && nm.b === "Timar" && nm.s2 === false && nm.c === "Ana", JSON.stringify(nm));
   // panel mic: «necesito» then the phone ends the session → it listens on and joins the rest
   await p.evaluate(() => { window.__got = []; window.__listen((t) => window.__got.push(t)); }); await H.wait(400);
   await p.evaluate(() => window.__say("necesito")); await H.wait(200); await p.evaluate(() => window.__sttEnd("no-speech")); await H.wait(700);

@@ -32,7 +32,7 @@ const { open } = require("./h.js");
   await p.evaluate(() => { window.__vc.st.askName = "confirm"; window.__vc.st.nameGuess = "Ana"; });
   await listening(); let n0 = (await H.tts()).length;
   await p.evaluate(async () => { const r = window.__vc.st.rec; r.onspeechstart && r.onspeechstart(); await new Promise((x) => setTimeout(x, 1000)); r.onspeechend && r.onspeechend(); await new Promise((x) => setTimeout(x, 80)); window.__micNative("reopen"); });
-  await H.wait(4000); r = txt((await H.tts()).slice(n0));
+  await H.wait(7500) /* v388: Profe waits 3.5 s before asking */; r = txt((await H.tts()).slice(n0));
   rec("A short reply lost after «¿Te llamas Ana?» is taken as «sí» (said out loud), not «no te he oído»", /Mucho gusto, Ana/.test(r) && /taken as «sí»/.test(await vit()), r);
   // translation: an answer the phone cut is not graded
   await p.evaluate(() => window.__setName("Timar", true));

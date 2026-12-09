@@ -72,7 +72,7 @@ const { open } = require("./h.js");
   await p.evaluate(() => { window.__setName("", true); window.__vc.st.askName = 1; });
   const lose = async () => { await listening(); const n0 = (await H.tts()).length;
     await p.evaluate(async () => { const r = window.__vc.st.rec; r.onspeechstart && r.onspeechstart(); await new Promise((x) => setTimeout(x, 1200)); r.onspeechend && r.onspeechend(); await new Promise((x) => setTimeout(x, 80)); window.__micNative("reopen"); });
-    await H.wait(4500); return txt((await H.tts()).slice(n0)); };
+    await H.wait(8000) /* v388: Profe waits 3.5 s before asking */; return txt((await H.tts()).slice(n0)); };
   r = await lose(); const kb = await p.evaluate(() => { const f = document.getElementById("vc-type"); return !!(f && !f.hidden); });
   rec("The name lost once: «Dime «me llamo» y tu nombre, o escríbelo» with the keyboard shown", /me llamo/.test(r) && /escr[ií]belo/.test(r) && kb, r + " kb=" + kb);
   r = await lose();

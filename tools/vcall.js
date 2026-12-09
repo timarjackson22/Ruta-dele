@@ -104,6 +104,13 @@
       if (ks.length && ks[ks.length - 1][0] === v) ks[ks.length - 1][1] += wt * 0.5; else ks.push([v, wt]); }
     if (!ks.length) ks.push(["rest", 1]); ks.T = ks.reduce((a, k) => a + k[1], 0); return ks; }
   function avWords(text) { const out = []; const re = /[\p{L}\d'’]+/gu; let m; while ((m = re.exec(text))) out.push({ i: m.index, len: m[0].length }); return out; }
+  /* v388 (S24 call 9 Dec, «lips not syncing»): the mouth's clock and the pace it learns use the SAME units — letters plus the
+     pauses a voice makes at punctuation. The pace was learned as time ÷ letters and then spent on a timeline that added the
+     pauses again, so every comma and full stop was counted twice and the mouth fell behind on long replies (≈ 2 s by the end
+     of a 20-second explanation). */
+  function avUnits(text, words) { const ws = words || avWords(text); let tot = 0; for (let j = 0; j < ws.length; j++) { const wd = ws[j], nx = ws[j + 1], gap = nx ? text.slice(wd.i + wd.len, nx.i) : "";
+      tot += wd.len + (nx ? Math.max(1, gap.length) + (/[.!?…]/.test(gap) ? 4 : /[,;:]/.test(gap) ? 1.5 : 0) : 0); } return Math.max(1, tot); }
+  const AV_LEAD = 70; // the jaw's smoothing lags ~70 ms: the clock runs that much ahead so the lips land on the sound
   /* v251 (S24 log 17:04): a listening session that started while Profe was «thinking» stayed open while he spoke, and his
      own words («vamos a practicar preguntar, yo te digo…») came back as the learner's turn — twice. Now any such session
      stops the moment he speaks, and a turn made mostly of words Profe said in the last 30 s, heard within 4 s of him
@@ -200,10 +207,11 @@
   // a small nod on long (usually stressed) words, a bigger one on emphasis: speech looks alive, not just a moving mouth
   function avBeat(c) { const w = c.words[c.wi]; if (!w) return; if (w.len >= 6 || (AV.mood !== "warm" && w.len >= 4)) AV.kick = performance.now(); capMark(c); }
   function avDone(u) {
-    try { const d = u && u.__vd, c = AV.cur; if (d && d.start != null && c && c.u === u) { const took = performance.now() - c.t0, n = c.text.length; if (n > 20 && took > 700) { const r = (took - 120) / n; if (r > 40 && r < 200) { AV.real = AV.real ? AV.real * 0.6 + r * 0.4 : r; if (AV.lk && AV.realM) AV.realM[AV.lk] = AV.real; } } } } catch (e) {}
+    try { const d = u && u.__vd, c = AV.cur; if (d && d.start != null && c && c.u === u) { const took = performance.now() - c.t0, n = c.text.length, nu = avUnits(c.text, c.words); if (n > 20 && took > 700) { const r = (took - 40) / nu; /* v388: the start delay is not part of the pace (it was multiplied by a reply's length) */ if (r > 40 && r < 200) { AV.real = AV.real ? AV.real * 0.6 + r * 0.4 : r; if (AV.lk && AV.realM) AV.realM[AV.lk] = AV.real; } } } } catch (e) {}
     try { if (AV.q <= 1) setTimeout(() => { if (!AV.speaking) document.querySelectorAll("#vc-pro span.on").forEach((x) => { x.classList.remove("on"); x.classList.add("said"); }); }, 250); } catch (e) {}
     if (AV.cur && AV.cur.u === u) { const c = AV.cur, took = performance.now() - c.t0, n = c.text.length;
-      if (c.mpc && c.hasB && !AV.earlyEv && (!AV.real || c.mpc > AV.real * 0.72)) AV.mpc = c.mpc; else if (n > 25 && took > 600) { const mpc = (took - 150) / n; AV.mpc = AV.mpc ? AV.mpc * 0.6 + mpc * 0.4 : mpc; } if (AV.lk && AV.mpcM && AV.mpc) AV.mpcM[AV.lk] = AV.mpc; } if (AV.cur && AV.cur.u === u) { if (AV.mood === "joy") AV.after = performance.now() + 1800; AV.cur = null; } AV.q = Math.max(0, AV.q - 1); AV.speaking = !!AV.cur; AV.lastEnd = Date.now(); }
+      if (c.mpc && c.hasB && !AV.earlyEv && (!AV.real || c.mpc > AV.real * 0.72)) AV.mpc = c.mpc; else if (n > 25 && took > 600) { const mpc = (took - 40) / avUnits(c.text, c.words); AV.mpc = AV.mpc ? AV.mpc * 0.6 + mpc * 0.4 : mpc; } if (AV.lk && AV.mpcM && AV.mpc) AV.mpcM[AV.lk] = AV.mpc; } if (AV.cur && AV.cur.u === u) { if (AV.mood === "joy") AV.after = performance.now() + 1800; AV.cur = null; } AV.q = Math.max(0, AV.q - 1); AV.speaking = !!AV.cur; AV.lastEnd = Date.now(); }
+  window.__vcLipAt = () => { const c = AV.cur; return c ? { wi: c.wi, n: c.words.length, text: c.text, est: !!c.est, early: !!AV.earlyEv, real: AV.real || 0 } : null; };
   function avUnq(u) { if (u) u.__vcEnd = 1; if (AV.pendQ) AV.pendQ = AV.pendQ.filter((x) => x !== u); }
   function avStopAll() { AV.pendQ = []; AV.cur = null; AV.speaking = false; AV.q = 0; AV.lastEnd = Date.now(); AV.m.h = 0; }
   function hookSpeech() {
@@ -608,19 +616,19 @@
         // audio is still playing (it used to reach the last word early and close the mouth for the rest of a long reply).
         const est = !c.hasB || now - (c.lastB || 0) > 900;
         if (est) {
-          if (!c.est) { const lp = c.loopFrom != null, a = lp ? c.loopFrom : c.hasB ? Math.min(c.words.length - 1, c.bWi + 1) : 0, t0 = lp ? c.loopT : c.hasB ? c.lastB + (c.words[c.bWi] ? c.words[c.bWi].len * per + 60 : 0) : c.t0 + (AV.mpc ? 120 : 280);
-            const units = []; let tot = 0; for (let j = a; j < c.words.length; j++) { const wd = c.words[j], nx = c.words[j + 1], gap = nx ? c.text.slice(wd.i + wd.len, nx.i) : "", pause = Math.max(1, gap.length) + (/[.!?…]/.test(gap) ? 3 : /[,;:]/.test(gap) ? 1 : 0); /* real voices pause at punctuation */ units.push([j, tot]); tot += wd.len + pause; }
+          if (!c.est) { const lp = c.loopFrom != null, a = lp ? c.loopFrom : c.hasB ? Math.min(c.words.length - 1, c.bWi + 1) : 0, t0 = lp ? c.loopT : c.hasB ? c.lastB + (c.words[c.bWi] ? c.words[c.bWi].len * per + 60 : 0) : c.t0 + (AV.mpc ? 40 : 280);
+            const units = []; let tot = 0; for (let j = a; j < c.words.length; j++) { const wd = c.words[j], nx = c.words[j + 1], gap = nx ? c.text.slice(wd.i + wd.len, nx.i) : "", pause = Math.max(1, gap.length) + (/[.!?…]/.test(gap) ? 4 : /[,;:]/.test(gap) ? 1.5 : 0); /* real voices pause at punctuation */ units.push([j, tot]); tot += wd.len + pause; }
             c.est = { a, t0, units, tot, dur: tot * per }; }
           // v250 (S24 log: lips still for the last half of the greeting): the estimate ran out while the voice was still
           // playing and the old «stretch» parked the mouth near the last word. Until the sentence's own end arrives, the
           // mouth keeps talking: it goes round the last few words again.
-          const E = c.est, el2 = now - E.t0; if (el2 > E.dur) { c.loopFrom = Math.max(0, c.words.length - 4); c.loopT = now; c.est = null; c.looped = (c.looped || 0) + 1; }
+          const E = c.est, el2 = now + AV_LEAD - E.t0; if (el2 > E.dur) { c.loopFrom = Math.max(0, c.words.length - 2); /* v388: two words, not four — a 3-word jump back looked like the lips repeating */ c.loopT = now; c.est = null; c.looped = (c.looped || 0) + 1; }
           const at = Math.max(0, el2 / E.dur) * E.tot; let j = 0; while (j < E.units.length - 1 && E.units[j + 1][1] <= at) j++;
           const prev = c.wi; c.wi = E.units.length ? E.units[j][0] : c.wi; w = c.words[c.wi]; const into = at - (E.units[j] ? E.units[j][1] : 0);
           el = w ? into * (w.len * per) / Math.max(1, w.len) : 0; c.wStart = now - el; if (c.wi !== prev) avBeat(c);
         }
         // syllables, not letters: the mouth opens on each vowel (held longer) and closes between them, like real speech
-        if (w && !c.hasB && now - c.t0 < 280) w = null; // some phones report "start" before the audio: wait for the first word
+        if (w && !c.hasB && now - c.t0 < (AV.mpc ? 40 : 280)) w = null; /* v388: the same wait as the clock's start (a 280-ms hold on a 40-ms clock skipped short first words: «¿Qué…») */ // some phones report "start" before the audio: wait for the first word
         if (w) { const ks = w.keys || (w.keys = avKeys(c.text.substr(w.i, w.len), c.en)), dur = w.len * per;
           if (el < dur) { let pos = (el / dur) * ks.T, j = 0; while (j < ks.length - 1 && pos > ks[j][1]) { pos -= ks[j][1]; j++; } tgt = VIS[ks[j][0]]; AV.vk = ks[j][0]; }
           else tgt = c.hasB && !est ? [5, 0.6] : VIS.rest; } // between words / at commas: nearly closed, as in real speech
@@ -918,7 +926,16 @@
          restart — the learner's speech was lost three times and the call was ended). Speech that ends in a restart with no words is
          counted and Profe asks at once; the second time in a turn he also offers the keyboard. */
       const now = Date.now(), dur = r.__spDur || 0;
-      if (r.__spEnd && now - r.__spEnd < 1500 && dur >= 600 && !((r.__resAt || 0) > (r.__spAt || 0)) && !String(live || "").trim() && !done) {
+      const lostNow = r.__lostGo === 1 || (r.__spEnd && now - r.__spEnd < 1500 && dur >= 600 && !((r.__resAt || 0) > (r.__spAt || 0)));
+      /* v388 (S24 call 9 Dec 03:49:49, 03:52:15: «it is rushing me… give some time to respond before interrupting»): the phone lost the
+         first 0.7–0.8 s of an answer and Profe said «Perdona, no te he oído» at once, over the learner who was just starting. Now he
+         waits 3.5 s: if they go on, the turn carries on; only silence brings the question. (A short «sí» after a yes/no check and the
+         name step keep their own handling.) */
+      if (lostNow && !r.__lostGo && !String(live || "").trim() && !done && !(dur <= 1800 && (VC.askName === "confirm" || (VC.hc && VC.hc.text))) && !(VC.askName === 1 || VC.askName === 2)) {
+        r.__lostGo = 2; const at = Date.now(); try { window.__vlog("call", "the phone lost " + (dur / 1000).toFixed(1) + " s of speech: waiting 3.5 s for the learner to go on"); } catch (e) {}
+        clearTimeout(VC.lwT); VC.lwT = setTimeout(() => { if (done || r._vcDead || !VC.on || g !== VC.gen) return; if ((r.__spAt || 0) > at || String(live || "").trim()) { r.__lostGo = 0; return; } r.__lostGo = 1; r.__spDur = dur; r.onreopen(); }, 3500);
+        vcMicWait(true); return; }
+      if (lostNow && !String(live || "").trim() && !done) { r.__lostGo = 0;
         VC.lostN = (VC.lostN || 0) + 1; try { window.__vcm && window.__vcm("nm"); window.__vlog("call", "the phone heard " + (dur / 1000).toFixed(1) + " s of speech and returned no words (no match, " + VC.lostN + "× this turn): Profe asks again"); } catch (e) {}
         done = true; clearTimeout(VC.qT); clearTimeout(VC.sT); clearTimeout(VC.nhT); VC.askedRep = true; if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {}
         /* v384 (Tab S9 FE log 21:30:43, 21:31:57: a short «sí» to «¿Te llamas Timar?» / «¿Dijiste…?» came back as «no match» twice and the
@@ -1056,7 +1073,11 @@
   }
   function vcHoldStop() { const r = VC.hold; VC.hold = null; if (r) { r._dead = 1; try { r.abort(); } catch (e) {} } }
   // v245: a name from «me llamo Ana», «soy Ana», «I'm Ana» or just «Ana», as speech recognition writes it
-  function vcNameFrom(t) {
+  /* v388 (S24 call 9 Dec 03:49: «mi nombre estimar Mi nombre es timer Mi nombre es timar» in one turn): the learner corrected
+     themselves twice — the LAST name statement is the one that counts */
+  function vcNameLast(t) { const s = String(t || ""), re = /\b(?:mi nombre|me llamo|my name)\b/gi; let m, at = -1, k = 0; while ((m = re.exec(s))) { at = m.index; k++; } return k >= 2 ? s.slice(at) : s; }
+  window.__vcNameLast = vcNameLast;
+  function vcNameFrom(t) { t = vcNameLast(t);
     /* v353 (S24 call: «Hola profe soy timer» went to the AI, which said «Mucho gusto, timer»): a greeting and «profe» in front don't hide the name */
     const s = String(t || "").trim().replace(/[.!?¡¿,]/g, "").replace(/^(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|hi|hello|hey|oye)\s+)?(?:profe(?:sor|sora)?\s+)?/i, ""); const STOP = /^(sorry|perd[oó]n|perdona|disculpa|disculpe|siento|pardon|excuse|what|qu[eé]|c[oó]mo|eh|um|uh|mm|ah|okey|profe|hola|hello|hi|bien|muy|yes|no|si|sí|gracias|thanks|okay|ok|vale|el|la|un|una|yo|me|my|name|is|soy|llamo|i|am|im|bueno|what|que|qué|como|cómo)$/i;
     const ADJ = /^(cansad[oa]s?|bien|mal|feliz|contento|contenta|nervios[oa]|de|del|estudiante|profesor|profesora|nuevo|nueva|tired|good|fine|ok|happy|sad|from|a|an|the|not|very|so|here|ready|listo|lista)$/i;
@@ -1070,7 +1091,7 @@
     if (!n || STOP.test(n)) return "";
     /* v353: the phone heard «timer» but its alternatives say «timar»: a name that is an ordinary word gives way to the alternative that isn't, and is confirmed */
     let enLike0 = () => false;
-    try { const isWord = (x) => { x = x.toLowerCase(); const L = typeof raLex === "function" ? raLex() : null; return !!((L && (L.en && L.en.has && L.en.has(x))) || (typeof TG !== "undefined" && TG[x])); };
+    try { const isWord = (x) => { x = x.toLowerCase(); const L = (window.__raLex ? window.__raLex() : null); return !!((L && (L.en && L.en.has && L.en.has(x))) || (typeof TG !== "undefined" && TG[x])); };
       enLike0 = (x) => isWord(x) || /(er|or|ing|th|w|y)$/i.test(x) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(x);
       const alts = (window.__sttLast && Date.now() - (window.__sttLast.at || 0) < 15000 && window.__sttLast.alts) || [];
       const cands = []; for (const a of alts) { const m3 = new RegExp("(?:soy|llamo|es|am|is)\\s+([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})", "i").exec(a); const c = m3 && m3[1]; if (c && !STOP.test(c) && !cands.some((x) => x.toLowerCase() === c.toLowerCase())) cands.push(c); }
@@ -1082,8 +1103,10 @@
         if (enLike(n)) { const c = cands.find((x) => x.toLowerCase() !== n.toLowerCase() && !enLike(x)); if (c) n = c; } }
       /* v357: a name heard earlier in this call that sounds like this one wins over an English-looking word («timer» after «soy timar») */
       VC.nameSeen = VC.nameSeen || []; const seen = VC.nameSeen;
-      const enW = (x) => { x = x.toLowerCase(); const L = typeof raLex === "function" ? raLex() : null; return !!(L && L.en && L.en.has && L.en.has(x)) || /(er|or|ing|th|w|y)$/i.test(x) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(x); };
+      const enW = (x) => { x = x.toLowerCase(); const L = (window.__raLex ? window.__raLex() : null); return !!(L && L.en && L.en.has && L.en.has(x)) || /(er|or|ing|th|w|y)$/i.test(x) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(x); };
       if (enW(n)) { const c = seen.find((x) => x.toLowerCase() !== n.toLowerCase() && !enW(x) && vcNameNear(x, n, 1)); if (c) n = c; }
+      /* v388 (03:48:46: «Hola profe soy timer» → «¡Mucho gusto, Timer!»): an English word heard as a name, with nothing better, is checked first */
+      if (vcNameFrom.sure && !cands.some((x) => x.toLowerCase() !== n.toLowerCase())) { const L0 = (window.__raLex ? window.__raLex() : null), lx = n.toLowerCase(); if (L0 && L0.en && L0.en.has && (L0.en.has(lx) || (/er$/.test(lx) && (L0.en.has(lx.slice(0, -1)) || L0.en.has(lx.slice(0, -2)))) /* timer ← time */) && !(typeof TG !== "undefined" && TG[lx]) && !seen.some((y) => y.toLowerCase() === lx)) { vcNameFrom.sure = false; try { window.__vlog("call", "name «" + n + "» is an English word: Profe checks it"); } catch (e) {} } }
       [n].concat(cands).forEach((x) => { if (x && !STOP.test(x) && !seen.some((y) => y.toLowerCase() === x.toLowerCase())) seen.push(x); });
     } catch (e) {}
     return n.charAt(0).toUpperCase() + n.slice(1).toLowerCase();
@@ -1099,7 +1122,7 @@
   const VC_KW = ["traduciendo", "traducir", "traduce", "oraciones", "conjugando", "conjugar", "practicar", "repetir", "siguiente", "subjuntivo", "pretérito", "imperfecto"];
   function vcFixKw(t) { /* v385 (S24 22:52:34: «pero es de Peter», conf 0.74, was graded as an answer): the phone's spellings of «puedes repetir» */
     if (/^\s*(?:pero|pued[ea]s?|puede|pues|pueda)\s+(?:es\s+)?(?:de\s+|d\s+)?(?:re)?p[eií]t[eií]?r?(?:lo|me)?[\s.!?]*$/i.test(String(t || ""))) { try { window.__vlog("call", "heard «" + t + "» as «puedes repetir»"); } catch (e) {} return "puedes repetir"; }
-    let L = null; try { L = typeof raLex === "function" ? raLex() : null; } catch (e) {}
+    let L = null; try { L = (window.__raLex ? window.__raLex() : null); } catch (e) {}
     return String(t || "").replace(/[A-Za-zÁÉÍÓÚÑáéíóúñü]{6,}/g, (w) => { const lw = w.toLowerCase(), nf = lw.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); if (VC_KW.includes(lw)) return w;
         let known = false; try { known = !!(L && ((L.esN && L.esN.has(nf)) || (L.es && L.es.has(lw)))) || !!(window.__verbForms && window.__verbForms().has && window.__verbForms().has(lw)); } catch (e) {} if (known) return w;
         const hit = VC_KW.find((k) => vcNameNear(k, lw, true)); if (hit) { try { window.__vlog("call", "heard «" + w + "» → «" + hit + "»"); } catch (e) {} return hit; } return w; }); }
@@ -1130,7 +1153,8 @@
     VC.hcN = 0;
     return vcTurn2(text, false);
   }
-  const VC_YES = /^(?:s[ií]+|sip|correcto|exacto|eso(?: es)?|as[ií] es|claro(?: que s[ií])?|vale|ok(?:ay)?|yes|yeah|yep|right|that'?s right|perfecto|eso mismo)(?![a-záéíóúñ])/i;
+  /* v388 (03:50:38: «exactamente» answering «¿Dijiste: prefiero practicar traduciendo oraciones?» wasn't a yes; the phone AI then talked about food) */
+  const VC_YES = /^(?:s[ií]+|sip|correcto|exact(?:o|a|amente)|efectivamente|justo|justamente|eso dije|eso mismo|por supuesto|de acuerdo|as[ií] mismo|eso(?: es)?|as[ií] es|claro(?: que s[ií])?|vale|ok(?:ay)?|yes|yeah|yep|right|that'?s right|perfecto|eso mismo)(?![a-záéíóúñ])/i;
   const VC_NOPE = /^(?:no+|nop|nope|eso no|no es eso|no dije eso|incorrecto|wrong|that'?s not (?:it|right))(?![a-záéíóúñ])/i;
   // «Cómo se dice parking en español paque … Cómo se dice packing in spanish»: the learner started the same words again → the last start
   function vcRestart(t) { const w = String(t || "").trim().split(/\s+/); if (w.length < 6) return t;
@@ -1144,6 +1168,9 @@
     if (/\S\*{2,}/.test(t)) { try { const D = window.__coach && window.__coach.trd(); if (D && !D.done && /(c[oó]mo se dice|c[oó]mo digo|how do (you|i) sa|how to say)/i.test(t)) return ""; } catch (e) {} return "masked"; } /* v382: «¿cómo se dice ******?» in an exercise: the sentence's word */
     try { if (window.__safeIn && window.__safeIn(t, { peek: 1 })) return ""; } catch (e) {} // the conduct policy answers off-policy lines itself
     if (m === "always") return vcEW(t).length >= 3 ? "always" : "";
+    /* v388 (03:50:28: «prefiero practicar traduciendo oraciones» at 0.75 confidence got «¿Dijiste…?»): a clear request for an activity
+       is understood by its key words — no check (a wrong guess would just be the wrong activity, and they can say so) */
+    if (vcEW(t).length <= 9 && /(?:quiero|prefiero|queremos|vamos a|podemos|me gustar[ií]a|let'?s|i want to)\s+(?:\S+\s+){0,2}(?:practicar|traducir|traduciendo|repasar|conjugar|practice|translate)/i.test(t)) return "";
     const ex = !!(window.__drillOn && window.__drillOn()), a = vcEW(t).join(" "), h = L && L.heard ? vcEW(L.heard).join(" ") : "", same = !!(h && a && (h.includes(a) || a.includes(h)) && Date.now() - (L.at || 0) < 15000);
     const conf = same && typeof L.conf === "number" && L.conf > 0 ? L.conf : null;
     if (conf != null && conf < (ex ? 0.6 : 0.8)) return "low " + conf.toFixed(2);
@@ -1187,7 +1214,7 @@
       /* v384: «me llamo timar» answering «¿Te llamas Timar?» is a yes (it was asked a third time); «puedes repetir» repeats the question */
       if (/(repet|repit|otra vez|no (te )?(entend|o[ií]))/i.test(low) && nW <= 5) { vcSay([["¿Te llamas " + VC.nameGuess + "? Di «sí» o «no».", true]], () => vcListen()); return; }
       const said0 = vcNameFrom(t), yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])/i.test(low) || !!(said0 && vcNameNear(said0, VC.nameGuess || "")), better = said0, fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
-      if (yes && !(better && vcNameFrom.sure && !vcNameNear(better, VC.nameGuess || ""))) { const nm3 = VC.nameGuess; VC.askName = 0; TS.lname = nm3; tsave(); vcSay([["¡Mucho gusto, " + nm3 + "! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
+      if (yes && !(better && vcNameFrom.sure && !vcNameNear(better, VC.nameGuess || ""))) { const enG = (x) => { try { const L = window.__raLex && window.__raLex(), lx = String(x).toLowerCase(); return !!(L && L.en && L.en.has && (L.en.has(lx) || (/er$/.test(lx) && (L.en.has(lx.slice(0, -1)) || L.en.has(lx.slice(0, -2)))))); } catch (e) { return false; } }; const nm3 = said0 && vcNameNear(said0, VC.nameGuess || "") && enG(VC.nameGuess) && !enG(said0) ? said0 : VC.nameGuess; /* v388: «me llamo timar» answering «¿Te llamas Timer?» → Timar */ VC.askName = 0; TS.lname = nm3; tsave(); vcSay([["¡Mucho gusto, " + nm3 + "! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       if (better && vcNameFrom.sure) { VC.askName = 0; TS.lname = better; tsave(); vcSay([["¡Ah, " + better + "! ¡Mucho gusto! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       /* v385 (Tab S9 FE log 22:25:13–23: «¿Te llamas Iván?» → «cimar … timar» — the learner gave the right name, and Profe asked
          «¿Cómo te llamas?» from the start): another name in the answer becomes the new guess, checked once more */
@@ -1196,7 +1223,7 @@
     }
     if (window.__notMyName && window.__notMyName(t) && !(vcNameFrom(t) && vcNameFrom.sure && !/no me llamo/i.test(low))) { TS.lname = ""; tsave(); VC.askName = 2; vcSay([["¡Perdona! ¿Cómo te llamas? Dime «me llamo…» y tu nombre.", true]], () => vcListen()); return; }
     /* v357: «Mi nombre es Timar» after Profe said «Timer»: a correction — fix the name, say sorry, ask his last question again */
-    if (!VC.askName && TS.lname && cmd !== "end" && nW <= 6) { const nm5 = vcNameFrom(t); if (nm5 && vcNameFrom.ex && nm5.toLowerCase() !== String(TS.lname).toLowerCase()) {
+    if (!VC.askName && TS.lname && cmd !== "end" && (low.match(/\S+/g) || []).length && vcNameLast(low).split(/\s+/).length <= 6) { const nm5 = vcNameFrom(t); if (nm5 && vcNameFrom.ex && nm5.toLowerCase() !== String(TS.lname).toLowerCase()) {
       TS.lname = nm5; tsave(); try { window.__vlog("call", "name corrected to «" + nm5 + "»"); } catch (e) {}
       const lq = (String(VC.lastPro || "").match(/¿[^?]*\?/g) || []).pop();
       vcSay([["¡Perdona, " + nm5 + "! Ya lo tengo.", true]].concat(lq && !/llamas/i.test(lq) ? [[lq, true]] : []), () => vcListen()); return; } }
