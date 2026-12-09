@@ -31,7 +31,7 @@ public class SttBridge {
 
     SttBridge(MainActivity act, WebView web) { this.act = act; this.web = web; main.postDelayed(() -> { try { if (act.hasMic()) ensure(); } catch (Exception ignored) { } }, 1500); }
 
-    void end() { if (ended) return; ended = true; js("end", null); }
+    void end() { if (ended) return; ended = true; keepStop(); js("end", null); }
 
     /* v381 (Tab S9 FE call log, 8 Dec): the recogniser plays a beep each time it starts listening, and in a call it restarts
        about every 5 s of silence («no match»): a beep again and again. The streams that carry it (system, notification and,
@@ -113,6 +113,66 @@ public class SttBridge {
             return o.toString();
         } catch (Throwable t) { return null; }
     }
+    /* v391 — app-owned microphone audio (beta, Android 13+, only when the page asks: Profe › Settings). The app records the
+       microphone into memory (MicKeep) and hands the recogniser a pipe (EXTRA_AUDIO_SOURCE). When the recogniser answers
+       «no match» although speech was heard, the kept stretch is sent to it once more (recover) before the page is told;
+       and a restarted session reads on from where the last one stopped, so nothing is lost in between.
+       Safety: any sign that this phone's recogniser does not take the app's audio turns it off for this run of the app
+       (ownOff) and the ordinary microphone path is used again. Nothing is saved; the memory is cleared at the end. */
+    boolean own = false, ownOk = true, useOwn = false, recovering = false, ownPend = false, heard = false;
+    int ownBefore = 0, ownFail = 0, recovId = 0; long nextFrom = -1, recovEnd = -1;
+    final MicKeep keep = new MicKeep(); MicKeep.Feed feed;
+    @JavascriptInterface
+    public boolean ownAudio() { return android.os.Build.VERSION.SDK_INT >= 33; }
+    @JavascriptInterface
+    public void setOwnAudio(final boolean on) { main.post(() -> own = on); }
+    /** for Session vitals: on / off and why */
+    @JavascriptInterface
+    public String ownState() { return !own ? "off" : !ownOk ? "off for this run" : useOwn ? "on" : "ready"; }
+    void feedClose() { if (feed != null) { try { feed.close(); } catch (Throwable ignored) { } feed = null; } }
+    void keepStop() { feedClose(); recovering = false; recovId++; nextFrom = -1; if (keep.running()) keep.stop(); useOwn = false; }
+    void ownOff(String why) { ownOk = false; js("note", "own audio off for this run: " + why); keepStop(); }
+    boolean ttsBusy() { try { return act.tts != null && act.tts.speaking(); } catch (Throwable t) { return false; } }
+    /** the recogniser lost a stretch of speech: send the kept audio once more, as one plain session */
+    boolean recover(final int my, int e) {
+        if (!useOwn || recovering || !keep.running() || feed == null) return false;
+        int v = keep.voiced(); long vs = keep.voiceStart();
+        if (v < 300 || vs < 0 || ttsBusy()) return false;
+        long b = keep.pos(), a = Math.max(feed.from, Math.max(vs - MicKeep.bytes(450), b - MicKeep.bytes(12000)));
+        if (b - a < MicKeep.bytes(350)) return false;
+        js("note", "recover: error " + e + " after " + v + " ms of speech; sending " + MicKeep.ms(b - a) + " ms to the recogniser again");
+        feedClose();
+        try { feed = keep.feed(a, b, 900); } catch (Throwable t) { js("note", "recover: no pipe"); return false; }
+        recovering = true; recovEnd = b; recovA = a; recovTry = 0; final int id = ++recovId;
+        main.postDelayed(() -> recoverGo(my, id), 80); // the recogniser has just reported its error: give it a moment
+        main.postDelayed(() -> { if (recovering && id == recovId && my == sid) { js("note", "recover: no answer in 6 s"); try { rec.cancel(); } catch (Throwable ignored) { } recoverDone(my, null); } }, 6000);
+        return true;
+    }
+    long recovA = 0; int recovTry = 0;
+    void recoverGo(final int my, final int id) {
+        if (!recovering || id != recovId || my != sid) return;
+        if (feed == null) { try { feed = keep.feed(recovA, recovEnd, 900); } catch (Throwable t) { recoverDone(my, null); return; } }
+        Intent i = intent(false);
+        hush();
+        try { rec.startListening(i); } catch (Throwable t) { recoverDone(my, null); }
+    }
+    /** the second pass is over: its words (if any) are the result; then listening goes on from where the kept stretch ended */
+    void recoverDone(final int my, String text) {
+        if (!recovering) return; recovering = false; recovId++;
+        if (text != null && !text.isEmpty()) { ownFail = 0; js("note", "recovered «" + text + "»"); js("final", text); }
+        else if (++ownFail >= 3) ownOff("3 stretches of speech with no words");
+        lastPartial = "";
+        if (continuous && active) {
+            if (text == null || text.isEmpty()) js("note", "reopen after error 7 (recover: nothing)");
+            nextFrom = recovEnd;
+            main.postDelayed(() -> { if (active && my == sid) listenOnce(); }, 60);
+        } else {
+            active = false;
+            if (text == null || text.isEmpty()) js("error", "no-speech");
+            end();
+        }
+    }
+
     void sendEvidence(Bundle b) { if (!evidence || b == null) return; String j = evJson(b); if (j != null) js("evidence", j); }
 
     @JavascriptInterface
@@ -127,14 +187,25 @@ public class SttBridge {
             if (!SpeechRecognizer.isRecognitionAvailable(act)) { js("error", "service-not-allowed"); end(); return; }
             if (!act.hasMic()) { pending = true; act.askMic(); return; }
             active = true;
+            ownStart();
             begin();
         });
+    }
+
+    /** v391: this session records the microphone itself when the page asked for it and this phone has not refused it */
+    void ownStart() {
+        feedClose(); recovering = false; recovId++; nextFrom = -1; heard = false;
+        if (ownPend && ++ownBefore >= 3) { ownPend = false; ownOff("the recogniser did not open with the app's audio, 3 times in a row"); }
+        boolean want = own && ownOk && android.os.Build.VERSION.SDK_INT >= 33;
+        if (!want) { if (keep.running()) keep.stop(); useOwn = false; return; }
+        if (!keep.running() && !keep.start()) { js("note", "own audio: " + keep.err + "; using the phone's own microphone path"); useOwn = false; return; }
+        useOwn = true; ownPend = true;
     }
 
     void onPermission(boolean ok) {
         if (!pending) return;
         pending = false;
-        if (ok) { active = true; begin(); }
+        if (ok) { active = true; ownStart(); begin(); }
         else { js("error", "not-allowed"); end(); }
     }
 
@@ -175,23 +246,23 @@ public class SttBridge {
         if (settle) { try { rec.cancel(); } catch (Exception ignored) { } } // end what the previous session left open; same connection
         rec.setRecognitionListener(new RecognitionListener() {
             boolean mine() { return my == sid; }
-            @Override public void onReadyForSpeech(Bundle b) { if (!mine()) return; boolean first = !ready; ready = true; tries = 0;
+            @Override public void onReadyForSpeech(Bundle b) { if (!mine()) return; if (useOwn) { ownPend = false; ownBefore = 0; } if (recovering) return; boolean first = !ready; ready = true; tries = 0;
                 // the start beep plays right after this: unmute a moment later. A restart tells the page it is listening again.
                 main.removeCallbacks(unhushR); main.postDelayed(unhushR, 450);
                 if (first) js("start", null); else js("note", "ready again"); }
-            @Override public void onBeginningOfSpeech() { if (mine() && evidence) js("speech", "start"); }
+            @Override public void onBeginningOfSpeech() { if (mine()) heard = true; if (mine() && evidence && !recovering) js("speech", "start"); }
             @Override public void onRmsChanged(float v) { }
             @Override public void onBufferReceived(byte[] b) { }
-            @Override public void onEndOfSpeech() { if (mine() && evidence) js("speech", "end"); }
+            @Override public void onEndOfSpeech() { if (mine() && evidence && !recovering) js("speech", "end"); }
             @Override public void onEvent(int t, Bundle b) { }
             @Override public void onPartialResults(Bundle b) {
                 if (!mine()) return;
                 ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
-                if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) { lastPartial = r.get(0); if (interim) js("partial", r.get(0)); }
+                if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) { lastPartial = r.get(0); ownFail = 0; if (interim) js("partial", r.get(0)); }
             }
             // segmented session (Android 13+): each pause gives a segment; the session (and the mic) stays open
             @Override public void onSegmentResults(Bundle b) {
-                if (!mine()) return; gotSegment = true;
+                if (!mine()) return; gotSegment = true; ownFail = 0; if (useOwn && keep.running()) keep.mark(keep.pos());
                 ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) { sendEvidence(b); js("final", r.get(0)); }
                 else if (!lastPartial.isEmpty()) js("final", lastPartial);
@@ -206,6 +277,8 @@ public class SttBridge {
             @Override public void onResults(Bundle b) {
                 if (!mine()) return;
                 ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+                if (recovering) { String t = r != null && !r.isEmpty() && !r.get(0).isEmpty() ? r.get(0) : lastPartial; if (t != null && !t.isEmpty() && r != null && !r.isEmpty() && t.equals(r.get(0))) sendEvidence(b); recoverDone(my, t); return; }
+                ownFail = 0;
                 if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) { sendEvidence(b); js("final", r.get(0)); }
                 else if (!lastPartial.isEmpty()) js("final", lastPartial);
                 lastPartial = "";
@@ -214,6 +287,14 @@ public class SttBridge {
             }
             @Override public void onError(int e) {
                 if (!mine() || ended) return;
+                if (recovering) {
+                    // the recogniser was still busy with the session that failed: once more, a little later
+                    if ((e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == SpeechRecognizer.ERROR_CLIENT) && lastPartial.isEmpty() && recovTry++ == 0) { feedClose(); final int id = recovId; main.postDelayed(() -> recoverGo(my, id), 250); return; }
+                    String t = lastPartial; js("note", "recover: " + (t.isEmpty() ? "nothing (error " + e + ")" : "kept the words heard (error " + e + ")")); recoverDone(my, t); return; }
+                // v391: speech was heard and the recogniser has no words for it: the kept audio goes to it once more first
+                if (useOwn && ready && active && lastPartial.isEmpty() && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) && recover(my, e)) return;
+                // v391: this phone's recogniser refuses the app's audio (an error before it opens, twice): the ordinary path from now on
+                if (useOwn && !ready && active && e != SpeechRecognizer.ERROR_RECOGNIZER_BUSY && ++ownBefore >= 3) { ownPend = false; ownOff("error " + e + " before the recogniser opened"); main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 150); return; }
                 js("note", "error " + e + (ready ? " after open" : " before open")); // v328: every native error is in Session vitals
                 // v338: no connection to Google's servers: the phone's offline recogniser, now and for the next 5 minutes
                 if ((e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER) && active && !offline) {
@@ -276,6 +357,14 @@ public class SttBridge {
 
     void listenOnce() {
         lastPartial = "";
+        Intent i = intent(true);
+        hush();
+        try { rec.startListening(i); }
+        catch (Exception e) { rebuild(); final int my = sid; main.postDelayed(() -> { if (sid == my && active) { ensure(); begin(); } }, 350); }
+    }
+
+    /** the recognition request; live = the ordinary session (segmented when continuous), else one plain pass over kept audio */
+    Intent intent(boolean live) {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         if (android.os.Build.VERSION.SDK_INT >= 33 && !bias.isEmpty()) i.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, new ArrayList<>(bias));
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
@@ -298,17 +387,28 @@ public class SttBridge {
             i.putExtra(RecognizerIntent.EXTRA_REQUEST_WORD_CONFIDENCE, true);
             i.putExtra(RecognizerIntent.EXTRA_REQUEST_WORD_TIMING, true);
         }
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, continuous ? 3500 : 2000);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, !live ? 600 : continuous ? 3500 : 2000);
         segmented = false; gotSegment = false;
-        if (continuous && !noSeg && android.os.Build.VERSION.SDK_INT >= 33) {
+        if (useOwn && android.os.Build.VERSION.SDK_INT >= 33) {
+            if (live) { // read on from where the last session stopped (a restart), else from a moment before now
+                feedClose();
+                long p = keep.pos(), from = nextFrom >= 0 ? nextFrom : Math.max(0, p - MicKeep.bytes(ready ? 250 : 0)); nextFrom = -1;
+                try { feed = keep.feed(from, -1, 0); keep.mark(feed.from); } catch (Throwable t) { feed = null; }
+            }
+            if (feed != null && feed.read != null) {
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, feed.read);
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1);
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, android.media.AudioFormat.ENCODING_PCM_16BIT);
+                i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_SAMPLING_RATE, MicKeep.RATE);
+            } else if (live) { ownOff("no pipe for the audio"); }
+        }
+        if (live && continuous && !noSeg && android.os.Build.VERSION.SDK_INT >= 33) {
             // one session through the learner's pauses (the page decides when they have finished and stops it)
             segmented = true;
             i.putExtra(RecognizerIntent.EXTRA_SEGMENTED_SESSION, RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS);
             i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000); // v329: a thinking pause of 1.2–2 s no longer splits the sentence (words were lost at the joins)
         }
-        hush();
-        try { rec.startListening(i); }
-        catch (Exception e) { rebuild(); final int my = sid; main.postDelayed(() -> { if (sid == my && active) { ensure(); begin(); } }, 350); }
+        return i;
     }
 
     static String code(int e) {
@@ -330,7 +430,9 @@ public class SttBridge {
         main.post(() -> {
             if (rec == null) return;
             active = false; hush(); main.removeCallbacks(unhushR); main.postDelayed(unhushR, 400); // the closing beep only: Profe may answer soon
+            if (recovering) return; // the second pass is about to answer: its words are the result, then the session ends (recoverDone)
             rec.stopListening();
+            if (feed != null) { final MicKeep.Feed f = feed; main.postDelayed(() -> { try { f.close(); } catch (Throwable ignored) { } }, 300); } // v391: the end of the app's audio
             final int my = sid;
             // the recogniser never sent a result after Stop: the words shown so far become the final result instead of being lost
             main.postDelayed(() -> { if (sid == my && !ended) { if (!lastPartial.isEmpty()) { js("final", lastPartial); lastPartial = ""; } end(); } }, 2500);
@@ -342,9 +444,13 @@ public class SttBridge {
         main.post(() -> {
             active = false;
             if (rec != null) { hush(); rec.cancel(); main.removeCallbacks(unhushR); main.postDelayed(unhushR, 400); }
+            keepStop();
             end();
         });
     }
 
-    void destroy() { unhush(); if (rec != null) { rec.destroy(); rec = null; } }
+    /** the app left the front: never keep recording */
+    void pauseKeep() { main.post(() -> { if (keep.running()) { active = false; try { if (rec != null) rec.cancel(); } catch (Throwable ignored) { } keepStop(); end(); } }); }
+
+    void destroy() { unhush(); keepStop(); if (rec != null) { rec.destroy(); rec = null; } }
 }
