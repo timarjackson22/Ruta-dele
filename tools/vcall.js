@@ -501,6 +501,9 @@
   function phFrame(now, s) {
     if (!PH.on || !PH.gl) return;
     if (PH.ms > 8 && (PH.skip = !PH.skip) && !PH.hold) return; // v381: drawing is expensive on this phone: draw every other frame (the lip timing still runs every frame)
+    /* v384 (Tab S9 FE log 21:32:16: frames every 305 ms while the phone's AI was writing the answer): while Profe is thinking the face
+       barely moves, so it is drawn at most 8 times a second and the processor is left to the AI */
+    if (!PH.hold && VC.st === "thinking" && now - (PH.thinkDraw || 0) < 125) return; PH.thinkDraw = now;
     const t0 = performance.now();
     // a slow phone: frames further apart than ~45 ms for 1.5 s → a lighter canvas (down to 0.6× the screen's pixels)
     if (PH.lastNow) { const dt = now - PH.lastNow; PH.fi = PH.fi ? PH.fi * 0.9 + dt * 0.1 : dt; if (PH.fi > 45 && PH.q > 0.6) { if (!PH.slowT) PH.slowT = now; else if (now - PH.slowT > 1500) { PH.q = Math.max(0.6, PH.q * 0.75); PH.slowT = 0; PH.place = null; try { window.__vlog("call", "photo face: lighter canvas (" + PH.q.toFixed(2) + "×) — frames every " + Math.round(PH.fi) + " ms"); } catch (e) {} } } else PH.slowT = 0; }
@@ -592,7 +595,9 @@
            sentence became the head of the queue; a sound signal already on then (or on within 0.25 s) is «queued», not audio. */
         if (hd && AV.nat && !hd.__natAt) hd.__natAt = now;
         if (!AV.cur && hd && !hd.__vcs) { const base = Math.max(hd.__vcT || now, AV.lastEndP || 0), queued = !hd.__natAt || hd.__natAt - base < 250, noStartVoice = (AV.nsN || 0) >= 2 && (AV.nsN || 0) > (AV.stN || 0);
-          const go = (AV.nat && (!queued || noStartVoice || now - base >= 1500)) || (!AV.nat && now - base > ((((AV.natSeen && (AV.stN || 0) > 0) || (window.AndroidTTS && !AV.nsN)) && !AV.lastNs && !noStartVoice) ? 2500 : 600));
+          /* v384 (Tab S9 FE log 21:30:03 / 21:32:49: the mouth began 1.1 s and 0.5 s before the voice — this tablet's sound signal comes on
+             before «start»): on an Android phone a voice that sends «start» gets up to 1.5 s from the first sound for it */
+          const go = (AV.nat && (noStartVoice || (window.AndroidTTS ? now - Math.max(base, hd.__natAt || base) >= 1500 : (!queued || now - base >= 1500)))) || (!AV.nat && now - base > ((((AV.natSeen && (AV.stN || 0) > 0) || (window.AndroidTTS && !AV.nsN)) && !AV.lastNs && !noStartVoice) ? 2500 : 600));
           if (go) { try { hd.__vcs = 1; avBegin(hd); AV.cur.noStart = 1; if (hd.__vd) hd.__vd.how = AV.nat ? (queued ? "began on sound after waiting for «start»" : "began on sound") : "no signals: began after the wait"; } catch (e) {} } } }
       AV.lastStep = now;
       let tgt = VIS.rest; const c = AV.cur; AV.vk = "rest";
@@ -903,7 +908,7 @@
     if (!CAN_MIC) { vcSet("paused", "This browser can’t listen. Use Chrome on Android or Safari on iPhone."); return; }
     const r = adopt || new SR(); VC.rec = r; if (!adopt) { r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; } try { window.__sttEvSync && window.__sttEvSync(); } catch (e) {}
     let fin = seed || "", live = seed || "", done = false; const g = VC.gen; const skip = adopt ? adopt._skip || 0 : 0;
-    const finish = (text) => { if (done) return; done = true; try { if (text && window.__sttTurn) window.__sttTurn(String(text).trim(), r.__evs, "call"); } catch (e) {} VC.eot = VC.lastHeard ? Date.now() - VC.lastHeard : 0; try { const tx = String(text || "").trim(); if (tx) window.__vlog("call", "end of turn " + VC.eot + " ms after the last words" + (r.__spX ? " (waited " + r.__spX + "× while the phone heard speech)" : "") + "; last final ends «" + tx.slice(-12) + "»"); } catch (e) {} /* v348 */ clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {} if (!VC.on || g !== VC.gen) return;
+    const finish = (text) => { if (done) return; done = true; VC.cut = r.__cut || 0; /* v384 */ try { if (text && window.__sttTurn) window.__sttTurn(String(text).trim(), r.__evs, "call"); } catch (e) {} VC.eot = VC.lastHeard ? Date.now() - VC.lastHeard : 0; try { const tx = String(text || "").trim(); if (tx) window.__vlog("call", "end of turn " + VC.eot + " ms after the last words" + (r.__spX ? " (waited " + r.__spX + "× while the phone heard speech)" : "") + "; last final ends «" + tx.slice(-12) + "»"); } catch (e) {} /* v348 */ clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {} if (!VC.on || g !== VC.gen) return;
       text = String(text || "").trim(); if (text) { VC.empties = 0; VC.askedRep = false; VC.lostN = 0; vcTurn(text); } else { VC.empties++; if (VC.empties === 2) vcTypeShow(false); if (VC.empties >= 3) vcSet("paused", "Still there? Tap Profe to talk."); else vcListen(); } };
     // the learner's turn ends after a pause; learners pause more, so short or unfinished sentences get longer
     const wait = (t, isFinal) => vcEot(t, isFinal);
@@ -916,9 +921,16 @@
       if (r.__spEnd && now - r.__spEnd < 1500 && dur >= 600 && !((r.__resAt || 0) > (r.__spAt || 0)) && !String(live || "").trim() && !done) {
         VC.lostN = (VC.lostN || 0) + 1; try { window.__vcm && window.__vcm("nm"); window.__vlog("call", "the phone heard " + (dur / 1000).toFixed(1) + " s of speech and returned no words (no match, " + VC.lostN + "× this turn): Profe asks again"); } catch (e) {}
         done = true; clearTimeout(VC.qT); clearTimeout(VC.sT); clearTimeout(VC.nhT); VC.askedRep = true; if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {}
+        /* v384 (Tab S9 FE log 21:30:43, 21:31:57: a short «sí» to «¿Te llamas Timar?» / «¿Dijiste…?» came back as «no match» twice and the
+           name took four extra turns): a short reply lost right after a yes-or-no check of what Profe heard is taken as «sí» — said out
+           loud, so a «no» can still correct it */
+        if (dur <= 1800 && (VC.askName === "confirm" || (VC.hc && VC.hc.text))) { try { window.__vlog("call", "short reply lost after a yes/no check: taken as «sí»"); } catch (e) {} VC.lostN = 0; setTimeout(() => { if (VC.on && g === VC.gen) vcTurn("sí"); }, 50); return; }
         if (VC.lostN >= 2) { try { vcTypeShow(false); } catch (e) {} vcSay([["Tu teléfono no me deja oírte bien. Dilo otra vez, más despacio, o escríbelo.", true]], () => vcListen()); }
         else vcSay([["Perdona, no te he oído. ¿Puedes repetirlo?", true]], () => vcListen());
         return; }
+      /* v384 (21:33:55: «que continúe el buen» lost between «Ojalá» and «tiempo este fin de semana», then the retry was marked wrong):
+         speech lost while the turn already has words, or the phone restarting just as speech began, marks the turn as cut */
+      if ((r.__spOn && now - (r.__spAt || now) < 2500) || (r.__spEnd && now - r.__spEnd < 1500 && dur >= 500 && !((r.__resAt || 0) > (r.__spAt || 0)))) { r.__cut = (r.__cut || 0) + 1; try { window.__vlog("call", "part of the answer was lost (the phone returned no words for " + (dur / 1000).toFixed(1) + " s of speech)"); } catch (e) {} }
       vcMicWait(true); };
     r.onstart = () => { if (r._vcDead) return; if (VC.micWait) { vcMicWait(false); if (VC.st === "listening") return; } VC.fails = 0; vcSet("listening"); clearTimeout(VC.sT); VC.sT = setTimeout(() => finish(live), 20000);
       if (seed) { VC.lastHeard = Date.now(); vcCapYou(seed, ""); clearTimeout(VC.qT); VC.qT = setTimeout(() => finish(live), wait(seed, true)); } }; // a continued turn: answer after the usual pause if nothing more comes
@@ -1053,7 +1065,10 @@
       enLike0 = (x) => isWord(x) || /(er|or|ing|th|w|y)$/i.test(x) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(x);
       const alts = (window.__sttLast && Date.now() - (window.__sttLast.at || 0) < 15000 && window.__sttLast.alts) || [];
       const cands = []; for (const a of alts) { const m3 = new RegExp("(?:soy|llamo|es|am|is)\\s+([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})", "i").exec(a); const c = m3 && m3[1]; if (c && !STOP.test(c) && !cands.some((x) => x.toLowerCase() === c.toLowerCase())) cands.push(c); }
-      if (cands.length > 1 || (cands.length === 1 && cands[0].toLowerCase() !== n.toLowerCase())) { vcNameFrom.sure = false; /* the phone isn't sure of the name: confirm it */
+      /* v384 (Tab S9 FE log 8 Dec 21:30: «me llamo timar» with alternatives «tima», «time» → «¿Te llamas Timar?» three times): other
+         spellings of the SAME name (one or two letters off) don't make it unsure; only a really different name, or an English word, does */
+      const nOdd = cands.filter((x) => x.toLowerCase() !== n.toLowerCase() && !vcNameNear(x, n));
+      if (nOdd.length || ((cands.length > 1 || (cands.length === 1 && cands[0].toLowerCase() !== n.toLowerCase())) && enLike0(n))) { vcNameFrom.sure = false; /* the phone isn't sure of the name: confirm it */
         const enLike = (x) => isWord(x) || /(er|or|ing|th|w|y)$/i.test(x) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(x);
         if (enLike(n)) { const c = cands.find((x) => x.toLowerCase() !== n.toLowerCase() && !enLike(x)); if (c) n = c; } }
       /* v357: a name heard earlier in this call that sounds like this one wins over an English-looking word («timer» after «soy timar») */
@@ -1070,7 +1085,16 @@
     const L = Math.min(a.length, b.length); return d[a.length][b.length] <= (strict ? Math.max(1, Math.floor(L / 3)) : Math.max(1, Math.min(2, Math.floor(L / 2)))); }
   window.__vcNameNear = vcNameNear;
   window.__vcNameFrom = vcNameFrom;
+  /* v384 (Tab S9 FE log 21:31:46: «quiero practicar tradiciendo oraciones» → a «¿Dijiste…?» check, a lost «sí», then «practicar siguiendo»
+     sent to the AI): a word the app doesn't know that is one or two letters from a practice word is that word */
+  const VC_KW = ["traduciendo", "traducir", "traduce", "oraciones", "conjugando", "conjugar", "practicar", "repetir", "siguiente", "subjuntivo", "pretérito", "imperfecto"];
+  function vcFixKw(t) { let L = null; try { L = typeof raLex === "function" ? raLex() : null; } catch (e) {}
+    return String(t || "").replace(/[A-Za-zÁÉÍÓÚÑáéíóúñü]{6,}/g, (w) => { const lw = w.toLowerCase(), nf = lw.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); if (VC_KW.includes(lw)) return w;
+        let known = false; try { known = !!(L && ((L.esN && L.esN.has(nf)) || (L.es && L.es.has(lw)))) || !!(window.__verbForms && window.__verbForms().has && window.__verbForms().has(lw)); } catch (e) {} if (known) return w;
+        const hit = VC_KW.find((k) => vcNameNear(k, lw, true)); if (hit) { try { window.__vlog("call", "heard «" + w + "» → «" + hit + "»"); } catch (e) {} return hit; } return w; }); }
+  window.__vcFixKw = vcFixKw;
   async function vcTurn(text) {
+    text = vcFixKw(text);
     const resumed = !!VC.cxBack && VC.cxBack === text; VC.cxBack = null; const cxOn = !!(window.__cx && window.__cx.on()); // v378
     if (resumed) return vcTurn2(text, true);
     VC.turns = (VC.turns || 0) + 1;
@@ -1145,7 +1169,9 @@
       return vcTurn(t); } // a new try: it goes through the check again (a 3rd unclear try offers the keyboard)
     if (VC.askName === "confirm" && cmd !== "end") { // v248: «¿Te llamas Smart?»
       /* v357: «Sí me llamo chimar» was not a yes — JS \b after «í» never matches — and «chimar» is the phone's spelling of the same name */
-      const yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])/i.test(low), better = vcNameFrom(t), fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
+      /* v384: «me llamo timar» answering «¿Te llamas Timar?» is a yes (it was asked a third time); «puedes repetir» repeats the question */
+      if (/(repet|repit|otra vez|no (te )?(entend|o[ií]))/i.test(low) && nW <= 5) { vcSay([["¿Te llamas " + VC.nameGuess + "? Di «sí» o «no».", true]], () => vcListen()); return; }
+      const said0 = vcNameFrom(t), yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])/i.test(low) || !!(said0 && vcNameNear(said0, VC.nameGuess || "")), better = said0, fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
       if (yes && !(better && vcNameFrom.sure && !vcNameNear(better, VC.nameGuess || ""))) { const nm3 = VC.nameGuess; VC.askName = 0; TS.lname = nm3; tsave(); vcSay([["¡Mucho gusto, " + nm3 + "! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       if (better && vcNameFrom.sure) { VC.askName = 0; TS.lname = better; tsave(); vcSay([["¡Ah, " + better + "! ¡Mucho gusto! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       VC.askName = 2; vcSay([["Perdona. ¿Cómo te llamas? Dime «me llamo…» y tu nombre.", true], ["Say «me llamo» and your name.", false]], () => vcListen()); return;
@@ -1159,6 +1185,7 @@
     // v252: no name yet and they say «me llamo Timar» later in the call → greet them by name (the AI answered it before)
     if (!VC.askName && !TS.lname && cmd !== "end" && nW <= 6) { const nm4 = vcNameFrom(t); if (nm4 && vcNameFrom.sure) { const fem4 = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })(); TS.lname = nm4; tsave();
       vcSay([["¡Mucho gusto, " + nm4 + "! " + (fem4 ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; } }
+    if (VC.askName && VC.askName !== "confirm" && cmd !== "end" && /(repet|repit|otra vez|no (te )?(entend|o[ií]))/i.test(low) && nW <= 5) { vcSay([["Soy " + pName() + ", tu profesor de español. ¿Cómo te llamas?", true]], () => vcListen()); return; } /* v384: «puedes repetir» after the greeting */
     if (VC.askName && cmd !== "end") {
       const nm2 = vcNameFrom(t), fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
       if (nm2 && !vcNameFrom.sure) { VC.askName = "confirm"; VC.nameGuess = nm2; vcSay([["¿Te llamas " + nm2 + "?", true]], () => vcListen()); return; } // a guess: check before saving

@@ -534,6 +534,16 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## The mic loses less, and never punishes you for what it lost — v384 (Tab S9 FE call log 8 Dec 21:29–21:34, build 202612090225)
+- Names: «me llamo timar» with the phone's alternatives «tima», «time» was confirmed three times. Other spellings of the SAME name (`vcNameNear`) no longer make the name unsure — only a really different name or an English-looking word does (`nOdd`). In the «¿Te llamas X?» step, «me llamo X» with X close to the guess is a yes; «puedes repetir» repeats the question (also after the greeting: «Soy Profe… ¿Cómo te llamas?»).
+- A short reply (≤ 1.8 s) that the phone loses («no match», error 7) right after a yes-or-no check — «¿Te llamas X?» or «¿Dijiste…?» — is taken as «sí», said out loud so a «no» can still correct it (it cost four extra turns twice). While such a check is pending the recogniser is given «sí», «no», «claro», «me llamo» as hints (`biasWords`).
+- Speech lost in the MIDDLE of an answer (a segment returned no words, or the phone restarted just as the learner began) marks the turn as cut (`r.__cut` → `VC.cut`); in call translation practice a cut answer that isn't right is not graded: «Perdona, se me ha cortado una parte de lo que dijiste. Dime la frase entera otra vez.» (once per item and try). The right retry «Ojalá que continúe el buen tiempo…» had been marked wrong because «que continúe el buen» was lost.
+- Practice words misheard by a letter or two («tradiciendo») are corrected before anything else (`vcFixKw`, `VC_KW`; only words the app doesn't know), so no «¿Dijiste…?» detour.
+- Fair grading: «ojalá» with or without «que»; «buen / mal clima» = «buen / mal tiempo» (`adMaybe`).
+- Lips on the Android app: a voice that sends «start» gets up to 1.5 s from the first sound for it, even on the first sentence of a call (this tablet's sound signal leads «start» by 0.5–1.1 s; the mouth began 1.1 s early on the greeting). `node tools/profe-tests/sLIP5.js` (5, with `AndroidTTS`) must pass.
+- While Profe is thinking the photo face is drawn at most 8 times a second (`PH.thinkDraw`), leaving the processor to the phone's AI (frames every 305 ms on the 4 GB tablet).
+- `node tools/profe-tests/sCALL22.js` (10) must pass.
+
 ## Lost answers, phone slips, the right review — v383 (S24 call log 8 Dec 19:51–19:56)
 - Lost speech: three answers (1.3–3.1 s) ended in the phone's «no match» (error 7) and a silent restart; Profe said nothing and the call was ended. When the phone reopens (`r.onreopen`) < 1.5 s after ≥ 0.6 s of speech with no words in the turn, Profe asks at once («Perdona, no te he oído. ¿Puedes repetirlo?»); the 2nd time in a turn he offers the keyboard («…o escríbelo», `vcTypeShow`). `VC.lostN` per turn; metrics «heard but no words» (`VC.tm.nm`).
 - Recogniser hints: the English words of the sentence are no longer sent as hints (v382) — «público» came back as «public».

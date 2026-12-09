@@ -284,7 +284,10 @@
      a lo mejor / quizá(s) / tal vez are the same «maybe» (RAE: indicative fine after each when they come first) */
   const adMaybe = (t) => String(t).replace(/(^|[^a-záéíóúñü])(a lo mejor|tal vez|quiz[aá]s?)(?![a-záéíóúñü])/gi, (m, a) => a + "quizá")
     /* v383 (S24 log 8 Dec 19:54: «Yo pienso que…» for «I think…» got «Pista: empieza con Creo que»): «(yo) pienso que» = «(yo) creo que» */
-    .replace(/(^|[^a-záéíóúñü])(?:yo )?(pienso|creo) que(?![a-záéíóúñü])/gi, (m, a) => a + "creo que");
+    .replace(/(^|[^a-záéíóúñü])(?:yo )?(pienso|creo) que(?![a-záéíóúñü])/gi, (m, a) => a + "creo que")
+    /* v384 (21:33:38: «Ojalá continúe (el) buen clima» for «Ojalá que continúe el buen tiempo»): «ojalá» with or without «que»;
+       «buen / mal clima» = «buen / mal tiempo» (the weather) */
+    .replace(/(^|[^a-záéíóúñü])ojal[aá] que(?![a-záéíóúñü])/gi, (m, a) => a + "ojalá").replace(/(^|[^a-záéíóúñü])(buen|mal) clima(?![a-záéíóúñü])/gi, (m, a, b) => a + b + " tiempo");
   function adCheckEs(said, it) {
     let A0 = it.ans; if (it.dir === "en-es" && !AD_GEN_EN.test(String(it.src || ""))) { const ex = []; A0.forEach((a) => adGenderAlts(a).forEach((g) => { if (!A0.includes(g) && !ex.includes(g)) ex.push(g); })); A0 = A0.concat(ex); }
     said = adRegW(adMaybe(adNumW(said))); it = Object.assign({}, it, { ans: A0.map((a) => adRegW(adMaybe(adNumW(a)))) });
