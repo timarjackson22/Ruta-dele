@@ -18,6 +18,7 @@ const { open } = require("./h.js");
   rec("«Hola profe» instead of a name: a friendly «¡Hola! ¿Y cómo te llamas?»", /¿Y cómo te llamas\?/.test(g1b) && !/no te he oído/.test(g1b), g1b);
   const guess = await p.evaluate(() => { const n = window.__vcNameFrom("Timar"); return [n, window.__vcNameFrom.sure]; });
   rec("A bare word as a name («Timar») is a guess: Profe checks «¿Te llamas Timar?» before using it", guess[0] === "Timar" && guess[1] === false, JSON.stringify(guess));
+  for (let i = 0; i < 60 && !(await p.evaluate(() => (document.getElementById("vcall") || {}).dataset?.state === "listening" && window.__R.on)); i++) await H.wait(250); // v392: speak only once the mic is open again (a busy machine can freeze the page for 2 s)
   const n1 = (await H.tts()).length; await H.say("me llamo Timar"); await H.wait(7000);
   const g2 = (await H.tts()).slice(n1).map((e) => e.text).join(" ");
   rec("…then «¡Mucho gusto, Timar!» and asks what to talk about", /Mucho gusto, Timar/.test(g2) && /hablar/.test(g2), g2);

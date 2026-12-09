@@ -111,7 +111,7 @@
   // the learner's turn while a focus, an offer or the «¿seguimos?» question is open — or a request to be taught
   function coIn(D, text, q, nw, lv, max, ask, next) {
     if (D.offer) { const k = D.offer; D.offer = null;
-      if (CO_YES.test(q) && !/^no\b/.test(q)) { D.focus = k; D.fverb = null; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k); try { window.__vlog("call", "coach: review of " + k + " accepted"); } catch (e) {} return coLesson(k, D.it, lv) + " Vamos a practicar." + next(D); }
+      if (CO_YES.test(q) && !/^no\b/.test(q)) { D.focus = k; D.fverb = null; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k); try { window.__vlog("call", "coach: review of " + k + " accepted"); } catch (e) {} return coLesson(k, D.it, lv) + " Vamos a practicar." + next(D).replace(/^ Ahora:/, ""); }
       if (CO_NO.test(q) || nw <= 3) { D.declined = (D.declined || []).concat(k); return "Vale, seguimos." + next(D); }
     }
     if (D.fq && CO_TEACH.test(q) && nw <= 16) D.fq = 0; /* v385 (S24 22:50:41: «puedes enseñarme» after «¿Seguimos con esto…?» got «¡Seguimos!»): a request to be taught is answered first */
@@ -133,7 +133,7 @@
       D.focus = k; if (w.verb) D.fverb = w.verb; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k);
       try { window.__vlog("call", "coach: taught " + k + (w.verb ? " with " + w.verb : "") + " on request"); } catch (e) {}
       const it0 = w.verb ? { verb: w.verb, t: k } : D.it;
-      return coLesson(k, it0, lv) + " Vamos a practicar." + next(D);
+      return coLesson(k, it0, lv) + " Vamos a practicar." + next(D).replace(/^ Ahora:/, ""); /* v392: not «Vamos a practicar. Ahora: …» */
     }
     return null;
   }

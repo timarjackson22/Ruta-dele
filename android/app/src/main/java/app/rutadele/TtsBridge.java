@@ -48,13 +48,26 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
         if (status != TextToSpeech.SUCCESS) return;
         tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-            @Override public void onStart(String id) { event(id, "start"); }
-            @Override public void onDone(String id) { event(id, "end"); }
-            @Override public void onError(String id) { event(id, "error"); }
-            @Override public void onError(String id, int code) { event(id, "error"); }
+            @Override public void onStart(String id) { Env e = id == null ? null : envs.get(id); if (e != null) flushEnv(id, e, false); event(id, "start"); }
+            @Override public void onDone(String id) { Env e = id == null ? null : envs.remove(id); if (e != null) flushEnv(id, e, true); event(id, "end"); }
+            @Override public void onError(String id) { if (id != null) envs.remove(id); event(id, "error"); }
+            @Override public void onError(String id, int code) { if (id != null) envs.remove(id); event(id, "error"); }
+            @Override public void onStop(String id, boolean interrupted) { if (id != null) envs.remove(id); }
             // each word as the engine starts it: lets the app keep the highlight and translation exactly with the voice
             @Override public void onRangeStart(String id, int start, int end, int frame) {
                 if (id != null && id.startsWith("u:")) js("window.__atts && __atts.ev('word','" + id.substring(2).replaceAll("[^0-9]", "") + "'," + start + ")");
+            }
+            /* v392 — the voice's own loudness for the lip-sync. The engine hands the app a copy of the audio it will play for a speak()
+               request (onAudioAvailable, Android 7+). Its loudness every 20 ms goes to the page, which opens the mouth by it from
+               the moment the sentence starts: the lips follow the sound itself, not a guess from the letters or word events. */
+            @Override public void onBeginSynthesis(String id, int sr, int fmt, int ch) {
+                if (id == null || !id.startsWith("u:")) return;
+                Env e = new Env(); e.sr = sr > 0 ? sr : 24000; e.fmt = fmt; e.ch = Math.max(1, ch); e.win = Math.max(1, e.sr / 50); envs.put(id, e);
+            }
+            @Override public void onAudioAvailable(String id, byte[] audio) {
+                Env e = id == null ? null : envs.get(id); if (e == null || audio == null) return;
+                synchronized (e) { e.add(audio); }
+                long t = System.currentTimeMillis(); if (e.out.length() > 0 && (t - e.sent > 120 || e.out.length() > 600)) { e.sent = t; flushEnv(id, e, false); }
             }
         });
         ready = true;
@@ -62,6 +75,30 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
     }
 
     void js(final String code) { main.post(() -> web.evaluateJavascript(code, null)); }
+
+    /** one utterance's loudness, 20 ms a value (0–99, a log scale of the RMS), streamed to the page in batches */
+    static class Env {
+        int sr, fmt, ch, win, n = 0; double sum = 0; long sent = 0; boolean done = false; int carry = -1; StringBuilder out = new StringBuilder();
+        void push(double v) { sum += v * v; if (++n >= win) { double rms = Math.sqrt(sum / n); n = 0; sum = 0;
+            int lv = rms < 1e-5 ? 0 : (int) Math.max(0, Math.min(99, Math.round((20 * Math.log10(rms) + 60) * 99 / 60))); // -60 dBFS → 0, 0 dBFS → 99
+            if (out.length() > 0) out.append(','); out.append(lv); } }
+        void add(byte[] a) {
+            if (fmt == android.media.AudioFormat.ENCODING_PCM_8BIT) { for (int i = 0; i < a.length; i += ch) push(((a[i] & 0xff) - 128) / 128.0); return; }
+            if (fmt == android.media.AudioFormat.ENCODING_PCM_FLOAT) { java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(a).order(java.nio.ByteOrder.LITTLE_ENDIAN); while (b.remaining() >= 4 * ch) { push(b.getFloat()); for (int c = 1; c < ch; c++) b.getFloat(); } return; }
+            int i = 0; if (carry >= 0 && a.length > 0) { push((short) ((carry & 0xff) | (a[0] << 8)) / 32768.0); carry = -1; i = 1 + 2 * (ch - 1); } // a sample split across two chunks
+            for (; i + 1 < a.length; i += 2 * ch) push((short) ((a[i] & 0xff) | (a[i + 1] << 8)) / 32768.0);
+            if (i < a.length && ch == 1) carry = a[i] & 0xff;
+        }
+    }
+    final java.util.concurrent.ConcurrentHashMap<String, Env> envs = new java.util.concurrent.ConcurrentHashMap<>();
+    void flushEnv(String id, Env e, boolean end) {
+        final String vals; synchronized (e) { vals = e.out.toString(); e.out.setLength(0); }
+        if (vals.isEmpty() && !end) return;
+        js("window.__atts && __atts.env && __atts.env('" + id.substring(2).replaceAll("[^0-9]", "") + "','" + vals + "'," + (end ? 1 : 0) + ")");
+    }
+    /** the page asks whether this app sends the voice's loudness */
+    @JavascriptInterface
+    public boolean envelope() { return true; }
 
     void event(String id, String type) {
         if (id == null) return;
@@ -191,6 +228,22 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
             tts.setSpeechRate(rate <= 0 ? 1f : rate);
             tts.setPitch(pitch <= 0 ? 1f : pitch);
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, new Bundle(), "u:" + id);
+        });
+    }
+
+    /* v392 (Tab S9 FE log 9 Dec 09:10: 2.8–3.8 s of silence between the sentences of a lesson): the page asked for each sentence only
+       after the last one ended, so every switch between the Spanish and English online voices waited for the network. speakNext
+       queues a sentence behind the one playing (QUEUE_ADD keeps its own voice, rate and pitch), so the engine prepares it meanwhile. */
+    @JavascriptInterface
+    public boolean queues() { return true; }
+    @JavascriptInterface
+    public void speakNext(final String id, final String text, final String lang, final float rate, final float pitch, final String voice) {
+        main.post(() -> {
+            final String n = id.replaceAll("[^0-9]", "");
+            if (!ready || !setVoice(voice, lang)) { web.evaluateJavascript("window.__atts && __atts.ev('error','" + n + "')", null); return; }
+            tts.setSpeechRate(rate <= 0 ? 1f : rate);
+            tts.setPitch(pitch <= 0 ? 1f : pitch);
+            tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), "u:" + id);
         });
     }
 

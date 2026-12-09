@@ -224,11 +224,14 @@
     const have = Math.random() >= 0.5, N0 = AG_N.filter((n) => (!have || AG_HAVE.test(n[0])) && AG_A.filter((a) => agOk(n, a)).length >= (have ? 1 : 2));
     const n = adPick1(N0), pl = Math.random() < 0.5 && n[0] !== "día", g = n[2], As = AG_A.filter((a) => agOk(n, a)), Ac = As.filter((x) => x[2] === "c"), A = adPick1(Ac.length && Math.random() < 0.6 ? Ac : As), Bs = As.filter((x) => x[2] === "s" && x[0] !== A[0] && !agClash(x[0], A[0])), B = Bs.length ? adPick1(Bs) : null;
     const det = g === "f" ? (pl ? "las" : "la") : (pl ? "los" : "el"), np = agNP(n, pl), it = { id: "ag-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), dir: "en-es", gen: 1, tags: ["gen", "g:agree", "g:article"], ui: 0, t: "agree" };
-    if (!have && B) { const es = det.charAt(0).toUpperCase() + det.slice(1) + " " + np + " " + agF(A[0], g, pl) + " " + (pl ? "son" : "es") + " " + agF(B[0], g, pl) + ".";
-      it.src = "The " + A[1] + " " + agEP(n, pl) + " " + (pl ? "are" : "is") + " " + B[1] + "."; it.ans = [es]; }
+    /* v392 (Tab S9 FE 9 Dec 09:11: «los pequeños restaurantes…» was steered to «Los restaurantes pequeños…»): pequeño, nuevo, viejo, bonito
+       and grande (gran) can stand before the noun too — both orders count */
+    const preA = /^(pequeño|nuevo|viejo|bonito|grande)$/.test(A[0]), preF = A[0] === "grande" ? (pl ? "grandes" : "gran") : agF(A[0], g, pl);
+    if (!have && B) { const D0 = det.charAt(0).toUpperCase() + det.slice(1), es = D0 + " " + np + " " + agF(A[0], g, pl) + " " + (pl ? "son" : "es") + " " + agF(B[0], g, pl) + ".";
+      it.src = "The " + A[1] + " " + agEP(n, pl) + " " + (pl ? "are" : "is") + " " + B[1] + "."; it.ans = [es]; if (preA) it.ans.push(D0 + " " + preF + " " + np + " " + (pl ? "son" : "es") + " " + agF(B[0], g, pl) + "."); }
     else { const k = pl ? adPick1([["dos", "two"], ["tres", "three"], [g === "f" ? "unas" : "unos", "some"]]) : [g === "f" ? "una" : "un", /^[aeiou]/.test(A[1]) ? "an" : "a"];
       const es = "Tengo " + k[0] + " " + np + " " + agF(A[0], g, pl) + ".";
-      it.src = "I have " + k[1] + " " + A[1] + " " + agEP(n, pl) + "."; it.ans = [es, "Yo t" + es.slice(1)]; }
+      it.src = "I have " + k[1] + " " + A[1] + " " + agEP(n, pl) + "."; it.ans = [es, "Yo t" + es.slice(1)]; if (preA) { const e2 = "Tengo " + k[0] + " " + preF + " " + np + "."; it.ans.push(e2, "Yo t" + e2.slice(1)); } }
     it.len = it.ans[0].split(/\s+/).length; it.note = ""; it.ck = "ag:" + it.ans[0]; return it;
   }
   window.__adGenAgree = adGenAgree;

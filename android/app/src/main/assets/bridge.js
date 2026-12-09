@@ -12,7 +12,9 @@
       speak: function (u) {
         var id = String(++seq); cbs[id] = u; S.speaking = true;
         var lang = u.lang || (u.voice && u.voice.lang) || "es-US";
-        try { A.speak(id, String(u.text || ""), lang, +u.rate || 1, +u.pitch || 1, u.voice && u.voice.name ? u.voice.name : ""); } catch (e) { fin(id, "error"); }
+        // v392: a sentence the page queues behind the one playing (u.__q) goes in behind it instead of replacing it
+        var nx = !!(u.__q && A.speakNext && Object.keys(cbs).length > 1);
+        try { (nx ? A.speakNext : A.speak).call(A, id, String(u.text || ""), lang, +u.rate || 1, +u.pitch || 1, u.voice && u.voice.name ? u.voice.name : ""); } catch (e) { fin(id, "error"); }
       },
       cancel: function () {
         var ids = Object.keys(cbs);
@@ -43,7 +45,9 @@
     U.prototype.addEventListener = function (t, f) { this["on" + t] = f; };
     window.__atts = {
       ev: function (type, id, ci) { var u = cbs[id]; if (!u) return; if (type === "word") { try { if (u.onboundary) u.onboundary({ name: "word", charIndex: ci, utterance: u }); } catch (e) {} return; } if (type === "start") { try { if (u.onstart) u.onstart({ utterance: u }); } catch (e) {} return; } fin(id, type); },
-      voices: function () { load(); }
+      voices: function () { load(); },
+      // v392: the voice's loudness every 20 ms (0–99), streamed while the engine prepares the sentence; the page's lip-sync reads u.__env
+      env: function (id, vals, end) { var u = cbs[id]; if (!u) return; var a = u.__env || (u.__env = []); if (vals) { var p = String(vals).split(","); for (var k = 0; k < p.length; k++) a.push(+p[k] || 0); } if (end) u.__envEnd = 1; }
     };
     try { Object.defineProperty(window, "speechSynthesis", { value: S, configurable: true, writable: true }); } catch (e) { window.speechSynthesis = S; }
     window.SpeechSynthesisUtterance = U;

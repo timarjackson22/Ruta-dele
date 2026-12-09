@@ -1,7 +1,7 @@
   /* ===================== videos: watch Spanish and practise with it (tools/VIDEO_BRIEF.md) ===================== */
   const VID_START = [], VID_ALL = []; // VID_ALL: every library video, so a link or history entry to a hidden one still opens
   // the library: short clips (4 minutes at most) of native speakers, by type and estimated level; IDs found by web search (tools/VIDEO_LIBRARY_BRIEF.md)
-  const VCATS = [["dele", "DELE exam guides", "Guía del DELE"], ["dialogos", "Everyday dialogues", "Diálogos"], ["entrevistas", "Interviews", "Entrevistas"], ["noticias", "News", "Noticias"], ["tiempo", "Weather", "El tiempo"], ["deportes", "Sports", "Deportes"], ["musica", "Music", "Música"], ["podcasts", "Podcasts", "Pódcasts"]];
+  const VCATS = [["elegidos", "Your picks", "Elegidos por ti"], ["dele", "DELE exam guides", "Guía del DELE"], ["dialogos", "Everyday dialogues", "Diálogos"], ["entrevistas", "Interviews", "Entrevistas"], ["noticias", "News", "Noticias"], ["tiempo", "Weather", "El tiempo"], ["deportes", "Sports", "Deportes"], ["musica", "Music", "Música"], ["podcasts", "Podcasts", "Pódcasts"]];
   const VCL = Object.fromEntries(VCATS.map((c) => [c[0], c]));
   const VCLIP = 240;
   // 18 Nov 2026: the library is rationed to the best two per category (all music stays; sports keeps a live radio call).
@@ -14,9 +14,12 @@
     "glKFJ74Htn4", "v2Ph5hBmqYA",   // weather: Panama weekend (TVN); Spain today
     "8czkkbTwNBA", "Qks54-LEYDs",   // sports: the Clásico goals called live on the radio; Clásico highlights with commentary
     "guadxMv8RI8", "4Ppi4Aqptn0",   // podcasts: Duolingo episode 1 (A2); Spanishland, how I learned Spanish (B1)
+    "BVdngsy95mY",                  // your picks: added at the learner's request (9 Dec 2026); title and channel are read on the phone
   ]);
   [
     // what each level's DELE exam contains (checked embeddable; shown in full, not clipped)
+    // videos the learner asked for: the title and channel come from YouTube on the phone (vFillTitles), the level is left open
+    ["BVdngsy95mY", "elegidos", "", "", "", "Added at your request."],
     ["1zhIqQ0SV88", "dele", "A1", "¿Qué es el DELE? (A1 and up)", "a por el DELE", "What the DELE is, how the papers work at every level and how to prepare: the best overview for A1, where no A1-only guide was found."],
     ["UnwIOx-qTHU", "dele", "A2", "DELE A2: estructura completa, tiempos y pruebas", "a por el DELE", "The four papers of DELE A2, their tasks and timing, explained."],
     ["i1Srwh2Jza0", "dele", "B1", "DELE B1: estructura completa, tiempos y evaluación", "a por el DELE", "Every DELE B1 paper, the timing and how it is marked."],
@@ -64,13 +67,17 @@
     ["Sebrv96h2Ak", "podcasts", "A2", "La maleta azul (episodio 9)", "Duolingo Spanish Podcast", "A true story told in simple Spanish, with English narration between parts."],
     ["CmukzLYOQ9o", "podcasts", "B1", "Hoy Hablamos", "A Language Learning channel", "A podcast in Spanish from Spain for learners."],
     ["4Ppi4Aqptn0", "podcasts", "B1", "Cómo aprendí español (episodio 270)", "Spanishland School", "Nate shares 11 tips from learning Spanish, talking with Andrea from Colombia."],
-  ].forEach(([yt, cat, lvl, t, ch, note]) => { const v = { yt, cat, lvl, t, ch, note, q: [], clip: cat === "dele" ? null : [0, VCLIP] }; VID_ALL.push(v); if (cat === "musica" || VID_KEEP.has(yt)) VID_START.push(v); });
+  ].forEach(([yt, cat, lvl, t, ch, note]) => { const v = { yt, cat, lvl, t: t || "Video", pend: !t, ch, note, q: [], clip: cat === "dele" || cat === "elegidos" ? null : [0, VCLIP] }; VID_ALL.push(v); if (cat === "musica" || VID_KEEP.has(yt)) VID_START.push(v); });
   const ytId = (s) => { const m = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(String(s || "")) || /^([\w-]{11})$/.exec(String(s || "").trim()); return m ? m[1] : null; };
   const vMine = () => (S.myv = S.myv || []);
   const vData = (id) => { S.vid = S.vid || {}; return (S.vid[id] = S.vid[id] || { c: [] }); };
   const vFind = (id) => VID_ALL.find((v) => v.yt === id) || vMine().find((v) => v.yt === id) || null;
   const vThumb = (id) => "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
   async function vTitle(id) { try { const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id)); if (!r.ok) return null; const j = await r.json(); return { t: j.title, ch: j.author_name }; } catch (e) { return null; } }
+  // v392: library entries added without a title get it (and the channel) from YouTube, once, kept in S.vtit
+  function vFillTitles() { S.vtit = S.vtit || {}; VID_ALL.filter((v) => v.pend).forEach((v) => { const k = S.vtit[v.yt]; if (k) { v.t = k.t; v.ch = k.ch; v.pend = false; return; }
+    if (v.asked) return; v.asked = 1; vTitle(v.yt).then((m) => { if (!m) return; v.t = m.t; v.ch = m.ch; v.pend = false; S.vtit[v.yt] = m; save(); if (/^#video/.test(location.hash)) { try { window.dispatchEvent(new HashChangeEvent("hashchange")); } catch (e) {} } }); }); }
+  setTimeout(() => { try { vFillTitles(); } catch (e) {} }, 4000);
   function vAdd(link, title) {
     const id = ytId(link); if (!id) return null;
     if (!vFind(id)) { vMine().unshift({ yt: id, t: title || "My video", ch: "", lvl: "", added: Date.now(), mine: 1 }); save(); vTitle(id).then((m) => { const v = vMine().find((x) => x.yt === id); if (m && v && (!title || v.t === "My video")) { v.t = m.t; v.ch = m.ch; save(); if (/^#video/.test(location.hash)) route(); } }); }
