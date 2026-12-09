@@ -4,6 +4,11 @@
 - The system's readable overview lives in a Claude Doc: «Ruta DELE — System design & documentation», https://claude.ai/artifact/Q8s4vv6qr2djKjySRNRwJR (doc id `bb5b403c-269d-4218-9329-4eb5b02834da`). Sections: Overview, Architecture (diagram), Feature map (table), Profe, Data/privacy/services (table), Quality, Known gaps, Release history (table, newest first).
 - Every release, after the commit: with the docs tools, (1) add a row at the top of the Release history table (version · date · one line) and set the Overview's version and date; (2) revise any section the change touches (a new route → Feature map row; a new outside service → services table; a new test suite → Quality). Change only what the release changed. CLAUDE.md stays the detailed engineering record.
 
+## Backlog — remind the learner at the end of EVERY release reply until each item is done (learner's request, 9 Dec 2026)
+- [ ] **App-owned mic audio (APK).** SttBridge keeps the microphone audio itself (`EXTRA_AUDIO_SOURCE`, Android 13+) so a stretch the recogniser lost («no match», error 7 on short single words) can be decoded again. Needs a new APK; can only be tested on the learner's phones (S24, Tab S9 FE). Plan: v348 assessment doc (https://claude.ai/artifact/BwebTV17BtWPMGUGk9kFuK).
+- [ ] **Live Claude test of the v387 teaching rules.** Run `LIVE_PROXY=1 ANTHROPIC_API_KEY=… node tools/profe-tests/liveClaude.js` with the learner's go-ahead (costs some API usage); check the assessment lock, lesson retrieval, valid alternatives, changing a failed explanation and provenance in real replies. Audit doc: https://claude.ai/artifact/E5d9JRiVEQdUfA1Kp1tBRG.
+- When an item is done, tick it here and say so in that release's reply; remove the section when both are done.
+
 ## Service gaps & costs dashboard (Settings → Service gaps & costs, route #costes)
 Every change must be checked against `tools/costs/gaps.json`:
 - Does it add, remove or change a dependency on an outside service (AI, speech, translation, hosting, analytics, accounts)?
