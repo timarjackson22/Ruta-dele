@@ -605,7 +605,7 @@
         if (!AV.cur && hd && !hd.__vcs) { const base = Math.max(hd.__vcT || now, AV.lastEndP || 0), queued = !hd.__natAt || hd.__natAt - base < 250, noStartVoice = (AV.nsN || 0) >= 2 && (AV.nsN || 0) > (AV.stN || 0);
           /* v384 (Tab S9 FE log 21:30:03 / 21:32:49: the mouth began 1.1 s and 0.5 s before the voice — this tablet's sound signal comes on
              before «start»): on an Android phone a voice that sends «start» gets up to 1.5 s from the first sound for it */
-          const go = (AV.nat && (noStartVoice || (window.AndroidTTS ? now - Math.max(base, hd.__natAt || base) >= 1500 : (!queued || now - base >= 1500)))) || (!AV.nat && now - base > ((((AV.natSeen && (AV.stN || 0) > 0) || (window.AndroidTTS && !AV.nsN)) && !AV.lastNs && !noStartVoice) ? 2500 : 600));
+          const go = (AV.nat && (noStartVoice || (window.AndroidTTS ? now - Math.max(base, hd.__natAt || base) >= ((AV.stN || 0) >= 3 && !(AV.nsN || 0) ? 3000 : 1500) /* v390 (S24 9 Dec 07:13, sentences 17–18: the mouth began 958 and 1317 ms before «start» when the online voice was slow): a voice that has sent «start» for every sentence gets 3 s (the first sentence of a voice that then stops sending «start» waits that long, once) */ : (!queued || now - base >= 1500)))) || (!AV.nat && now - base > ((((AV.natSeen && (AV.stN || 0) > 0) || (window.AndroidTTS && !AV.nsN)) && !AV.lastNs && !noStartVoice) ? 2500 : 600));
           if (go) { try { hd.__vcs = 1; avBegin(hd); AV.cur.noStart = 1; if (hd.__vd) hd.__vd.how = AV.nat ? (queued ? "began on sound after waiting for «start»" : "began on sound") : "no signals: began after the wait"; } catch (e) {} } } }
       AV.lastStep = now;
       let tgt = VIS.rest; const c = AV.cur; AV.vk = "rest";
@@ -1522,6 +1522,11 @@
     document.addEventListener("pointerup", () => { d = null; }); })();
   // app in the background / screen locked: stop listening; back in front: carry on
   // v254 (7th S24 log): switching away cut Profe off mid-question; coming back, he says the question again
+  /* v390 (S24 9 Dec: a call left in the background for 91 minutes was still «on», and the next call picked up its exercise): a call
+     hidden for 5 minutes is ended */
+  const VC_BGMAX = 5 * 60 * 1000;
+  document.addEventListener("visibilitychange", () => { if (!VC.on) return; if (document.hidden) { VC.hidAt = Date.now(); clearTimeout(VC.bgT); VC.bgT = setTimeout(() => { if (VC.on && document.hidden) { try { window.__vlog("call", "ended: in the background for 5 minutes"); } catch (e) {} vcEnd(); } }, window.__vcBgMax || VC_BGMAX); }
+    else { clearTimeout(VC.bgT); const away = VC.hidAt ? Date.now() - VC.hidAt : 0; VC.hidAt = 0; if (away >= (window.__vcBgMax || VC_BGMAX)) { try { window.__vlog("call", "ended: came back after " + Math.round(away / 1000) + " s in the background"); } catch (e) {} vcEnd(); return; } } }, true);
   document.addEventListener("visibilitychange", () => { if (!VC.on || VC.paused) return; if (document.hidden) { VC.cutSpeech = !!(AV.speaking || AV.q > 0); vcStopMic(); try { speechSynthesis.cancel(); } catch (e) {} avStopAll(); vcSet("paused", "Tap to talk"); }
     else { VC.empties = 0; const cut = VC.cutSpeech; VC.cutSpeech = false; if (cut) { const dq = window.__drillAsk && window.__drillAsk(); const lastQ = (String(VC.lastPro || "").match(/[^.!?¿¡]*[¿¡][^?!]*[?!]|[^.!?]+[.!?]?\s*$/g) || []).pop(); const again = dq || (lastQ && lastQ.trim());
       if (again) { try { window.__vlog("call", "back in front: saying the cut-off question again"); } catch (e) {} vcSay(again, () => vcListen()); return; } } vcListen(); } });

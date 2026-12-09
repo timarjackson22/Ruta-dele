@@ -36,7 +36,10 @@
   // the grammar point of a missed sentence: what the checker found, else the item's tense
   function coTopicOf(chk, it) {
     const I = (chk && chk.issues) || [];
-    for (const x of I) if (/^(serestar|porpara|agree|article)$/.test(x.type)) return x.type;
+    const ART = /^(el|la|los|las|un|una|unos|unas|al|del)$/i;
+    for (const x of I) if (/^(serestar|porpara|agree|article)$/.test(x.type)) { /* v390 (07:09: «de una panadería» for «en la panadería» — a preposition slip — got «los artículos te está costando»): an article slip is two articles of different gender or number for the same noun, with nothing else wrong around it */
+      if (x.type === "article" && (!(x.l && x.a && ART.test(x.l) && ART.test(x.a)) || I.some((y) => y !== x && /^(missing|extra|usage|verb)$/.test(y.type) || (y !== x && y.l && /^(de|en|a|por|para|con)$/i.test(y.l)) || (y !== x && y.a && /^(de|en|a|por|para|con)$/i.test(y.a))))) continue;
+      return x.type; }
     const v = I.find((x) => (x.type === "verb" || x.type === "usage") && x.a);
     if (v) { try { const rd = adReadings(String(v.a).toLowerCase()).map((r) => r.t).filter((t) => CO_TENSE.includes(t)); if (rd.length) { if (it.tags && it.tags.includes("v:perf") && rd.includes("pres")) return "perf"; return rd.find((t) => t !== "pres") || rd[0]; } } catch (e) {} }
     if (!I.some((x) => x.type === "verb" || x.type === "order" || x.type === "missing" || x.type === "extra")) return null; // a vocabulary slip: no grammar lesson
@@ -46,8 +49,8 @@
        tense is blamed only when the learner's answer lacks its verb form */
     if (t0 && chk && chk.best && chk.best.L) { try { const nz = (w) => String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), L = new Set(chk.best.L.map(nz));
       const fs = (String((it.ans || [])[0] || "").toLowerCase().match(/[a-záéíóúüñ]+/g) || []).filter((w) => { try { return adReadings(w).some((r) => r.t === t0); } catch (e) { return false; } });
-      if (fs.length && fs.every((w) => L.has(nz(w)))) return tg.includes("g:serestar") ? "serestar" : null; } catch (e) {} }
-    return t0 || (tg.includes("g:serestar") ? "serestar" : null);
+      if (fs.length && fs.every((w) => L.has(nz(w)))) return null; } catch (e) {} }
+    return t0 || null; /* v390 (07:16: «para quedo saludable» for «para estar en forma» got «ser y estar te está costando»): ser/estar is blamed only when the checker saw one used for the other */
   }
   // the item's own verb and tense («enséñame las formas de este verbo»)
   function coItemVerb(it) {
@@ -87,6 +90,7 @@
     if (tense && kind === "form" && k !== "si") { try { return adGenForm(lv, k, v); } catch (e) {} }
     if (tense && kind === "trans" && !/^(si|imp|subjRa|plusc)$/.test(k)) { try { return adGenTrans(lv, k, v); } catch (e) {} }
     if ((k === "agree" || k === "article") && kind !== "sent") { try { return adGenAgree(lv); } catch (e) {} } /* v383 */
+    if (k === "serestar") { try { return window.__adGenSerEstar(D.seen); } catch (e) {} } /* v390 */
     let B = []; try { B = adBank(lv).filter((it) => it.dir === "en-es" && it.len <= max && !seen(it) && it.src.length < 90 && (k ? it.tags.includes(k === "si" ? "g:si" : tense ? "v:" + k : "g:" + k) : true) && (!v || String((it.ans || [])[0] || "").toLowerCase().split(/[^a-záéíóúñü]+/).some((w) => { try { return adReadings(w).some((r) => r.v === v); } catch (e) { return false; } }))); } catch (e) {}
     const genOK = !v || (typeof AD_VERBS !== "undefined" && AD_VERBS.some((x) => x[0] === v));
     if (B.length && (!tense || !genOK || Math.random() < 0.6)) return B[Math.floor(Math.random() * B.length)];
@@ -97,7 +101,7 @@
   // next() with a focus: 3 items, then «¿seguimos?»
   function coNext(D, lv, max, ask) {
     if (!D.focus && !D.fverb) return null;
-    if ((D.fn || 0) >= 3 && !D.fq) { D.fq = 1; D.fn = 0; return " Llevas " + (D.fok || 0) + " de 3 bien con " + (D.focus ? coName(D.focus) : "«" + D.fverb + "»") + ". ¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?"; }
+    if ((D.fn || 0) >= 3 && !D.fq) { D.fq = 1; D.fn = 0; const okN = Math.min(3, D.fok || 0); D.fok = 0; /* v390 (S24 9 Dec 07:08, 07:13: «Llevas cuatro de tres», «seis de tres»): the count starts again with every round */ return " Llevas " + okN + " de 3 bien con " + (D.focus ? coName(D.focus) : "«" + D.fverb + "»") + ". ¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?"; }
     const it = coPick(D, lv, max); if (!it) { D.focus = D.fverb = null; return null; }
     D.it = it; D.seen.push(it.id); D.tries = 0; D.n++; D.fn = (D.fn || 0) + 1; D.total = Math.max(D.total, D.n + 3); return " Ahora: " + ask(D);
   }
@@ -134,14 +138,14 @@
     return null;
   }
   // a miss: remember the point; after a failed retry (or the 2nd miss of a point) offer a review
-  function coMiss(D, chk) { const k = coTopicOf(chk, D.it); D.mk = k; if (k) { D.miss = D.miss || {}; D.miss[k] = (D.miss[k] || 0) + 1; } if (D.focus) D.fbad = (D.fbad || 0) + 1; return k; }
+  function coMiss(D, chk) { const k = coTopicOf(chk, D.it); D.mk = k; if (k && D.missAt !== D.n + ":" + k) { D.missAt = D.n + ":" + k; /* v390: once per sentence, not once per try */ D.miss = D.miss || {}; D.miss[k] = (D.miss[k] || 0) + 1; } if (D.focus) D.fbad = (D.fbad || 0) + 1; return k; }
   function coOffer(D, failed) {
     const k = D.mk; if (!k || !CO_T[k] || D.offer) return null;
     if ((D.declined || []).includes(k) || ((D.taught || []).includes(k) && D.focus === k)) return null;
-    const n = (D.miss && D.miss[k]) || 0; if (!failed && n < 2) return null;
+    const n = (D.miss && D.miss[k]) || 0; if (!failed) return null; /* v390: never right after a correct retry («¡Eso es! Veo que… te está costando») */
     if (D.lastOffer && D.n - D.lastOffer < 3) return null;
     D.offer = k; D.lastOffer = D.n; try { window.__vlog("call", "coach: offered a review of " + k + " (" + n + "× missed)"); } catch (e) {}
-    return "Veo que " + coName(k) + " te está costando" + (n >= 2 ? " (" + n + " veces hoy)" : "") + ". ¿Quieres que lo repasemos un momento? Te lo explico con ejemplos y practicamos unas frases. ¿Sí, o seguimos?";
+    return "Veo que " + coName(k) + (/^(los|las) /.test(coName(k)) ? " te están costando" : " te está costando") + (n >= 2 ? " (" + n + " veces hoy)" : "") + ". ¿Quieres que lo repasemos un momento? Te lo explico con ejemplos y practicamos unas frases. ¿Sí, o seguimos?";
   }
   // the learner restarts and the phone hears every try: the last complete try counts; the phone's other hearings count too
   function coBest(text, it) {
@@ -189,7 +193,7 @@
     D.retry = 1; try { window.__vlog("call", "coach: «how do you say» → the sentence's word «" + hit + "»"); } catch (e) {}
     return "En esta frase, «" + src + "» se dice: «" + D.it.ans[0] + "». Ahora dilo tú.";
   }
-  window.__coach = { sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
+  window.__coach = { offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
     trd: () => (typeof tCur !== "undefined" && tCur ? tCur.trd : null), // tests: the exercise state; set(item) puts a known sentence on
     set: (it) => { const D = tCur && tCur.trd; if (!D) return false; D.it = Object.assign({ id: "test-" + Math.random(), dir: "en-es", tags: [], len: 6 }, it); D.tries = 0; D.retry = 0; return true; } };
   /* ==/COACH== */

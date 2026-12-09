@@ -36,6 +36,6 @@ const INIT = () => {
   }, SENTS);
   res.forEach((r, i) => rec("Sentence " + (i + 1) + " («" + r.text + "…»): the mouth stays shut until the voice starts, then moves through both halves (" + r.first + " / " + r.second + ")", r.pre === 0 && r.first >= 0.5 && r.second >= 0.5, JSON.stringify(r)));
   const ns = await p.evaluate(async (s) => { const sleep = (ms) => new Promise((x) => setTimeout(x, ms)); speechSynthesis.cancel(); await sleep(400); window.__noStart = 1; window.__lipLog = []; speechSynthesis.speak(new SpeechSynthesisUtterance(s)); const S = []; const t0 = performance.now(); while (performance.now() - t0 < 5000) { S.push([performance.now(), window.__vcMouthH()]); await sleep(30); } const L = window.__lipLog[0]; const first = S.find(([t, h]) => h > 1.2 && t >= L.start - 300); return { lag: first ? Math.round(first[0] - L.start) : null }; }, SENTS[0]);
-  rec("A voice that never sends «start»: the mouth still begins within ~1.6 s of the sound (lag " + ns.lag + " ms after the audio)", ns.lag != null && ns.lag < 1800, JSON.stringify(ns));
+  rec("A voice that never sends «start»: the mouth still begins within ~3 s of the sound — v390: a voice that sent «start» for every sentence so far gets 3 s for it, once (lag " + ns.lag + " ms after the audio)", ns.lag != null && ns.lag < 3300, JSON.stringify(ns));
   await b.close(); const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);
 })();

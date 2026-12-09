@@ -232,6 +232,12 @@
     it.len = it.ans[0].split(/\s+/).length; it.note = ""; it.ck = "ag:" + it.ans[0]; return it;
   }
   window.__adGenAgree = adGenAgree;
+  /* v390 (S24 9 Dec 07:16: the ser/estar review practised «That's the neighbour whose son plays the piano…»): sentences whose only
+     difficulty is ser or estar — [English, Spanish, other accepted answers…] */
+  const SE_S = [["I am a teacher.", "Soy profesor.", "Soy profesora.", "Soy maestro.", "Soy maestra."], ["I am tired today.", "Estoy cansado hoy.", "Estoy cansada hoy.", "Hoy estoy cansado.", "Hoy estoy cansada."], ["My house is big.", "Mi casa es grande."], ["My house is near the park.", "Mi casa está cerca del parque."], ["The coffee is cold.", "El café está frío."], ["Ana is from Colombia.", "Ana es de Colombia."], ["Ana is in Colombia.", "Ana está en Colombia."], ["We are friends.", "Somos amigos.", "Somos amigas."], ["We are at home.", "Estamos en casa."], ["The door is open.", "La puerta está abierta."], ["It is three o'clock.", "Son las tres."], ["Today is Monday.", "Hoy es lunes."], ["The party is at my house.", "La fiesta es en mi casa."], ["The children are happy today.", "Los niños están contentos hoy.", "Los niños están felices hoy.", "Hoy los niños están contentos."], ["My brother is tall.", "Mi hermano es alto."], ["My brother is sick.", "Mi hermano está enfermo."], ["The soup is very good.", "La sopa está muy buena.", "La sopa está muy rica."], ["She is a doctor.", "Es médica.", "Ella es médica.", "Es doctora.", "Ella es doctora."], ["Where are you?", "¿Dónde estás?", "¿Dónde está?", "¿Dónde están?"], ["Where are you from?", "¿De dónde eres?", "¿De dónde es?", "¿De dónde son?"], ["The shop is closed.", "La tienda está cerrada."], ["The table is made of wood.", "La mesa es de madera."], ["I am ready.", "Estoy listo.", "Estoy lista."], ["He is very clever.", "Es muy listo.", "Él es muy listo.", "Es muy inteligente.", "Él es muy inteligente."], ["The keys are on the table.", "Las llaves están en la mesa.", "Las llaves están sobre la mesa."], ["This book is mine.", "Este libro es mío."], ["I am studying.", "Estoy estudiando."], ["The film is boring.", "La película es aburrida."], ["I am bored.", "Estoy aburrido.", "Estoy aburrida."], ["Panama City is the capital.", "Ciudad de Panamá es la capital.", "La ciudad de Panamá es la capital."]];
+  function adGenSerEstar(seen) { const P = SE_S.filter((x) => !(seen || []).includes("se:" + x[1])), x = adPick1(P.length ? P : SE_S);
+    return { id: "se:" + x[1], dir: "en-es", gen: 1, tags: ["gen", "g:serestar"], ui: 0, t: "serestar", src: x[0], ans: x.slice(1), len: x[1].split(/\s+/).length, note: "", ck: "se:" + x[1] }; }
+  window.__adGenSerEstar = adGenSerEstar;
   function adGenTrans(lv, t, vInf) {
     const V = adFormVerb(lv, vInf), C = adPick1(V[2]), sub = t === "subj", P = adPick1(adPersons().filter((p) => !p[5] && (!sub || p[0] !== "yo")));
     const from = t === "pres" ? "pret" : "pres", c = adAgree(C[0], P), base = adCap(P[0] + " " + adEsVP(V, from, P, false) + " " + c) + ".";
@@ -298,6 +304,8 @@
   const adMaybe = (t) => String(t).replace(/(^|[^a-záéíóúñü])(a lo mejor|tal vez|quiz[aá]s?)(?![a-záéíóúñü])/gi, (m, a) => a + "quizá")
     /* v383 (S24 log 8 Dec 19:54: «Yo pienso que…» for «I think…» got «Pista: empieza con Creo que»): «(yo) pienso que» = «(yo) creo que» */
     .replace(/(^|[^a-záéíóúñü])(?:yo )?(pienso|creo) que(?![a-záéíóúñü])/gi, (m, a) => a + "creo que")
+    /* v390 (07:14: «para mantenerme saludable» for «to stay fit»): the same idea in other words */
+    .replace(/(^|[^a-záéíóúñü])(?:estar|mantenerme|mantenerse|seguir|quedarme|ponerme)\s+(?:saludable|san[oa]|en forma|en buena forma)(?![a-záéíóúñü])/gi, (m, a) => a + "estar en forma")
     /* v389 (05:42: «Es posible que salga tarde» for «…leave late»): «con retraso» = «tarde» */
     .replace(/(^|[^a-záéíóúñü])con retraso(?![a-záéíóúñü])/gi, (m, a) => a + "tarde")
     /* v388 (S24 call 9 Dec 03:55: «Los hoteles grandes están caros» marked wrong): estar + a price word is normal Spanish for prices now */
