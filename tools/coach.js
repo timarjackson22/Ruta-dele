@@ -1,0 +1,157 @@
+  /* ==COACH== v382 — Profe coaches inside translation practice (Tab S9 FE call log 8 Dec 16:17–16:42: after every failed retry
+     he said «Bien, lo practicaremos otra vez más tarde» and moved on; «puedes enseñarme las formas de verbo» was graded as an
+     attempt). Now: a mistake is named (its grammar point), and when it is clear the learner needs it — a failed retry, or the
+     same point missed twice — Profe offers a short review: explanation, the verb's forms, examples, then focused practice of
+     that point in three kinds (whole sentences, the verb form alone, «say it in another tense»), and after three items he asks
+     whether to go on, go back to mixed sentences, or talk. The learner can ask for any of it at any time («enséñame el
+     subjuntivo», «quiero practicar el pretérito traduciendo», «frases con el verbo tener»). Embedded by
+     tools/patch_coach.py just before trdAnswer (same scope: tCur, adBank, adGen, adCheckEs, adReadings, adConj). */
+  const CO_T = {
+    pres: { n: "el presente", es: "El presente dice lo que haces normalmente o ahora. Terminaciones: con -ar, o, as, a, amos, an; con -er, o, es, e, emos, en; con -ir, o, es, e, imos, en.", en: "The present: what you usually do, or are doing now." },
+    pret: { n: "el pretérito", es: "El pretérito cuenta una acción terminada en un momento del pasado: ayer, el sábado, en 2019. Con -ar: é, aste, ó, amos, aron. Con -er y -ir: í, iste, ió, imos, ieron.", en: "The preterite: a finished action at a point in the past." },
+    impf: { n: "el imperfecto", es: "El imperfecto describe el pasado: costumbres y cómo eran las cosas. Con -ar: aba, abas, aba, ábamos, aban. Con -er y -ir: ía, ías, ía, íamos, ían.", en: "The imperfect: past habits and descriptions — «used to», «was …ing»." },
+    perf: { n: "el pretérito perfecto", es: "El pretérito perfecto une el pasado con hoy: he, has, ha, hemos, han, más el participio: hablado, comido, vivido.", en: "The present perfect: haber plus the participle, for today, this week, or ever." },
+    plusc: { n: "el pluscuamperfecto", es: "El pluscuamperfecto es un pasado antes de otro pasado: había, habías, había, habíamos, habían, más el participio.", en: "The pluperfect: «had done», a past before another past." },
+    fut: { n: "el futuro", es: "El futuro es el infinitivo más é, ás, á, emos, án. Algunos verbos cambian la raíz: tendré, haré, saldré, podré, diré.", en: "The future: the infinitive plus endings; a few verbs change their stem." },
+    cond: { n: "el condicional", es: "El condicional es el infinitivo más ía, ías, ía, íamos, ían. Dice lo que harías: me gustaría, podría, iría.", en: "The conditional: «would»." },
+    subj: { n: "el subjuntivo", es: "El subjuntivo va después de deseos, dudas y emociones con «que»: quiero que, espero que, ojalá, no creo que, es importante que, y con «aunque» para algo que todavía no pasa. Se forma desde el «yo» del presente y cambia la vocal: hablo, hable; como, coma; tengo, tenga.", en: "The subjunctive: after wishes, doubts and feelings with «que»; the vowel swaps." },
+    subjRa: { n: "el imperfecto de subjuntivo", es: "El imperfecto de subjuntivo sale del pretérito: hablaron, hablara; tuvieron, tuviera. Va con «si» y con deseos en pasado: ojalá tuviera, quería que vinieras.", en: "The past subjunctive: built from the preterite «they» form." },
+    si: { n: "las frases con «si»", es: "Si más presente, y después presente o futuro: si llueve, me quedo. Si más imperfecto de subjuntivo, y después condicional: si tuviera tiempo, viajaría.", en: "«If» sentences: real ones with the present, imagined ones with the past subjunctive and «would»." },
+    imp: { n: "el imperativo", es: "El imperativo da órdenes. Con tú se usa la forma de «él»: habla, come. Con usted, la del subjuntivo: hable, coma. En negativo siempre subjuntivo: no hables.", en: "Commands: tú uses the «he» form; usted and all negatives use the subjunctive." },
+    serestar: { n: "ser y estar", es: "Ser dice qué es algo: origen, profesión, carácter, la hora. Estar dice dónde está y cómo está ahora.", en: "Ser: what something is. Estar: where it is and how it is now.", ex: [["Soy de Panamá.", "I'm from Panama."], ["Estoy en casa.", "I'm at home."], ["Hoy estoy cansado.", "Today I'm tired."]] },
+    porpara: { n: "por y para", es: "Para mira a la meta: destino, para quién, para qué. Por mira a la causa o al camino: por qué, por dónde, a cambio de qué.", en: "Para points to the goal; por to the cause or the way.", ex: [["Este regalo es para ti.", "This present is for you."], ["Gracias por todo.", "Thanks for everything."], ["Paseamos por el parque.", "We walk through the park."]] },
+    agree: { n: "la concordancia", es: "El artículo y el adjetivo van como el nombre: masculino o femenino, singular o plural.", en: "Articles and adjectives match the noun in gender and number.", ex: [["el niño alto", "the tall boy"], ["la niña alta", "the tall girl"], ["los niños altos", "the tall children"]] },
+    article: { n: "los artículos", es: "El, la, los, las es «the»; un, una, unos, unas es «a» o «some». En español se usa el artículo más que en inglés: me gusta el café; los lunes trabajo.", en: "Spanish uses «the» more than English: for things in general and for days.", ex: [["Me gusta el café.", "I like coffee."], ["Los lunes trabajo.", "I work on Mondays."], ["Tengo un perro.", "I have a dog."]] },
+  };
+  const CO_TENSE = ["pres", "pret", "impf", "perf", "plusc", "fut", "cond", "subj", "subjRa", "si", "imp"];
+  const coName = (k) => (CO_T[k] ? CO_T[k].n : k);
+  // the learner's words → a grammar point and/or a verb
+  function coWant(q) {
+    const T = [[/imperfecto de subjuntivo|subjuntivo (pasado|imperfecto)|past subjunctive/, "subjRa"], [/frases? con si\b|condicionales? con si|if.clauses?|oraciones? (con|de) si\b/, "si"], [/subjuntivo|subjunctive/, "subj"], [/condicional|conditional/, "cond"], [/futuro|future/, "fut"], [/pluscuamperfecto|pluperfect|past perfect/, "plusc"], [/(pret[eé]rito )?perfecto|present perfect/, "perf"], [/imperfecto|imperfect|used to/, "impf"], [/pret[eé]rito|preterite|indefinido|pasado|past tense/, "pret"], [/imperativo|imperative|mandatos|[oó]rdenes|commands/, "imp"], [/presente|present tense/, "pres"], [/ser (y|o|vs) estar/, "serestar"], [/por (y|o|vs) para/, "porpara"], [/concordancia|g[eé]nero|masculino y femenino|agreement|gender/, "agree"], [/art[ií]culos|articles/, "article"]];
+    let topic = null; for (const [re, k] of T) if (re.test(q)) { topic = k; break; }
+    let verb = null; const m = /(?:verbo|verb|formas? de(?:l)?(?: verbo)?|conjugar|conjugaci[oó]n de|frases con|oraciones con) ([a-záéíóúñ]+(?:ar|er|ir|ír))\b/.exec(q);
+    if (m) { try { verb = adConj(m[1]) && adConj(m[1]).pres ? m[1].replace(/í/, "i") : null; } catch (e) {} }
+    return topic || verb ? { topic, verb } : null;
+  }
+  // the grammar point of a missed sentence: what the checker found, else the item's tense
+  function coTopicOf(chk, it) {
+    const I = (chk && chk.issues) || [];
+    for (const x of I) if (/^(serestar|porpara|agree|article)$/.test(x.type)) return x.type;
+    const v = I.find((x) => (x.type === "verb" || x.type === "usage") && x.a);
+    if (v) { try { const rd = adReadings(String(v.a).toLowerCase()).map((r) => r.t).filter((t) => CO_TENSE.includes(t)); if (rd.length) { if (it.tags && it.tags.includes("v:perf") && rd.includes("pres")) return "perf"; return rd.find((t) => t !== "pres") || rd[0]; } } catch (e) {} }
+    if (!I.some((x) => x.type === "verb" || x.type === "order" || x.type === "missing" || x.type === "extra")) return null; // a vocabulary slip: no grammar lesson
+    const tg = (it && it.tags) || []; if (tg.includes("g:si")) return "si";
+    return ["subjRa", "subj", "cond", "fut", "plusc", "perf", "impf", "pret", "imp"].find((t) => tg.includes("v:" + t)) || (tg.includes("g:serestar") ? "serestar" : null);
+  }
+  // the item's own verb and tense («enséñame las formas de este verbo»)
+  function coItemVerb(it) {
+    if (!it) return null; if (it.verb) return { v: it.verb, t: it.t || null };
+    const ws = String((it.ans || [])[0] || "").toLowerCase().match(/[a-záéíóúñü]+/g) || [];
+    for (const w of ws) { if (/^(el|la|los|las|un|una|de|que|a|en|y|o|se|me|te|lo|le|no|si|ya|muy|mi|tu|su|es|hay)$/.test(w) && ws.length > 2) continue;
+      try { const rd = adReadings(w).filter((r) => CO_TENSE.includes(r.t)); if (rd.length) { const r = rd.find((x) => x.t !== "pres") || rd[0]; return { v: r.v, t: r.t }; } } catch (e) {} }
+    return null;
+  }
+  const CO_PRON = ["yo", "tú", "él", "nosotros", "vosotros", "ellos"];
+  function coForms(v, t) {
+    try { const R = adConj(v); if (t === "imp") return "tú " + R.imp.tu + ", usted " + R.imp.ud + ", ustedes " + R.imp.uds;
+      const pick = typeof S !== "undefined" && S.region === "es" ? [0, 1, 2, 3, 4, 5] : [0, 1, 2, 3, 5];
+      if (t === "perf" || t === "plusc") { const H = adConj("haber")[t === "perf" ? "pres" : "impf"]; return pick.map((i) => CO_PRON[i] + " " + H[i] + " " + R.part).join(", "); }
+      const A = R[t === "si" ? "subjRa" : t]; if (!A) return "";
+      return pick.map((i) => (t === "subj" || t === "subjRa" ? "que " : "") + CO_PRON[i] + " " + A[i]).join(", "); } catch (e) { return ""; }
+  }
+  function coLesson(k, it, lv) {
+    const T = CO_T[k]; if (!T) return "";
+    const iv = coItemVerb(it), v = (iv && iv.v) || "hablar", parts = ["Vamos a repasar " + T.n + ".", T.es];
+    if (CO_TENSE.includes(k) && k !== "si") { const f = coForms(v, k); if (f) parts.push("Con «" + v + "»: " + f + "."); }
+    let ex = T.ex || [];
+    if (!ex.length) { for (let i = 0; i < 6 && ex.length < 2; i++) { try { const g = adGen(lv, k, null, true); const es = g.dir === "en-es" ? g.ans[0] : g.src, en = g.dir === "en-es" ? g.src.replace(/\s*\([^)]*\)/g, "") : g.ans[0]; if (es && !ex.some((x) => x[0] === es)) ex.push([es, en]); } catch (e) {} } }
+    if (ex.length) parts.push("Ejemplos: " + ex.slice(0, 3).map((x) => "«" + x[0] + "»" + (x[1] ? ", " + x[1] : "")).join("; ") + ".");
+    parts.push("In English: " + T.en);
+    try { if (window.__vc && window.__vc.st) window.__vc.st.coachNow = 1; } catch (e) {} // the call lets this one English line through
+    return parts.join(" ");
+  }
+  // a focused item: one of three kinds, for the point (and verb) being practised
+  function coPick(D, lv, max) {
+    const v = D.fverb, lvT = { a1: ["pres", "pret", "fut"], a2: ["pres", "pret", "impf", "fut", "perf"] }[lv] || ["pres", "pret", "impf", "fut", "perf", "cond", "subj"];
+    const k = D.focus || (v ? lvT[Math.floor(Math.random() * lvT.length)] : null), tense = CO_TENSE.includes(k), kind = ["sent", "form", "trans"][(D.fk = (D.fk || 0) + 1) % 3];
+    const seen = (it) => D.seen.includes(it.id);
+    if (tense && kind === "form" && k !== "si") { try { return adGenForm(lv, k, v); } catch (e) {} }
+    if (tense && kind === "trans" && !/^(si|imp|subjRa|plusc)$/.test(k)) { try { return adGenTrans(lv, k, v); } catch (e) {} }
+    let B = []; try { B = adBank(lv).filter((it) => it.dir === "en-es" && it.len <= max && !seen(it) && it.src.length < 90 && (k ? it.tags.includes(k === "si" ? "g:si" : tense ? "v:" + k : "g:" + k) || (k === "agree" || k === "article") : true) && (!v || String((it.ans || [])[0] || "").toLowerCase().split(/[^a-záéíóúñü]+/).some((w) => { try { return adReadings(w).some((r) => r.v === v); } catch (e) { return false; } }))); } catch (e) {}
+    const genOK = !v || (typeof AD_VERBS !== "undefined" && AD_VERBS.some((x) => x[0] === v));
+    if (B.length && (!tense || !genOK || Math.random() < 0.6)) return B[Math.floor(Math.random() * B.length)];
+    if ((tense || v) && genOK) { for (let i = 0; i < 8; i++) { try { const g = adGen(lv, k && tense ? k : null, v, true); if (g.dir === "en-es") return g; } catch (e) {} } }
+    return B[0] || null;
+  }
+  // next() with a focus: 3 items, then «¿seguimos?»
+  function coNext(D, lv, max, ask) {
+    if (!D.focus && !D.fverb) return null;
+    if ((D.fn || 0) >= 3 && !D.fq) { D.fq = 1; D.fn = 0; return " Llevas " + (D.fok || 0) + " de 3 bien con " + (D.focus ? coName(D.focus) : "«" + D.fverb + "»") + ". ¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?"; }
+    const it = coPick(D, lv, max); if (!it) { D.focus = D.fverb = null; return null; }
+    D.it = it; D.seen.push(it.id); D.tries = 0; D.n++; D.fn = (D.fn || 0) + 1; D.total = Math.max(D.total, D.n + 3); return " Ahora: " + ask(D);
+  }
+  const CO_YES = /^(s[ií]|vale|dale|claro|ok(ay)?|bueno|por favor|yes|sure|perfecto|de acuerdo|venga|me gustar[ií]a|quiero|est[aá] bien|good|please)(?![a-záéíóúñ])/;
+  const CO_NO = /^(no|seguimos|sigue|sigamos|contin[uú]\w*|ahora no|despu[eé]s|luego|m[aá]s tarde|next|skip|siguiente|otra frase)(?![a-záéíóúñ])/;
+  const CO_TEACH = /(ens[eé][nñ]a(me|rme)|ense[nñ]ar|expl[ií]ca(me|r|rme)|me explicas|quiero (repasar|aprender|entender)|repas(emos|ar)|teach me|explain|can you (show|teach)|c[oó]mo (se usa|funciona|se forma)|no entiendo (el|la|los|las|c[oó]mo) |las formas)/;
+  // the learner's turn while a focus, an offer or the «¿seguimos?» question is open — or a request to be taught
+  function coIn(D, text, q, nw, lv, max, ask, next) {
+    if (D.offer) { const k = D.offer; D.offer = null;
+      if (CO_YES.test(q) && !/^no\b/.test(q)) { D.focus = k; D.fverb = null; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k); try { window.__vlog("call", "coach: review of " + k + " accepted"); } catch (e) {} return coLesson(k, D.it, lv) + " Ahora practicamos." + next(D); }
+      if (CO_NO.test(q) || nw <= 3) { D.declined = (D.declined || []).concat(k); return "Vale, seguimos." + next(D); }
+    }
+    if (D.fq) { D.fq = 0;
+      if (/(variad|mezcl|otras? (frases|cosas)|normal|volv(er|amos)|diferentes|random)/.test(q)) { D.focus = D.fverb = null; D.total = D.n + 3; return "Vale, frases variadas." + next(D); }
+      if (/(hablar|conversar|otra cosa|cambiar|tema|para(r|mos)?$|basta|terminar|stop|ya est[aá])/.test(q)) { D.done = 1; ssDone("trd", "traducción", D.ok, Math.max(1, D.n)); return "Muy bien. " + ssRecap() + " ¿De qué quieres hablar?"; }
+      if (/(segu|sigamos|m[aá]s|otra|s[ií]|contin|vale|dale|ok)/.test(q) || nw <= 3) return "¡Seguimos!" + next(D);
+    }
+    // «enséñame…», «explícame el subjuntivo», «puedes enseñarme las formas de (verbo)» — even mid-sentence
+    if (CO_TEACH.test(q) && nw <= 16) {
+      const w = coWant(q) || {}; let k = w.topic; const iv = coItemVerb(D.it);
+      if (!k && w.verb) { D.fverb = w.verb; D.focus = (iv && iv.t) || null; }
+      if (!k && iv && iv.t) k = iv.t; if (!k) k = coTopicOf(null, D.it) || "pres";
+      if (w.verb && !CO_T[k]) k = "pres";
+      D.focus = k; if (w.verb) D.fverb = w.verb; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k);
+      try { window.__vlog("call", "coach: taught " + k + (w.verb ? " with " + w.verb : "") + " on request"); } catch (e) {}
+      const it0 = w.verb ? { verb: w.verb, t: k } : D.it;
+      return coLesson(k, it0, lv) + " Ahora practicamos." + next(D);
+    }
+    return null;
+  }
+  // a miss: remember the point; after a failed retry (or the 2nd miss of a point) offer a review
+  function coMiss(D, chk) { const k = coTopicOf(chk, D.it); D.mk = k; if (k) { D.miss = D.miss || {}; D.miss[k] = (D.miss[k] || 0) + 1; } if (D.focus) D.fbad = (D.fbad || 0) + 1; return k; }
+  function coOffer(D, failed) {
+    const k = D.mk; if (!k || !CO_T[k] || D.offer) return null;
+    if ((D.declined || []).includes(k) || ((D.taught || []).includes(k) && D.focus === k)) return null;
+    const n = (D.miss && D.miss[k]) || 0; if (!failed && n < 2) return null;
+    if (D.lastOffer && D.n - D.lastOffer < 3) return null;
+    D.offer = k; D.lastOffer = D.n; try { window.__vlog("call", "coach: offered a review of " + k + " (" + n + "× missed)"); } catch (e) {}
+    return "Veo que " + coName(k) + " te está costando" + (n >= 2 ? " (" + n + " veces hoy)" : "") + ". ¿Quieres que lo repasemos un momento? Te lo explico con ejemplos y practicamos unas frases. ¿Sí, o seguimos?";
+  }
+  // the learner restarts and the phone hears every try: the last complete try counts; the phone's other hearings count too
+  function coBest(text, it) {
+    let best = adCheckEs(text, it); if (best && best.ok) return best;
+    const M = adToks(String(it.ans[0])).length, W = String(text).split(/\s+/).filter(Boolean), cands = [];
+    for (let i = 1; i < W.length; i++) { const n = W.length - i; if (n >= Math.max(1, Math.floor(M * 0.6)) && n <= Math.ceil(M * 1.6) + 1) cands.push(W.slice(i).join(" ")); }
+    try { const L = window.__sttLast; if (L && !L.typed && Date.now() - (L.at || 0) < 8000 && L.segs && L.segs.length) { const segs = L.segs, pre = segs.slice(0, -1).map((a) => a[0] || "").join(" ");
+        (segs[segs.length - 1] || []).slice(1, 5).forEach((a) => { cands.push((pre + " " + a).trim()); cands.push(a); }); } } catch (e) {}
+    for (const c of cands.slice(0, 24)) { let r = null; try { r = adCheckEs(c, it); } catch (e) {} if (!r) continue; if (r.ok) { try { window.__vlog("call", "graded the try «" + c.slice(0, 60) + "» (the phone heard more)"); } catch (e) {} r.heardAs = c; return r; } if (!best || (r.best && best.best && r.best.d < best.best.d)) best = r; }
+    return best;
+  }
+  // «how do you say hire?» while a sentence is on: the word is (or sounds like) one of the sentence's → the sentence's Spanish
+  const coEnKey = (w) => String(w || "").toLowerCase().replace(/gh/g, "").replace(/ck/g, "k").replace(/(.)\1+/g, "$1").replace(/[aeiouy]+/g, "a").replace(/a$/, "");
+  const coLev = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return d[a.length][b.length]; };
+  function coSay(D, text, q) {
+    if (!D.it || !/(c[oó]mo se dice|c[oó]mo digo|how do (you|i) sa(y|id)|how to say|how can i say|what('?s| is) .+ in spanish)/i.test(text)) return null;
+    const src = String(D.it.say || D.it.src || "").replace(/\s*\([^)]*\)/g, ""), EW = (src.match(/[a-z']{3,}/gi) || []).filter((w) => !/^(the|and|are|you|was|were|what|this|that|with|for|have|has|did|does|will|would|i'm|it's|they|their|there)$/i.test(w));
+    const asked = String(text).replace(/(c[oó]mo se dice|c[oó]mo digo|how do (you|i) sa(y|id)|how to say|how can i say|in spanish|en espa[nñ]ol|en ingl[eé]s|to)\b/gi, " ").match(/[\p{L}*']+/gu) || [];
+    const masked = /\*{2,}/.test(text); let hit = null;
+    for (const a of asked) { const ka = coEnKey(a); const m = EW.find((w) => { const kw = coEnKey(w); return kw && ka && (kw === ka || (kw.length >= 3 && coLev(kw, ka) <= 1) || w.toLowerCase().startsWith(a.toLowerCase().slice(0, 4)) && a.length >= 4); }); if (m) { hit = m; break; } }
+    if (!hit && masked && EW.length) hit = EW.slice().sort((a, b) => b.length - a.length)[0];
+    if (!hit) return null;
+    D.retry = 1; try { window.__vlog("call", "coach: «how do you say» → the sentence's word «" + hit + "»"); } catch (e) {}
+    return "En esta frase, «" + src + "» se dice: «" + D.it.ans[0] + "». Ahora dilo tú.";
+  }
+  window.__coach = { want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
+    trd: () => (typeof tCur !== "undefined" && tCur ? tCur.trd : null), // tests: the exercise state; set(item) puts a known sentence on
+    set: (it) => { const D = tCur && tCur.trd; if (!D) return false; D.it = Object.assign({ id: "test-" + Math.random(), dir: "en-es", tags: [], len: 6 }, it); D.tries = 0; D.retry = 0; return true; } };
+  /* ==/COACH== */

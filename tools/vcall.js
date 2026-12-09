@@ -209,9 +209,9 @@
           // enthusiasm: a brighter voice in a call (higher on ¡exclamations!, a lift on questions)
           try { const tx = String(u.text || ""), p0 = +u.pitch || 1; if (!u.__vcp) { u.__vcp = 1; u.pitch = Math.min(1.25, p0 * (/[!¡]/.test(tx) ? 1.12 : /[?¿]/.test(tx) ? 1.07 : 1.05)); } } catch (x) {}
           // v247: a sentence's own start always takes the mouth (unless it already has it)
-          u.onstart = function (ev) { try { AV.startSeen = true; if (u.__vd) u.__vd.start = performance.now(); if (!(AV.cur && AV.cur.u === u)) { u.__vcs = 1; avBegin(u); } else if (u.__vd && AV.cur.noStart) u.__vd.lead = Math.round(performance.now() - AV.cur.t0); /* v380: how long before «start» the mouth began on the sound signal */ } catch (x) {} if (o.s) return o.s.call(this, ev); };
+          u.onstart = function (ev) { try { AV.stN = (AV.stN || 0) + 1; if (u.__vd) u.__vd.start = performance.now(); if (!(AV.cur && AV.cur.u === u)) { u.__vcs = 1; avBegin(u); } else if (u.__vd && AV.cur.noStart) u.__vd.lead = Math.round(performance.now() - AV.cur.t0); /* v380: how long before «start» the mouth began on the sound signal */ } catch (x) {} if (o.s) return o.s.call(this, ev); };
           u.onboundary = function (ev) { try { const d = u.__vd; if (d) { const tt = performance.now() - (d.start || d.tq); d.words++; if (d.w1 == null) d.w1 = tt; d.wN = tt; } if (!ev || ev.name === "word" || ev.name == null) avWord(u, ev ? ev.charIndex : 0); } catch (x) {} if (o.b) return o.b.call(this, ev); };
-          u.onend = function (ev) { try { if (!(u.__vd && u.__vd.start)) AV.startSeen = false; } catch (x) {} /* v381: this voice skipped «start»: no waiting for it */ try { avUnq(u); AV.lastEndP = performance.now(); if (u.__vd) { const d = u.__vd; d.end = performance.now(); window.__vlog("speak", "#" + d.n + " " + d.len + " chars · start " + (d.start != null ? "+" + Math.round(d.start - d.tq) + " ms" : "NONE") + " · " + (d.start != null ? ((d.end - d.start) / 1000).toFixed(1) + " s" : "?") + " · word events " + d.words + " · sound yes " + d.natYes + "/" + (d.natYes + d.natNo) + (d.silent ? " · LIPS STILL " + Math.round(d.silent) + " ms" : " · lips ok") + (d.how ? " · " + d.how : "") + (d.lead != null ? " (" + d.lead + " ms before «start»)" : "") + " · rate " + (u.rate || 1) + " · voice " + ((u.voice && u.voice.name) || u.lang || "?") + " · «" + String(u.text || "").slice(0, 50) + "»"); } if (AV.pend === u) AV.pend = null; avDone(u); } catch (x) {} if (o.e) return o.e.call(this, ev); };
+          u.onend = function (ev) { try { if (u.__vd && !u.__vd.cut) { AV.lastNs = !u.__vd.start; if (!u.__vd.start) AV.nsN = (AV.nsN || 0) + 1; } } catch (x) {} /* v382: a sentence that played without «start» */ try { avUnq(u); AV.lastEndP = performance.now(); if (u.__vd) { const d = u.__vd; d.end = performance.now(); window.__vlog("speak", "#" + d.n + " " + d.len + " chars · start " + (d.start != null ? "+" + Math.round(d.start - d.tq) + " ms" : "NONE") + " · " + (d.start != null ? ((d.end - d.start) / 1000).toFixed(1) + " s" : "?") + " · word events " + d.words + " · sound yes " + d.natYes + "/" + (d.natYes + d.natNo) + (d.silent ? " · LIPS STILL " + Math.round(d.silent) + " ms" : " · lips ok") + (d.how ? " · " + d.how : "") + (d.lead != null ? " (" + d.lead + " ms before «start»)" : "") + " · rate " + (u.rate || 1) + " · voice " + ((u.voice && u.voice.name) || u.lang || "?") + " · «" + String(u.text || "").slice(0, 50) + "»"); } if (AV.pend === u) AV.pend = null; avDone(u); } catch (x) {} if (o.e) return o.e.call(this, ev); };
           u.onerror = function (ev) {
             // v251 (S24 log: the first greeting failed with «synthesis-failed» and the call went silent): try once more
             if (ev && ev.error === "synthesis-failed") AV.synthFail = Date.now(); // vcSay says the line again
@@ -408,7 +408,7 @@
     const g = (i, c, r) => { const dx = R[2 * i] - c[0], dy = R[2 * i + 1] - c[1]; return Math.exp(-(dx * dx + dy * dy) / (2 * r * r)); };
     const sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const A = (len) => new Float32Array(len);
-    const wj = A(n), wu = A(n), gm = A(n), gcL = A(n), gcR = A(n), gk = A(n), wll = A(n), gbL = A(n), gbR = A(n), bk = A(n), wiL = A(n), wiR = A(n), sh = A(n);
+    const wl = A(n), wp = A(n), wj = A(n), wu = A(n), gm = A(n), gcL = A(n), gcR = A(n), gk = A(n), wll = A(n), gbL = A(n), gbR = A(n), bk = A(n), wiL = A(n), wiR = A(n), sh = A(n);
     const cL = P(61), cR = P(291), set = (a) => new Set(a);
     const UP = set(PH_UPI), LO = set(PH_LOI), CORN = set([78, 308, 61, 291]);
     const upO = set([185, 40, 39, 37, 0, 267, 269, 270, 409]), loO = set([375, 321, 405, 314, 17, 84, 181, 91, 146]);
@@ -417,7 +417,7 @@
     // the line where the lips meet (between the inner upper and inner lower lip), as a function of x
     const seamPts = [[R[2 * 78], R[2 * 78 + 1]], [R[2 * 308], R[2 * 308 + 1]]]; PH_UPI.forEach((u, k) => { const l = PH_LOI[8 - k]; seamPts.push([(R[2 * u] + R[2 * l]) / 2, (R[2 * u + 1] + R[2 * l + 1]) / 2]); }); seamPts.sort((p, q) => p[0] - q[0]);
     const seam = (x) => { if (x <= seamPts[0][0]) return seamPts[0][1]; for (let k = 1; k < seamPts.length; k++) if (x <= seamPts[k][0]) { const [x0, y0] = seamPts[k - 1], [x1, y1] = seamPts[k]; return y0 + (y1 - y0) * (x - x0) / Math.max(1e-6, x1 - x0); } return seamPts[seamPts.length - 1][1]; };
-    const hw = Math.abs(cR[0] - cL[0]) / 2;
+    const hw = Math.abs(cR[0] - cL[0]) / 2; let loMax = 0, upMin = 1; [375, 321, 405, 314, 17, 84, 181, 91, 146].forEach((i) => { loMax = Math.max(loMax, R[2 * i + 1]); }); [185, 40, 39, 37, 0, 267, 269, 270, 409].forEach((i) => { upMin = Math.min(upMin, R[2 * i + 1]); });
     for (let i = 0; i < n; i++) { const x = R[2 * i], y = R[2 * i + 1];
       // the jaw: one smooth field — everything just under the lip line moves down with it (the whole lower lip, chin and
       // jaw), most in the middle of the mouth, a little at the corners, fading down the neck
@@ -425,6 +425,8 @@
       const ramp = lx < 1 ? sm(-0.0008, 0.0014, d) : sm(0, 0.07 * F, d);
       const prof = lx < 1 ? 0.18 + 0.82 * Math.pow(Math.cos(lx * Math.PI / 2), 0.7) : 0.18 + 0.42 * Math.exp(-Math.pow((lx - 1) / 1.1, 2)) * sm(0, 0.12 * F, d);
       wj[i] = ramp * prof * (y <= chinY ? 1 : Math.max(0, 1 - (y - chinY) / (0.22 * F))) * (W[i] > 0.3 || i < 478 ? 1 : 0.5);
+      wl[i] = i < 478 && lx < 1 && d > -0.0005 && y <= loMax + 0.004 * F ? Math.sqrt(1 - lx * lx) : 0; // v382: the lower lip alone («f»)
+      wp[i] = i < 478 && lx < 1 && d <= -0.0005 && y >= upMin - 0.004 * F ? Math.sqrt(1 - lx * lx) : 0; // the upper lip alone
       wu[i] = lx < 1.3 ? (1 - ramp) * (0.25 + 0.75 * Math.max(0, Math.cos(Math.min(1, lx) * Math.PI / 2))) * sm(-0.09 * F, -0.004, d) : 0;
       gm[i] = g(i, mc, 0.15 * F);
       gcL[i] = g(i, cL, 0.085 * F); gcR[i] = g(i, cR, 0.085 * F);
@@ -436,23 +438,37 @@
       up.forEach((u, k) => { const l = lo[k], yc = R[2 * u + 1] * 0.12 + R[2 * l + 1] * 0.88; bk[l] = (R[2 * u + 1] - R[2 * l + 1]) * 0.12; bk[u] = yc + bk[l] - R[2 * u + 1]; const c = cr[k]; bk[c] = bk[u] * 0.62; wll[l] = 1; });
       const yc = R[2 * up[3] + 1] * 0.12 + R[2 * lo[3] + 1] * 0.88 + (R[2 * up[3] + 1] - R[2 * lo[3] + 1]) * 0.12; ir.forEach((i) => { bk[i] = (yc - R[2 * i + 1]) * 0.95; wi[i] = 1; }); });
     PH.eyeW = Math.hypot(R[2 * 33] - R[2 * 133], R[2 * 33 + 1] - R[2 * 133 + 1]);
-    Object.assign(PH, { n, R, Z, W, F, mc, chinY, cx, wj, wu, gm, gcL, gcR, gk, wll, gbL, gbR, bk, wiL, wiR, sh, out: new Float32Array(2 * n), shd: new Float32Array(n), pivot: [mc[0], chinY + 0.12 * F, 0.05] });
+    Object.assign(PH, { n, R, Z, W, F, mc, chinY, cx, wl, wp, wj, wu, gm, gcL, gcR, gk, wll, gbL, gbR, bk, wiL, wiR, sh, out: new Float32Array(2 * n), shd: new Float32Array(n), pivot: [mc[0], chinY + 0.12 * F, 0.05] });
     // programs: the photo (mesh and the blurred backdrop) and the inside of the mouth
     PH.pImg = phShader(gl, "attribute vec2 aP; attribute vec2 aT; attribute float aS; uniform vec4 uM; varying vec2 vT; varying float vS; void main(){ vT=aT; vS=aS; gl_Position=vec4(aP.x*uM.x+uM.z, -(aP.y*uM.y+uM.w), 0.0, 1.0); }",
       "precision mediump float; uniform sampler2D uX; uniform float uF; uniform vec3 uW; varying vec2 vT; varying float vS; void main(){ vec4 c=texture2D(uX,vT); float e=min(min(vT.x,1.0-vT.x),min(vT.y,1.0-vT.y)); float a=uF>0.5?smoothstep(0.0,0.045,e):1.0;" +
       " if(uF<0.5){ float o=max(max(-vT.x,vT.x-1.0),-vT.y); c.rgb=mix(c.rgb,uW,smoothstep(0.0,0.22,o)); } gl_FragColor=vec4(c.rgb*vS,a); }");
-    PH.pMo = phShader(gl, "attribute vec2 aP; attribute vec2 aR; uniform vec4 uM; varying float vD; varying float vX; void main(){ vD=aR.x; vX=aR.y; gl_Position=vec4(aP.x*uM.x+uM.z, -(aP.y*uM.y+uM.w), 0.0, 1.0); }",
-      "precision mediump float; uniform float uTe; uniform float uG; varying float vD; varying float vX; void main(){ vec3 dark=vec3(0.1,0.035,0.035); vec3 tng=vec3(0.45,0.16,0.16); vec3 tth=vec3(0.93,0.9,0.84);" +
-      " vec3 c=mix(dark,tng,smoothstep(0.62,1.0,vD/max(uG,0.0001))*0.55); float te=1.0-smoothstep(uTe*0.82,uTe,vD); c*=1.0-0.6*vX*vX; c=mix(c,tth*(0.86+0.14*(1.0-vD/max(uTe,0.0001)))*(1.0-0.3*vX*vX),te*step(0.0001,uTe)); gl_FragColor=vec4(c,1.0); }");
+    /* v382 (learner: «the mouths are obviously drawn — teeth need more precision»): teeth as separate teeth on an arch (narrower
+       toward the corners, the way they turn back into the mouth), rounded biting edges, a dark line between teeth, the upper lip's
+       shadow on them, lower teeth when the mouth is wide open, a rounded tongue and a cavity that darkens toward the corners.
+       aR = [distance below the upper lip, position across the mouth −1…1, the opening's height there] — all in face units. */
+    PH.pMo = phShader(gl, "attribute vec2 aP; attribute vec3 aR; uniform vec4 uM; varying float vD; varying float vX; varying float vG; void main(){ vD=aR.x; vX=aR.y; vG=aR.z; gl_Position=vec4(aP.x*uM.x+uM.z, -(aP.y*uM.y+uM.w), 0.0, 1.0); }",
+      "precision mediump float; uniform float uTe; uniform float uLo; varying float vD; varying float vX; varying float vG; void main(){" +
+      " float ax=abs(vX); float g=max(vG,0.00001); float y=clamp(vD/g,0.0,1.0);" +
+      " vec3 cav=mix(vec3(0.16,0.05,0.055),vec3(0.04,0.012,0.015),smoothstep(0.05,0.85,ax)); cav*=0.65+0.35*(1.0-abs(y-0.5)*1.7);" +
+      " float tr=length(vec2(vX*1.05,(1.0-y)*2.6-0.15)); float tongue=(1.0-smoothstep(0.42,0.68,tr))*smoothstep(0.45,0.8,y);" +
+      " vec3 c=mix(cav,mix(vec3(0.38,0.12,0.14),vec3(0.58,0.24,0.26),smoothstep(0.68,0.1,tr)),tongue*0.75);" +
+      " float an=asin(clamp(vX,-0.995,0.995)); float k=an*3.1; float f=fract(k+0.5)-0.5; float wide=1.0-0.4*ax*ax;" +
+      " float edge=uTe*wide*(0.9+0.1*cos(f*3.14159)); float up=(1.0-smoothstep(edge*0.88,edge,vD))*step(0.00001,uTe);" +
+      " float sep=smoothstep(0.43,0.5,abs(f))*(0.10+0.12*ax); vec3 enamel=vec3(0.95,0.92,0.86);" +
+      " vec3 tooth=enamel*(0.74+0.26*(1.0-ax*ax))*(0.84+0.16*smoothstep(0.0,edge*0.55,vD))*(1.0-sep);" +
+      " c=mix(c,tooth,up);" +
+      " float lb=1.0-uLo/g; float lt=step(0.00001,uLo)*smoothstep(lb-0.03,lb+0.02,y)*(1.0-smoothstep(0.3,0.55,ax))*(1.0-tongue*0.85); c=mix(c,enamel*0.62,lt*0.85);" +
+      " gl_FragColor=vec4(c,1.0); }");
     const L = (pr, a) => ({ uM: gl.getUniformLocation(pr, "uM"), aP: gl.getAttribLocation(pr, "aP"), ...a });
     PH.lI = L(PH.pImg, { aT: gl.getAttribLocation(PH.pImg, "aT"), aS: gl.getAttribLocation(PH.pImg, "aS"), uX: gl.getUniformLocation(PH.pImg, "uX"), uF: gl.getUniformLocation(PH.pImg, "uF"), uW: gl.getUniformLocation(PH.pImg, "uW") });
-    PH.lM = L(PH.pMo, { aR: gl.getAttribLocation(PH.pMo, "aR"), uTe: gl.getUniformLocation(PH.pMo, "uTe"), uG: gl.getUniformLocation(PH.pMo, "uG") });
+    PH.lM = L(PH.pMo, { aR: gl.getAttribLocation(PH.pMo, "aR"), uTe: gl.getUniformLocation(PH.pMo, "uTe"), uLo: gl.getUniformLocation(PH.pMo, "uLo") });
     PH.q = Math.min(2, window.devicePixelRatio || 1); PH.fi = 0; PH.slowT = 0;
     PH.bP = gl.createBuffer(); PH.bT = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, PH.bT); gl.bufferData(gl.ARRAY_BUFFER, R, gl.STATIC_DRAW);
     PH.bS = gl.createBuffer(); PH.bI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, PH.bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(D.t), gl.STATIC_DRAW); PH.nt = D.t.length;
     PH.bQ = gl.createBuffer(); PH.bQT = gl.createBuffer();
     // mouth: a fan from the centre of the inner lip line; aR = 0 at the upper lip, 1 at the lower one
-    const m = PH_LIPI.length; PH.bM = gl.createBuffer(); PH.bMR = gl.createBuffer(); const mr = new Float32Array(2 * (m + 1)), hwm = Math.abs(R[2 * 308] - R[2 * 78]) / 2 || 0.01; PH_LIPI.forEach((i, k) => { mr[2 * k + 1] = Math.max(-1, Math.min(1, (R[2 * i] - mc[0]) / hwm)); }); PH.mr = mr; const mi = []; for (let k = 0; k < m; k++) mi.push(m, k, (k + 1) % m);
+    const m = PH_LIPI.length; PH.bM = gl.createBuffer(); PH.bMR = gl.createBuffer(); const mr = new Float32Array(3 * (m + 1)), hwm = Math.abs(R[2 * 308] - R[2 * 78]) / 2 || 0.01; PH_LIPI.forEach((i, k) => { mr[3 * k + 1] = Math.max(-1, Math.min(1, (R[2 * i] - mc[0]) / hwm)); }); PH.mr = mr; const mi = []; for (let k = 0; k < m; k++) mi.push(m, k, (k + 1) % m);
     PH.bMI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, PH.bMI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(mi), gl.STATIC_DRAW); PH.nm = mi.length; PH.mp = new Float32Array(2 * (m + 1));
     PH.place = null; PH.placeT = 0;
   }
@@ -480,14 +496,19 @@
       if (!PH.place || now - PH.placeT > 500) { PH.place = phPlace(); PH.placeT = now; } const pl = PH.place; if (!pl) return;
       const gl = PH.gl, n = PH.n, R = PH.R, Z = PH.Z, W = PH.W, F = PH.F, out = PH.out, shd = PH.shd, mc = PH.mc;
       const open = Math.max(0, Math.min(1.2, s.h / 5.2)), wid = s.w - 5.2, sm0 = s.sm, br = s.br, bl = Math.max(0, Math.min(1, s.blink));
-      const pk = Math.max(0, Math.min(1, -wid / 2.2)) * 0.42, wd = Math.max(0, Math.min(1, wid)) * 0.06;
-      const smile = sm0 > 0 ? sm0 : sm0 * 0.7, teethSm = !s.speaking && sm0 > 0.62 ? (sm0 - 0.62) * 0.18 : 0;
-      const op = open + teethSm, jaw = 0.1 * F * op, lipUp = 0.013 * F * op;
+      // v382: four mouth shapes eased in and out — «f» (lower lip up to the upper teeth), «m/b/p» (lips pressed), «o/u» (rounded,
+      // forward), «e/i» (spread)
+      const VW = PH.vw || (PH.vw = { f: 0, m: 0, o: 0, e: 0 }), kk = 1 - Math.exp(-Math.max(4, Math.min(80, now - (PH.vwT || now - 16))) / 45); PH.vwT = now;
+      const vk = s.vk || "rest", tg = { f: vk === "f" ? 1 : 0, m: vk === "mbp" ? 1 : 0, o: vk === "o" || vk === "u" ? 1 : 0, e: vk === "e" || vk === "i" ? 1 : 0 }; for (const q in VW) VW[q] += (tg[q] - VW[q]) * kk;
+      const pk = Math.max(0, Math.min(1, -wid / 2.2)) * 0.42 + VW.o * 0.18, wd = Math.max(0, Math.min(1, wid)) * 0.06 + VW.e * 0.035;
+      const smile = (sm0 > 0 ? sm0 : sm0 * 0.7) + VW.e * 0.12, teethSm = !s.speaking && sm0 > 0.62 ? (sm0 - 0.62) * 0.18 : 0;
+      const op = Math.max(open + teethSm, VW.f * 0.2), jaw = 0.1 * F * op, lipUp = 0.013 * F * op;
+      const loLip = (-0.016 * VW.f - 0.004 * VW.m + 0.004 * VW.o) * F, upLip = (0.003 * VW.m - 0.004 * VW.o) * F;
       const gx = s.gx * 0.2 * PH.eyeW, gy = s.gy * 0.12 * PH.eyeW;
       const yaw = s.yaw, pitch = s.pitch, roll = s.roll, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
       const [px, py, pz] = PH.pivot, ty = s.ty, bre = s.breath;
       for (let i = 0; i < n; i++) { let x = R[2 * i], y = R[2 * i + 1];
-        let dx = -(x - mc[0]) * pk * PH.gm[i] + (x - mc[0]) * wd * PH.gm[i], dy = jaw * PH.wj[i] - lipUp * PH.wu[i];
+        let dx = -(x - mc[0]) * pk * PH.gm[i] + (x - mc[0]) * wd * PH.gm[i], dy = jaw * PH.wj[i] - lipUp * PH.wu[i] + loLip * PH.wl[i] + upLip * PH.wp[i];
         dx += smile * 0.016 * F * (PH.gcR[i] - PH.gcL[i]); dy -= smile * 0.02 * F * (PH.gcL[i] + PH.gcR[i]) + Math.max(0, smile) * 0.011 * F * PH.gk[i] + Math.max(0, smile) * 0.006 * F * PH.wll[i];
         dy -= br * 0.02 * F * (PH.gbL[i] + PH.gbR[i]);
         dy += bl * PH.bk[i]; dx += gx * (PH.wiL[i] + PH.wiR[i]); dy += gy * (PH.wiL[i] + PH.wiR[i]);
@@ -509,12 +530,14 @@
       const m = PH_LIPI.length, mp = PH.mp; let sx = 0, sy = 0; PH_LIPI.forEach((i, k) => { mp[2 * k] = out[2 * i]; mp[2 * k + 1] = out[2 * i + 1]; sx += out[2 * i]; sy += out[2 * i + 1]; }); mp[2 * m] = sx / m; mp[2 * m + 1] = sy / m;
       const gap = (out[2 * 14 + 1] - out[2 * 13 + 1]) * pl.S, pM = PH.pMo; gl.useProgram(pM); gl.uniform4fv(LM.uM, pl.M);
       // each point of the opening: how far below the upper lip it is (teeth along the upper lip, dark below, tongue at the bottom)
-      const mr = PH.mr; let gMax = 0; PH_LIPI.forEach((i, k) => { let dd = 0; const u = PH_LOI.indexOf(i); if (u >= 0) { const up = PH_UPI[8 - u]; dd = Math.max(0, out[2 * i + 1] - out[2 * up + 1]); } mr[2 * k] = dd; gMax = Math.max(gMax, dd); });
-      mr[2 * m] = Math.max(0, out[2 * 14 + 1] - out[2 * 13 + 1]) * 0.5; gl.bindBuffer(gl.ARRAY_BUFFER, PH.bMR); gl.bufferData(gl.ARRAY_BUFFER, mr, gl.DYNAMIC_DRAW);
-      gl.uniform1f(LM.uTe, Math.min(0.03 * PH.F, gMax * 0.42)); gl.uniform1f(LM.uG, gMax);
+      const mr = PH.mr; let gMax = 0; PH_LIPI.forEach((i, k) => { let dd = 0, lg = 0; const u = PH_LOI.indexOf(i), v = PH_UPI.indexOf(i);
+          if (u >= 0) { const up = PH_UPI[8 - u]; dd = lg = Math.max(0, out[2 * i + 1] - out[2 * up + 1]); } else if (v >= 0) { const lo = PH_LOI[8 - v]; lg = Math.max(0, out[2 * lo + 1] - out[2 * i + 1]); }
+          mr[3 * k] = dd; mr[3 * k + 2] = lg; gMax = Math.max(gMax, dd); });
+      const cg = Math.max(0, out[2 * 14 + 1] - out[2 * 13 + 1]); mr[3 * m] = cg * 0.5; mr[3 * m + 2] = cg; gl.bindBuffer(gl.ARRAY_BUFFER, PH.bMR); gl.bufferData(gl.ARRAY_BUFFER, mr, gl.DYNAMIC_DRAW);
+      gl.uniform1f(LM.uTe, Math.min(0.042 * PH.F, gMax * 0.38)); gl.uniform1f(LM.uLo, gMax > 0.065 * PH.F ? Math.min(0.018 * PH.F, gMax * 0.16) : 0);
       const mP = LM.aP, mR = LM.aR;
       gl.bindBuffer(gl.ARRAY_BUFFER, PH.bM); gl.bufferData(gl.ARRAY_BUFFER, mp, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(mP); gl.vertexAttribPointer(mP, 2, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, PH.bMR); gl.enableVertexAttribArray(mR); gl.vertexAttribPointer(mR, 2, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, PH.bMR); gl.enableVertexAttribArray(mR); gl.vertexAttribPointer(mR, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, PH.bMI); gl.drawElements(gl.TRIANGLES, PH.nm, gl.UNSIGNED_SHORT, 0); gl.disableVertexAttribArray(mR);
       // 3) the photo on its mesh (the inside of the lips is a hole)
       gl.useProgram(pI); gl.bindBuffer(gl.ARRAY_BUFFER, PH.bP); gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 2, gl.FLOAT, false, 0, 0);
@@ -546,14 +569,16 @@
            sentence is queued, 0.5–0.9 s BEFORE its «start» — and the audio follows «start»: every sentence «began on sound» and
            the mouth moved ahead of the voice. On a phone that sends «start», the sound signal only rescues a sentence whose
            «start» hasn't come 1.2 s after the sound began; with no signal at all, 2.5 s (it was 0.6 s; network voices take 2 s). */
+        /* v382 (Tab S9 FE log 16:17–16:42: still «began on sound, ~500 ms before «start»» on every sentence): one sentence that
+           ended without «start» switched the wait off for the rest of the call. Now counts, not a flag: the wait for «start» is
+           skipped only on a voice that has ended 2+ sentences without «start» and more than with one. The clock starts when the
+           sentence became the head of the queue; a sound signal already on then (or on within 0.25 s) is «queued», not audio. */
         if (hd && AV.nat && !hd.__natAt) hd.__natAt = now;
-        // …but on other phones (S24 log, v247) the sound signal comes when the audio really starts and «start» is late. Tell
-        // them apart by WHEN it comes: on within 0.25 s of queueing the sentence = «queued», not sound → wait for «start».
-        const queuedSig = hd && hd.__natAt && hd.__vcT && hd.__natAt - Math.max(hd.__vcT, AV.lastEndP || 0) < 250; // a sentence queued behind another is «queued» from when that one ended
-        const phoneSt = AV.natSeen && AV.startSeen, waitNat = phoneSt && queuedSig ? 1200 : 0, waitNone = phoneSt ? 2500 : 600;
-        if (!AV.cur && hd && !hd.__vcs && ((AV.nat && now - (hd.__natAt || now) >= waitNat) || now - Math.max(hd.__vcT || now, AV.lastEndP || 0) > waitNone)) { try { hd.__vcs = 1; avBegin(hd); AV.cur.noStart = 1; if (hd.__vd) hd.__vd.how = AV.nat ? "began on sound" : "no signals: began after 0.6 s"; } catch (e) {} } }
+        if (!AV.cur && hd && !hd.__vcs) { const base = Math.max(hd.__vcT || now, AV.lastEndP || 0), queued = !hd.__natAt || hd.__natAt - base < 250, noStartVoice = (AV.nsN || 0) >= 2 && (AV.nsN || 0) > (AV.stN || 0);
+          const go = (AV.nat && (!queued || noStartVoice || now - base >= 1500)) || (!AV.nat && now - base > (AV.natSeen && (AV.stN || 0) > 0 && !AV.lastNs && !noStartVoice ? 2500 : 600));
+          if (go) { try { hd.__vcs = 1; avBegin(hd); AV.cur.noStart = 1; if (hd.__vd) hd.__vd.how = AV.nat ? (queued ? "began on sound after waiting for «start»" : "began on sound") : "no signals: began after the wait"; } catch (e) {} } } }
       AV.lastStep = now;
-      let tgt = VIS.rest; const c = AV.cur;
+      let tgt = VIS.rest; const c = AV.cur; AV.vk = "rest";
       if (c && c.words.length) {
         const per = (AV.earlyEv && AV.real) ? AV.real : c.mpc ? Math.min(160, Math.max(40, c.mpc)) : AV.real ? AV.real : (c.en ? 62 : 70) / Math.max(0.5, c.rate); let w = c.words[c.wi], el = now - c.wStart;
         // no word events from this voice (or they stopped mid-utterance): place the mouth by the time elapsed over the text that
@@ -575,7 +600,7 @@
         // syllables, not letters: the mouth opens on each vowel (held longer) and closes between them, like real speech
         if (w && !c.hasB && now - c.t0 < 280) w = null; // some phones report "start" before the audio: wait for the first word
         if (w) { const ks = w.keys || (w.keys = avKeys(c.text.substr(w.i, w.len), c.en)), dur = w.len * per;
-          if (el < dur) { let pos = (el / dur) * ks.T, j = 0; while (j < ks.length - 1 && pos > ks[j][1]) { pos -= ks[j][1]; j++; } tgt = VIS[ks[j][0]]; }
+          if (el < dur) { let pos = (el / dur) * ks.T, j = 0; while (j < ks.length - 1 && pos > ks[j][1]) { pos -= ks[j][1]; j++; } tgt = VIS[ks[j][0]]; AV.vk = ks[j][0]; }
           else tgt = c.hasB && !est ? [5, 0.6] : VIS.rest; } // between words / at commas: nearly closed, as in real speech
       }
       { const d = c && c.u && c.u.__vd; if (d) { if (AV.m.h < 0.8) { AV.stillT = AV.stillT || now; if (now - AV.stillT > 600) d.silent += Math.min(100, now - (AV.stillLast || now)); } else AV.stillT = 0; AV.stillLast = now; } else AV.stillT = 0; }
@@ -627,7 +652,7 @@
       if (reduce) { AV.rot = 0; AV.ty = 0; AV.br8 = 0; }
       // v381: the photo face follows the same signals (mouth, smile, brows, blink, gaze, head)
       if (PH.on) { const sd = VC.thinkSide || 1, th = AV.think || 0, ss = now / 1000;
-        if (PH.hold) phFrame(now, PH.hold); else phFrame(now, { h: m.h, w: m.w, sm: (smile - 4.4) / 5.6, br: -(AV.bw || 0) / 8, blink: t, gx: VC_GAZE.x / 7.5, gy: VC_GAZE.y / 7.5, speaking: !!c,
+        if (PH.hold) phFrame(now, PH.hold); else phFrame(now, { vk: AV.vk, h: m.h, w: m.w, sm: (smile - 4.4) / 5.6, br: -(AV.bw || 0) / 8, blink: t, gx: VC_GAZE.x / 7.5, gy: VC_GAZE.y / 7.5, speaking: !!c,
           roll: (AV.rot || 0) * Math.PI / 180, pitch: (AV.ty || 0) * 0.011, yaw: reduce ? 0 : (Math.sin(ss * 0.45) * 0.035 + VC_GAZE.x / 7.5 * 0.03) * (1 - th) + th * 0.09 * sd, ty: (AV.ty || 0) * 0.0006, breath: AV.br8 || 0 }); }
       VC_RAF = requestAnimationFrame(step);
     };
@@ -1038,7 +1063,7 @@
   // "" = clear enough; else why Profe should check what he heard (Call settings › «Check what I said»: when unsure / always / never)
   function vcUnclear(t) { const m = vcP("hear", "unsure"); if (m === "off") return ""; const L = window.__sttLast;
     if (L && L.typed && Date.now() - (L.t || L.at || 0) < 8000) return "";
-    if (/\S\*{2,}/.test(t)) return "masked";
+    if (/\S\*{2,}/.test(t)) { try { const D = window.__coach && window.__coach.trd(); if (D && !D.done && /(c[oó]mo se dice|c[oó]mo digo|how do (you|i) sa|how to say)/i.test(t)) return ""; } catch (e) {} return "masked"; } /* v382: «¿cómo se dice ******?» in an exercise: the sentence's word */
     try { if (window.__safeIn && window.__safeIn(t, { peek: 1 })) return ""; } catch (e) {} // the conduct policy answers off-policy lines itself
     if (m === "always") return vcEW(t).length >= 3 ? "always" : "";
     const ex = !!(window.__drillOn && window.__drillOn()), a = vcEW(t).join(" "), h = L && L.heard ? vcEW(L.heard).join(" ") : "", same = !!(h && a && (h.includes(a) || a.includes(h)) && Date.now() - (L.at || 0) < 15000);
@@ -1055,7 +1080,7 @@
     const shown = String(t).replace(/\S*\*{2,}\S*/g, "…").replace(/\s+/g, " ").trim(), en = !/[áéíóúñ¿¡]/i.test(shown) && /\b(the|is|are|in|of|to|and|my|you|this|what|how)\b/i.test(shown) && !/\b(el|la|los|las|de|que|en|es|y|un|una|mi|yo)\b/i.test(shown);
     try { window.__vlog("call", "not sure what was said (" + why + "): Profe checks «" + shown.slice(0, 70) + "»"); } catch (e) {}
     VC.cxFixed = null; vcCap(t, "");
-    if (n >= 3 || vcEW(shown).length < 2) { VC.hc = { text: "", n }; VC.lastPro = "No te he entendido bien. ¿Puedes repetirlo despacio?";
+    if (n >= 3 || vcEW(shown).length < 2 || vcEW(shown).length > 14) { /* v382: a 258-character «¿Dijiste…?» took 16.6 s (Tab S9 FE log 16:36) */ VC.hc = { text: "", n }; VC.lastPro = "No te he entendido bien. ¿Puedes repetirlo despacio?";
       if (n >= 2) vcTypeShow(false);
       vcSay([[n >= 2 ? "No te he entendido bien. Dilo otra vez despacio, o escríbelo con el teclado." : VC.lastPro, true]], () => vcListen()); return; }
     VC.hc = { text: t, n }; VC.lastPro = "No estoy seguro de haberte entendido. ¿Dijiste: «" + shown + "»?";

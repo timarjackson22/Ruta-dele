@@ -20,6 +20,14 @@ const src = fs.readFileSync(__dirname + "/sVC.js", "utf8"); const INIT = eval(sr
   const diff = Buffer.compare(a, o) !== 0 && Math.abs(a.length - o.length) + 1;
   const dark = await p.evaluate(async (bx) => { return 1; }, box);
   rec("Real pixels: the mouth area looks different open and closed", !!diff, String(diff));
+  // v382: an open mouth shows teeth along the upper lip (bright) and a dark mouth below them (not a flat band or a pink block)
+  const teeth = await p.evaluate(async () => { await window.__vcPhoto.hold({ h: 5.2, speaking: true, vk: "a" }); await new Promise((r) => setTimeout(r, 600));
+    const a = window.__vcPhoto.pt(13), b = window.__vcPhoto.pt(14); return { a, b }; });
+  const shot = await p.screenshot({ clip: { x: teeth.a[0] - 3, y: teeth.a[1], width: 6, height: Math.max(8, teeth.b[1] - teeth.a[1]) } });
+  const lum = await p.evaluate(async (b64) => { const im = new Image(); im.src = "data:image/png;base64," + b64; await im.decode(); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data, rows = []; for (let y = 0; y < c.height; y++) { let s = 0; for (let i = 0; i < c.width; i++) { const k = (y * c.width + i) * 4; s += (d[k] + d[k + 1] + d[k + 2]) / 3; } rows.push(Math.round(s / c.width)); } return rows; }, shot.toString("base64"));
+  const n = lum.length, top = Math.max(...lum.slice(0, Math.ceil(n * 0.35))), mid = Math.min(...lum.slice(Math.floor(n * 0.4), Math.floor(n * 0.75)));
+  rec("Open mouth: bright teeth under the upper lip, a dark mouth below them", top > 160 && mid < 90, JSON.stringify({ top, mid, n }));
   // the face sits where the drawn face sat: above the captions and the controls
   const lay = await p.evaluate(() => { const chin = window.__vcPhoto.pt(152), top = window.__vcPhoto.pt(10), cap = document.querySelector("#vcall .vc-cap").getBoundingClientRect(), bar = document.querySelector("#vcall .vc-bar").getBoundingClientRect(), hint = document.querySelector("#vcall .vc-hint").getBoundingClientRect(); return { chin: chin[1], top: top[1], cap: cap.top, bar: bar.top, hint: hint.top, vh: innerHeight }; });
   rec("Layout: the photo face (forehead to chin) is on screen and never under the captions, hint or controls", lay.top > 40 && lay.chin < Math.min(lay.cap, lay.bar, lay.hint), JSON.stringify(lay));

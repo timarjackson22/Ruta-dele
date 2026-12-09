@@ -141,10 +141,10 @@
     return (neg ? "no " : "") + f; }
   const adAgree = (s, P) => s.replace(/\{o\}/g, P[4] === "a" ? "a" : P[4] === "os" ? "os" : "o");
   const adAgreeAlt = (s, P) => P[4] === "?" && /\{o\}/.test(s) ? [s.replace(/\{o\}/g, "o"), s.replace(/\{o\}/g, "a")] : [adAgree(s, P)];
-  function adGen(lv, want) {
-    // want: a tense/frame key (pres, pret, …, si, imp) or null = any for the level
-    const li = AD_LVS.indexOf(lv), st = adSt("tr", lv), ts = AD_GT[lv] || AD_GT.a2, t = want && ts.concat(["pres"]).includes(want) ? want : adPick1(ts);
-    const verbs = AD_VERBS.filter((v) => v[3] <= Math.max(0, li) && !(t === "imp" && /^(tener|estar|conocer)$/.test(v[0]))), V = adPick1(verbs), C = adPick1(V[2]);
+  function adGen(lv, want, vInf, force) {
+    // want: a tense/frame key (pres, pret, …, si, imp) or null = any for the level; vInf (v382): this verb when the list has it
+    const li = AD_LVS.indexOf(lv), st = adSt("tr", lv), ts = AD_GT[lv] || AD_GT.a2, t = want && (ts.concat(["pres"]).includes(want) || (force && adWantOK(want))) ? want : adPick1(ts);
+    const verbs = AD_VERBS.filter((v) => v[3] <= Math.max(0, li) && !(t === "imp" && /^(tener|estar|conocer)$/.test(v[0]))), V = (vInf && AD_VERBS.find((v) => v[0] === vInf)) || adPick1(verbs.length ? verbs : AD_VERBS), C = adPick1(V[2]);
     let P = adPick1(adPersons()); const neg = li >= 1 && Math.random() < 0.15 + st.diff * 0.25;
     const dir = Math.random() < 0.5 ? "en-es" : "es-en", tags = ["gen", "d:" + dir];
     const subjEs = (P2, force) => (force || /^(él|ella|usted|ustedes)$/.test(P2[0]) || Math.random() < 0.35 ? P2[0] + " " : "");
@@ -183,6 +183,46 @@
     else { it.src = es[0]; it.ans = en; it.note = adGenNote(t, V, P); }
     return it;
   }
+  /* ---------- v382: more kinds of translation practice for one tense, mood or verb ----------
+     adWantOK: any tense the generator can make (coaching asks for it whatever the learner's level). adGenForm: just the verb
+     («we had (tener)» → «tuvimos»; subjunctive / commands as a fill-in). adGenTrans: the same sentence in another tense
+     («Dilo en pasado: Nosotros comemos en casa.» → «Nosotros comimos en casa.»). */
+  const AD_ALLT = ["pres", "pret", "impf", "fut", "perf", "cond", "subj", "subjRa", "si", "imp", "plusc"];
+  function adWantOK(t) { return AD_ALLT.includes(t) ? t : null; }
+  const AD_TNAME = { pres: "presente", pret: "pretérito (pasado)", impf: "imperfecto", fut: "futuro", perf: "pretérito perfecto", cond: "condicional", subj: "presente de subjuntivo", subjRa: "imperfecto de subjuntivo", imp: "imperativo", plusc: "pluscuamperfecto", si: "frase con «si»" };
+  function adFormVerb(lv, vInf) { const li = Math.max(0, AD_LVS.indexOf(lv)); return (vInf && AD_VERBS.find((v) => v[0] === vInf)) || adPick1(AD_VERBS.filter((v) => v[3] <= Math.max(1, li))); }
+  function adGenForm(lv, t, vInf) {
+    const V = adFormVerb(lv, vInf), R = adConj(V[0]), Ps = adPersons().filter((p) => !p[5] || p[0] === "tú"), P = adPick1(t === "subj" || t === "subjRa" ? Ps.filter((p) => p[0] !== "yo") : Ps);
+    const it = { id: "f-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), dir: "en-es", gen: 1, form: 1, tags: ["gen", "v:" + t, "k:form"], ui: 0, len: 2, verb: V[0], t };
+    if (t === "subj" || t === "subjRa") { const f = R[t][P[1]], fr = t === "subj" ? "Quiero que " : "Quería que ";
+      it.ask = "Completa con «" + V[0] + "»: «" + fr + P[0] + "…»"; it.src = fr + P[0] + " … (" + V[0] + ")"; it.ans = [fr + P[0] + " " + f, P[0] + " " + f, f]; }
+    else if (t === "imp") { const T = adPick1([["tu", "un amigo", "tú"], ["ud", "un cliente", "usted"]]), f = R.imp[T[0]];
+      it.ask = "Dile a " + T[1] + " que lo haga, con «" + V[0] + "» (" + T[2] + ")."; it.src = V[1][0] + "! (" + T[2] + ")"; it.ans = [f]; }
+    else { const en = P[2] + " " + adEnVP(V, t, P, false), f = adEsVP(V, t, P, false);
+      it.ask = "Traduce el verbo: " + en + " (" + V[0] + ")."; it.src = en + " (" + V[0] + ")"; it.ans = [f, P[0] + " " + f]; }
+    it.note = ""; it.ck = "form:" + it.ans[0]; return it;
+  }
+  function adGenTrans(lv, t, vInf) {
+    const V = adFormVerb(lv, vInf), C = adPick1(V[2]), sub = t === "subj", P = adPick1(adPersons().filter((p) => !p[5] && (!sub || p[0] !== "yo")));
+    const from = t === "pres" ? "pret" : "pres", c = adAgree(C[0], P), base = adCap(P[0] + " " + adEsVP(V, from, P, false) + " " + c) + ".";
+    let ans, ask;
+    if (sub) { const f = adConj(V[0]).subj[P[1]]; ans = ["Quiero que " + P[0] + " " + f + " " + c, "Quiero que " + f + " " + c]; ask = "Empieza con «Quiero que»: «" + base + "»"; }
+    else { const tgt = P[0] + " " + adEsVP(V, t, P, false) + " " + c; ans = [adCap(tgt)].concat((AD_CUE[t] || []).map((q) => q[0] + " " + tgt)); ask = "Dilo en " + (AD_TNAME[t] || t) + ": «" + base + "»"; }
+    return { id: "x-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), dir: "en-es", gen: 1, trans: 1, tags: ["gen", "v:" + t, "k:trans"], ui: 0, len: adToks(ans[0]).length, src: base, ask, ans, note: "", verb: V[0], t, ck: "trans:" + ans[0] };
+  }
+  /* v382 (Tab S9 FE log 16:24: «tranque» — Panama for a traffic jam — and «Mi jefe…» for «My boss…» were marked wrong):
+     regional words for the same thing count, and a person noun may be either gender when the English doesn't say which */
+  const adRegW = (t) => String(t).replace(/(^|[^a-záéíóúñü])(tranque|tranc[oó]n|atasco|embotellamiento|congesti[oó]n)(?![a-záéíóúñü])/gi, (m, a) => a + "tráfico").replace(/(^|[^a-záéíóúñü])chicos(?![a-záéíóúñü])/gi, (m, a) => a + "niños");
+  const AD_GEN_EN = /\b(he|she|him|her|his|hers|himself|herself|man|woman|men|women|boy|girl|boys|girls|son|daughter|sons|daughters|father|mother|dad|mum|mom|brother|sister|husband|wife|boyfriend|girlfriend|uncle|aunt|grandfather|grandmother|grandma|grandpa|mr|mrs|ms|sir|madam|lady|gentleman)\b/i;
+  const AD_PN = { jefe: "jefa", amigo: "amiga", vecino: "vecina", profesor: "profesora", maestro: "maestra", "médico": "médica", doctor: "doctora", "niño": "niña", hijo: "hija", hermano: "hermana", "compañero": "compañera", director: "directora", abogado: "abogada", enfermero: "enfermera", cliente: "clienta", camarero: "camarera", cocinero: "cocinera", novio: "novia", primo: "prima", chico: "chica", "dueño": "dueña", empleado: "empleada", alumno: "alumna", presidente: "presidenta" };
+  const AD_PN2 = (() => { const m = {}; Object.entries(AD_PN).forEach(([a, b]) => { m[a] = b; m[b] = a; const pa = /[aeiouáéíóú]$/.test(a) ? a + "s" : a + "es", pb = b + "s"; m[pa] = pb; m[pb] = pa; }); return m; })();
+  const AD_DETS = { el: "la", la: "el", un: "una", una: "un", los: "las", las: "los", unos: "unas", unas: "unos", este: "esta", esta: "este", ese: "esa", esa: "ese", nuevo: "nueva", nueva: "nuevo", otro: "otra", otra: "otro", buen: "buena", buena: "buen", mismo: "misma", misma: "mismo", nuevos: "nuevas", nuevas: "nuevos", del: "de la", al: "a la" };
+  function adGenderAlts(ans) {
+    const w = String(ans).split(/(\s+)/), out = []; w.forEach((tok, i) => { const bare = tok.toLowerCase().replace(/[^a-záéíóúñü]/g, ""), sw = AD_PN2[bare]; if (!sw) return;
+      const v = w.slice(); v[i] = tok.replace(new RegExp(bare, "i"), (m) => (m[0] === m[0].toUpperCase() ? sw[0].toUpperCase() + sw.slice(1) : sw));
+      for (let j = i - 2, n = 0; j >= 0 && n < 2; j -= 2, n++) { const b = v[j].toLowerCase().replace(/[^a-záéíóúñü]/g, ""), d = AD_DETS[b]; if (!d) break; v[j] = v[j].replace(new RegExp(b, "i"), (m) => (m[0] === m[0].toUpperCase() ? d[0].toUpperCase() + d.slice(1) : d)); }
+      out.push(v.join("")); }); return out; }
+  window.__adGen = adGen; window.__adGenForm = adGenForm; window.__adGenTrans = adGenTrans; window.__adGenderAlts = adGenderAlts;
   function adGenNote(t, V, P) {
     const tip = { pres: "Present: what happens regularly.", pret: "Preterite: a finished action at a point in the past (ayer, el sábado pasado).", impf: "Imperfect: what used to happen, habits in the past (todos los veranos, antes).", fut: "Future: infinitive + é, ás, á, emos, éis, án (irregular stems: tendr-, har-, saldr-…).", cond: "Conditional: infinitive + ía, ías, ía, íamos, íais, ían (same irregular stems as the future).", perf: "Present perfect: haber (he, has, ha, hemos, han) + participle (-ado, -ido).", plusc: "Pluperfect: había + participle: what had happened before another past event.", subj: "Present subjunctive after «quiero que…» / «es importante que…» (a different subject, a wish or a value judgement).", subjRa: "Imperfect subjunctive after «ojalá» for wishes that aren't real (from the ellos preterite: tuvieron → tuviera).", si: "«Si» + imperfect subjunctive (tuviera), then the conditional (viajaría).", imp: "Imperative: tú = él form of the present (habla, come) with irregulars (ten, ven, haz, pon, sal, di, ve); usted/ustedes = subjunctive (hable, coman); «no» + subjunctive." }[t] || "";
     return tip + (P[0] === "usted" || P[0] === "ustedes" ? " Usted/ustedes take the él/ellos form." : "");
@@ -227,7 +267,8 @@
      a lo mejor / quizá(s) / tal vez are the same «maybe» (RAE: indicative fine after each when they come first) */
   const adMaybe = (t) => String(t).replace(/(^|[^a-záéíóúñü])(a lo mejor|tal vez|quiz[aá]s?)(?![a-záéíóúñü])/gi, (m, a) => a + "quizá");
   function adCheckEs(said, it) {
-    said = adMaybe(adNumW(said)); it = Object.assign({}, it, { ans: it.ans.map((a) => adMaybe(adNumW(a))) });
+    let A0 = it.ans; if (it.dir === "en-es" && !AD_GEN_EN.test(String(it.src || ""))) { const ex = []; A0.forEach((a) => adGenderAlts(a).forEach((g) => { if (!A0.includes(g) && !ex.includes(g)) ex.push(g); })); A0 = A0.concat(ex); }
+    said = adRegW(adMaybe(adNumW(said))); it = Object.assign({}, it, { ans: A0.map((a) => adRegW(adMaybe(adNumW(a)))) });
     try { said = spokenAs(said, it.ans[0]); } catch (e) {}
     const L0 = adToks(said); let best = null;
     const dropSubj = (t) => (t.length > 1 && AD_SUBJ.has(t[0]) ? t.slice(1) : t);

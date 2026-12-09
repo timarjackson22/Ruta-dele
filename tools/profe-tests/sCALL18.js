@@ -57,7 +57,7 @@ const { open } = require("./h.js");
   const b1 = await said(() => H.say("ayer yo tener mucho trabajo"), 7000);
   const b2 = await said(() => H.say("repite"), 7000);
   rec("First «repite» → the same Spanish explanation again", /Dijiste/.test(txt(b2)) && /Repite/.test(txt(b2)) && b2.filter((e) => e.t0).every((e) => /^es/.test(e.vl)), txt(b1) + " || " + txt(b2));
-  const b3 = await said(() => H.say("repite por favor"), 10000);
+  const b3 = await said(() => H.say("repite por favor"), 16000);
   const en3 = b3.filter((e) => e.t0 && /^en/.test(e.vl)).map((e) => e.text).join(" | "), es3 = b3.filter((e) => e.t0 && /^es/.test(e.vl)).map((e) => e.text).join(" | ");
   rec("Second «repite» → the Spanish and English voices tag team (English explains, Spanish says the Spanish)", /Let me explain in English/.test(en3) && /In Spanish we say/.test(en3) && /Now you say it/.test(en3) && /tengo|tuve/.test(es3) && !/[«»]/.test(en3), "EN: " + en3 + " || ES: " + es3);
   const b4 = await said(() => H.say("no entiendo"), 9000);
