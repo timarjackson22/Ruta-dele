@@ -674,9 +674,10 @@
           else tgt = c.hasB && !est ? [5, 0.6] : VIS.rest; } // between words / at commas: nearly closed, as in real speech
       }
       let envMode = false;
+      let envQuiet = false;
       if (c) { if (c.u && c.u.__vd) c.u.__vd.envT = (c.u.__vd.envT || 0) + 1; const lv = avEnvLevel(c, now);
-        if (lv != null) { envMode = true; const shape = AV.vk && AV.vk !== "rest" ? tgt[0] : 5.2, closeLips = AV.vk === "mbp" ? 0.3 : 1; tgt = [lv > 0.08 ? shape : 5.2, lv * 5.4 * closeLips]; } }
-      { const d = c && c.u && c.u.__vd; if (d) { if (AV.m.h < 0.8) { AV.stillT = AV.stillT || now; if (now - AV.stillT > 600) d.silent += Math.min(100, now - (AV.stillLast || now)); } else AV.stillT = 0; AV.stillLast = now; } else AV.stillT = 0; }
+        if (lv != null) { envMode = true; envQuiet = lv < 0.12; /* v393: a closed mouth while the voice is quiet (a pause) is right, not «still» */ const shape = AV.vk && AV.vk !== "rest" ? tgt[0] : 5.2, closeLips = AV.vk === "mbp" ? 0.3 : 1; tgt = [lv > 0.08 ? shape : 5.2, lv * 5.4 * closeLips]; } }
+      { const d = c && c.u && c.u.__vd; if (d) { if (AV.m.h < 0.8 && !envQuiet) { AV.stillT = AV.stillT || now; if (now - AV.stillT > 600) d.silent += Math.min(100, now - (AV.stillLast || now)); } else AV.stillT = 0; AV.stillLast = now; } else AV.stillT = 0; }
       // v381: the easing follows the clock, not the frame count (same feel at 60 fps; a slow phone no longer lags the voice)
       const dtm = Math.min(120, Math.max(4, now - (AV.lastMf || now - 16.7))); AV.lastMf = now;
       const m = AV.m, f = 1 - Math.exp(-dtm / (c ? 30.7 : 38.7));
@@ -961,7 +962,7 @@
     if (!CAN_MIC) { vcSet("paused", "This browser can’t listen. Use Chrome on Android or Safari on iPhone."); return; }
     const r = adopt || new SR(); VC.rec = r; if (!adopt) { r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; } try { window.__sttEvSync && window.__sttEvSync(); } catch (e) {}
     let fin = seed || "", live = seed || "", done = false; const g = VC.gen; const skip = adopt ? adopt._skip || 0 : 0;
-    const finish = (text) => { if (done) return; done = true; VC.cut = r.__cut || 0; VC.cutMs = r.__cutMs || 0; /* v384; v392 how much */ try { if (text && window.__sttTurn) window.__sttTurn(String(text).trim(), r.__evs, "call"); } catch (e) {} VC.eot = VC.lastHeard ? Date.now() - VC.lastHeard : 0; try { const tx = String(text || "").trim(); if (tx) window.__vlog("call", "end of turn " + VC.eot + " ms after the last words" + (r.__spX ? " (waited " + r.__spX + "× while the phone heard speech)" : "") + "; last final ends «" + tx.slice(-12) + "»"); } catch (e) {} /* v348 */ clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {} if (!VC.on || g !== VC.gen) return;
+    const finish = (text) => { if (done) return; done = true; VC.cut = r.__cut || 0; VC.cutMs = r.__cutMs || 0; VC.cutTail = r.__cutTail || 0; /* v393 */ /* v384; v392 how much */ try { if (text && window.__sttTurn) window.__sttTurn(String(text).trim(), r.__evs, "call"); } catch (e) {} VC.eot = VC.lastHeard ? Date.now() - VC.lastHeard : 0; try { const tx = String(text || "").trim(); if (tx) window.__vlog("call", "end of turn " + VC.eot + " ms after the last words" + (r.__spX ? " (waited " + r.__spX + "× while the phone heard speech)" : "") + "; last final ends «" + tx.slice(-12) + "»"); } catch (e) {} /* v348 */ clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {} if (!VC.on || g !== VC.gen) return;
       text = String(text || "").trim(); if (text) { VC.empties = 0; VC.askedRep = false; VC.lostN = 0; vcTurn(text); } else { VC.empties++; if (VC.empties === 2) vcTypeShow(false); if (VC.empties >= 3) vcSet("paused", "Still there? Tap Profe to talk."); else vcListen(); } };
     // the learner's turn ends after a pause; learners pause more, so short or unfinished sentences get longer
     const wait = (t, isFinal) => vcEot(t, isFinal);
@@ -1001,7 +1002,11 @@
         return; }
       /* v384 (21:33:55: «que continúe el buen» lost between «Ojalá» and «tiempo este fin de semana», then the retry was marked wrong):
          speech lost while the turn already has words, or the phone restarting just as speech began, marks the turn as cut */
-      if ((r.__spOn && now - (r.__spAt || now) < 2500) || (r.__spEnd && now - r.__spEnd < 1500 && dur >= 500 && !((r.__resAt || 0) > (r.__spAt || 0)))) { r.__cut = (r.__cut || 0) + 1; r.__cutMs = (r.__cutMs || 0) + dur; try { window.__vlog("call", "part of the answer was lost (the phone returned no words for " + (dur / 1000).toFixed(1) + " s of speech)"); } catch (e) {} }
+      if ((r.__spOn && now - (r.__spAt || now) < 2500) || (r.__spEnd && now - r.__spEnd < 1500 && dur >= 500 && !((r.__resAt || 0) > (r.__spAt || 0)))) { r.__cut = (r.__cut || 0) + 1; r.__cutMs = (r.__cutMs || 0) + dur;
+        /* v393 (S24 10:25:53: the learner's last 1.8 s were lost and the turn ended 80 ms later): speech lost AFTER the last words the
+           phone returned is the end of the answer — it is marked, and the end-of-turn wait starts again so the learner can go on */
+        const tail = String(live || "").trim() && (r.__resAt || 0) < (r.__spAt || 0); if (tail) { r.__cutTail = 1; if (!done) { clearTimeout(VC.qT); VC.qT = setTimeout(fT, wait(live, true)); } }
+        try { window.__vlog("call", "part of the answer was lost (the phone returned no words for " + (dur / 1000).toFixed(1) + " s of speech" + (tail ? ", after the last words" : "") + ")"); } catch (e) {} }
       vcMicWait(true); };
     r.onstart = () => { if (r._vcDead) return; if (VC.micWait) { vcMicWait(false); if (VC.st === "listening") return; } VC.fails = 0; vcSet("listening"); clearTimeout(VC.sT); VC.sT = setTimeout(() => finish(live), 20000);
       if (seed) { VC.lastHeard = Date.now(); vcCapYou(seed, ""); clearTimeout(VC.qT); VC.qT = setTimeout(() => finish(live), wait(seed, true)); } }; // a continued turn: answer after the usual pause if nothing more comes

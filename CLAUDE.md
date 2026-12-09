@@ -5,8 +5,8 @@
 - Every release, after the commit: with the docs tools, (1) add a row at the top of the Release history table (version · date · one line) and set the Overview's version and date; (2) revise any section the change touches (a new route → Feature map row; a new outside service → services table; a new test suite → Quality). Change only what the release changed. CLAUDE.md stays the detailed engineering record.
 
 ## Backlog — remind the learner at the end of EVERY release reply until each item is done (learner's request, 9 Dec 2026)
-- [ ] **App-owned mic audio (APK): confirm on the phones.** Built in v391; ON by default from v392 (Profe › Settings «Recover lost words (beta)»; needs the new APK). The 9 Dec 09:05 log had it off. Not yet run on any phone: on the S24 / Tab S9 FE make a call with short one-word answers, send the Session vitals (look for «app-owned mic audio: on», «recover: …», «recovered «…»», «own audio off for this run: …»). Tick when a log shows it working; then decide whether it becomes the default. Plan: v348 assessment doc (https://claude.ai/artifact/BwebTV17BtWPMGUGk9kFuK).
 - [ ] **Live Claude test of the v387 teaching rules.** Run `LIVE_PROXY=1 ANTHROPIC_API_KEY=… node tools/profe-tests/liveClaude.js` with the learner's go-ahead (costs some API usage); check the assessment lock, lesson retrieval, valid alternatives, changing a failed explanation and provenance in real replies. Audit doc: https://claude.ai/artifact/E5d9JRiVEQdUfA1Kp1tBRG.
+- [x] App-owned mic audio — confirmed on the S24 (v393 log 9 Dec 10:22–10:27: «app-owned mic audio: ready», 5 lost stretches sent again, 2 recovered); stays ON by default. (Tab S9 FE not yet seen; no action needed.)
 - When an item is done, tick it here and say so in that release's reply; remove the section when both are done.
 
 ## Service gaps & costs dashboard (Settings → Service gaps & costs, route #costes)
@@ -538,6 +538,14 @@ If no: say so in the commit message ("costs: no impact").
 - Read-aloud (`raConj`) says the form, then its English; in page view a table split over two pages is read column by column on each page in turn. Conjugation tables use fixed column widths (with auto layout the columns changed with the rows on screen, so page view split them differently on each load).
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
+
+## Off-task replies, lost endings, sentence requests — v393 (S24 call log 9 Dec 10:22–10:27, build 202612091458 = v392; the learner was talking to someone else in the last minute)
+- First real log of v392: the mouth followed the voice's loudness in 84–98 % of frames, sound 3–62 ms after «start»; queued sentences cut the gap between Profe's pieces from 2.8–3.8 s to ≈ 0–0.6 s («start +n ms» for a queued piece counts the time the previous one played). App-owned mic audio worked: 5 lost stretches sent again, 2 recovered.
+- Translation practice starts from «(quiero|prefiero|vamos a…) practicar + up to 4 words + oraciones/frases» in up to 16 words («…me quiero practicar policía en los oraciones»), and from a yes to Profe's own question about practising sentences; a yes to a question that mentions oraciones / frases / traducir never starts a verb drill («Quieres practicar cómo hacer oraciones…?» + «sí» drilled «hacer»).
+- An answer that shares no word (by sound, `coSnd`) with the sentence is not an attempt: once per item and try «Creo que eso no era para mí.» + the sentence again, nothing counted (no miss, no coach offer). The learner talking to someone else («poquito mi amor») was graded and offered a subjunctive review.
+- Speech lost AFTER the last words the phone returned (`r.__cutTail` → `VC.cutTail`) = the end of the answer is missing: the end-of-turn wait starts again, and in an exercise the try is asked for again (`bigCut`). The 4th try's last 1.8 s were lost and the try graded 80 ms later.
+- Lip report: a closed mouth while the voice's loudness is low (a pause) is not counted as «MOUTH-STILL».
+- `node tools/profe-tests/sCALL28.js` (5) must pass.
 
 ## Lips by the voice's loudness, calm face, nods in your pauses; queued sentences; fair grading of cut answers — v392 (Tab S9 FE call log 9 Dec 09:05–09:11, build 202612091350 = v391; learner: «facial movements at times erratic, mouth out of sync… nodding while I speak can be enhanced»)
 - Research applied: ITU-R BT.1359 (sound ahead of the picture is detectable at ~45 ms, behind it at ~125 ms → the mouth must never trail the voice, may lead a little); audio-driven lip-sync (Oculus Lipsync analyses the sound into visemes and blends weights for smooth motion); listener backchannels (Gratch et al. Rapport Agent; Cathcart et al. 2003; Inden et al. 2013: contingent nods in the speaker's pauses build rapport, badly timed ones disrupt; fast nods mark new information, slower ones agreement).
