@@ -37,5 +37,8 @@ const { open } = require("./h.js");
   a = (await H.tts()).slice(n0);
   rec("A try whose end was lost (1.8 s after the last words) is asked for again, not graded", /se me ha cortado|frase entera/i.test(txt(a)) && !/Se dice/.test(txt(a)), txt(a));
 
+  // v394: a word said again in a later turn is meant (a dish, a place), not misheard
+  const G = await p.evaluate(async () => { window.__vcOn = window.__vcOn || 1; const a = window.__garbled("me gusta el scovich fish"); await new Promise((r) => setTimeout(r, 1700)); const b = window.__garbled("sí, scovich con snapper"); return { a, b }; });
+  rec("A word the learner says again in a later turn («scovich») is not flagged as misheard a second time", JSON.stringify(G.a || []).includes("scovich") && !JSON.stringify(G.b || []).includes("scovich"), JSON.stringify(G));
   console.log(R.every(Boolean) ? "ALL " + R.length + " PASS" : R.filter((x) => !x).length + " FAILED of " + R.length); await H.close(); process.exit(R.every(Boolean) ? 0 : 1);
 })();

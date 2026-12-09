@@ -522,16 +522,16 @@
       /* v383 (learner: «improve the motion of the mouth»): the jaw follows the lip-sync through a critically damped spring (opens in
          ~60 ms, closes a little slower, no snapping or chatter between syllables); width eases the same way */
       const o0 = Math.max(0, Math.min(1.2, s.h / 5.2)), SP = PH.sp || (PH.sp = { o: o0, v: 0, w: s.w, t: now }), sdt = Math.min(0.05, Math.max(0.001, (now - SP.t) / 1000)); SP.t = now;
-      if (PH.hold) { SP.o = o0; SP.v = 0; SP.w = s.w; } else { const om = o0 > SP.o ? 34 : 24; SP.v += (om * om * (o0 - SP.o) - 2 * om * SP.v) * sdt; SP.o = Math.max(0, SP.o + SP.v * sdt); SP.w += (s.w - SP.w) * (1 - Math.exp(-sdt / 0.07)); }
+      if (PH.hold) { SP.o = o0; SP.v = 0; SP.w = s.w; } else { const om = o0 > SP.o ? 26 : 20; /* v394: softer spring */ SP.v += (om * om * (o0 - SP.o) - 2 * om * SP.v) * sdt; SP.o = Math.max(0, SP.o + SP.v * sdt); SP.w += (s.w - SP.w) * (1 - Math.exp(-sdt / 0.07)); }
       const open = Math.max(0, Math.min(1.2, SP.o)), wid = SP.w - 5.2, sm0 = s.sm, br = s.br, bl = Math.max(0, Math.min(1, s.blink));
       // v382: four mouth shapes eased in and out — «f» (lower lip up to the upper teeth), «m/b/p» (lips pressed), «o/u» (rounded,
       // forward), «e/i» (spread)
-      const VW = PH.vw || (PH.vw = { f: 0, m: 0, o: 0, e: 0 }), kk = 1 - Math.exp(-Math.max(4, Math.min(80, now - (PH.vwT || now - 16))) / 45); PH.vwT = now;
+      const VW = PH.vw || (PH.vw = { f: 0, m: 0, o: 0, e: 0 }), kk = 1 - Math.exp(-Math.max(4, Math.min(80, now - (PH.vwT || now - 16))) / 85); PH.vwT = now; /* v394: shapes change over ~85 ms */
       const vk = s.vk || "rest", tg = { f: vk === "f" ? 1 : 0, m: vk === "mbp" ? 1 : 0, o: vk === "o" || vk === "u" ? 1 : 0, e: vk === "e" || vk === "i" ? 1 : 0 }; for (const q in VW) VW[q] += (tg[q] - VW[q]) * kk;
-      const pk = Math.max(0, Math.min(1, -wid / 2.2)) * 0.42 + VW.o * 0.18, wd = Math.max(0, Math.min(1, wid)) * 0.06 + VW.e * 0.035;
+      const pk = Math.max(0, Math.min(1, -wid / 2.2)) * 0.3 + VW.o * 0.13, wd = Math.max(0, Math.min(1, wid)) * 0.045 + VW.e * 0.028; /* v394: gentler (was 0.42/0.18, 0.06/0.035) */
       const smile = (sm0 > 0 ? sm0 : sm0 * 0.7) + VW.e * 0.12, teethSm = !s.speaking && sm0 > 0.62 ? (sm0 - 0.62) * 0.18 : 0;
       const op = Math.max(open + teethSm, VW.f * 0.2), jaw = 0.1 * F * op, lipUp = 0.013 * F * op;
-      const loLip = (-0.016 * VW.f - 0.004 * VW.m + 0.004 * VW.o) * F, upLip = (0.003 * VW.m - 0.004 * VW.o) * F;
+      const loLip = (-0.011 * VW.f - 0.004 * VW.m + 0.003 * VW.o) * F, upLip = (0.003 * VW.m - 0.004 * VW.o) * F;
       const gx = s.gx * 0.2 * PH.eyeW, gy = s.gy * 0.12 * PH.eyeW;
       const yaw = s.yaw, pitch = s.pitch, roll = s.roll, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
       const [px, py, pz] = PH.pivot, ty = s.ty, bre = s.breath;
@@ -587,7 +587,36 @@
      u.__env: its loudness every 20 ms. The jaw opens by that loudness from the moment the audio plays (start + the latency learned
      for this voice), 40 ms ahead; the mouth's SHAPE (round, spread, closed lips) still comes from the letters. Without it (older
      app, browser) the timing from the text is used as before. */
-  const ENV_LEAD = 40;
+  /* v394 (S24 call 9 Dec 17:58–18:15: «the mouth moves rapid and contorted at times, not aligned with the words»): the jaw read the
+     loudness 20 ms at a time and opened in 22 ms, so every consonant burst made it twitch; the mouth's SHAPE came from the letters
+     timed from the text, so it could be on the wrong syllable while the sound was on the right one, and four shapes flipped every
+     letter. Now (1) the loudness is smoothed over ~100 ms (a jaw can't move faster than syllables, ~5–7 a second), opens in 50 ms
+     and closes in 80 ms, with the clock 85 ms ahead to cover that smoothing; (2) the shape follows the SYLLABLES IN THE SOUND: the
+     loudness peaks of the sentence are its syllables, matched in order to the vowels of the text (avNuclei / avEnvShape), so «o» is
+     round on the syllable you hear as «o»; lips close (m/b/p) or touch the teeth (f/v) only in the dip between two syllables; (3) the
+     shapes are gentler and change more slowly. */
+  const ENV_LEAD = 85;
+  function avNuclei(text, en) { // the sentence as syllables: each vowel group (a diphthong is one) and the consonant shape before the next one
+    const t = String(text || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), out = []; let i = 0;
+    while (i < t.length) { const ch = t[i];
+      if (/[aeiou]/.test(ch) || (ch === "y" && !/[aeiou]/.test(t[i + 1] || ""))) { let g = ""; while (i < t.length && /[aeiouy]/.test(t[i]) && !(t[i] === "y" && /[aeiou]/.test(t[i + 1] || "") && g)) g += t[i++];
+        const v = /a/.test(g) ? "a" : /o/.test(g) ? "o" : /e/.test(g) ? "e" : g[g.length - 1] === "u" ? "u" : "i"; out.push({ v, c: null }); continue; }
+      if (out.length) { const last = out[out.length - 1]; if (/[mbp]/.test(ch) || (ch === "v" && !en)) last.c = "mbp"; else if (ch === "f" || (ch === "v" && en)) last.c = last.c || "f"; }
+      i++; }
+    return out; }
+  function avSm(E, i) { let s = 0, w = 0; for (let k = -2; k <= 2; k++) { const x = E[i + k]; if (x != null) { const q = 3 - Math.abs(k); s += x * q; w += q; } } return w ? s / w : 0; }
+  function avEnvShape(c, now, lv) {
+    const u = c && c.u, E = u && u.__env; if (!E || !u.__envEnd || E.length < 4) return null;
+    if (!u.__nuc) { u.__nuc = avNuclei(c.text, c.en); const p = Math.max(40, u.__envP || 60), fl = Math.max(15, p - 32), thr = fl + (p - fl) * 0.3, pk = [];
+      for (let i = 1; i < E.length - 1; i++) { const a = avSm(E, i); if (a < thr || a < avSm(E, i - 1) || a <= avSm(E, i + 1)) continue;
+        if (pk.length && i - pk[pk.length - 1] < 5) { if (a > avSm(E, pk[pk.length - 1])) pk[pk.length - 1] = i; } else pk.push(i); }
+      u.__pk = pk; }
+    const N = u.__nuc.length, pk = u.__pk, Np = pk.length; if (!N || !Np || Np < N * 0.45 || Np > N * 2.2) return null; // the sound and the text don't line up: keep the letters
+    const st = (u.__vd && u.__vd.start) || c.t0, lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20, lat = (AV.envLatM && AV.envLatM[lk]) || 0, fi = (now + ENV_LEAD - 45 - (st + lat)) / 20; /* the shape leads by ~40 ms (it eases in), less than the jaw */
+    // syllable k runs from the dip before its peak to the dip after it (fi already includes the small lead)
+    let k = 1; while (k < Np && (pk[k - 1] + pk[k]) / 2 + 1 <= fi) k++; const idx = Math.min(N - 1, Math.round((k - 1) * (N - 1) / Math.max(1, Np - 1))), n = u.__nuc[idx];
+    const bn = k < Np ? (pk[k - 1] + pk[k]) / 2 + 1 : 1e9; if (n.c && lv < 0.35 && fi >= bn - 2 && fi > pk[k - 1] + 1) return n.c; // in the dip before the next syllable
+    return n.v; }
   /* v392 — listening nods, from the research on listener backchannels (Gratch et al., Rapport Agent; Inden et al. 2013; Cathcart et al.
      2003): nods tied to the speaker are what builds rapport, a badly timed nod disrupts, and the best moment is a pause in the
      speaker's speech. Profe nods when you pause after a few words — a small single nod most often, a double nod or a slower, deeper
@@ -609,7 +638,7 @@
     const lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20, lat = (AV.envLatM && AV.envLatM[lk]) || 0, at = now + ENV_LEAD - (st + lat);
     if (at < 0) return 0; const i = Math.floor(at / 20); if (i >= E.length) return u.__envEnd ? 0 : null; // the rest has not arrived yet: fall back
     if (!u.__envN || E.length - u.__envN >= 25) { u.__envN = E.length; const v = E.filter((x) => x > 18).sort((a, b) => a - b); u.__envP = v.length ? v[Math.floor(v.length * 0.9)] : 60; }
-    const p = Math.max(40, u.__envP || 60), fl = Math.max(15, p - 32), a = (E[i] + (E[i + 1] != null ? E[i + 1] : E[i])) / 2;
+    const p = Math.max(40, u.__envP || 60), fl = Math.max(15, p - 32), a = avSm(E, i); /* v394: ~100 ms window, not 40 */
     if (u.__vd) { u.__vd.envF = (u.__vd.envF || 0) + 1; }
     return Math.max(0, Math.min(1.1, Math.pow(Math.max(0, a - fl) / (p - fl), 0.85)));
   }
@@ -620,7 +649,7 @@
     AV.envLatM[lk] = AV.envLatM[lk] == null ? lat : Math.round(AV.envLatM[lk] * 0.6 + lat * 0.4); d.envLat = AV.envLatM[lk];
     d.env = d.envF ? Math.min(100, Math.round(d.envF * 100 / Math.max(1, d.envT || d.envF))) : 0;
   }
-  window.__avEnv = { level: avEnvLevel, lat: () => AV.envLatM || {} };
+  window.__avEnv = { level: avEnvLevel, lat: () => AV.envLatM || {}, shape: avEnvShape, nuc: avNuclei };
   function vcAnimate() {
     cancelAnimationFrame(VC_RAF);
     const reduce = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } })();
@@ -676,12 +705,12 @@
       let envMode = false;
       let envQuiet = false;
       if (c) { if (c.u && c.u.__vd) c.u.__vd.envT = (c.u.__vd.envT || 0) + 1; const lv = avEnvLevel(c, now);
-        if (lv != null) { envMode = true; envQuiet = lv < 0.12; /* v393: a closed mouth while the voice is quiet (a pause) is right, not «still» */ const shape = AV.vk && AV.vk !== "rest" ? tgt[0] : 5.2, closeLips = AV.vk === "mbp" ? 0.3 : 1; tgt = [lv > 0.08 ? shape : 5.2, lv * 5.4 * closeLips]; } }
+        if (lv != null) { envMode = true; envQuiet = lv < 0.12; /* v393: a closed mouth while the voice is quiet (a pause) is right, not «still» */ const sk = avEnvShape(c, now, lv); if (sk) AV.vk = sk; const vv = VIS[AV.vk] || VIS.rest, shape = AV.vk && AV.vk !== "rest" ? vv[0] : 5.2, closeLips = AV.vk === "mbp" ? 0 : AV.vk === "f" ? 0.45 : 1; /* v394 (CodeTalker, CVPR 2023: over-smoothing loses the bilabial closures that make speech look real): m/b/p shut the lips fully */ tgt = [lv > 0.08 ? shape : 5.2, Math.min(5.2, lv * 5.4) * closeLips]; } }
       { const d = c && c.u && c.u.__vd; if (d) { if (AV.m.h < 0.8 && !envQuiet) { AV.stillT = AV.stillT || now; if (now - AV.stillT > 600) d.silent += Math.min(100, now - (AV.stillLast || now)); } else AV.stillT = 0; AV.stillLast = now; } else AV.stillT = 0; }
       // v381: the easing follows the clock, not the frame count (same feel at 60 fps; a slow phone no longer lags the voice)
       const dtm = Math.min(120, Math.max(4, now - (AV.lastMf || now - 16.7))); AV.lastMf = now;
       const m = AV.m, f = 1 - Math.exp(-dtm / (c ? 30.7 : 38.7));
-      if (envMode) { const fa = 1 - Math.exp(-dtm / 22), fr = 1 - Math.exp(-dtm / 55); m.h += (tgt[1] - m.h) * (tgt[1] > m.h ? fa : fr); m.w += (tgt[0] - m.w) * (1 - Math.exp(-dtm / 45)); } // opens fast, closes softly (no flutter)
+      if (envMode) { const fa = 1 - Math.exp(-dtm / 50), fr = 1 - Math.exp(-dtm / (AV.vk === "mbp" ? 28 : 80)); m.h += (tgt[1] - m.h) * (tgt[1] > m.h ? fa : fr); m.w += (tgt[0] - m.w) * (1 - Math.exp(-dtm / 90)); } /* v394: 50/80/90 ms (was 22/55/45: twitchy) */ // opens fast, closes softly (no flutter)
       else { m.w += (tgt[0] - m.w) * f; m.h += (tgt[1] - m.h) * f; } if (!c && m.h < 0.05) m.h = 0;
       const mood = c ? AV.mood : VC.st === "listening" ? "listen" : VC.st === "thinking" ? "think" : AV.after > now ? "joy" : "warm";
       const smileT = { joy: 10, excited: 6.5, ask: 4.2, warm: 4.4, listen: 5, think: 2.2 }[mood] || 4; const smB = AV.smB && now - AV.smB < 900 ? 1.3 * Math.sin(Math.PI * (now - AV.smB) / 900) : 0; AV.sm = (AV.sm == null ? smileT : AV.sm + (smileT + smB - AV.sm) * (1 - Math.exp(-dtm / 200))); /* v392: eased by time, not per frame */

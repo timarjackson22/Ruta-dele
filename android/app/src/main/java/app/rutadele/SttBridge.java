@@ -80,6 +80,9 @@ public class SttBridge {
     // after a network error the same session is restarted at once with EXTRA_PREFER_OFFLINE, and the next sessions stay offline
     // for 5 minutes, so the learner doesn't wait 5 s for Google's servers on every tap.
     boolean offline = false; long offlineUntil = 0;
+    // v394 (S24 9 Dec 18:12: network error → offline → error 13 → online → network error… four times in 20 s, every answer lost):
+    // once the offline recogniser has refused the language, it is never tried again in this app run; network errors retry online
+    boolean offlineBroken = false; int netTries = 0;
 
     // v348: the recogniser's evidence (alternatives, confidence, per-word confidence and timing, speech start/end) — sent only
     // when the page asks (TS.sttEv), so the page can tell a sure result from a guess and never correct a word it isn't sure of
@@ -274,7 +277,7 @@ public class SttBridge {
                 if (continuous && active) { main.postDelayed(() -> { if (active && my == sid) listenOnce(); }, 60); }
                 else { active = false; end(); }
             }
-            @Override public void onResults(Bundle b) {
+            @Override public void onResults(Bundle b) { netTries = 0;
                 if (!mine()) return;
                 ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (recovering) { String t = r != null && !r.isEmpty() && !r.get(0).isEmpty() ? r.get(0) : lastPartial; if (t != null && !t.isEmpty() && r != null && !r.isEmpty() && t.equals(r.get(0))) sendEvidence(b); recoverDone(my, t); return; }
@@ -297,7 +300,13 @@ public class SttBridge {
                 if (useOwn && !ready && active && e != SpeechRecognizer.ERROR_RECOGNIZER_BUSY && ++ownBefore >= 3) { ownPend = false; ownOff("error " + e + " before the recogniser opened"); main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 150); return; }
                 js("note", "error " + e + (ready ? " after open" : " before open")); // v328: every native error is in Session vitals
                 // v338: no connection to Google's servers: the phone's offline recogniser, now and for the next 5 minutes
-                if ((e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER) && active && !offline) {
+                if ((e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER) && active && !offline && offlineBroken && netTries < 6) {
+                    netTries++; js("note", "network error " + e + ": the offline recogniser has no Spanish here, trying online again (" + netTries + ")");
+                    if (!lastPartial.isEmpty()) { js("final", lastPartial); lastPartial = ""; }
+                    main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 400L + 300L * netTries);
+                    return;
+                }
+                if ((e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER) && active && !offline && !offlineBroken) {
                     offline = true; offlineUntil = System.currentTimeMillis() + 5 * 60 * 1000;
                     js("note", "network error " + e + ": switching to the phone's offline recogniser");
                     if (!lastPartial.isEmpty()) { js("final", lastPartial); lastPartial = ""; }
@@ -307,7 +316,7 @@ public class SttBridge {
                 // v374 (S24, 7 Dec 14:15): the offline recogniser answered every session with error 13 «language not supported»:
                 // the call's mic was dead for the 5 offline minutes. Offline without Spanish → back to the online recogniser at once.
                 if (offline && (e == 12 || e == 13) && active) {
-                    offline = false; offlineUntil = 0;
+                    offline = false; offlineUntil = 0; offlineBroken = true;
                     js("note", "offline recogniser has no " + lang + " (error " + e + "): back to the online recogniser");
                     main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 150);
                     return;
