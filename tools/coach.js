@@ -41,7 +41,13 @@
     if (v) { try { const rd = adReadings(String(v.a).toLowerCase()).map((r) => r.t).filter((t) => CO_TENSE.includes(t)); if (rd.length) { if (it.tags && it.tags.includes("v:perf") && rd.includes("pres")) return "perf"; return rd.find((t) => t !== "pres") || rd[0]; } } catch (e) {} }
     if (!I.some((x) => x.type === "verb" || x.type === "order" || x.type === "missing" || x.type === "extra")) return null; // a vocabulary slip: no grammar lesson
     const tg = (it && it.tags) || []; if (tg.includes("g:si")) return "si";
-    return ["subjRa", "subj", "cond", "fut", "plusc", "perf", "impf", "pret", "imp"].find((t) => tg.includes("v:" + t)) || (tg.includes("g:serestar") ? "serestar" : null);
+    const t0 = ["subjRa", "subj", "cond", "fut", "plusc", "perf", "impf", "pret", "imp"].find((t) => tg.includes("v:" + t));
+    /* v389 (S24 call 9 Dec 05:43: «es posible que salga tarde» — «salga» right — got «Veo que el subjuntivo te está costando»): the item's
+       tense is blamed only when the learner's answer lacks its verb form */
+    if (t0 && chk && chk.best && chk.best.L) { try { const nz = (w) => String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), L = new Set(chk.best.L.map(nz));
+      const fs = (String((it.ans || [])[0] || "").toLowerCase().match(/[a-záéíóúüñ]+/g) || []).filter((w) => { try { return adReadings(w).some((r) => r.t === t0); } catch (e) { return false; } });
+      if (fs.length && fs.every((w) => L.has(nz(w)))) return tg.includes("g:serestar") ? "serestar" : null; } catch (e) {} }
+    return t0 || (tg.includes("g:serestar") ? "serestar" : null);
   }
   // the item's own verb and tense («enséñame las formas de este verbo»)
   function coItemVerb(it) {
@@ -95,7 +101,7 @@
     const it = coPick(D, lv, max); if (!it) { D.focus = D.fverb = null; return null; }
     D.it = it; D.seen.push(it.id); D.tries = 0; D.n++; D.fn = (D.fn || 0) + 1; D.total = Math.max(D.total, D.n + 3); return " Ahora: " + ask(D);
   }
-  const CO_YES = /^(s[ií]|vale|dale|claro|ok(ay)?|bueno|por favor|yes|sure|perfecto|de acuerdo|venga|me gustar[ií]a|quiero|est[aá] bien|good|please)(?![a-záéíóúñ])/;
+  const CO_YES = /^(s[ií]|vale|dale|claro|ok(ay)?|bueno|por favor|yes|sure|perfecto|de acuerdo|venga|me gustar[ií]a|quiero|est[aá] bien|good|please|ejemplos?|con ejemplos|dame (un |unos )?ejemplos?|expl[ií]ca(me|lo)?|ens[eé][ñn]ame|por qu[eé] no|why not|examples?|go ahead|let'?s do it|okey)(?![a-záéíóúñ])/; /* v389 (05:43:20: «ejemplos» was taken as no) */
   const CO_NO = /^(no|seguimos|sigue|sigamos|contin[uú]\w*|ahora no|despu[eé]s|luego|m[aá]s tarde|next|skip|siguiente|otra frase)(?![a-záéíóúñ])/;
   const CO_TEACH = /(ens[eé][nñ]a(me|rme)|ense[nñ]ar|expl[ií]ca(me|r|rme)|me explicas|quiero (repasar|aprender|entender)|repas(emos|ar)|teach me|explain|can you (show|teach)|c[oó]mo (se usa|funciona|se forma)|no entiendo (el|la|los|las|c[oó]mo) |las formas)/;
   // the learner's turn while a focus, an offer or the «¿seguimos?» question is open — or a request to be taught
@@ -111,10 +117,14 @@
       if (/(segu|sigamos|m[aá]s|otra|s[ií]|contin|vale|dale|ok)/.test(q) || nw <= 3) return "¡Seguimos!" + next(D);
     }
     // «enséñame…», «explícame el subjuntivo», «puedes enseñarme las formas de (verbo)» — even mid-sentence
+    /* v389 (05:44:32: «Can you explain again» started a lesson on «el presente» while the item was a subjunctive one): «again / otra vez /
+       de nuevo» asks for the explanation again — not for a new lesson (the AI answers it, then the same sentence) */
+    if (/(again|otra vez|de nuevo|una vez m[aá]s)/.test(q) && !coWant(q)) { D.side = 1; return null; }
     if (CO_TEACH.test(q) && nw <= 16) {
       const w = coWant(q) || {}; let k = w.topic; const iv = coItemVerb(D.it);
-      if (!k && w.verb) { D.fverb = w.verb; D.focus = (iv && iv.t) || null; }
-      if (!k && iv && iv.t) k = iv.t; if (!k) k = coTopicOf(null, D.it) || "pres";
+      const tgT = (() => { const tg = (D.it && D.it.tags) || []; return tg.includes("g:si") ? "si" : ["subjRa", "subj", "cond", "fut", "plusc", "perf", "impf", "pret", "imp", "pres"].find((t) => tg.includes("v:" + t)) || (D.it && D.it.t) || null; })(); /* v389: the item's own point first */
+      if (!k && w.verb) { D.fverb = w.verb; D.focus = tgT || (iv && iv.t) || null; }
+      if (!k && tgT && CO_T[tgT]) k = tgT; if (!k && iv && iv.t) k = iv.t; if (!k) k = coTopicOf(null, D.it) || "pres";
       if (w.verb && !CO_T[k]) k = "pres";
       D.focus = k; if (w.verb) D.fverb = w.verb; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k);
       try { window.__vlog("call", "coach: taught " + k + (w.verb ? " with " + w.verb : "") + " on request"); } catch (e) {}

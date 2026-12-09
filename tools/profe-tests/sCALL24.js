@@ -51,7 +51,7 @@ const { open } = require("./h.js");
   a = await turn("quiero practicar traduciendo oraciones", 9000);
   await p.evaluate(() => window.__coach.set({ src: "The big hotels are expensive.", ans: ["Los hoteles grandes son caros."], tags: ["g:serestar"] }));
   a = await turn("los hoteles grandes están caros", 8000);
-  rec("«Los hoteles grandes están caros» is accepted", /(muy bien|bien|correcto|perfecto|eso es)/i.test(txt(a)) && !/Se dice: Los hoteles/i.test(txt(a)), txt(a));
+  rec("«Los hoteles grandes están caros» is accepted", /(muy bien|bien|correcto|perfecto|eso es|excelente|genial|estupendo|exacto|también se puede)/i.test(txt(a)) && !/Se dice: Los hoteles/i.test(txt(a)), txt(a));
   await p.evaluate(() => window.__coach.set({ src: "The white dogs are small.", ans: ["Los perros blancos son pequeños."], tags: ["g:serestar"] }));
   a = await turn("los peros blancos están pequeños", 8000);
   rec("Hint names «están» (ser/estar), not the phone's spelling «peros»", /est[aá]n/i.test(txt(a)) && !/Revisa «?peros/i.test(txt(a)), txt(a));

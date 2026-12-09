@@ -775,7 +775,7 @@
           '<button class="vc-b vc-endb" data-act="vc-end" aria-label="End call">' + vcI("end") + "</button>" +
           '<button class="vc-b" data-act="vc-rate" aria-label="Speech speed ' + rate.toFixed(1) + '×"><b class="vc-rt">' + rate.toFixed(1) + "×</b></button>" +
           '<button class="vc-b" data-act="vc-cam" aria-pressed="' + !!VC.cam + '" aria-label="' + (VC.cam ? "Turn camera off" : "Turn camera on") + '">' + vcI(VC.cam ? "cam" : "camoff") + "</button>" +
-          '<button class="vc-b" data-act="vc-kb" aria-pressed="false" aria-label="Type instead of speaking">' + vcI("kb") + "</button></div></div>" +
+          "</div></div>" + /* v389: no keyboard in calls (learner: «not seeing the need for a keyboard in the video chat») */
       '<div class="vc-sheet" id="vc-sheet" hidden></div>';
   }
   const vcMed = (k) => { const a = VC.metrics.slice(-20).map((x) => x[k] || 0).sort((x, y) => x - y); return a.length ? a[Math.floor(a.length / 2)] : 0; };
@@ -860,8 +860,8 @@
     const box = document.getElementById("vc-cap"); if (box && !box.__user) { const y = sp.offsetTop - box.clientHeight * 0.35; box.scrollTop = Math.max(0, y); }
   }
   function vcCapYou(fin, im) { const y = document.getElementById("vc-you"); if (!y) return; if (!fin && !im) { y.textContent = ""; return; }
-    y.innerHTML = "You: " + esc(fin) + (im ? ' <span class="vc-prov" title="still listening">' + esc(im) + "</span>" : ""); }
-  function vcCap(you, pro) { if (you != null) { const y = document.getElementById("vc-you"); if (y) y.textContent = you ? "You: " + you : ""; } if (pro != null) { CAP.gen = VC.gen; CAP.text = vcPlain(pro); CAP.n = avWords(CAP.text).length; capPaint(); } }
+    y.innerHTML = esc(fin) /* v389: the «TÚ» label already says who */ + (im ? ' <span class="vc-prov" title="still listening">' + esc(im) + "</span>" : ""); }
+  function vcCap(you, pro) { if (you != null) { const y = document.getElementById("vc-you"); if (y) y.textContent = you || ""; } if (pro != null) { CAP.gen = VC.gen; CAP.text = vcPlain(pro); CAP.n = avWords(CAP.text).length; capPaint(); } }
   function vcOnSpeak(u) {
     if (!VC.on) return; vcHoldStop(); vcSet("speaking");
     if (VC.tTurn) { const ans = Date.now() - VC.tTurn; VC.metrics.push({ lat: ans, eot: VC.eot || 0, total: ans + (VC.eot || 0), t: Date.now() }); if (VC.metrics.length > 60) VC.metrics.shift(); VC.tTurn = 0; }
@@ -947,11 +947,11 @@
            Profe carries on without the name */
         if (VC.askName === 1 || VC.askName === 2) { try { vcTypeShow(false); } catch (e) {}
           if (VC.lostN >= 2) { VC.askName = 0; VC.lostN = 0; try { window.__vlog("call", "name lost twice: carrying on without it"); } catch (e) {} vcSay([["No pasa nada, me lo dices luego. ¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
-          vcSay([["Perdona, no te he oído. Dime «me llamo» y tu nombre, o escríbelo abajo.", true]], () => vcListen()); return; }
+          vcSay([["Perdona, no te he oído. Dime «me llamo» y tu nombre, despacio.", true]], () => vcListen()); return; }
         /* v385 (22:20:37–55: «iban» lost three times — single words are what the phone loses most): the 2nd loss asks for a short
            phrase instead of a lone word, the 3rd asks to type, never the same line twice */
-        if (VC.lostN >= 3) { try { vcTypeShow(false); } catch (e) {} vcSay([["Sigo sin oírte bien. Escríbelo abajo, por favor, o dilo en una frase.", true]], () => vcListen()); }
-        else if (VC.lostN >= 2) { try { vcTypeShow(false); } catch (e) {} vcSay([["Tu teléfono no me deja oírte bien. A tu teléfono le cuestan las palabras sueltas: dilo en una frase corta, o escríbelo.", true]], () => vcListen()); }
+        if (VC.lostN >= 3) { try { vcTypeShow(false); } catch (e) {} vcSay([["Sigo sin oírte bien. Dilo otra vez en una frase, despacio, por favor.", true]], () => vcListen()); }
+        else if (VC.lostN >= 2) { try { vcTypeShow(false); } catch (e) {} vcSay([["Tu teléfono no me deja oírte bien. A tu teléfono le cuestan las palabras sueltas: dilo en una frase corta.", true]], () => vcListen()); }
         else vcSay([["Perdona, no te he oído. ¿Puedes repetirlo?", true]], () => vcListen());
         return; }
       /* v384 (21:33:55: «que continúe el buen» lost between «Ojalá» and «tiempo este fin de semana», then the retry was marked wrong):
@@ -1080,7 +1080,7 @@
   function vcNameFrom(t) { t = vcNameLast(t);
     /* v353 (S24 call: «Hola profe soy timer» went to the AI, which said «Mucho gusto, timer»): a greeting and «profe» in front don't hide the name */
     const s = String(t || "").trim().replace(/[.!?¡¿,]/g, "").replace(/^(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|hi|hello|hey|oye)\s+)?(?:profe(?:sor|sora)?\s+)?/i, ""); const STOP = /^(sorry|perd[oó]n|perdona|disculpa|disculpe|siento|pardon|excuse|what|qu[eé]|c[oó]mo|eh|um|uh|mm|ah|okey|profe|hola|hello|hi|bien|muy|yes|no|si|sí|gracias|thanks|okay|ok|vale|el|la|un|una|yo|me|my|name|is|soy|llamo|i|am|im|bueno|what|que|qué|como|cómo)$/i;
-    const ADJ = /^(cansad[oa]s?|bien|mal|feliz|contento|contenta|nervios[oa]|de|del|estudiante|profesor|profesora|nuevo|nueva|tired|good|fine|ok|happy|sad|from|a|an|the|not|very|so|here|ready|listo|lista)$/i;
+    const ADJ = /^(cansad[oa]s?|bien|mal|feliz|contento|contenta|nervios[oa]|de|del|estudiante|profesor|profesora|nuevo|nueva|tired|good|fine|ok|happy|sad|from|a|an|the|not|very|so|here|ready|listo|lista|confused|confundid[oa]|lost|perdid[oa]|sorry|sure|done|back|busy|ocupad[oa]|stuck|bored|aburrid[oa]|hungry|late|okay|thinking)$/i; /* v389: «I'm confused» is not a name */
     let m = /\b(?:me llamo|mi nombre es|my name is|my name's|i'?m called|ll[aá]mame|call me)\s+(?:(?:to|a|the|is|es|el|la|de)\s+)?([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})/i.exec(s);
     if (!m) m = /\bmi nombre es([a-záéíóúñ]{3,20})\b/i.exec(s); // «mi nombre estimar» = «mi nombre es Timar» run together
     // «soy Ana» / «I'm Ana» only in a short answer, and not «soy cansado» / «I'm tired»
@@ -1144,7 +1144,10 @@
       if (vcIsEcho(text)) try { window.__vlog("call", "sounds like Profe's words (heard " + (dt < 0 ? "while he was speaking" : dt + " ms after he stopped") + ")"); } catch (e) {} }
     if (!cxOn && !vcExAns(text) && vcIsEcho(text) && (VC.heardAt || Date.now()) - (AV.lastEnd || 0) < 1500 && /* v256: was 3 s; learners repeating a modelled sentence were dropped */ !/\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "")) { try { window.__vlog("call", "ignored Profe's own voice: «" + String(text).slice(0, 60) + "»"); } catch (e) {} vcListen(); return; }
     /* v353 (S24 call 19:23:41: the mic came back after the app was in the background and heard «ba»; the AI answered «¿Baile?»): a scrap of a syllable is not a turn */
-    if (/^\s*[a-záéíóúñ]{1,3}\s*$/i.test(text) && !/^\s*(s[ií]|no|ya|yo|ok|bien|mal|vale|hola|qu[eé]|t[uú]|eso|yes|uno|dos|par|mas|más|pan|sol|mar|luz|fin|voy|soy|veo|hay)\s*$/i.test(text)) { try { window.__vlog("call", "ignored a scrap «" + String(text).trim() + "» (not a word); listening on"); } catch (e) {} if (VC.on) vcListen(); return; }
+    /* v389 (S24 call 9 Dec 05:58: «vas» — the answer to «Traduce el verbo: you go» — was ignored twice as «a scrap»): never during an
+       exercise, never a real Spanish word or verb form */
+    const scrapW = String(text).trim().toLowerCase(), realW = (() => { try { const L = window.__raLex && window.__raLex(), V = window.__verbForms && window.__verbForms(); return !!((L && L.es && L.es.has && L.es.has(scrapW)) || (V && V.has && V.has(scrapW))); } catch (e) { return false; } })();
+    if (/^\s*[a-záéíóúñ]{1,3}\s*$/i.test(text) && !realW && !(window.__drillOn && window.__drillOn()) && !/^\s*(s[ií]|no|ya|yo|ok|bien|mal|vale|hola|qu[eé]|t[uú]|eso|yes|uno|dos|par|mas|más|pan|sol|mar|luz|fin|voy|soy|veo|hay|vas|va|van|ir|ve|da|doy|das|dio|fue|fui|son|es|era|sé|se|di|dé|vi|vio|oí)\s*$/i.test(text)) { try { window.__vlog("call", "ignored a scrap «" + String(text).trim() + "» (not a word); listening on"); } catch (e) {} if (VC.on) vcListen(); return; }
     /* v380 (S24 call 8 Dec 13:11–13:26): «if what it picks up doesn't make sense, say so, or repeat back what was heard and ask
        if that's what I meant». The learner started again inside one turn → keep the last start; then, when the phone was
        unsure (low confidence, uncertain words, masked words, words the app doesn't know), Profe repeats what he heard and asks. */
@@ -1187,7 +1190,7 @@
     VC.cxFixed = null; vcCap(t, "");
     if (n >= 3 || vcEW(shown).length < 2 || vcEW(shown).length > 14) { /* v382: a 258-character «¿Dijiste…?» took 16.6 s (Tab S9 FE log 16:36) */ VC.hc = { text: "", n }; VC.lastPro = "No te he entendido bien. ¿Puedes repetirlo despacio?";
       if (n >= 2) vcTypeShow(false);
-      vcSay([[n >= 2 ? "No te he entendido bien. Dilo otra vez despacio, o escríbelo con el teclado." : VC.lastPro, true]], () => vcListen()); return; }
+      vcSay([[n >= 2 ? "No te he entendido bien. Dilo otra vez, despacio." : VC.lastPro, true]], () => vcListen()); return; }
     VC.hc = { text: t, n }; VC.lastPro = "No estoy seguro de haberte entendido. ¿Dijiste: «" + shown + "»?";
     vcSay([["No estoy seguro de haberte entendido. ¿Dijiste:", true], ["«" + shown + "»?", !en, 1]], () => vcListen()); }
   async function vcTurn2(text, resumed) {
@@ -1430,7 +1433,8 @@
       else if (e.rcAsk && VC.turnN === e.rcAskT + 1 && frS.length && frS.some((x) => said.includes(x))) { e.rcDone = 1; try { window.__ssFix && window.__ssFix(e.r, "used again after a correction"); window.__vlog("call", "re-check missed: «" + e.from + "» again"); } catch (x) {} } }); }
   function vcRcDue() { const X = window.__cx; if (!X || !X.log || (window.__drillOn && window.__drillOn()) || (VC.rcLast && VC.turnN - VC.rcLast < 3)) return null;
     return X.log().find((e) => !e.rcDone && !e.rcAsk && e.rcAt != null && e.to && !/leave it out|remove/i.test(e.to) && VC.turnN - e.rcAt >= 3 && VC.turnN - e.rcAt <= 6) || null; }
-  function vcTypeShow(focus) { const f = document.getElementById("vc-type"); if (!f) return; f.hidden = false; const b = document.querySelector('#vcall [data-act="vc-kb"]'); if (b) b.setAttribute("aria-pressed", "true");
+  const VC_KB = false;
+  function vcTypeShow(focus) { if (!VC_KB) return; /* v389: calls are spoken; no keyboard */ const f = document.getElementById("vc-type"); if (!f) return; f.hidden = false; const b = document.querySelector('#vcall [data-act="vc-kb"]'); if (b) b.setAttribute("aria-pressed", "true");
     if (focus) { VC.typing = true; vcStopMic(); vcSet("listening", "Type your answer, or tap ⌨ again to talk"); try { document.getElementById("vc-tin").focus(); } catch (e) {} } }
   function vcTypeHide() { const f = document.getElementById("vc-type"); if (f) f.hidden = true; const b = document.querySelector('#vcall [data-act="vc-kb"]'); if (b) b.setAttribute("aria-pressed", "false"); if (VC.typing) { VC.typing = false; if (!AV.speaking) vcListen(); } }
   function vcTypeSend() { const i = document.getElementById("vc-tin"); const t = i ? i.value.trim() : ""; if (!t || !VC.on) return; i.value = ""; VC.typing = true; vcStopMic();
@@ -1465,6 +1469,7 @@
     o = o || {}; clearTimeout(VC.lnT); try { phOff(); } catch (e) {} /* v381: free the graphics context */
     let R0 = null; if (VC.on) { try { R0 = o.R || vcRecap(); vcSaveRecap(R0); } catch (e) {} }
     try { if (window.__nameReset) window.__nameReset(); } catch (e) {} // a guest's name lasts for their call only
+    if (VC.on) { try { window.__freshAfterCall && window.__freshAfterCall(); } catch (e) {} } /* v389: the next call starts fresh */
     try { window.__vlog("call", "call ended after " + Math.round((Date.now() - (VC.t0 || Date.now())) / 1000) + " s"); } catch (e) {}
     if (!VC.on) return; const secs = Math.round((Date.now() - VC.t0) / 1000), turns = VC.metrics.length;
     VC.on = false; window.__vcOn = false; VC.gen++; clearInterval(VC.qi); clearInterval(VC.tick); cancelAnimationFrame(VC_RAF); vcStopMic(); vcCamOff();

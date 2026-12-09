@@ -157,17 +157,9 @@ const ONLY = (process.env.ONLY || "").split(",").filter(Boolean);
     await said(() => H.say("caro"), 6500);
     const l1 = await p.evaluate(() => window.__vcLvl().lvl), v8 = await vit(); if (process.env.DBG) console.log(v8.split("\n").filter((l) => /\[you\]|level|heard/.test(l)).slice(-12).join("\n"), JSON.stringify(await p.evaluate(() => window.__vc.st.heard)));
     rec("AT-08 Auto level goes one step down after three turns of trouble, and says why in the vitals", l0 === "b2" && l1 === "b1" && /three turns of trouble/.test(v8), l0 + " → " + l1);
-    // AT-13: typing instead of speaking
+    // AT-13 (v389: the learner asked for no keyboard in calls): no ⌨ button, the text box never opens
     await listening();
-    await p.evaluate(() => document.querySelector('[data-act="vc-kb"]').click()); await H.wait(600);
-    const ty = await p.evaluate(() => ({ shown: !document.getElementById("vc-type").hidden, mic: window.__R.on }));
-    await p.evaluate(() => { window.__L.replies.push({ text: "¡Pobre! ¿Dormiste poco?" }); });
-    const n2 = (await H.reqs()).length;
-    await p.evaluate(() => { const i = document.getElementById("vc-tin"); i.value = "estoy muy cansado hoy"; document.querySelector('[data-act="vc-tsend"]').click(); }); await H.wait(6000);
-    const q2 = (await H.reqs()).slice(n2).map((r) => r.user).join(" "), t2 = txt((await H.tts()).slice(-3)), mic2 = await p.evaluate(() => window.__R.on);
-    rec("AT-13 ⌨ opens a text box and closes the mic; a typed answer goes through the same turn and Profe answers it", ty.shown && !ty.mic && /estoy muy cansado hoy/.test(q2) && /Dormiste poco/.test(t2) && !mic2, JSON.stringify(ty) + " || " + q2.slice(-120) + " || " + t2);
-    await p.evaluate(() => document.querySelector('[data-act="vc-kb"]').click()); await H.wait(1500);
-    rec("AT-13 Tapping ⌨ again hides the box and the mic listens again", await p.evaluate(() => document.getElementById("vc-type").hidden && window.__vc.state() === "listening"));
+    rec("v389 No keyboard in the call: no ⌨ button, and the text box stays hidden", await p.evaluate(() => !document.querySelector('[data-act="vc-kb"]') && (!document.getElementById("vc-type") || document.getElementById("vc-type").hidden)));
     // AT-09: four replies in English → one offer to go back to Spanish
     await listening();
     await p.evaluate(() => { window.__L.replies.push({ text: "Sure, we can speak English. Try: «estoy cansado»." }, { text: "Good. Try: «dormí poco»." }, { text: "Nice. Try: «tengo sueño»." }, { text: "Great. Try: «me voy a dormir»." }); });

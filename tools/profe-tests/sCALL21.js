@@ -58,7 +58,7 @@ const { open } = require("./h.js");
   await H.wait(8500) /* v388: Profe waits 3.5 s before asking */;
   t1 = txt((await H.tts()).slice(n0));
   const kb = await p.evaluate(() => { const f = document.getElementById("vc-type"); return !!f && !f.hidden; });
-  rec("Second time in the same turn → «escríbelo» and the keyboard opens", /escr[ií]belo/i.test(t1) && kb, t1 + " kb=" + kb);
+  rec("Second time in the same turn → a different line (a short phrase), no keyboard (v389)", /frase corta|palabras sueltas/i.test(t1) && !/escr[ií]belo/i.test(t1) && !kb, t1 + " kb=" + kb);
   await listening(); n0 = (await H.tts()).length;
   await p.evaluate(async () => { window.__micNative("reopen"); });
   await H.wait(2500);

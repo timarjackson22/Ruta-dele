@@ -74,8 +74,15 @@
     const out = [], L = (typeof LXS !== "undefined" && LXS[lv]) || [];
     L.forEach((u, ui) => {
       const topic = "t:" + lv + "-" + ui;
-      (u.tr || []).forEach((x, k) => { if (!x || !x[0] || !x[1]) return; out.push({ id: lv + "-tr-" + ui + "-" + k, dir: "en-es", src: x[0], ans: String(x[1]).split("|"), note: x[2] || "", topic, ui }); });
-      (u.e || []).forEach((x, k) => { if (!x || !x[0] || !x[1]) return; out.push({ id: lv + "-e-" + ui + "-" + k, dir: "es-en", src: x[0], ans: [x[1]], topic, ui });
+      /* v389 (S24 call 9 Dec 05:27: «What did Ana tell you? — That she was very busy…» was asked as one item; only its first line was
+         heard as the question, so the right answer «Qué te dijo Ana» could never pass): an exchange between two speakers gives its first
+         line only, when both sides have the same number of lines */
+      const turn1 = (x) => { const sp = (t) => String(t).replace(/^\s*[—–-]\s*/, "").split(/\s+[—–]\s*|\s*—\s*/).map((y) => y.trim()).filter(Boolean);
+        if (!/—|\s–\s/.test(x[0] + " " + x[1])) return x; const a = sp(x[0]), b = sp(x[1]); return a.length === b.length && a.length > 1 ? [a[0], b[0]].concat(x.slice(2)) : null; };
+      (u.tr || []).forEach((x, k) => { if (!x || !x[0] || !x[1]) return; let src = x[0], ans = String(x[1]).split("|");
+        if (/—/.test(src)) { const A = ans.map((a) => turn1([a, src])).filter(Boolean); if (A.length !== ans.length) return; src = A[0][1]; ans = [...new Set(A.map((y) => y[0]))]; } /* v389: first line of an exchange */
+        out.push({ id: lv + "-tr-" + ui + "-" + k, dir: "en-es", src, ans, note: x[2] || "", topic, ui }); });
+      (u.e || []).forEach((x0, k) => { const x = x0 && x0[0] && x0[1] ? turn1(x0) : null; if (!x || !x[0] || !x[1]) return; out.push({ id: lv + "-e-" + ui + "-" + k, dir: "es-en", src: x[0], ans: [x[1]], topic, ui });
         if (k % 2 === 0) out.push({ id: lv + "-er-" + ui + "-" + k, dir: "en-es", src: x[1], ans: [x[0]], topic, ui, single: 1 }); });
     });
     const n = L.length || 1;
@@ -291,6 +298,8 @@
   const adMaybe = (t) => String(t).replace(/(^|[^a-záéíóúñü])(a lo mejor|tal vez|quiz[aá]s?)(?![a-záéíóúñü])/gi, (m, a) => a + "quizá")
     /* v383 (S24 log 8 Dec 19:54: «Yo pienso que…» for «I think…» got «Pista: empieza con Creo que»): «(yo) pienso que» = «(yo) creo que» */
     .replace(/(^|[^a-záéíóúñü])(?:yo )?(pienso|creo) que(?![a-záéíóúñü])/gi, (m, a) => a + "creo que")
+    /* v389 (05:42: «Es posible que salga tarde» for «…leave late»): «con retraso» = «tarde» */
+    .replace(/(^|[^a-záéíóúñü])con retraso(?![a-záéíóúñü])/gi, (m, a) => a + "tarde")
     /* v388 (S24 call 9 Dec 03:55: «Los hoteles grandes están caros» marked wrong): estar + a price word is normal Spanish for prices now */
     .replace(/(^|[^a-záéíóúñü])(est[aá]n?|son|es)\s+(car[oa]s?|barat[oa]s?)(?![a-záéíóúñü])/gi, (m, a, v, adj) => a + (/n$/i.test(v) ? "son " : "es ") + adj.toLowerCase())
     /* v384 (21:33:38: «Ojalá continúe (el) buen clima» for «Ojalá que continúe el buen tiempo»): «ojalá» with or without «que»;

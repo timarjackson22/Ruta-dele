@@ -74,13 +74,13 @@ const { open } = require("./h.js");
     await p.evaluate(async () => { const r = window.__vc.st.rec; r.onspeechstart && r.onspeechstart(); await new Promise((x) => setTimeout(x, 1200)); r.onspeechend && r.onspeechend(); await new Promise((x) => setTimeout(x, 80)); window.__micNative("reopen"); });
     await H.wait(8000) /* v388: Profe waits 3.5 s before asking */; return txt((await H.tts()).slice(n0)); };
   r = await lose(); const kb = await p.evaluate(() => { const f = document.getElementById("vc-type"); return !!(f && !f.hidden); });
-  rec("The name lost once: «Dime «me llamo» y tu nombre, o escríbelo» with the keyboard shown", /me llamo/.test(r) && /escr[ií]belo/.test(r) && kb, r + " kb=" + kb);
+  rec("The name lost once: «Dime «me llamo» y tu nombre», no keyboard (v389)", /me llamo/.test(r) && !/escr[ií]belo/.test(r) && !kb, r + " kb=" + kb);
   r = await lose();
   rec("The name lost twice: Profe carries on («me lo dices luego»), never the same line again", /me lo dices luego/.test(r) && !(await p.evaluate(() => window.__vc.st.askName)), r);
   // 4) a lost answer three times: three different lines
   await p.evaluate(() => { window.__vc.st.lostN = 0; });
   const l1 = await lose(), l2 = await lose(), l3 = await lose();
-  rec("Three losses in a turn: three different lines (repeat → «palabras sueltas… frase corta» → «escríbelo»)", /Puedes repetirlo/.test(l1) && /palabras sueltas/.test(l2) && /Sigo sin o/.test(l3), [l1, l2, l3].join(" ‖ "));
+  rec("Three losses in a turn: three different lines (repeat → «palabras sueltas… frase corta» → «Sigo sin oírte»)", /Puedes repetirlo/.test(l1) && /palabras sueltas/.test(l2) && /Sigo sin o/.test(l3), [l1, l2, l3].join(" ‖ "));
 
   await p.evaluate(() => window.__vc.end()); await H.close();
   const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);
