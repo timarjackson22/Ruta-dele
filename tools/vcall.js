@@ -925,7 +925,16 @@
            name took four extra turns): a short reply lost right after a yes-or-no check of what Profe heard is taken as «sí» — said out
            loud, so a «no» can still correct it */
         if (dur <= 1800 && (VC.askName === "confirm" || (VC.hc && VC.hc.text))) { try { window.__vlog("call", "short reply lost after a yes/no check: taken as «sí»"); } catch (e) {} VC.lostN = 0; setTimeout(() => { if (VC.on && g === VC.gen) vcTurn("sí"); }, 50); return; }
-        if (VC.lostN >= 2) { try { vcTypeShow(false); } catch (e) {} vcSay([["Tu teléfono no me deja oírte bien. Dilo otra vez, más despacio, o escríbelo.", true]], () => vcListen()); }
+        /* v385 (Tab S9 FE log 22:25:30–50: the name was lost three times and Profe said the same line twice; the call was ended):
+           while asking the name, the keyboard comes at once with «me llamo…» (a longer phrase is heard better), and after two losses
+           Profe carries on without the name */
+        if (VC.askName === 1 || VC.askName === 2) { try { vcTypeShow(false); } catch (e) {}
+          if (VC.lostN >= 2) { VC.askName = 0; VC.lostN = 0; try { window.__vlog("call", "name lost twice: carrying on without it"); } catch (e) {} vcSay([["No pasa nada, me lo dices luego. ¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
+          vcSay([["Perdona, no te he oído. Dime «me llamo» y tu nombre, o escríbelo abajo.", true]], () => vcListen()); return; }
+        /* v385 (22:20:37–55: «iban» lost three times — single words are what the phone loses most): the 2nd loss asks for a short
+           phrase instead of a lone word, the 3rd asks to type, never the same line twice */
+        if (VC.lostN >= 3) { try { vcTypeShow(false); } catch (e) {} vcSay([["Sigo sin oírte bien. Escríbelo abajo, por favor, o dilo en una frase.", true]], () => vcListen()); }
+        else if (VC.lostN >= 2) { try { vcTypeShow(false); } catch (e) {} vcSay([["Tu teléfono no me deja oírte bien. A tu teléfono le cuestan las palabras sueltas: dilo en una frase corta, o escríbelo.", true]], () => vcListen()); }
         else vcSay([["Perdona, no te he oído. ¿Puedes repetirlo?", true]], () => vcListen());
         return; }
       /* v384 (21:33:55: «que continúe el buen» lost between «Ojalá» and «tiempo este fin de semana», then the retry was marked wrong):
@@ -1088,11 +1097,14 @@
   /* v384 (Tab S9 FE log 21:31:46: «quiero practicar tradiciendo oraciones» → a «¿Dijiste…?» check, a lost «sí», then «practicar siguiendo»
      sent to the AI): a word the app doesn't know that is one or two letters from a practice word is that word */
   const VC_KW = ["traduciendo", "traducir", "traduce", "oraciones", "conjugando", "conjugar", "practicar", "repetir", "siguiente", "subjuntivo", "pretérito", "imperfecto"];
-  function vcFixKw(t) { let L = null; try { L = typeof raLex === "function" ? raLex() : null; } catch (e) {}
+  function vcFixKw(t) { /* v385 (S24 22:52:34: «pero es de Peter», conf 0.74, was graded as an answer): the phone's spellings of «puedes repetir» */
+    if (/^\s*(?:pero|pued[ea]s?|puede|pues|pueda)\s+(?:es\s+)?(?:de\s+|d\s+)?(?:re)?p[eií]t[eií]?r?(?:lo|me)?[\s.!?]*$/i.test(String(t || ""))) { try { window.__vlog("call", "heard «" + t + "» as «puedes repetir»"); } catch (e) {} return "puedes repetir"; }
+    let L = null; try { L = typeof raLex === "function" ? raLex() : null; } catch (e) {}
     return String(t || "").replace(/[A-Za-zÁÉÍÓÚÑáéíóúñü]{6,}/g, (w) => { const lw = w.toLowerCase(), nf = lw.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); if (VC_KW.includes(lw)) return w;
         let known = false; try { known = !!(L && ((L.esN && L.esN.has(nf)) || (L.es && L.es.has(lw)))) || !!(window.__verbForms && window.__verbForms().has && window.__verbForms().has(lw)); } catch (e) {} if (known) return w;
         const hit = VC_KW.find((k) => vcNameNear(k, lw, true)); if (hit) { try { window.__vlog("call", "heard «" + w + "» → «" + hit + "»"); } catch (e) {} return hit; } return w; }); }
   window.__vcFixKw = vcFixKw;
+  function vcExAns(text) { try { const D = window.__coach && window.__coach.trd && window.__coach.trd(); if (!D || D.done || !D.it) return false; const n = (x) => vcEW(x).join(" "); const t0 = n(text); if (!t0) return false; return (D.it.ans || []).some((a) => { const a0 = n(a); return a0 && (t0.startsWith(a0.split(" ").slice(0, 3).join(" ")) || a0.startsWith(t0)); }); } catch (e) { return false; } }
   async function vcTurn(text) {
     text = vcFixKw(text);
     const resumed = !!VC.cxBack && VC.cxBack === text; VC.cxBack = null; const cxOn = !!(window.__cx && window.__cx.on()); // v378
@@ -1101,10 +1113,13 @@
     // echo = 5+ of Profe's words in a row AND first heard within 3 s of him finishing AND he didn't ask for a repeat
     { const dt = (VC.heardAt || Date.now()) - (AV.lastEnd || 0), rep = cxOn || /\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "");
       // v300: «Jamaica es un país muy Sí pero de dónde eres» — his words heard first, then the learner's: keep the learner's
-      if (!rep && (dt < 1500 || VC.barged)) { const st = vcStripEcho(text); if (st !== text && vcEW(st).length >= 1) { try { window.__vlog("call", "cut Profe's own words off the start: «" + String(text).slice(0, 40) + "» → «" + st.slice(0, 40) + "»"); } catch (e) {} text = st; } }
+      /* v385 (sCOACH: «Completa con «traer»: «Quiero que tú…»» → the learner's «Quiero que tú traigas» lost «Quiero que tú»): an answer that
+         starts with the exercise's own expected words is the learner's, even when Profe just said them */
+      const exAns = vcExAns(text);
+      if (!rep && !exAns && (dt < 1500 || VC.barged)) { const st = vcStripEcho(text); if (st !== text && vcEW(st).length >= 1) { try { window.__vlog("call", "cut Profe's own words off the start: «" + String(text).slice(0, 40) + "» → «" + st.slice(0, 40) + "»"); } catch (e) {} text = st; } }
       VC.barged = false;
       if (vcIsEcho(text)) try { window.__vlog("call", "sounds like Profe's words (heard " + (dt < 0 ? "while he was speaking" : dt + " ms after he stopped") + ")"); } catch (e) {} }
-    if (!cxOn && vcIsEcho(text) && (VC.heardAt || Date.now()) - (AV.lastEnd || 0) < 1500 && /* v256: was 3 s; learners repeating a modelled sentence were dropped */ !/\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "")) { try { window.__vlog("call", "ignored Profe's own voice: «" + String(text).slice(0, 60) + "»"); } catch (e) {} vcListen(); return; }
+    if (!cxOn && !vcExAns(text) && vcIsEcho(text) && (VC.heardAt || Date.now()) - (AV.lastEnd || 0) < 1500 && /* v256: was 3 s; learners repeating a modelled sentence were dropped */ !/\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "")) { try { window.__vlog("call", "ignored Profe's own voice: «" + String(text).slice(0, 60) + "»"); } catch (e) {} vcListen(); return; }
     /* v353 (S24 call 19:23:41: the mic came back after the app was in the background and heard «ba»; the AI answered «¿Baile?»): a scrap of a syllable is not a turn */
     if (/^\s*[a-záéíóúñ]{1,3}\s*$/i.test(text) && !/^\s*(s[ií]|no|ya|yo|ok|bien|mal|vale|hola|qu[eé]|t[uú]|eso|yes|uno|dos|par|mas|más|pan|sol|mar|luz|fin|voy|soy|veo|hay)\s*$/i.test(text)) { try { window.__vlog("call", "ignored a scrap «" + String(text).trim() + "» (not a word); listening on"); } catch (e) {} if (VC.on) vcListen(); return; }
     /* v380 (S24 call 8 Dec 13:11–13:26): «if what it picks up doesn't make sense, say so, or repeat back what was heard and ask
@@ -1174,6 +1189,9 @@
       const said0 = vcNameFrom(t), yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])/i.test(low) || !!(said0 && vcNameNear(said0, VC.nameGuess || "")), better = said0, fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
       if (yes && !(better && vcNameFrom.sure && !vcNameNear(better, VC.nameGuess || ""))) { const nm3 = VC.nameGuess; VC.askName = 0; TS.lname = nm3; tsave(); vcSay([["¡Mucho gusto, " + nm3 + "! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       if (better && vcNameFrom.sure) { VC.askName = 0; TS.lname = better; tsave(); vcSay([["¡Ah, " + better + "! ¡Mucho gusto! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
+      /* v385 (Tab S9 FE log 22:25:13–23: «¿Te llamas Iván?» → «cimar … timar» — the learner gave the right name, and Profe asked
+         «¿Cómo te llamas?» from the start): another name in the answer becomes the new guess, checked once more */
+      if (better && !vcNameNear(better, VC.nameGuess || "") && (VC.cfN || 0) < 2) { VC.cfN = (VC.cfN || 0) + 1; VC.nameGuess = better; try { window.__vlog("call", "name: a different name in the answer → «¿Te llamas " + better + "?»"); } catch (e) {} vcSay([["Perdona. ¿Te llamas " + better + "?", true]], () => vcListen()); return; }
       VC.askName = 2; vcSay([["Perdona. ¿Cómo te llamas? Dime «me llamo…» y tu nombre.", true], ["Say «me llamo» and your name.", false]], () => vcListen()); return;
     }
     if (window.__notMyName && window.__notMyName(t) && !(vcNameFrom(t) && vcNameFrom.sure && !/no me llamo/i.test(low))) { TS.lname = ""; tsave(); VC.askName = 2; vcSay([["¡Perdona! ¿Cómo te llamas? Dime «me llamo…» y tu nombre.", true]], () => vcListen()); return; }
@@ -1287,7 +1305,7 @@
   function vcTimer() { clearInterval(VC.tick); VC.tick = setInterval(() => { const e = document.getElementById("vc-time"); if (!e || !VC.on) return; const s = Math.floor((Date.now() - VC.t0) / 1000); e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000); }
   function vcOpen() {
     if (!vcEnabled()) return; if (VC.on) { vcResume(); return; }
-    VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */ VC.langFails = 0; clearTimeout(VC.lnT); VC.enStay = false; VC.askedRep = false; clearTimeout(VC.nhT); VC.cxOff = false; VC.cxBack = null; VC.cxFixed = null; try { window.__cx && window.__cx.stop(); } catch (e) {}
+    VC.cfN = 0; VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */ VC.langFails = 0; clearTimeout(VC.lnT); VC.enStay = false; VC.askedRep = false; clearTimeout(VC.nhT); VC.cxOff = false; VC.cxBack = null; VC.cxFixed = null; try { window.__cx && window.__cx.stop(); } catch (e) {}
     try { if (typeof listening !== "undefined" && listening) stopListening(); } catch (e) {}
     try { if (typeof HF !== "undefined" && HF.eng === "on") { VC.wasWake = true; hfWakeStop(); } } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}
@@ -1318,7 +1336,11 @@
       : (en ? [["Hi" + nm + "! I'm " + pName() + ", your Spanish tutor.", false], ["¿De qué quieres hablar hoy?", true]] : [["¡Hola" + nm + "! Soy " + pName() + ", tu " + prof + " de español. ¡Qué alegría conocerte!", true], ["¿De qué quieres hablar hoy?", true]]);
     if (!TS.vc_intro) { TS.vc_intro = 1; tsave(); }
     // v256: a call opened soon after a reset carries on in the last chat; an unfinished exercise resumes with its item
-    const rs = window.__resumeSession && window.__resumeSession(); if (rs && rs.ask) greet = [["¡Hola" + nm + "! Seguimos donde lo dejamos.", true], [rs.ask, true]];
+    const rs = window.__resumeSession && window.__resumeSession(); if (rs && rs.ask) { greet = [["¡Hola" + nm + "! Seguimos donde lo dejamos.", true], [rs.ask, true]];
+      /* v385 (Tab S9 FE log 22:24:49–25:10: the call resumed «Traduce el verbo: they used to go (ir)», the answer «iban» came back as
+         «Iván» and Profe asked «¿Te llamas Iván?»): a call that resumes an exercise didn't ask the name, so an answer is never taken as
+         one (a clear «me llamo X» still is) */
+      VC.askName = 0; }
     VC.lastPro = vcPlain(greet.map((x) => x[0]).join(" ")); vcCap("", VC.lastPro);
     /* v253 (5th and 6th S24 logs): opening Profe starts loading the AI model; a call started while it was still loading
        restarted the app both times (22:04 «DURING A CALL, AI model loading»), and the call started after «loaded» ran 12 min.

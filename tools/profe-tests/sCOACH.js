@@ -38,7 +38,7 @@ const { open } = require("./h.js");
   rec("«Sí»: an explanation, the verb's forms, examples, then a focused item", /subjuntivo/i.test(r) && /(que yo \S+, que tú)/.test(r) && /Ejemplos/.test(r) && d1.focus === "subj" && d1.it && (d1.it.tags || []).some((t) => /v:subj/.test(t)), r + " · " + JSON.stringify(d1));
   const kinds = [d1.it.form ? "form" : d1.it.trans ? "trans" : "sent"]; let asked = 0, log = [];
   for (let i = 0; i < 6 && !asked; i++) { const d = await D(); r = await turn(d.it.ans[0], 6000); log.push(r.slice(0, 60)); if (/seguimos con esto/i.test(r)) asked = i + 1; const d2 = await D(); if (d2.it && !asked) kinds.push(d2.it.form ? "form" : d2.it.trans ? "trans" : "sent"); }
-  rec("After three focused items: «¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?»", asked && asked <= 4, asked + " · " + log.join(" || "));
+  rec("After three focused items: «¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?»", asked && asked <= 4, asked + " · " + log.join(" || ") + " ‖ " + (await vit()).split("\n").filter((x) => /echo|Profe's|graded|you\]|stripped|cut|heard/.test(x)).slice(-14).join("\n"));
   rec("Focused practice mixes kinds: sentences, the verb form alone, another tense", new Set(kinds).size >= 2, kinds.join(","));
   r = await turn("frases variadas"); rec("«Frases variadas»: back to mixed sentences", /variadas/i.test(r) && !(await D()).focus, r);
   // --- taught on request, mid-sentence
@@ -62,7 +62,8 @@ const { open } = require("./h.js");
   // --- bias, brief
   await setIt({ src: "My boss wants me to arrive at eight.", ans: ["Mi jefa quiere que llegue a las ocho."], tags: [] });
   const bw = await p.evaluate(() => window.__biasWords());
-  rec("The phone is steered toward the sentence's nouns («jefa»), never its verb forms («llegue»)", bw.includes("jefa") && !bw.includes("llegue"), JSON.stringify(bw.slice(0, 30)));
+  /* v385: verb forms are hinted only NEUTRALLY — the right form never alone: wrong forms of the same verb with it (llegue · llega, llegó, llegaba) */
+  rec("The phone is steered toward the sentence's nouns («jefa»); its verbs only neutrally (llegue together with llega, llegó, llegaba)", bw.includes("jefa") && (!bw.includes("llegue") || ["llega", "llegó", "llegaba"].every((w) => bw.includes(w))), JSON.stringify(bw.slice(0, 30)));
   const note = await p.evaluate(() => window.__vc.note ? window.__vc.note(true) : "");
   rec("Call brief: «tú», never «usted»; answer in Spanish", /never «usted»/.test(await p.evaluate(() => { try { return window.__callCore ? window.__callCore() : document.documentElement.outerHTML.includes("Always «tú», never «usted»") ? "never «usted»" : ""; } catch (e) { return ""; } })), "");
   // --- a long unclear turn: a short «¿puedes repetirlo?»

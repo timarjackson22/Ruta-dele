@@ -101,6 +101,7 @@
       if (CO_YES.test(q) && !/^no\b/.test(q)) { D.focus = k; D.fverb = null; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k); try { window.__vlog("call", "coach: review of " + k + " accepted"); } catch (e) {} return coLesson(k, D.it, lv) + " Vamos a practicar." + next(D); }
       if (CO_NO.test(q) || nw <= 3) { D.declined = (D.declined || []).concat(k); return "Vale, seguimos." + next(D); }
     }
+    if (D.fq && CO_TEACH.test(q) && nw <= 16) D.fq = 0; /* v385 (S24 22:50:41: «puedes enseñarme» after «¿Seguimos con esto…?» got «¡Seguimos!»): a request to be taught is answered first */
     if (D.fq) { D.fq = 0;
       if (/(variad|mezcl|otras? (frases|cosas)|normal|volv(er|amos)|diferentes|random)/.test(q)) { D.focus = D.fverb = null; D.total = D.n + 3; return "Vale, frases variadas." + next(D); }
       if (/(hablar|conversar|otra cosa|cambiar|tema|para(r|mos)?$|basta|terminar|stop|ya est[aá])/.test(q)) { D.done = 1; ssDone("trd", "traducción", D.ok, Math.max(1, D.n)); return "Muy bien. " + ssRecap() + " ¿De qué quieres hablar?"; }

@@ -224,7 +224,7 @@
     const from = t === "pres" ? "pret" : "pres", c = adAgree(C[0], P), base = adCap(P[0] + " " + adEsVP(V, from, P, false) + " " + c) + ".";
     let ans, ask;
     if (sub) { const f = adConj(V[0]).subj[P[1]]; ans = ["Quiero que " + P[0] + " " + f + " " + c, "Quiero que " + f + " " + c]; ask = "Empieza con «Quiero que»: «" + base + "»"; }
-    else { const tgt = P[0] + " " + adEsVP(V, t, P, false) + " " + c; ans = [adCap(tgt)].concat((AD_CUE[t] || []).map((q) => q[0] + " " + tgt)); ask = "Dilo en " + (AD_TNAME[t] || t) + ": «" + base + "»"; }
+    else { const tgt = P[0] + " " + adEsVP(V, t, P, false) + " " + c; ans = [adCap(tgt)].concat((AD_CUE[t] || []).map((q) => q[0] + " " + tgt)); ask = "Cambia esta frase en español al " + (AD_TNAME[t] || t) + ": «" + base + "»"; } /* v385 (S24 log 8 Dec 22:49: «Dilo en condicional: Nosotros salimos…» sounded like Spanish to translate into Spanish) */
     return { id: "x-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), dir: "en-es", gen: 1, trans: 1, tags: ["gen", "v:" + t, "k:trans"], ui: 0, len: adToks(ans[0]).length, src: base, ask, ans, note: "", verb: V[0], t, ck: "trans:" + ans[0] };
   }
   /* v382 (Tab S9 FE log 16:24: «tranque» — Panama for a traffic jam — and «Mi jefe…» for «My boss…» were marked wrong):
