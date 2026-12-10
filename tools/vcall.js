@@ -1505,11 +1505,14 @@
   const VC_LEAVE_IN = new RegExp("\\b(?:(?:leave|live|leaf|lift|leaving|end|ending|exit|quit|close|stop|finish|hang up)\\s+(?:(?:this|the|dis|that|de|el)\\s*)?" + VC_CALLW.replace("disco|", "") + "|live disco|leave disco|(?:don'?t|do not|no) (?:want to |wanna )?stay (?:in |on )?(?:this|the) " + VC_CALLW + "|(?:terminar|terminamos|acabar|colgar|salir de|dejar) (?:la |esta )?llamada|quiero (?:colgar|salir|terminar)(?:$|\\s))", "i");
   const VC_BYE = /^(?:(?:ok(?:ay)?|vale|bueno|well|so|pues|gracias|thank you|thanks),?\s+)*(?:(?:good ?)?bye(?: bye)?|goodbye|adi[oó]s|chao|chau|ciao|hasta (?:luego|ma[nñ]ana|pronto|la pr[oó]xima)|nos vemos|i (?:have|need|got|gotta|must|want) to go(?: now)?|i(?:'m| am) (?:going|leaving)(?: now)?|i have to leave(?: now)?|(?:tengo|necesito) que irme|me tengo que ir|me voy(?: ya)?|ya me voy|that'?s (?:all|it) for today|eso es todo(?: por hoy)?)(?:,?\s+(?:now|ya|ahora|profe|gracias|thank you|thanks|for today|por hoy|see you|nos vemos))*[.!]*$/i;
   function vcLeave(t) { const s = String(t || "").trim().toLowerCase().replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim(); if (!s) return false;
+    /* v402 (behavioural audit, test 20): «¿cómo se dice "I want to leave this call"?» asks for a translation — it must never end the call */
+    if (/c[oó]mo se dice|how (do|would|can) (you|i) say|qu[eé] significa|qu[eé] quiere decir|what does .* mean|tradu[cz]|translate|en espa[nñ]ol|in spanish|en ingl[eé]s|in english|se dice/.test(s)) return false;
     if (VC_BYE.test(s)) return true; const n = s.split(" ").length; return n <= 30 && VC_LEAVE_IN.test(s); }
   window.__vcLeave = vcLeave;
   async function vcTurn(text) {
     try { vcFb(null); } catch (e) {} window.__vcEnOnce = 0; /* v398: the English mic is for one turn */
-    text = vcFixKw(text); text = vcCtxFix(text);
+    /* v402: an off-policy line is judged as the learner said it — never «fixed» into something milder first («háblame sucio» became «hablamos sucio») */
+    if (!(window.__safeIn && window.__safeIn(text, { peek: 1 }))) { text = vcFixKw(text); text = vcCtxFix(text); }
     const resumed = !!VC.cxBack && VC.cxBack === text; VC.cxBack = null; const cxOn = !!(window.__cx && window.__cx.on()); // v378
     if (resumed) return vcTurn2(text, true);
     VC.turns = (VC.turns || 0) + 1;
@@ -1672,8 +1675,29 @@
     /* v378: the learner's mistakes one at a time (tools/CORRECTION_SPEC.md) in «Correct every mistake» and «Immediate coaching»:
        the app's checker + (with Claude) a short AI check; «Dijiste… Se dice… why… Repite», then the answer goes to window.__cx.
        The conversation's reply to this sentence comes after the last correction (vcTurn(back) → resumed). */
+    /* v402 (behavioural audit): how much to correct is the learner's call, said any way they like. «Puedes corregirme» turns corrections on;
+       «no me corrijas» off; «you keep correcting… it's annoying», «solo quiero hablar» → conversation first (the rest kept for the summary).
+       A sad or difficult moment (a death, an illness, a break-up, «estoy triste») gets care first: its mistakes wait for the summary. */
+    window.__vcSad = false;
+    if (!resumed && !offPol) { const lw = low;
+      const off = /no me corrijas|deja de corregirme|sin correcciones|stop correcting|don'?t correct me|no corrections/.test(lw);
+      const less = !off && /(you|t[uú]) (keep|always|siempre)\s*(correct|corrig)|too many corrections|demasiadas correcciones|(it'?s|that'?s|es|eso es) (so )?(annoying|molesto|frustrante|cansado)|i (just|only) want to (talk|chat|speak)|(solo|s[oó]lo|nada m[aá]s) quiero (hablar|charlar|conversar|platicar)|corr[ií]geme menos|correct me less|less correct/.test(lw);
+      const on = !off && !less && /(puedes|podr[ií]as|quiero que me|por favor) corregir(me)?|corr[ií]geme|corr[ií]jame|correct (me|my)|fix my (grammar|mistakes|spanish)/.test(lw);
+      if (off || less || on) { VC.cxOff = off; VC.cxFlow = less ? 1 : 0; if (on && (vcP("corr", "every") === "end" || vcP("corr", "every") === "flow")) VC.cxEvery = 1; else if (!on) VC.cxEvery = 0;
+        try { window.__vlog("call", "corrections " + (off ? "off" : less ? "lighter (conversation first)" : "on, every mistake") + " — the learner asked"); } catch (e) {}
+        const ln = off ? "De acuerdo, sin correcciones. Lo que vea lo repasamos al final." : less ? "Entiendo. Vamos a conversar con más libertad: solo te corregiré lo importante, y lo demás lo vemos al final." : "¡Claro! A partir de ahora te corrijo cada error, uno por uno.";
+        VC.lastPro = ln; vcSay([[ln, true]], () => vcListen()); return; }
+      if (/(se |ha |han )?(muri[oó]|murieron|falleci[oó]|fallecieron)|\bmuerte\b|funeral|velorio|entierro|estoy (muy |tan |un poco )?(triste|deprimid[oa]|mal de [aá]nimo)|me siento (muy |tan )?(triste|sol[oa]|deprimid[oa])|depresi[oó]n|c[aá]ncer|me divorci|nos divorci|me separ[eé]|me dej[oó]|perd[ií] (mi|el) (trabajo|empleo|beb[eé])|me despidieron|accidente|est[aá] (muy )?enferm[oa]|ansiedad|passed away|\bdied\b|i'?m (so |very )?(sad|depressed)/.test(lw)) {
+        window.__vcSad = true; try { if (window.__cx) vcHold2(window.__cx.items(t, [])); window.__vlog("call", "a sad or difficult moment: care first, its mistakes kept for the summary"); } catch (e) {} } }
     VC.fixSaid = resumed ? VC.cxFixed || null : null;
-    if (!resumed) try { const mode = vcP("corr", "every");
+    if (!resumed && !window.__vcSad) try { const mode = VC.cxEvery ? "every" : VC.cxFlow ? "flow" : vcP("corr", "every");
+      /* v402: «Conversation first» on the phone's AI used to correct nothing (the compact brief forbids «Se dice» and the app only ran its
+         checker in «every»/«now»): now the checker's mistakes are kept for the summary, and a mistake that comes back (2nd time this call)
+         is corrected once, briefly */
+      if (!offPol && !VC.cxOff && mode === "flow" && !(window.__drillOn && window.__drillOn()) && nW >= 2 && window.__cx) { const all = window.__cx.items(t, []);
+        const key = (f) => String(f.why || f.en || f.right || "").slice(0, 60); VC.flowSeen = VC.flowSeen || {}; const rep2 = all.filter((f) => (VC.flowSeen[key(f)] = (VC.flowSeen[key(f)] || 0) + 1) >= 2);
+        if (rep2.length) { const it = [rep2[0]]; vcHold2(all.filter((f) => f !== rep2[0])); VC.cxFixed = window.__cx.apply(t, it); const parts = window.__cx.start(t, it, "call", {}); VC.lastPro = parts.map((x) => x[0]).join(" "); try { window.__vlog("call", "conversation first: a repeated mistake corrected, the rest kept for the summary"); } catch (e) {} vcSay(parts, () => vcListen()); return; }
+        if (all.length) vcHold2(all); }
       if (!offPol && !VC.cxOff && (mode === "every" || mode === "now") && !(window.__drillOn && window.__drillOn()) && nW >= 2 && window.__cx) {
         let ai = null; const tb = (() => { try { return window.__TB ? window.__TB() : ""; } catch (e) { return ""; } })();
         if (tb === "api" || tb === "claude") { vcSet("thinking"); ai = await window.__cx.ai(t, 4500); if (!VC.on || g !== VC.gen) return; }
@@ -1719,7 +1743,7 @@
   function vcTimer() { clearInterval(VC.tick); VC.tick = setInterval(() => { const e = document.getElementById("vc-time"); if (!e || !VC.on) return; const s = Math.floor((Date.now() - VC.t0) / 1000); e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000); }
   function vcOpen() {
     if (!vcEnabled()) return; if (VC.on) { vcResume(); return; }
-    VC.cfN = 0; VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */ VC.langFails = 0; clearTimeout(VC.lnT); VC.enStay = false; VC.askedRep = false; clearTimeout(VC.nhT); VC.cxOff = false; VC.cxBack = null; VC.cxFixed = null; try { window.__cx && window.__cx.stop(); } catch (e) {}
+    VC.cfN = 0; VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */ VC.langFails = 0; clearTimeout(VC.lnT); VC.enStay = false; VC.askedRep = false; clearTimeout(VC.nhT); VC.cxOff = false; VC.cxFlow = 0; VC.cxEvery = 0; VC.flowSeen = {}; VC.cxBack = null; VC.cxFixed = null; try { window.__cx && window.__cx.stop(); } catch (e) {}
     try { if (typeof listening !== "undefined" && listening) stopListening(); } catch (e) {}
     try { if (typeof HF !== "undefined" && HF.eng === "on") { VC.wasWake = true; hfWakeStop(); } } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {}

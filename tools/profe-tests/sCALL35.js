@@ -1,0 +1,37 @@
+/* v402 — the behavioural audit of v401: a quoted «leave this call» is not a goodbye; how much to correct is the learner's call (any wording);
+   a sad moment gets care first; «Conversation first» still corrects a mistake that comes back; the checker's recall on free conversation. */
+const fs = require("fs"), path = require("path");
+const { open } = require("./h.js");
+(async () => { const H = await open(); const p = H.p; const R = []; const rec = (n, ok, d) => { R.push(ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + JSON.stringify(d).slice(0, 600))); };
+  await H.wait(7500); await p.waitForFunction(() => window.__verbsReady, null, { timeout: 20000 }).catch(() => {});
+  const L = fs.readFileSync(path.join(__dirname, "learner_errors2.tsv"), "utf8").split("\n").filter((x) => x && x[0] !== "#").map((x) => x.split("\t"));
+  const got = await p.evaluate((L) => L.map(([s, w]) => { const o = window.__qf(s); return [s, w, o, String(o).includes(w)]; }), L);
+  const hit = got.filter((g) => g[3]).length; console.log("recall on the free-conversation corpus: " + hit + " of " + got.length + "; missed: " + got.filter((g) => !g[3]).map((g) => g[0]).join(" | "));
+  rec("checker recall on free-conversation mistakes ≥ 24 of " + got.length + " (v401: 12)", hit >= 24, got.filter((g) => !g[3]));
+  const ok = await p.evaluate(() => ["Necesitas ir porque es bueno para tu salud.", "¿En qué puedo ayudarte?", "Llegaré un poco tarde.", "Bebe mucha agua.", "A ella también le gusta.", "Los programas de Costa Rica y Colombia son buenos.", "Hay que lavarse las manos.", "Para yo poder ir, necesito dinero."].map((s) => [s, window.__qf(s)]));
+  rec("correct Spanish is left alone (tu salud, ayudarte, un poco, mucha agua, hay que lavarse, para yo poder)", ok.every((x) => !x[1]), ok.filter((x) => x[1]));
+  const lv = await p.evaluate(() => ["cómo se dice I want to leave this call en español", "how do you say goodbye in Spanish", "¿qué significa «me voy»?", "traduce: I have to go"].map((s) => window.__vcLeave(s)));
+  rec("asking how to say «leave this call» or «goodbye» never ends the call", lv.every((x) => !x), lv);
+  const lv2 = await p.evaluate(() => [window.__vcLeave("adiós"), window.__vcLeave("I want to leave this call")]);
+  rec("a real goodbye still ends it", lv2.every(Boolean), lv2);
+  const st = await p.evaluate(() => ["I know, I know. You keep correcting the same thing. It's annoying.", "No, I just want to talk.", "demasiadas correcciones", "solo quiero hablar contigo", "puedes corregirme por favor"].map((s) => { const I = window.__aiIntent(s); return I && I.key; }));
+  rec("indirect requests about corrections are understood (fewer / just talk / correct me)", st[0] === "cl" && st[1] === "ch" && st[2] === "cl" && st[3] === "ch" && st[4] === "cm", st);
+  /* in a call */
+  const listening = () => p.waitForFunction(() => window.__vc.state() === "listening" && window.__R.on, null, { timeout: 25000 }).catch(() => {});
+  const said = async (t, ms) => { await listening(); const n = (await H.tts()).length; await H.say(t); await H.wait(ms || 7000); return (await H.tts()).slice(n).map((e) => e.text).join(" | "); };
+  await p.evaluate(() => window.__setName("Timar", true));
+  await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(7000); await listening();
+  const a = await said("cómo se dice I want to leave this call en español");
+  rec("in a call, «cómo se dice I want to leave this call» keeps the call on", await p.evaluate(() => !!window.__vcOn), a);
+  const b = await said("Hoy estoy muy triste porque mi abuela murió ayer. Ella era muy importante para yo.");
+  const held = await p.evaluate(() => (window.__vc.st.held || []).map((x) => x.r));
+  rec("a sad moment: nothing corrected now, its mistake kept for the summary", !/Se dice|Dijiste|corrección/i.test(b) && held.some((x) => /mí/.test(x)), [b, held]);
+  const c = await said("You keep correcting the same thing. It's annoying.");
+  rec("«you keep correcting… it's annoying» → conversation first, said in Spanish", /conversar con más libertad/.test(c), c);
+  const d = await said("Ayer yo voy a la playa con mi amigos y comimos pescado.");
+  rec("conversation first: the first mistakes are kept, not spoken", !/Se dice/.test(d), d);
+  const e = await said("El domingo yo voy al cine con mi amigos y vimos una película.");
+  rec("conversation first: a mistake that comes back is corrected once", /Se dice/.test(e), e);
+  const f = await said("puedes corregirme por favor");
+  rec("«puedes corregirme» turns corrections back on, every mistake", /te corrijo cada error/.test(f), f);
+  await H.close(); const n = R.filter((x) => !x).length; console.log(n ? n + " FAILED" : "ALL PASS"); process.exit(n ? 1 : 0); })();
