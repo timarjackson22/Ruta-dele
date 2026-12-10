@@ -83,3 +83,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - Asking how to say «leave this call» never ends the call; «you keep correcting me» / «I just want to talk» means fewer corrections; a sad moment gets care, not corrections.
 - Profe thinks out loud when he needs a moment, with a wide range of natural Spanish fillers (10 Dec); thinking must be obvious on screen.
 - English explanations are said whole, in the English voice; Profe never claims something is in the learner's lessons unless it is (10 Dec, live Claude test).
+- 10 Dec 18:24 (S24 call log, v405): app closed during a call → exit reason logged (APK), app-owned mic off 24 h after such a restart; name check after a lost first turn; praise not repeated on a retry; «deberías» = you should.

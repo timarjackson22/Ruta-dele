@@ -4,11 +4,6 @@
 - The system's readable overview lives in a Claude Doc: «Ruta DELE — System design & documentation», https://claude.ai/artifact/Q8s4vv6qr2djKjySRNRwJR (doc id `bb5b403c-269d-4218-9329-4eb5b02834da`). Sections: Overview, Architecture (diagram), Feature map (table), Profe, Data/privacy/services (table), Quality, Known gaps, Release history (table, newest first).
 - Every release, after the commit: with the docs tools, (1) add a row at the top of the Release history table (version · date · one line) and set the Overview's version and date; (2) revise any section the change touches (a new route → Feature map row; a new outside service → services table; a new test suite → Quality). Change only what the release changed. CLAUDE.md stays the detailed engineering record.
 
-## Backlog — remind the learner at the end of EVERY release reply until each item is done (learner's request, 9 Dec 2026)
-- [x] **Live Claude test of the v387 teaching rules.** Done 10 Dec 2026 (v404): 20 scenarios, transcripts in tools/LIVE_CLAUDE_2026-12-10.md. Run `LIVE_PROXY=1 ANTHROPIC_API_KEY=… node tools/profe-tests/liveClaude.js` with the learner's go-ahead (costs some API usage); check the assessment lock, lesson retrieval, valid alternatives, changing a failed explanation and provenance in real replies. Audit doc: https://claude.ai/artifact/E5d9JRiVEQdUfA1Kp1tBRG.
-- [x] App-owned mic audio — confirmed on the S24 (v393 log 9 Dec 10:22–10:27: «app-owned mic audio: ready», 5 lost stretches sent again, 2 recovered); stays ON by default. (Tab S9 FE not yet seen; no action needed.)
-- When an item is done, tick it here and say so in that release's reply; remove the section when both are done.
-
 ## Service gaps & costs dashboard (Settings → Service gaps & costs, route #costes)
 Every change must be checked against `tools/costs/gaps.json`:
 - Does it add, remove or change a dependency on an outside service (AI, speech, translation, hosting, analytics, accounts)?
@@ -538,6 +533,14 @@ If no: say so in the commit message ("costs: no impact").
 - Read-aloud (`raConj`) says the form, then its English; in page view a table split over two pages is read column by column on each page in turn. Conjugation tables use fixed column widths (with auto layout the columns changed with the rows on screen, so page view split them differently on each load).
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
+
+## Names after a lost first turn, praise said once, why the app closed — v405 (S24 call log 10 Dec 18:03–18:23, builds 202612102047 / 202612102311)
+- Names: when the greeting's name step is over (the first turn was lost: «la misa no no» ended it) and no name is known, an introduction («Hola profe soy timer», «My name is to Mark») whose name the phone wasn't sure of goes straight to «¿Te llamas X?» (`VC.askName = "confirm"`, logged «an introduction with an unsure name»), not the AI (which said «Mark, it is nice to meet you» in English).
+- Translation breakdown: another try at the same item (`D.tbG` = the praised words + the item) doesn't repeat «You got these words right: …» — only new right words are praised, then what is still to fix (the learner tapped to skip the repeat twice).
+- `deber` = «must» (`EN_V`, `TB_BASE`): «deberías» is «you should», never «you would owe».
+- Why the app closed: APK `AndroidApp.exits()` (ApplicationExitInfo, Android 11+, newest 4) → at start each new exit is logged once: «last exit 18:05:29: low memory (Android closed it) · memory n MB · on screen» (`ruta-exitseen`). Needs APK v405.
+- A restart during a call while app-owned mic audio was on (heartbeat `o`) turns that audio off for 24 h (`rd-ownoff`, «restart during a call with app-owned mic audio on…»): the 18:05 close came 2 s after a recovery pass.
+- `node tools/profe-tests/sCALL38.js` (7) must pass. Known, older than v405: sCALL24's «soy timer» case (the name step now prefers «Timar» from the phone's alternatives; the test expects «Timer»).
 
 ## The live test with real Claude — v404 (learner's go-ahead and key, 10 Dec; transcripts tools/LIVE_CLAUDE_2026-12-10.md)
 - Run: 20 call scenarios on claude-sonnet-5-5 (`LIVE_PROXY=1 ANTHROPIC_API_KEY=… node tools/profe-tests/liveClaude.js claude-sonnet-5-5 [n…]`); scenarios 15–20 added for the v387 teaching rules and v402–v403 (lesson retrieval and provenance, changing a failed explanation, a valid alternative and register, conversation first with a recast, a hard moment, pronunciation / mastery / DELE-score claims). Transcripts now end with the call's decisions (`__cxTrace`) and the fillers said. The key was used for the run only and deleted from the workspace; it is never written to the repo.

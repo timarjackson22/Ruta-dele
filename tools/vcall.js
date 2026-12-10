@@ -1624,7 +1624,9 @@
       vcSay([["¡Perdona, " + nm5 + "! Ya lo tengo.", true]].concat(lq && !/llamas/i.test(lq) ? [[lq, true]] : []), () => vcListen()); return; } }
     // v252: no name yet and they say «me llamo Timar» later in the call → greet them by name (the AI answered it before)
     if (!VC.askName && !TS.lname && cmd !== "end" && nW <= 6) { const nm4 = vcNameFrom(t); if (nm4 && vcNameFrom.sure) { const fem4 = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })(); TS.lname = nm4; tsave();
-      vcSay([["¡Mucho gusto, " + nm4 + "! " + (fem4 ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; } }
+      vcSay([["¡Mucho gusto, " + nm4 + "! " + (fem4 ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; } /* v405 (S24 18:04: «Hola profe soy timer» after the first turn was lost went to the AI, then «My name is to Mark» → «Mark, it is nice to meet you»):
+      an introduction with a name the phone wasn't sure of goes to the name check («¿Te llamas Timar?») instead of the AI */
+      else if (nm4 && /(^|\s)(soy|me llamo|mi nombre|my name|i'?m|i am)(\s|$)/i.test(low)) { VC.askName = "confirm"; VC.nameGuess = nm4; try { window.__vlog("call", "an introduction with an unsure name «" + nm4 + "»: Profe checks it"); } catch (e) {} vcSay([["¿Te llamas " + nm4 + "?", true]], () => vcListen()); return; } }
     if (VC.askName && VC.askName !== "confirm" && cmd !== "end" && /(repet|repit|otra vez|no (te )?(entend|o[ií]))/i.test(low) && nW <= 5) { vcSay([["Soy " + pName() + ", tu profesor de español. ¿Cómo te llamas?", true]], () => vcListen()); return; } /* v384: «puedes repetir» after the greeting */
     if (VC.askName && cmd !== "end") {
       const nm2 = vcNameFrom(t), fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();

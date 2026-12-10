@@ -27,6 +27,26 @@ public class AppBridge {
         catch (Exception e) { return "{}"; }
     }
 
+    /** v405: why the app's process ended the last few times (Android 11+): low memory, a native crash, the app not responding…
+     *  The page logs it in Session vitals at start, so a crash during a call can be traced. JSON array, newest first. */
+    @JavascriptInterface
+    public String exits() {
+        if (Build.VERSION.SDK_INT < 30) return "[]";
+        try {
+            android.app.ActivityManager am = (android.app.ActivityManager) a.getSystemService(android.content.Context.ACTIVITY_SERVICE);
+            java.util.List<android.app.ApplicationExitInfo> L = am.getHistoricalProcessExitReasons(a.getPackageName(), 0, 4);
+            org.json.JSONArray out = new org.json.JSONArray();
+            for (android.app.ApplicationExitInfo x : L) {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("t", x.getTimestamp()); o.put("reason", x.getReason()); o.put("status", x.getStatus());
+                o.put("importance", x.getImportance()); o.put("pss", x.getPss()); o.put("rss", x.getRss());
+                String d = x.getDescription(); if (d != null) o.put("desc", d.length() > 300 ? d.substring(0, 300) : d);
+                out.put(o);
+            }
+            return out.toString();
+        } catch (Throwable e) { return "[]"; }
+    }
+
     /** v263: the file chooser opens the camera for «Take a photo» and the photo picker for «Choose photos» */
     @JavascriptInterface
     public boolean photos() { return true; }
