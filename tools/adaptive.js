@@ -29,6 +29,11 @@
     const lem = new Set(); try { const tg = TG[w]; if (tg && tg[1] === "verb") String(tg[0] || "").split(/\s*[\/,]\s*/).forEach((l) => l && lem.add(l)); } catch (e) {}
     try { verbReadings(w).forEach((r) => lem.add(r.v)); } catch (e) {}
     if (/(ar|er|ir|ír)$/.test(w)) lem.add(w);
+    /* v399 (Tab S9 FE 08:26: «estuve» had no reading, so «estaba» → «estuve» was explained as a meaning, not a tense): the strong
+       preterites the dictionary doesn't list, from their stems; the conjugation below confirms the guess */
+    if (!lem.size) { const m = /^(estuv|anduv|tuv|pud|pus|sup|hic|hiz|dij|quis|vin|traj|conduj|produj|traduj|hub|cup|mantuv|obtuv|detuv|contuv|propus|supus|compus|dispus|deshic|predij|contradij)(e|iste|o|imos|isteis|ieron|eron)$/.exec(w);
+      const PS = { estuv: "estar", anduv: "andar", tuv: "tener", pud: "poder", pus: "poner", sup: "saber", hic: "hacer", hiz: "hacer", dij: "decir", quis: "querer", vin: "venir", traj: "traer", conduj: "conducir", produj: "producir", traduj: "traducir", hub: "haber", cup: "caber", mantuv: "mantener", obtuv: "obtener", detuv: "detener", contuv: "contener", propus: "proponer", supus: "suponer", compus: "componer", dispus: "disponer", deshic: "deshacer", predij: "predecir", contradij: "contradecir" };
+      if (m) lem.add(PS[m[1]]); }
     const out = [];
     lem.forEach((v) => { if (!/(ar|er|ir|ír)$/.test(v)) return; let R; try { R = adConj(v); } catch (e) { return; }
       ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa", "subjSe", "subjFut"].forEach((t) => (R[t] || []).forEach((f, pi) => { if (f && f.toLowerCase() === w) out.push({ v, t: t === "subjSe" ? "subjRa" : t, pi }); }));

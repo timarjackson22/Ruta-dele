@@ -1419,9 +1419,11 @@
   window.__vcNameFrom = vcNameFrom;
   /* v384 (Tab S9 FE log 21:31:46: «quiero practicar tradiciendo oraciones» → a «¿Dijiste…?» check, a lost «sí», then «practicar siguiendo»
      sent to the AI): a word the app doesn't know that is one or two letters from a practice word is that word */
-  const VC_KW = ["traduciendo", "traducir", "traduce", "oraciones", "conjugando", "conjugar", "practicar", "repetir", "siguiente", "subjuntivo", "pretérito", "imperfecto"];
+  const VC_KW = ["traduciendo", "traducir", "traduce", "oraciones", "conjugando", "conjugar", "conjugaciones", "vocabulario", "practicar", "repetir", "siguiente", "subjuntivo", "pretérito", "imperfecto", "condicional"]; /* v399: «congregaciones», «búscamelario» (Tab S9 FE 10 Dec) */
   function vcFixKw(t) { /* v385 (S24 22:52:34: «pero es de Peter», conf 0.74, was graded as an answer): the phone's spellings of «puedes repetir» */
     if (/^\s*(?:pero|pued[ea]s?|puede|pues|pueda)\s+(?:es\s+)?(?:de\s+|d\s+)?(?:re)?p[eií]t[eií]?r?(?:lo|me)?[\s.!?]*$/i.test(String(t || ""))) { try { window.__vlog("call", "heard «" + t + "» as «puedes repetir»"); } catch (e) {} return "puedes repetir"; }
+    /* v399 (Tab S9 FE 08:19:02: «quiero practicar congregaciones»): after «practicar / repasar», a real word that sounds like a practice keyword is that keyword */
+    t = String(t || "").replace(/\b(practicar|practicando|repasar|aprender)\s+((?:las?|los|el)\s+)?([A-Za-zÁÉÍÓÚÑáéíóúñü]{6,})/gi, (m, a, b, w) => { const lw = w.toLowerCase(); if (VC_KW.includes(lw)) return m; const hit = VC_KW.find((k) => k.length >= 8 && vcNameNear(k, lw, true)); if (!hit) return m; try { window.__vlog("call", "heard «" + w + "» → «" + hit + "» (after «" + a + "»)"); } catch (e) {} return a + " " + (b || "") + hit; });
     let L = null; try { L = (window.__raLex ? window.__raLex() : null); } catch (e) {}
     return String(t || "").replace(/[A-Za-zÁÉÍÓÚÑáéíóúñü]{6,}/g, (w) => { const lw = w.toLowerCase(), nf = lw.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); if (VC_KW.includes(lw)) return w;
         let known = false; try { known = !!(L && ((L.esN && L.esN.has(nf)) || (L.es && L.es.has(lw)))) || !!(window.__verbForms && window.__verbForms().has && window.__verbForms().has(lw)); } catch (e) {} if (known) return w;
@@ -1459,9 +1461,17 @@
     let LX = null; try { LX = window.__raLex && window.__raLex(); } catch (e) {} const V = (() => { try { return window.__verbForms && window.__verbForms(); } catch (e) { return null; } })();
     const isEs = (w) => { const l = w.toLowerCase(); try { return !!LX && (LX.es.has(l) || (LX.esN && LX.esN.has(l.normalize("NFD").replace(/[̀-ͯ]/g, "")))) || !!(V && V.has && V.has(l)); } catch (e) { return false; } };
     const isEn = (w) => { const l = w.toLowerCase(); try { return !!LX && !!LX.en && LX.en.has(l); } catch (e) { return false; } };
+    /* v399 (Tab S9 FE 08:30:40: «búscamelario · busca velario · vocabulario» — the learner said «vocabulario» three times until the phone
+       got it): tries that SOUND alike, the last one made of real words, are one answer — the last one */
+    try { const L = window.__sttLast; if (L && Array.isArray(L.segs) && L.segs.length >= 2 && Date.now() - (L.at || 0) < 15000) {
+        const tops = L.segs.map((a) => String((Array.isArray(a) ? a[0] : a) || "").trim()).filter(Boolean), last = tops[tops.length - 1];
+        const lw = (last.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/g) || []);
+        if (last && lw.length && lw.length <= 4 && lw.every((w) => isEs(w)) && s.trim().toLowerCase().endsWith(last.toLowerCase()) && s.trim().length > last.length) { const kL = VCK(last);
+          const sim = tops.slice(0, -1).every((x) => { const k = VCK(x); return k && vcLev(k, kL) <= Math.max(2, Math.ceil(kL.length * 0.4)); });
+          if (sim) { why = (why ? why + "; " : "") + "the same word tried again until the phone got it"; s = last; } } } } catch (e) {}
     pk = [...P.keys()].filter((w) => isEs(w) && !(isEn(w) && !/[áéíóúñ]/.test(w) && !vcTopW().has(w))).map((w) => [w, VCK(w)]).filter((x) => x[1].length >= 1);
     /* a turn in English stays English (sCALL19: «Great» → «Try: …»): sound replacements only in a turn that is mostly Spanish */
-    { const ww = (s.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/g) || []); let ne = 0, nn = 0; ww.forEach((w) => { if (isEs(w) && !(isEn(w) && !/[áéíóúñ]/i.test(w))) ne++; else if (isEn(w)) nn++; }); if (ne < Math.max(1, nn)) { if (s !== s0) { try { window.__vlog("call", "heard in context: «" + s0.slice(0, 60) + "» → «" + s.slice(0, 60) + "» (" + why + ")"); } catch (e) {} } return s; } }
+    { const ww = (s.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/g) || []); let ne = 0, nn = 0; ww.forEach((w) => { const e1 = isEs(w), n1 = isEn(w); if (e1 && !n1) ne++; else if (n1 && !e1) nn++; else if (e1 && n1 && /^(me|te|se|le|lo|la|de|en|el|mi|tu|su|que|no|y|a|es|son)$/i.test(w)) ne++; }); /* v399: a word in both lists is neutral, Spanish function words count as Spanish (sCALL31 «not Google me gusta Hugo…») */ if (ne < Math.max(1, nn)) { if (s !== s0) { try { window.__vlog("call", "heard in context: «" + s0.slice(0, 60) + "» → «" + s.slice(0, 60) + "» (" + why + ")"); } catch (e) {} } return s; } }
     const sw = []; s = s.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}/g, (w) => { const l = w.toLowerCase(); if (P.has(l)) return w;
       /* suspicious: not Spanish, or an English word / name the phone wrote, or a rare Spanish word (outside the 3,000 most used:
          «yugo», yoke) with exactly Profe's word's sound */
@@ -1473,6 +1483,17 @@
     if (s !== s0) { try { window.__vlog("call", "heard in context: «" + s0.slice(0, 60) + "» → «" + s.slice(0, 60) + "» (" + why + ")"); } catch (e) {} try { if (window.__sttLast) window.__sttLast.ctx = s; } catch (e) {} }
     return s; }
   window.__vcCtxFix = vcCtxFix; window.__vck = VCK;
+  /* v399 (Tab S9 FE call 10 Dec 08:31–08:33): the learner wanted to leave — «Goodbye» got «Adiós. ¡Qué bien! ¿Y qué piensas de eso?»,
+     «I want to go» got «¿A dónde quieres ir?», and «I want to leave this call», heard as «I want to live this called / Cold / disco»
+     and «I don't want to stay in this Go», got a «¿Dijiste…?» check and two more questions. A goodbye, «I have to go», or leaving /
+     ending / not staying in «this call» (as the phone spells it) ends the call with the recap — anywhere in a turn of ≤ 30 words
+     for the «call» phrases (the learner said it five times), alone for a bare goodbye. «I want to go to Mexico» is not a goodbye. */
+  const VC_CALLW = "(?:call|called|calls|cold|coal|col|cole|colt|go|goal|disco|this go|chat|class)";
+  const VC_LEAVE_IN = new RegExp("\\b(?:(?:leave|live|leaf|lift|leaving|end|ending|exit|quit|close|stop|finish|hang up)\\s+(?:(?:this|the|dis|that|de|el)\\s*)?" + VC_CALLW.replace("disco|", "") + "|live disco|leave disco|(?:don'?t|do not|no) (?:want to |wanna )?stay (?:in |on )?(?:this|the) " + VC_CALLW + "|(?:terminar|terminamos|acabar|colgar|salir de|dejar) (?:la |esta )?llamada|quiero (?:colgar|salir|terminar)(?:$|\\s))", "i");
+  const VC_BYE = /^(?:(?:ok(?:ay)?|vale|bueno|well|so|pues|gracias|thank you|thanks),?\s+)*(?:(?:good ?)?bye(?: bye)?|goodbye|adi[oó]s|chao|chau|ciao|hasta (?:luego|ma[nñ]ana|pronto|la pr[oó]xima)|nos vemos|i (?:have|need|got|gotta|must|want) to go(?: now)?|i(?:'m| am) (?:going|leaving)(?: now)?|i have to leave(?: now)?|(?:tengo|necesito) que irme|me tengo que ir|me voy(?: ya)?|ya me voy|that'?s (?:all|it) for today|eso es todo(?: por hoy)?)(?:,?\s+(?:now|ya|ahora|profe|gracias|thank you|thanks|for today|por hoy|see you|nos vemos))*[.!]*$/i;
+  function vcLeave(t) { const s = String(t || "").trim().toLowerCase().replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim(); if (!s) return false;
+    if (VC_BYE.test(s)) return true; const n = s.split(" ").length; return n <= 30 && VC_LEAVE_IN.test(s); }
+  window.__vcLeave = vcLeave;
   async function vcTurn(text) {
     try { vcFb(null); } catch (e) {} window.__vcEnOnce = 0; /* v398: the English mic is for one turn */
     text = vcFixKw(text); text = vcCtxFix(text);
@@ -1498,6 +1519,7 @@
        if that's what I meant». The learner started again inside one turn → keep the last start; then, when the phone was
        unsure (low confidence, uncertain words, masked words, words the app doesn't know), Profe repeats what he heard and asks. */
     { const rs = (window.__drillOn && window.__drillOn()) ? text : vcRestart(text); /* v392 (Tab S9 FE 9 Dec 09:08:59: «con un millones de dólares qué haría con un millones…» was cut to its last half; in an exercise the grader picks the try that matches the answer) */ if (rs !== text) { try { window.__vlog("call", "they started again: «" + text.slice(0, 50) + "» → «" + rs.slice(0, 50) + "»"); } catch (e) {} text = rs; } }
+    if (vcLeave(text)) { try { window.__vlog("call", "the learner is leaving: «" + String(text).slice(0, 60) + "» → end the call"); } catch (e) {} VC.leaveNow = 1; return vcTurn2(text, false); }
     if (!cxOn && !VC.askName && !VC_CMD.some(([re]) => re.test(text.trim().toLowerCase()))) { const why = vcUnclear(text); if (why) { vcHeardAsk(text, why); return; } }
     VC.hcN = 0;
     return vcTurn2(text, false);
@@ -1522,7 +1544,10 @@
     if (vcEW(t).length <= 9 && /(?:quiero|prefiero|queremos|vamos a|podemos|me gustar[ií]a|let'?s|i want to)\s+(?:\S+\s+){0,2}(?:practicar|traducir|traduciendo|repasar|conjugar|practice|translate)/i.test(t)) return "";
     const ex = !!(window.__drillOn && window.__drillOn()), a = vcEW(t).join(" "), h = L && L.heard ? vcEW(L.heard).join(" ") : "", same = !!(h && a && (h.includes(a) || a.includes(h)) && Date.now() - (L.at || 0) < 15000);
     const conf = same && typeof L.conf === "number" && L.conf > 0 ? L.conf : null;
-    if (conf != null && conf < (ex ? 0.6 : 0.8)) return "low " + conf.toFixed(2);
+    /* v399 (Tab S9 FE 08:30:19: «vocabulario» at 0.78 got «No te he entendido bien»): a turn of words the app knows, each a real Spanish
+       (or English) word, is clear enough down to 0.65 — the phone's low score is about its own doubt, not about a mishearing */
+    const allKnown = (() => { try { const LX = window.__raLex && window.__raLex(), V = window.__verbForms && window.__verbForms(); const ws = String(t).toLowerCase().match(/[a-záéíóúüñ']{2,}/g) || []; return ws.length > 0 && ws.length <= 8 && ws.every((w) => { const nn = w.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); return (LX && (LX.es.has(w) || (LX.esN && LX.esN.has(nn)) || (LX.en && LX.en.has(w)))) || (V && V.has && (V.has(w) || V.has(w.replace(/(me|te|se|lo|la|le|nos|los|las|les)$/, "")))); }); } catch (e) { return false; } })();
+    if (conf != null && conf < (ex ? 0.6 : 0.8) && !(allKnown && conf >= 0.65)) return "low " + conf.toFixed(2);
     if (ex) return "";
     const un = same && L.unsure ? L.unsure.length : 0; if (un >= 2 || (un >= 1 && conf != null && conf < 0.9)) return "unsure " + L.unsure.join(",");
     const allEn = !/[áéíóúñ¿¡]/i.test(t) && !/\b(el|la|los|las|de|que|en|es|y|un|una|mi|yo|no|se|me|te|lo|por|para|con|qu[eé])\b/i.test(t); // plain English is English, not misheard Spanish
@@ -1546,7 +1571,7 @@
     if (!resumed) { VC.turnN = (VC.turnN || 0) + 1; try { vcRcScan(t); } catch (e) {} }
     // a command is a short utterance; inside a longer sentence ("…habla despacio y explica mis errores") it's an instruction
     const nW = (low.match(/\S+/g) || []).length;
-    const cmd = (VC_CMD.find(([re, k]) => re.test(low) && (k === "end" ? nW <= 6 : nW <= 4)) || [])[1];
+    const cmd = VC.leaveNow ? (VC.leaveNow = 0, "end") : (VC_CMD.find(([re, k]) => re.test(low) && (k === "end" ? nW <= 6 : nW <= 4)) || [])[1];
     /* v378 (tools/CORRECTION_SPEC.md): a correction is open, so this turn is the learner's answer to it — right, again, «repite»,
        «no entiendo» (the Spanish and English voices tag team), «siguiente», or a new sentence (the corrections stop) */
     if (!resumed && cmd !== "end" && window.__cx && window.__cx.on()) { let r = null; try { r = window.__cx.reply(t); } catch (e) {}

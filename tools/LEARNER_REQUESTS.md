@@ -66,3 +66,6 @@ check its line here and say in the commit how it is kept. Newest requests are at
 ## The app
 - Each release updates the design doc and CLAUDE.md, and reminds the learner of the backlog items. (CLAUDE.md)
 - Never claim tests on a real phone unless they were run on one.
+
+## Ending a call (v399)
+- Saying goodbye, «I have to go» or «I want to leave this call» ends the call at once, with the recap. Profe does not ask another question first.
