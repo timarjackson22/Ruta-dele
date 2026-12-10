@@ -234,4 +234,10 @@ button.vc-hint:active { transform: scale(.96) }
 #vcall .vc-fb.vc-fb-out { transform: translateY(-28px); opacity: 0; max-height: 0; margin: 0 }
 #vcall .vc-fball { background: linear-gradient(90deg, rgba(34, 197, 94, .32), rgba(250, 204, 21, .18)); color: #ecfdf3; box-shadow: 0 0 0 1px rgba(134, 239, 172, .45) inset }
 #vcall .vc-fball b { color: #bbf7d0 }
+/* v403: thinking is obvious — the «…» bubble on every face (photo and drawn), the ring turns amber and breathes, the label's dots move */
+#vcall[data-state="thinking"] .vc-thk { display: flex }
+#vcall[data-state="thinking"] .vc-stage { box-shadow: 0 0 0 4px #fbbf24, 0 0 30px 8px rgba(251, 191, 36, .5), 0 18px 40px rgba(0, 0, 0, .45); animation: vcthink 1.6s ease-in-out infinite }
+@keyframes vcthink { 50% { box-shadow: 0 0 0 6px #fbbf24, 0 0 44px 14px rgba(251, 191, 36, .6), 0 18px 40px rgba(0, 0, 0, .45) } }
+#vcall[data-state="thinking"] .vc-say { color: #fcd34d }
+@media (prefers-reduced-motion: reduce) { #vcall[data-state="thinking"] .vc-stage { animation: none } }
 /* ==/VCALL-CSS== */

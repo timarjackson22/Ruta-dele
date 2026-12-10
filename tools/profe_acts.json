@@ -1736,5 +1736,9 @@
  "vc-tsend": {
   "voice": "complete",
   "why": "call: send what was typed (speaking does the same)"
+ },
+ "pv-lrnforget": {
+  "voice": "unsuitable",
+  "why": "erases what Profe remembers: a deliberate tap, not a voice command"
  }
 }

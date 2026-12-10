@@ -419,3 +419,20 @@ body.read-page #app .note2 .nl { font-size: 15px }
 .cxc .cx-why { margin: 2px 0 0; font-size: .98rem; line-height: 1.45 }
 .cxc .cx-en { margin: 0; font-size: .9rem; line-height: 1.4 }
 .cxc .cx-act { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 2px } .cxc .cx-act button { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: .92rem }
+/* v403: What Profe remembers (Profe › Settings) and the call summary's «Moving forward» / «Why» */
+.lrn-card { background: var(--card, #fff); border-radius: 12px; padding: 10px 12px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.lrn-card p { margin: 4px 0; }
+.lrn-list { list-style: none; margin: 6px 0; padding: 0; }
+.lrn-list li { padding: 4px 0; font-size: 14px; border-top: 1px solid rgba(0,0,0,.06); }
+.lrn-list s { color: #b3261e; }
+.lrn-st { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.lrn-s0 { background: #fde7e4; color: #8c1d18; }
+.lrn-s1 { background: #fff1cc; color: #6b4e00; }
+.lrn-s2 { background: #dcecff; color: #0b4a8b; }
+.lrn-s3 { background: #d9f2dd; color: #1e6b2c; }
+.vcr-up li b { color: #1e6b2c; }
+.vcr-why { margin: 8px 0; font-size: 14px; }
+.vcr-why summary { cursor: pointer; font-weight: 600; }
+.vcr-why li { margin: 4px 0; }
+.vcr-up { margin: 6px 0; padding-left: 18px; font-size: 14px; }
+.vcr-up li { margin: 3px 0; }
