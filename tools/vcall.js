@@ -207,7 +207,7 @@
   // a small nod on long (usually stressed) words, a bigger one on emphasis: speech looks alive, not just a moving mouth
   function avBeat(c) { const w = c.words[c.wi]; if (!w) return; const now = performance.now(), tx = c.text.substr(w.i, w.len); /* v392: a beat is a soft rise and fall, at most every 0.7 s, on long or stressed (accented) words — it used to jump on almost every word */ if (!(c.u && c.u.__pk) && (w.len >= 7 || /[áéíóú]/i.test(tx) && w.len >= 4) && now - (AV.kick || 0) > 700) AV.kick = now; capMark(c); }
   function avDone(u) {
-    try { const c = AV.cur; if (c && c.u === u && c.capOff != null) { const p = document.getElementById("vc-pro"), last = c.capOff + c.words.length; if (p) p.querySelectorAll("span.fut").forEach((x) => { if (+x.dataset.w < last) { x.classList.remove("fut"); x.classList.add("said"); } }); } } catch (e) {} // v395: a finished sentence is shown whole
+    try { const c = AV.cur; if (c && c.u === u && c.capOff != null) { const p = document.getElementById("vc-pro"), last = c.capOff + c.words.length; if (p) p.querySelectorAll("span.fut").forEach((x) => { if (+x.dataset.w < last) { x.classList.remove("fut"); x.classList.add("said"); } }); vcSpk(); } } catch (e) {} // v395: a finished sentence is shown whole
     try { const d = u && u.__vd, c = AV.cur; if (d && d.start != null && c && c.u === u) { const took = performance.now() - c.t0, n = c.text.length, nu = avUnits(c.text, c.words); if (n > 20 && took > 700) { const r = (took - 40) / nu; /* v388: the start delay is not part of the pace (it was multiplied by a reply's length) */ if (r > 40 && r < 200) { AV.real = AV.real ? AV.real * 0.6 + r * 0.4 : r; if (AV.lk && AV.realM) AV.realM[AV.lk] = AV.real; } } } } catch (e) {}
     try { if (AV.q <= 1) setTimeout(() => { if (!AV.speaking) document.querySelectorAll("#vc-pro span.on").forEach((x) => { x.classList.remove("on"); x.classList.add("said"); }); }, 250); } catch (e) {}
     if (AV.cur && AV.cur.u === u) { const c = AV.cur, took = performance.now() - c.t0, n = c.text.length;
@@ -507,6 +507,8 @@
     const X0 = W / 2 - fx * S, Y0 = H * 0.46 - fy * S; void fr;
     return { W, H, S, X0, Y0, M: [2 * S / W, 2 * S / H, 2 * X0 / W - 1, 2 * Y0 / H - 1] };
   }
+  /* v396: one step of a critically damped spring toward x, exact for any dt (y = (y0 + (v0 + ω·y0)·t)·e^(−ωt)) */
+  window.__phSpring = (P, x, om, dt) => { const y0 = P.o - x, v0 = P.v, e = Math.exp(-om * dt), c = v0 + om * y0; P.o = x + (y0 + c * dt) * e; P.v = (v0 - om * c * dt) * e; if (!isFinite(P.o) || !isFinite(P.v)) { P.o = x; P.v = 0; } return P; };
   function phFrame(now, s) {
     if (!PH.on || !PH.gl) return;
     if (PH.ms > 8 && (PH.skip = !PH.skip) && !PH.hold) return; // v381: drawing is expensive on this phone: draw every other frame (the lip timing still runs every frame)
@@ -522,8 +524,12 @@
       const gl = PH.gl, n = PH.n, R = PH.R, Z = PH.Z, W = PH.W, F = PH.F, out = PH.out, shd = PH.shd, mc = PH.mc;
       /* v383 (learner: «improve the motion of the mouth»): the jaw follows the lip-sync through a critically damped spring (opens in
          ~60 ms, closes a little slower, no snapping or chatter between syllables); width eases the same way */
-      const o0 = Math.max(0, Math.min(1.2, s.h / 5.2)), SP = PH.sp || (PH.sp = { o: o0, v: 0, w: s.w, t: now }), sdt = Math.min(0.05, Math.max(0.001, (now - SP.t) / 1000)); SP.t = now;
-      if (PH.hold) { SP.o = o0; SP.v = 0; SP.w = s.w; } else { const om = o0 > SP.o ? 26 : 20; /* v394: softer spring */ SP.v += (om * om * (o0 - SP.o) - 2 * om * SP.v) * sdt; SP.o = Math.max(0, SP.o + SP.v * sdt); SP.w += (s.w - SP.w) * (1 - Math.exp(-sdt / 0.07)); }
+      const o0 = Math.max(0, Math.min(1.2, s.h / 5.2)), SP = PH.sp || (PH.sp = { o: o0, v: 0, w: s.w, t: now }), sdt = Math.min(0.3, Math.max(0.001, (now - SP.t) / 1000)); SP.t = now;
+      /* v396 (S24 screen recordings 9 Dec: the mouth flashed wide open and shut 3–6 times a second while Profe was thinking, and jerked
+         now and then while he spoke): the spring was stepped with a plain Euler step, which is unstable once a frame is longer than
+         1/ω (≈ 38 ms) — exactly when the phone's AI is busy (frames every 100–300 ms). Now the exact solution of a critically damped
+         spring: stable for any frame length, never overshoots past the target. */
+      if (PH.hold) { SP.o = o0; SP.v = 0; SP.w = s.w; } else { window.__phSpring(SP, o0, Math.min(o0 > SP.o ? 26 : 20, 3 / sdt) /* frames far apart: follow the phrase, not every syllable */, sdt); SP.o = Math.max(0, SP.o); SP.w += (s.w - SP.w) * (1 - Math.exp(-sdt / 0.07)); }
       const open = Math.max(0, Math.min(1.2, SP.o)), wid = SP.w - 5.2, sm0 = s.sm, br = s.br, bl = Math.max(0, Math.min(1, s.blink));
       // v382: four mouth shapes eased in and out — «f» (lower lip up to the upper teeth), «m/b/p» (lips pressed), «o/u» (rounded,
       // forward), «e/i» (spread)
@@ -928,12 +934,22 @@
   window.__vcAiBack = () => { if (!VC.on) return; vcToast("Connected · " + (window.__aiShort ? window.__aiShort() : "Claude")); const b = document.querySelector("#vcall .vc-banner"); if (b) b.hidden = true; vcSet(VC.st); };
   function vcMicWait(on) { VC.micWait = !!on; const root = document.getElementById("vcall"); if (root) { if (on) root.dataset.mic = "wait"; else delete root.dataset.mic; }
     if (VC.st === "listening") { const h = document.getElementById("vc-hint"); if (h) h.textContent = on ? "Un momento… el micrófono se reinicia" : "Tu turno · habla ahora"; } const y = document.getElementById("vc-say"); if (y && VC.st === "listening") y.textContent = on ? "Un momento…" : VC_SAY.listening; }
+  /* v396 (S24 recording: «PROFE · MATEO» above the learner's own «Hola mi nombre es tima» while Profe's first words had not come yet,
+     since v395 hides each word until it is said): the label names whoever's words are on screen; once Profe's first word shows,
+     the learner's line goes */
+  function vcSpk() {
+    const p = document.getElementById("vc-pro"), y = document.getElementById("vc-you"), box = document.getElementById("vc-cap"), k = document.getElementById("vc-spk");
+    const proOn = VC.st !== "listening" && !!(p && (p.querySelector("span.said, span.on") || (!p.querySelector("span") && p.textContent.trim())));
+    if (box) box.classList.toggle("pro-on", proOn);
+    const you = VC.st === "listening" || (!proOn && !!(y && y.textContent.trim()));
+    const kt = (you ? "Tú" : pName() + " · " + vcLook()).toUpperCase(); if (k && k.textContent !== kt) k.textContent = kt;
+  }
   function vcSet(st, hint) {
     if (VC.micWait && st !== "listening") vcMicWait(false);
     if (VC.st !== st) try { window.__vlog("call", "state → " + st); } catch (e) {}
     VC.st = st; const root = document.getElementById("vcall"); if (!root) return;
     root.dataset.state = st; const e = document.getElementById("vc-st"), on = /^(listening|speaking|thinking|muted)$/.test(st), lk = vcLook(); if (e) { const tx = on ? "Conectado · " + lk : (VC_ES[st] || ""); if (e.textContent !== tx) e.textContent = tx; }
-    { const y = document.getElementById("vc-say"); if (y) { const tx = VC_SAY[st] || ""; if (y.textContent !== tx) y.textContent = tx; } const k = document.getElementById("vc-spk"), kt = (st === "listening" ? "Tú" : pName() + " · " + lk).toUpperCase(); if (k && k.textContent !== kt) k.textContent = kt;
+    { const y = document.getElementById("vc-say"); if (y) { const tx = VC_SAY[st] || ""; if (y.textContent !== tx) y.textContent = tx; } vcSpk();
       const sb = document.getElementById("vc-sub"); if (sb) { let lv = ""; try { lv = (vcLevel() || "").toUpperCase(); } catch (x) {} const t2 = (lv ? lv + " · " : "") + "Español"; if (sb.textContent !== t2) sb.textContent = t2; } }
     const mc = document.getElementById("vc-model"); if (mc) { const s = window.__aiShort ? window.__aiShort() : ""; let lv = ""; try { lv = vcLvlLabel(); } catch (e) {} const l = (lv ? lv + (s ? " · " : "") : "") + (s ? "powered by " + s : ""); /* v383: shown small under «B2 · Español» */ if (mc.textContent !== l) mc.textContent = l; }
     if (st !== "calling") vcRing(false);
@@ -954,18 +970,18 @@
     const ws = []; while ((m = re.exec(CAP.text))) ws.push([m.index, m.index + m[0].length]);
     ws.forEach(([a, b], j) => { const pre = j === 0 ? CAP.text.slice(0, a) : "", post = CAP.text.slice(b, j + 1 < ws.length ? ws[j + 1][0] : CAP.text.length);
       const said = p.querySelector('span[data-w="' + j + '"].said, span[data-w="' + j + '"].on'); h += '<span data-w="' + j + '" class="' + (said ? "said" : "fut") + '">' + esc(pre + CAP.text.slice(a, b) + post) + "</span>"; });
-    if (!ws.length) h = esc(CAP.text); p.innerHTML = h; capMark(AV.cur);
+    if (!ws.length) h = esc(CAP.text); p.innerHTML = h; capMark(AV.cur); vcSpk();
   }
   function capMark(c) {
     const p = document.getElementById("vc-pro"); if (!p || !c || c.capOff == null) return; const k = c.capOff + c.wi;
     const ons = p.querySelectorAll("span.on"); if (ons.length === 1 && +ons[0].dataset.w === k) return; ons.forEach((x) => x.classList.remove("on")); // v239: exactly one lit word
     p.querySelectorAll("span:not(.said)").forEach((x) => { if (+x.dataset.w < k) { x.classList.add("said"); x.classList.remove("fut"); } });
-    const sp = p.querySelector('span[data-w="' + k + '"]'); if (!sp) return; sp.classList.add("on"); sp.classList.remove("fut");
+    const sp = p.querySelector('span[data-w="' + k + '"]'); if (!sp) return; sp.classList.add("on"); sp.classList.remove("fut"); vcSpk();
     const box = document.getElementById("vc-cap"); if (box && !box.__user) { const y = sp.offsetTop - box.clientHeight * 0.35; box.scrollTop = Math.max(0, y); }
   }
   function vcCapYou(fin, im) { const y = document.getElementById("vc-you"); if (!y) return; if (!fin && !im) { y.textContent = ""; return; }
-    y.innerHTML = esc(fin) /* v389: the «TÚ» label already says who */ + (im ? ' <span class="vc-prov" title="still listening">' + esc(im) + "</span>" : ""); }
-  function vcCap(you, pro) { if (you != null) { const y = document.getElementById("vc-you"); if (y) y.textContent = you || ""; } if (pro != null) { CAP.gen = VC.gen; CAP.text = vcPlain(pro); CAP.n = avWords(CAP.text).length; capPaint(); } }
+    y.innerHTML = esc(fin) /* v389: the «TÚ» label already says who */ + (im ? ' <span class="vc-prov" title="still listening">' + esc(im) + "</span>" : ""); vcSpk(); }
+  function vcCap(you, pro) { if (you != null) { const y = document.getElementById("vc-you"); if (y) y.textContent = you || ""; } if (pro != null) { CAP.gen = VC.gen; CAP.text = vcPlain(pro); CAP.n = avWords(CAP.text).length; capPaint(); } vcSpk(); }
   function vcOnSpeak(u) {
     if (!VC.on) return; vcHoldStop(); vcSet("speaking");
     if (VC.tTurn) { const ans = Date.now() - VC.tTurn; VC.metrics.push({ lat: ans, eot: VC.eot || 0, total: ans + (VC.eot || 0), t: Date.now() }); if (VC.metrics.length > 60) VC.metrics.shift(); VC.tTurn = 0; }
@@ -1193,6 +1209,9 @@
     if (!m) m = /\bmi nombre es([a-záéíóúñ]{3,20})\b/i.exec(s); // «mi nombre estimar» = «mi nombre es Timar» run together
     // «soy Ana» / «I'm Ana» only in a short answer, and not «soy cansado» / «I'm tired»
     if (!m && s.split(/\s+/).length <= 3) { const m2 = /\b(?:soy|i am|i'?m)\s+([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})/i.exec(s); if (m2 && !ADJ.test(m2[1])) m = m2; }
+    /* v396 (S24 call 20:04: «estoy yo soy yo soy timer» went to the AI, which asked about a «temporizador»): a longer answer that
+       starts again and ends on «(yo) soy X» still gives the name */
+    if (!m) { const m3 = /(?:^|\s)(?:yo\s+)?soy\s+([A-Za-zÁÉÍÓÚÑáéíóúñü]{2,20})$/i.exec(s); if (m3 && !ADJ.test(m3[1]) && !STOP.test(m3[1])) m = m3; }
     vcNameFrom.sure = !!m; vcNameFrom.ex = !!m; let n = m && m[1];
     /* v357 (Tab S9 FE call: «me llamo estimar» → «¿Te llamas Estimar?»): «es» + name run together into a dictionary word */
     if (m && n && /^es[a-záéíóúñ]{4,}$/i.test(n)) { try { const lx = n.toLowerCase(); if ((typeof TG !== "undefined" && TG[lx]) || (window.__verbForms && window.__verbForms() && window.__verbForms().has(lx))) n = n.slice(2); } catch (e) {} } if (!n) { const w = s.split(/\s+/).filter(Boolean); if (w.length && !STOP.test(w[w.length - 1]) && !ADJ.test(w[w.length - 1]) && (w.length === 1 || (w.length === 2 && /^(hola|hi|hello|hey|bueno|pues|ah|oh|eh|um|mm|ok|vale)$/i.test(w[0])))) n = w[w.length - 1]; } // v248: «me gusta» / «number Smart» are not names
@@ -1609,7 +1628,7 @@
     else try { if (typeof coachToast === "function" && secs > 5) coachToast("Call ended · " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + " · " + turns + " answers from " + pName()); } catch (e) {}
     try { if (typeof tRender === "function" && document.body.classList.contains("tutor-open")) tRender(); } catch (e) {}
   }
-  window.__vc = { open: vcOpen, end: vcEnd, state: () => VC.st, st: VC, av: AV, turn: (t) => vcTurn(t), interrupt: vcInterrupt, eot: vcEot, enOK: () => vcEnOK(), pose: (st, side) => { VC.posed = st || null; VC.handOn = true; VC.thinkSide = side || 1; VC.thinkT = performance.now() - 2000; }, minimize: vcMinimize, resume: vcResume, vis: visOf, note: () => window.__vcNote() };
+  window.__vc = { open: vcOpen, end: vcEnd, state: () => VC.st, st: VC, av: AV, turn: (t) => vcTurn(t), interrupt: vcInterrupt, eot: vcEot, enOK: () => vcEnOK(), pose: (st, side) => { VC.posed = st || null; VC.handOn = true; VC.thinkSide = side || 1; VC.thinkT = performance.now() - 2000; }, minimize: vcMinimize, resume: vcResume, vis: visOf, note: () => window.__vcNote(), spk: () => vcSpk() };
 
   document.addEventListener("submit", (ev) => { if (ev.target && ev.target.id === "vc-type") { ev.preventDefault(); vcTypeSend(); } }, true);
   document.addEventListener("click", (ev) => {

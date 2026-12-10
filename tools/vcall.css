@@ -217,4 +217,6 @@ button.vc-hint:active { transform: scale(.96) }
 /* v395: live captions — words appear as Profe says them */
 #vc-pro span.fut { opacity: 0; }
 #vc-pro span { transition: opacity .12s ease-out; }
+/* v396: once Profe's first word shows, the learner's line steps aside */
+#vcall .vc-cap.pro-on #vc-you { display: none; }
 /* ==/VCALL-CSS== */

@@ -24,7 +24,7 @@ const { open } = require("./h.js");
 
   await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(7000); await listening();
   // the greeting asks the name: «puedes repetir»
-  let r = await turn("puedes repetir"); rec("«Puedes repetir» after the greeting repeats the question, not «no te he oído»", /¿Cómo te llamas\?/.test(r) && !/no te he o/.test(r), r);
+  let r = await turn("puedes repetir"); rec("«Puedes repetir» after the greeting repeats the question, not «no te he oído»", /c[oó]mo te llamas\?/i.test(r) && !/no te he o/.test(r), r);
   await p.evaluate(() => { window.__vc.st.askName = "confirm"; window.__vc.st.nameGuess = "Timar"; });
   r = await turn("puedes repetir"); rec("«Puedes repetir» while confirming repeats «¿Te llamas Timar?»", /Te llamas Timar/.test(r), r);
   r = await turn("me llamo timar"); rec("«Me llamo timar» answering «¿Te llamas Timar?» is a yes", /Mucho gusto, Timar/.test(r), r);

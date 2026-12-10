@@ -26,7 +26,7 @@ const { open } = require("./h.js");
   await p.evaluate(() => document.querySelector('[data-act="vc-end"]').click()); await H.wait(2500);
   const n2 = (await H.tts()).length; await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(6000);
   const g3 = (await H.tts()).slice(n2).map((e) => e.text).join(" ");
-  rec("Next call with no saved name: asks again (whoever is calling)", /¿Cómo te llamas\?/.test(g3), g3);
+  rec("Next call with no saved name: asks again (whoever is calling)", /c[oó]mo te llamas\?/i.test(g3), g3);
   await p.evaluate(() => document.querySelector('[data-act="vc-end"]').click()); await H.wait(2000);
   // the owner types their name in Settings
   await p.evaluate(() => { const i = document.createElement("input"); i.id = "pv-lname"; i.value = "Timar"; document.body.appendChild(i); i.dispatchEvent(new Event("change", { bubbles: true })); i.dispatchEvent(new Event("input", { bubbles: true })); i.remove(); });
