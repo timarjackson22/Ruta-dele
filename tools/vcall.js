@@ -1260,7 +1260,7 @@
       if ((r.__spOn && now - (r.__spAt || now) < 2500) || (r.__spEnd && now - r.__spEnd < 1500 && dur >= 500 && !((r.__resAt || 0) > (r.__spAt || 0)))) { r.__cut = (r.__cut || 0) + 1; r.__cutMs = (r.__cutMs || 0) + dur;
         /* v393 (S24 10:25:53: the learner's last 1.8 s were lost and the turn ended 80 ms later): speech lost AFTER the last words the
            phone returned is the end of the answer — it is marked, and the end-of-turn wait starts again so the learner can go on */
-        const tail = String(live || "").trim() && (r.__resAt || 0) < (r.__spAt || 0); if (tail) { r.__cutTail = 1; if (!done) { clearTimeout(VC.qT); VC.qT = setTimeout(fT, wait(live, true)); } }
+        const tail = String(live || "").trim() && (r.__resAt || 0) < (r.__spAt || 0); if (tail) { r.__cutTail = 1; /* v401: the wait starts again once per turn (twice made the learner wait 16 s) */ if (!done && !r.__tailRe) { r.__tailRe = 1; clearTimeout(VC.qT); VC.qT = setTimeout(fT, wait(live, true)); } }
         try { window.__vlog("call", "part of the answer was lost (the phone returned no words for " + (dur / 1000).toFixed(1) + " s of speech" + (tail ? ", after the last words" : "") + ")"); } catch (e) {} }
       /* v397 (Tab S9 FE log 9 Dec 22:33–22:56: 57 restarts in 23 min — «Un momento… el micrófono se reinicia» popped up every ~5 s of
          silence, which read as errors): the phone restarting its listening while nobody is speaking is routine and takes ~0.2 s — the

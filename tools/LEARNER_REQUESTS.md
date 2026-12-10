@@ -74,3 +74,8 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - «Right» must not sound like the whole sentence is correct: partly right answers say «You got these right»; a fully right answer says «All correct». Explanations are natural sentences.
 - The feedback panel moves up and out of sight so there is room for what Profe says next.
 - «¿Cómo se dice X?» gives the word asked about, not the whole sentence.
+
+## Answers and corrections (v401)
+- A valid Spanish answer that isn't the model sentence counts as right (e.g. «tienes que…» for «you have to…», «el correo electrónico», «en cinco años»).
+- When asked («puedes corregirme»), Profe corrects mistakes in conversation.
+- «Dame otra oración» gives another sentence; «volvamos a la conversación» ends the translation practice.

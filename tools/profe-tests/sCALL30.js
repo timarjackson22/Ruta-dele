@@ -44,7 +44,7 @@ const { open } = require("./h.js");
   // LatAm: «ya compramos» for «we've already bought» (22:48:04 «Revisa compramos»)
   await set({ src: "We've already bought the tickets for the concert.", ans: ["Ya hemos comprado los boletos para el concierto."], tags: ["v:perf"] });
   a = await turn("ya compramos los boletos para concierto");
-  rec("«ya compramos…» is fine in Latin America (preterite named as right); only the missing article «el» is to fix", /compramos»? is «?comprar»? in the preterite/.test(txt(a)) && /article/.test(txt(a)), txt(a));
+  rec("«ya compramos…» is fine in Latin America (preterite named as right); only the missing article «el» is to fix", /compramos»?,? (we bought, )?the preterite/.test(txt(a)) && /article/.test(txt(a)), txt(a));
   a = await turn("ya compramos los boletos para el concierto");
   rec("…and with it, it's right", /That's it|Muy bien|Perfecto|Excelente|Eso es/.test(txt(a)), txt(a));
 
