@@ -205,8 +205,9 @@
     if (c.hasB && k > c.bWi && now - c.lastB < 2500) { const ch = c.words[k].i - c.words[c.bWi].i; if (ch > 0) { const mpc = (now - c.lastB) / ch; c.mpc = c.mpc ? c.mpc * 0.7 + mpc * 0.3 : mpc; } }
     c.hasB = true; c.lastB = now; c.bWi = k; c.est = null; c.wi = Math.max(0, k); c.wStart = performance.now(); avBeat(c); }
   // a small nod on long (usually stressed) words, a bigger one on emphasis: speech looks alive, not just a moving mouth
-  function avBeat(c) { const w = c.words[c.wi]; if (!w) return; const now = performance.now(), tx = c.text.substr(w.i, w.len); /* v392: a beat is a soft rise and fall, at most every 0.7 s, on long or stressed (accented) words — it used to jump on almost every word */ if ((w.len >= 7 || /[áéíóú]/i.test(tx) && w.len >= 4) && now - (AV.kick || 0) > 700) AV.kick = now; capMark(c); }
+  function avBeat(c) { const w = c.words[c.wi]; if (!w) return; const now = performance.now(), tx = c.text.substr(w.i, w.len); /* v392: a beat is a soft rise and fall, at most every 0.7 s, on long or stressed (accented) words — it used to jump on almost every word */ if (!(c.u && c.u.__pk) && (w.len >= 7 || /[áéíóú]/i.test(tx) && w.len >= 4) && now - (AV.kick || 0) > 700) AV.kick = now; capMark(c); }
   function avDone(u) {
+    try { const c = AV.cur; if (c && c.u === u && c.capOff != null) { const p = document.getElementById("vc-pro"), last = c.capOff + c.words.length; if (p) p.querySelectorAll("span.fut").forEach((x) => { if (+x.dataset.w < last) { x.classList.remove("fut"); x.classList.add("said"); } }); } } catch (e) {} // v395: a finished sentence is shown whole
     try { const d = u && u.__vd, c = AV.cur; if (d && d.start != null && c && c.u === u) { const took = performance.now() - c.t0, n = c.text.length, nu = avUnits(c.text, c.words); if (n > 20 && took > 700) { const r = (took - 40) / nu; /* v388: the start delay is not part of the pace (it was multiplied by a reply's length) */ if (r > 40 && r < 200) { AV.real = AV.real ? AV.real * 0.6 + r * 0.4 : r; if (AV.lk && AV.realM) AV.realM[AV.lk] = AV.real; } } } } catch (e) {}
     try { if (AV.q <= 1) setTimeout(() => { if (!AV.speaking) document.querySelectorAll("#vc-pro span.on").forEach((x) => { x.classList.remove("on"); x.classList.add("said"); }); }, 250); } catch (e) {}
     if (AV.cur && AV.cur.u === u) { const c = AV.cur, took = performance.now() - c.t0, n = c.text.length;
@@ -612,10 +613,17 @@
         if (pk.length && i - pk[pk.length - 1] < 5) { if (a > avSm(E, pk[pk.length - 1])) pk[pk.length - 1] = i; } else pk.push(i); }
       u.__pk = pk; }
     const N = u.__nuc.length, pk = u.__pk, Np = pk.length; if (!N || !Np || Np < N * 0.45 || Np > N * 2.2) return null; // the sound and the text don't line up: keep the letters
-    const st = (u.__vd && u.__vd.start) || c.t0, lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20, lat = (AV.envLatM && AV.envLatM[lk]) || 0, fi = (now + ENV_LEAD - 45 - (st + lat)) / 20; /* the shape leads by ~40 ms (it eases in), less than the jaw */
+    const st = (u.__vd && u.__vd.start) || c.t0, lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20, lat = (AV.envLatM && AV.envLatM[lk]) || 0, fi = (now + ENV_LEAD - 45 - avA0(u, st, lat)) / 20; /* the shape leads by ~40 ms (it eases in), less than the jaw */
     // syllable k runs from the dip before its peak to the dip after it (fi already includes the small lead)
     let k = 1; while (k < Np && (pk[k - 1] + pk[k]) / 2 + 1 <= fi) k++; const idx = Math.min(N - 1, Math.round((k - 1) * (N - 1) / Math.max(1, Np - 1))), n = u.__nuc[idx];
     const bn = k < Np ? (pk[k - 1] + pk[k]) / 2 + 1 : 1e9; if (n.c && lv < 0.35 && fi >= bn - 2 && fi > pk[k - 1] + 1) return n.c; // in the dip before the next syllable
+    /* v395 — anticipatory coarticulation: lips start rounding for o/u (or spreading for i) before the vowel is heard, in the dip before
+       it, as real speakers do */
+    const nx = k < Np ? u.__nuc[Math.min(N - 1, Math.round(k * (N - 1) / Math.max(1, Np - 1)))] : null; if (nx && !n.c && /^[oui]$/.test(nx.v) && nx.v !== n.v && fi >= bn - 3 && lv < 0.5) return nx.v;
+    /* v395 — visual prosody: eyebrows and a small nod go with the most prominent syllables of the sentence (Cavé et al. 1996;
+       Graf et al. 2002), not with long words; at most one every 0.9 s */
+    if (!u.__pkHi) { const pv = pk.map((i) => avSm(E, i)).sort((a, b) => a - b); u.__pkHi = pv[Math.floor(pv.length * 0.8)] || 99; u.__pkB = -1; }
+    const kj = k - 1; if (kj > u.__pkB && fi >= pk[kj] - 1) { u.__pkB = kj; const tn = performance.now(); if (avSm(E, pk[kj]) >= u.__pkHi && tn - (AV.kick || 0) > 900) AV.kick = tn; }
     return n.v; }
   /* v392 — listening nods, from the research on listener backchannels (Gratch et al., Rapport Agent; Inden et al. 2013; Cathcart et al.
      2003): nods tied to the speaker are what builds rapport, a badly timed nod disrupts, and the best moment is a pause in the
@@ -632,10 +640,19 @@
     else if (w >= 14 && gap < 380 && since >= 3500) { avNod("single"); VC.nodW = 0; VC.nodAlong = 1; } // a long stretch with no pause: a small nod along the way
   }
   window.__avNod = { nod: avNod, y: avNodY, st: () => ({ k: AV.nodK && AV.nodK.k, at: VC.nodAt || 0 }) };
+  /* v395: where this sentence's audio starts. With the new app the phone measures the moment the sound actually came out
+     (`u.__onset`, ms after «start», from a meter on the output); the envelope's first loud frame is placed there. Without it,
+     the delay learned from earlier sentences. The measured delay also teaches the learned one. */
+  function avA0(u, st, lat) {
+    if (u && u.__onset != null && u.__env && u.__env.length) { if (u.__i0 == null) { let i0 = 0; while (i0 < u.__env.length && u.__env[i0] < 25) i0++; if (i0 < u.__env.length || u.__envEnd) u.__i0 = i0 < u.__env.length ? i0 : 0; }
+      if (u.__i0 != null) { const a0 = st + u.__onset - u.__i0 * 20;
+        if (!u.__onL) { u.__onL = 1; try { const lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20; AV.envLatM = AV.envLatM || {}; const L = a0 - st; AV.envLatM[lk] = AV.envLatM[lk] == null ? L : Math.round(AV.envLatM[lk] * 0.5 + L * 0.5); if (u.__vd) u.__vd.onset = Math.round(u.__onset); } catch (e) {} }
+        return a0; } }
+    return st + lat; }
   function avEnvLevel(c, now) {
     const u = c && c.u, E = u && u.__env; if (!E || E.length < 3) return null;
     const st = (u.__vd && u.__vd.start) || c.t0; if (!st) return null;
-    const lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20, lat = (AV.envLatM && AV.envLatM[lk]) || 0, at = now + ENV_LEAD - (st + lat);
+    const lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20, lat = (AV.envLatM && AV.envLatM[lk]) || 0, at = now + ENV_LEAD - avA0(u, st, lat);
     if (at < 0) return 0; const i = Math.floor(at / 20); if (i >= E.length) return u.__envEnd ? 0 : null; // the rest has not arrived yet: fall back
     if (!u.__envN || E.length - u.__envN >= 25) { u.__envN = E.length; const v = E.filter((x) => x > 18).sort((a, b) => a - b); u.__envP = v.length ? v[Math.floor(v.length * 0.9)] : 60; }
     const p = Math.max(40, u.__envP || 60), fl = Math.max(15, p - 32), a = avSm(E, i); /* v394: ~100 ms window, not 40 */
@@ -646,7 +663,7 @@
     const E = u && u.__env; if (!E || !E.length || !u.__envEnd || d.start == null || d.cut) return;
     const audio = E.length * 20, play = d.end - d.start, lat = Math.round(Math.max(-150, Math.min(800, play - audio - 60)));
     const en = /^en/i.test(u.lang || ""), lk = (en ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20; AV.envLatM = AV.envLatM || {};
-    AV.envLatM[lk] = AV.envLatM[lk] == null ? lat : Math.round(AV.envLatM[lk] * 0.6 + lat * 0.4); d.envLat = AV.envLatM[lk];
+    if (u.__onset == null) AV.envLatM[lk] = AV.envLatM[lk] == null ? lat : Math.round(AV.envLatM[lk] * 0.6 + lat * 0.4); d.envLat = AV.envLatM[lk];
     d.env = d.envF ? Math.min(100, Math.round(d.envF * 100 / Math.max(1, d.envT || d.envF))) : 0;
   }
   window.__avEnv = { level: avEnvLevel, lat: () => AV.envLatM || {}, shape: avEnvShape, nuc: avNuclei };
@@ -705,7 +722,10 @@
       let envMode = false;
       let envQuiet = false;
       if (c) { if (c.u && c.u.__vd) c.u.__vd.envT = (c.u.__vd.envT || 0) + 1; const lv = avEnvLevel(c, now);
-        if (lv != null) { envMode = true; envQuiet = lv < 0.12; /* v393: a closed mouth while the voice is quiet (a pause) is right, not «still» */ const sk = avEnvShape(c, now, lv); if (sk) AV.vk = sk; const vv = VIS[AV.vk] || VIS.rest, shape = AV.vk && AV.vk !== "rest" ? vv[0] : 5.2, closeLips = AV.vk === "mbp" ? 0 : AV.vk === "f" ? 0.45 : 1; /* v394 (CodeTalker, CVPR 2023: over-smoothing loses the bilabial closures that make speech look real): m/b/p shut the lips fully */ tgt = [lv > 0.08 ? shape : 5.2, Math.min(5.2, lv * 5.4) * closeLips]; } }
+        if (lv != null) { envMode = true; envQuiet = lv < 0.12; /* v393: a closed mouth while the voice is quiet (a pause) is right, not «still» */ const sk = avEnvShape(c, now, lv); if (sk) AV.vk = sk; const vv = VIS[AV.vk] || VIS.rest, shape = AV.vk && AV.vk !== "rest" ? vv[0] : 5.2, closeLips = AV.vk === "mbp" ? 0 : AV.vk === "f" ? 0.45 : 1; /* v394 (CodeTalker, CVPR 2023: over-smoothing loses the bilabial closures that make speech look real): m/b/p shut the lips fully */ const VO = { a: 1, e: 0.74, o: 0.8, i: 0.56, u: 0.5, l: 0.7, f: 1, mbp: 1 }; /* v395: the jaw opens most for «a», least for «i»/«u» (open vs close vowels), not the same for every syllable */
+          tgt = [lv > 0.08 ? shape : 5.2, Math.min(5.6, lv * 5.8) * (VO[AV.vk] || 0.75) * closeLips];
+          /* v395: speakers blink at pauses between phrases (Nakano & Kitazawa 2010), not at random mid-word */
+          if (lv < 0.08) { AV.qz = AV.qz || now; if (!AV.qzB && now - AV.qz > 200 && now - VC_BLINK > 1400) { AV.qzB = 1; if (Math.random() < 0.7) VC_BLINKT = now; } } else if (lv > 0.3) { AV.qz = 0; AV.qzB = 0; } } }
       { const d = c && c.u && c.u.__vd; if (d) { if (AV.m.h < 0.8 && !envQuiet) { AV.stillT = AV.stillT || now; if (now - AV.stillT > 600) d.silent += Math.min(100, now - (AV.stillLast || now)); } else AV.stillT = 0; AV.stillLast = now; } else AV.stillT = 0; }
       // v381: the easing follows the clock, not the frame count (same feel at 60 fps; a slow phone no longer lags the voice)
       const dtm = Math.min(120, Math.max(4, now - (AV.lastMf || now - 16.7))); AV.lastMf = now;
@@ -713,7 +733,7 @@
       if (envMode) { const fa = 1 - Math.exp(-dtm / 50), fr = 1 - Math.exp(-dtm / (AV.vk === "mbp" ? 28 : 80)); m.h += (tgt[1] - m.h) * (tgt[1] > m.h ? fa : fr); m.w += (tgt[0] - m.w) * (1 - Math.exp(-dtm / 90)); } /* v394: 50/80/90 ms (was 22/55/45: twitchy) */ // opens fast, closes softly (no flutter)
       else { m.w += (tgt[0] - m.w) * f; m.h += (tgt[1] - m.h) * f; } if (!c && m.h < 0.05) m.h = 0;
       const mood = c ? AV.mood : VC.st === "listening" ? "listen" : VC.st === "thinking" ? "think" : AV.after > now ? "joy" : "warm";
-      const smileT = { joy: 10, excited: 6.5, ask: 4.2, warm: 4.4, listen: 5, think: 2.2 }[mood] || 4; const smB = AV.smB && now - AV.smB < 900 ? 1.3 * Math.sin(Math.PI * (now - AV.smB) / 900) : 0; AV.sm = (AV.sm == null ? smileT : AV.sm + (smileT + smB - AV.sm) * (1 - Math.exp(-dtm / 200))); /* v392: eased by time, not per frame */
+      const smileT = { joy: 10, excited: 6.5, ask: 4.2, warm: 4.4, listen: 5, think: 2.2 }[mood] || 4; const smB = AV.smB && now - AV.smB < 900 ? 1.3 * Math.sin(Math.PI * (now - AV.smB) / 900) : 0; const smArt = c ? Math.min(1.6, AV.m.h * 0.3) : 0; /* v395: a full smile relaxes while the lips shape the words */ AV.sm = (AV.sm == null ? smileT : AV.sm + (smileT + smB - smArt - AV.sm) * (1 - Math.exp(-dtm / 200))); /* v392: eased by time, not per frame */
       const smile = AV.sm, W = m.w * 6.4 + smile * 1.2, H = m.h * 5.6, y = 508;
       const up = y + 1.5 - smile - H * 0.22, dn = y + 2.5 + H;
       const lips = "M" + (200 - W).toFixed(1) + " " + (y - smile * 0.4).toFixed(1) + "Q200 " + up.toFixed(1) + " " + (200 + W).toFixed(1) + " " + (y - smile * 0.4).toFixed(1) + "Q200 " + dn.toFixed(1) + " " + (200 - W).toFixed(1) + " " + (y - smile * 0.4).toFixed(1) + "Z";
@@ -724,15 +744,19 @@
       const l2 = q(".vc-lip2"); if (l2) { l2.setAttribute("cy", (dn + 3).toFixed(1)); l2.setAttribute("rx", (W * 0.45).toFixed(1)); }
       if (tg) { tg.setAttribute("cy", (dn - 2).toFixed(1)); tg.setAttribute("rx", H > 9 ? (W * 0.55).toFixed(1) : "0"); tg.setAttribute("ry", H > 9 ? (H * 0.32).toFixed(1) : "0"); }
       // eyelids: natural blinks every 2.5–6 s; a little lower while thinking
-      if (now > VC_BLINKT) { VC_BLINK = now; VC_BLINKT = now + 2500 + Math.random() * 3500; }
+      if (now > VC_BLINKT) { VC_BLINK = now; VC_BLINKT = now + (c && c.u && c.u.__env ? 4000 : 2500) + Math.random() * 3500; }
       const bl = now - VC_BLINK; let closeT = bl < 75 ? bl / 75 : bl < 165 ? 1 - (bl - 75) / 90 : 0;
       if (bl < 165 && bl >= 45 && VC_BLINKF !== VC_BLINK) { VC_BLINKF = VC_BLINK; closeT = 1; } // v381: every blink shows one fully closed frame, even on a slow phone
       const think = (VC.posed || VC.st) === "thinking", base = think ? 0.2 : VC.st === "listening" ? 0.02 : 0.06, t = Math.max(base, closeT);
       svg.querySelectorAll(".vc-lid").forEach((l) => { const x = +l.dataset.x, yy = +l.dataset.y, e = yy - 14 + t * 42, mid = e - 16 * (1 - t); l.setAttribute("d", "M" + (x - 36) + " " + (yy - 34) + "H" + (x + 36) + "V" + e.toFixed(1) + "Q" + x + " " + mid.toFixed(1) + " " + (x - 36) + " " + e.toFixed(1) + "Z"); });
       svg.querySelectorAll(".vc-lash").forEach((l) => { const x = +l.dataset.x, yy = +l.dataset.y, e = yy - 14 + t * 42, mid = e - 16 * (1 - t); l.setAttribute("d", "M" + (x - 31) + " " + (e - 1).toFixed(1) + "Q" + x + " " + (mid - 1).toFixed(1) + " " + (x + 31) + " " + (e - 1).toFixed(1)); });
       // gaze: at the learner while listening, up and aside while thinking, small natural shifts while speaking
-      if (now > VC_GAZE.t) { VC_GAZE.t = now + 900 + Math.random() * 1800; const s2 = c ? 3 : 1.5; VC_GAZE.tx = (Math.random() - 0.5) * s2 * 1.5; VC_GAZE.ty = (Math.random() - 0.5) * s2 * 0.8; }
-      const tSide = VC.thinkSide || 1, gx = reduce ? 0 : think ? 7.5 * tSide : VC.st === "listening" ? 0 : VC_GAZE.tx, gy = reduce ? 0 : think ? -7.5 : VC.st === "listening" ? 0 : VC_GAZE.ty;
+      /* v395 (learner: «make him look at me more, not up»): eye contact most of the time — a listener looks at the speaker ~75 % of the
+         time and a speaker ~50–60 % (Argyle & Cook 1976), glancing away mostly sideways or slightly down, never up; he always looks
+         back at you at the end of a sentence (Kendon 1967) and while you talk */
+      if (now > VC_GAZE.t) { const away = c && Math.random() < 0.38; VC_GAZE.t = now + (away ? 600 + Math.random() * 700 : 1600 + Math.random() * 2400); VC_GAZE.tx = away ? (Math.random() < 0.5 ? -1 : 1) * (1.6 + Math.random() * 1.6) : (Math.random() - 0.5) * 0.6; VC_GAZE.ty = away ? 0.4 + Math.random() * 1.2 : 0; }
+      if (c && c.u && c.u.__envEnd && c.u.__env && avEnvLevel(c, now) === 0 && VC_GAZE.tx) { VC_GAZE.tx = 0; VC_GAZE.ty = 0; } // the sentence is ending: back to you
+      const tSide = VC.thinkSide || 1, thLong = think && now - (VC.thinkT || now) > 1400, gx = reduce ? 0 : think ? (thLong ? 0 : 4 * tSide) : VC.st === "listening" ? 0 : VC_GAZE.tx, gy = reduce ? 0 : think ? (thLong ? 0.5 : -2.5) : VC.st === "listening" ? 0.3 : VC_GAZE.ty; /* v395: thinking is a short glance aside, then back to you (it looked up the whole time) */
       { const fg = 1 - Math.exp(-dtm / 95); VC_GAZE.x += (gx - VC_GAZE.x) * fg; VC_GAZE.y += (gy - VC_GAZE.y) * fg; }
       svg.querySelectorAll(".vc-iris").forEach((g) => g.setAttribute("transform", "translate(" + VC_GAZE.x.toFixed(2) + " " + VC_GAZE.y.toFixed(2) + ")"));
       // brows: up when asking or excited, a lift on each beat, raised and soft while listening
@@ -750,7 +774,7 @@
         // v245 thinking: the head tilts toward the side he looks to and the chin lifts (eased, so it never snaps)
         const thinkW = (VC.posed || VC.st) === "thinking" ? 1 : 0; AV.think = (AV.think || 0) + (thinkW - (AV.think || 0)) * (1 - Math.exp(-dtm / 270)); const th = AV.think;
         const rot = (Math.sin(s * 0.8) * 1.4 * amp + (VC.st === "listening" ? 2.5 : mood === "ask" ? -2.5 : 0) + (c ? Math.sin(s * 2.1) * 0.45 : 0)) * (1 - th) + th * (5.5 * (VC.thinkSide || 1) + Math.sin(s * 0.6) * 0.6),
-          ty = (Math.sin(s * 1.2) * 1.4 * amp + kick * 2.6 + nodY + (mood === "joy" && c ? Math.abs(Math.sin(s * 5)) * -2 : 0)) * (1 - th) - th * 5;
+          ty = (Math.sin(s * 1.2) * 1.4 * amp + kick * 2.6 + nodY + (mood === "joy" && c ? Math.abs(Math.sin(s * 5)) * -2 : 0)) * (1 - th) - th * 1.5; /* v395: chin lifts a little, not up to the ceiling */
         AV.headT = "translate(0 " + ty.toFixed(2) + ") rotate(" + rot.toFixed(2) + " 200 640)"; AV.rot = rot; AV.ty = ty; AV.br8 = Math.sin(s * 1.6);
         const hd = q(".vc-head"); if (hd) hd.setAttribute("transform", AV.headT);
         const bd = q(".vc-body"); if (bd) bd.setAttribute("transform", "translate(0 " + (Math.sin(s * 1.6) * 1.2).toFixed(2) + ")"); }
@@ -764,6 +788,7 @@
     VC_RAF = requestAnimationFrame(step);
   }
   window.__vcMouthH = () => AV.m.h;
+  window.__vcGaze = () => ({ x: VC_GAZE.x, y: VC_GAZE.y });
 
   /* ---------- the call screen ---------- */
   const VC_IC = {
@@ -924,14 +949,18 @@
   }
   function capPaint() {
     const p = document.getElementById("vc-pro"); if (!p) return; let h = "", last = 0, k = 0; const re = /[\p{L}\d'’]+/gu; let m;
-    while ((m = re.exec(CAP.text))) { h += esc(CAP.text.slice(last, m.index)) + '<span data-w="' + k++ + '">' + esc(m[0]) + "</span>"; last = m.index + m[0].length; }
-    p.innerHTML = h + esc(CAP.text.slice(last)); capMark(AV.cur);
+    /* v395 (learner: «the call always starts with the words already there»): each word, with the punctuation around it, is its own
+       span and stays invisible (.fut) until the voice reaches it — the caption builds up as Profe talks, like live subtitles */
+    const ws = []; while ((m = re.exec(CAP.text))) ws.push([m.index, m.index + m[0].length]);
+    ws.forEach(([a, b], j) => { const pre = j === 0 ? CAP.text.slice(0, a) : "", post = CAP.text.slice(b, j + 1 < ws.length ? ws[j + 1][0] : CAP.text.length);
+      const said = p.querySelector('span[data-w="' + j + '"].said, span[data-w="' + j + '"].on'); h += '<span data-w="' + j + '" class="' + (said ? "said" : "fut") + '">' + esc(pre + CAP.text.slice(a, b) + post) + "</span>"; });
+    if (!ws.length) h = esc(CAP.text); p.innerHTML = h; capMark(AV.cur);
   }
   function capMark(c) {
     const p = document.getElementById("vc-pro"); if (!p || !c || c.capOff == null) return; const k = c.capOff + c.wi;
     const ons = p.querySelectorAll("span.on"); if (ons.length === 1 && +ons[0].dataset.w === k) return; ons.forEach((x) => x.classList.remove("on")); // v239: exactly one lit word
-    p.querySelectorAll("span:not(.said)").forEach((x) => { if (+x.dataset.w < k) x.classList.add("said"); });
-    const sp = p.querySelector('span[data-w="' + k + '"]'); if (!sp) return; sp.classList.add("on");
+    p.querySelectorAll("span:not(.said)").forEach((x) => { if (+x.dataset.w < k) { x.classList.add("said"); x.classList.remove("fut"); } });
+    const sp = p.querySelector('span[data-w="' + k + '"]'); if (!sp) return; sp.classList.add("on"); sp.classList.remove("fut");
     const box = document.getElementById("vc-cap"); if (box && !box.__user) { const y = sp.offsetTop - box.clientHeight * 0.35; box.scrollTop = Math.max(0, y); }
   }
   function vcCapYou(fin, im) { const y = document.getElementById("vc-you"); if (!y) return; if (!fin && !im) { y.textContent = ""; return; }
@@ -1439,10 +1468,30 @@
     VC.askName = !TS.lname ? 1 : 0;
     const back = ["¡Qué alegría verte otra vez!", "¡Qué bueno verte de nuevo!", "¡Me alegra mucho verte!"][Math.floor(Math.random() * 3)];
     const prof = (fem ? "profesora" : "profesor");
-    let greet = VC.askName ? (en ? [["Hi! I'm " + pName() + ", your Spanish tutor. I'm so happy to meet you!", false], ["¿Cómo te llamas?", true], ["What's your name?", false]]
-        : [["¡Hola! Soy " + pName() + ", tu " + prof + " de español. ¡Qué alegría conocerte!", true], ["¿Cómo te llamas?", true]])
-      : TS.vc_intro ? (en ? [["Hi" + nm + "! Great to see you again.", false], ["¿De qué quieres hablar hoy?", true]] : [["¡Hola" + nm + "! " + back, true], ["¿De qué quieres hablar hoy?", true]])
-      : (en ? [["Hi" + nm + "! I'm " + pName() + ", your Spanish tutor.", false], ["¿De qué quieres hablar hoy?", true]] : [["¡Hola" + nm + "! Soy " + pName() + ", tu " + prof + " de español. ¡Qué alegría conocerte!", true], ["¿De qué quieres hablar hoy?", true]]);
+    /* v395 (learner: «give him a few ways to start the call instead of the same all the time… a mild sense of humour»): several
+       openings, never the same one twice in a row, by time of day, with a light joke now and then; the playful ones only from A2 up */
+    const hr = new Date().getHours(), sal = hr < 12 ? "¡Buenos días" : hr < 19 ? "¡Buenas tardes" : "¡Buenas noches", P = pName();
+    let lvN = 2; try { lvN = Math.max(1, "a1a2b1b2c1c2".indexOf(String(vcLevel() || "a2").toLowerCase()) / 2 + 1); } catch (e) {}
+    const pick = (arr, key) => { const ok = arr.filter((x) => (x.lv || 1) <= lvN); let i = Math.floor(Math.random() * ok.length); if (ok.length > 1 && TS[key] === ok[i].k) i = (i + 1) % ok.length; TS[key] = ok[i].k; return ok[i].g; };
+    const G_NEW = [
+      { k: 1, g: [["¡Hola! Soy " + P + ", tu " + prof + " de español. ¡Qué alegría conocerte!", true], ["¿Cómo te llamas?", true]] },
+      { k: 2, g: [[sal + "! Soy " + P + ", tu " + prof + " de español. Encantad" + (fem ? "a" : "o") + ".", true], ["¿Y tú, cómo te llamas?", true]] },
+      { k: 3, lv: 2, g: [["¡Hola, hola! Aquí " + P + ", tu " + prof + " de español… y de café, si hace falta.", true], ["¿Cómo te llamas?", true]] },
+      { k: 4, lv: 2, g: [["¡Hola! Soy " + P + ", tu " + prof + " de español. Prometo no poner exámenes sorpresa… bueno, casi nunca.", true], ["¿Cómo te llamas?", true]] },
+      { k: 5, lv: 3, g: [[sal + "! Soy " + P + ", tu " + prof + " de español. Ya tengo el café listo y las ganas de hablar, también.", true], ["Para empezar, ¿cómo te llamas?", true]] }];
+    const G_BACK = [
+      { k: 1, g: [["¡Hola" + nm + "! " + back, true], ["¿De qué quieres hablar hoy?", true]] },
+      { k: 2, g: [[sal + nm + "! ¿Cómo estás?", true]] },
+      { k: 3, lv: 2, g: [["¡Mira quién está aquí! Hola" + nm + ".", true], ["¿Qué me cuentas?", true]] },
+      { k: 4, lv: 2, g: [["¡Hola" + nm + "! Justo a tiempo: el café todavía está caliente.", true], ["¿De qué hablamos hoy?", true]] },
+      { k: 5, lv: 2, g: [["¡Volviste" + nm + "! Ya pensaba que practicabas con otro profe.", true], ["¿Qué tal tu día?", true]] },
+      { k: 6, lv: 3, g: [["¡Hola" + nm + "! Te echaba de menos. Bueno… un poquito.", true], ["¿Cómo te ha ido?", true]] },
+      { k: 7, lv: 3, g: [["¡Hola" + nm + "! Hoy estoy de muy buen humor, así que vamos a aprovecharlo.", true], ["¿De qué quieres hablar?", true]] }];
+    if (hr >= 21 || hr < 5) G_BACK.push({ k: 8, lv: 2, g: [[sal + nm + "! ¿Todavía con energía para un poco de español a estas horas?", true]] });
+    let greet = VC.askName ? (en ? [["Hi! I'm " + P + ", your Spanish tutor. I'm so happy to meet you!", false], ["¿Cómo te llamas?", true], ["What's your name?", false]] : pick(G_NEW, "vc_grN"))
+      : TS.vc_intro ? (en ? [["Hi" + nm + "! Great to see you again.", false], ["¿De qué quieres hablar hoy?", true]] : pick(G_BACK, "vc_grB"))
+      : (en ? [["Hi" + nm + "! I'm " + P + ", your Spanish tutor.", false], ["¿De qué quieres hablar hoy?", true]] : [["¡Hola" + nm + "! Soy " + P + ", tu " + prof + " de español. ¡Qué alegría conocerte!", true], ["¿De qué quieres hablar hoy?", true]]);
+    try { tsave(); } catch (e) {}
     if (!TS.vc_intro) { TS.vc_intro = 1; tsave(); }
     // v256: a call opened soon after a reset carries on in the last chat; an unfinished exercise resumes with its item
     const rs = window.__resumeSession && window.__resumeSession(); if (rs && rs.ask) { greet = [["¡Hola" + nm + "! Seguimos donde lo dejamos.", true], [rs.ask, true]];

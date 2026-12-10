@@ -48,7 +48,7 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
         if (status != TextToSpeech.SUCCESS) return;
         tts.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
         tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-            @Override public void onStart(String id) { Env e = id == null ? null : envs.get(id); if (e != null) flushEnv(id, e, false); event(id, "start"); }
+            @Override public void onStart(String id) { Env e = id == null ? null : envs.get(id); if (e != null) flushEnv(id, e, false); event(id, "start"); onsetWatch(id); }
             @Override public void onDone(String id) { Env e = id == null ? null : envs.remove(id); if (e != null) flushEnv(id, e, true); event(id, "end"); }
             @Override public void onError(String id) { if (id != null) envs.remove(id); event(id, "error"); }
             @Override public void onError(String id, int code) { if (id != null) envs.remove(id); event(id, "error"); }
@@ -96,6 +96,32 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
         if (vals.isEmpty() && !end) return;
         js("window.__atts && __atts.env && __atts.env('" + id.substring(2).replaceAll("[^0-9]", "") + "','" + vals + "'," + (end ? 1 : 0) + ")");
     }
+    /* v395 — when the sound really starts. «start» comes when the engine begins a sentence, but the audio reaches the speaker
+       0–150 ms later, and that delay changes from sentence to sentence (S24 log: 3–151 ms). A Visualizer on the output mix
+       (session 0) measures what is actually playing; the first moment it gets loud after «start» is sent to the page as the
+       sentence's onset, so the mouth lines up with the sound of THIS sentence, not an average. Any failure (some phones block
+       the output mix) just turns it off: the page falls back to the learned delay. */
+    android.media.audiofx.Visualizer viz; boolean vizOff = false; volatile String onId = null; volatile long onT = 0;
+    final Runnable onPoll = new Runnable() { public void run() {
+        final String id = onId; if (id == null || viz == null) return;
+        long el = System.currentTimeMillis() - onT; if (el > 2500) { onId = null; return; }
+        try { android.media.audiofx.Visualizer.MeasurementPeakRms m = new android.media.audiofx.Visualizer.MeasurementPeakRms(); viz.getMeasurementPeakRms(m);
+            if (m.mRms > -4500) { onId = null; js("window.__atts && __atts.onset && __atts.onset('" + id.substring(2).replaceAll("[^0-9]", "") + "'," + el + ")"); return; } }
+        catch (Throwable t) { vizStop("measure: " + t.getClass().getSimpleName()); return; }
+        main.postDelayed(this, 12); } };
+    void vizStop(String why) { vizOff = true; onId = null; try { if (viz != null) { viz.setEnabled(false); viz.release(); } } catch (Throwable t) {} viz = null; js("window.__vlog && __vlog('call','audio onset meter off: " + why.replace("'", "") + "')"); }
+    void onsetWatch(final String id) {
+        if (id == null || !id.startsWith("u:") || vizOff) return;
+        main.post(() -> {
+            if (vizOff) return;
+            if (viz == null) { try { if (androidx.core.content.ContextCompat.checkSelfPermission(act, android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) return;
+                    viz = new android.media.audiofx.Visualizer(0); viz.setMeasurementMode(android.media.audiofx.Visualizer.MEASUREMENT_MODE_PEAK_RMS); viz.setEnabled(true); }
+                catch (Throwable t) { vizStop("start: " + t.getClass().getSimpleName()); return; } }
+            onId = id; onT = System.currentTimeMillis(); main.removeCallbacks(onPoll); main.post(onPoll); });
+    }
+    @JavascriptInterface
+    public boolean onsets() { return !vizOff; }
+
     /** the page asks whether this app sends the voice's loudness */
     @JavascriptInterface
     public boolean envelope() { return true; }

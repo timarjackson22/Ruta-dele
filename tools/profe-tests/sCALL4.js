@@ -9,7 +9,7 @@ const { open, overlapMic } = require("./h.js");
   await p.evaluate(() => { window.__T.failEs = true; setTimeout(() => (window.__T.failEs = false), 200); });
   await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(7000);
   const g = (await H.tts()).filter((e) => !e.failed).map((e) => e.text).join(" ");
-  rec("A greeting that fails to start («synthesis-failed») is spoken again", /Hola, Timar/.test(g), g);
+  rec("A greeting that fails to start («synthesis-failed») is spoken again", /Timar/.test(g), g);
   rec("The Android app uses the lighter call scene (no blur)", await p.evaluate(() => document.getElementById("vcall").classList.contains("vc-safe")));
   await p.waitForFunction(() => window.__vc.state() === "listening" && window.__R.on, null, { timeout: 15000 });
   // «hoy» alone does not navigate

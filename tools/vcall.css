@@ -214,4 +214,7 @@ button.vc-hint:active { transform: scale(.96) }
 }
 @media (max-height: 700px) and (orientation: portrait) { #vcall .vc-stage { --d: min(50vw, 30vh) } #vcall .vc-who b { font-size: 1.5rem } #vcall .vc-say { margin: 8px 0 6px } }
 @media (prefers-reduced-motion: reduce) { #vcall .vc-wave i { animation: none !important } }
+/* v395: live captions — words appear as Profe says them */
+#vc-pro span.fut { opacity: 0; }
+#vc-pro span { transition: opacity .12s ease-out; }
 /* ==/VCALL-CSS== */

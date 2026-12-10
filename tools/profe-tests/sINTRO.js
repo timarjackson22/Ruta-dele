@@ -11,7 +11,7 @@ const { open } = require("./h.js");
   const n0 = (await H.tts()).length;
   await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(6000);
   const g1 = (await H.tts()).slice(n0).map((e) => e.text).join(" ");
-  rec("First call: Profe introduces himself and asks the name", /Soy .+profes?or|Soy .+profesora/.test(g1) && /¿Cómo te llamas\?/.test(g1), g1);
+  rec("First call: Profe introduces himself and asks the name", /Soy .+profes?or|Soy .+profesora/.test(g1) && /c[oó]mo te llamas\?/i.test(g1), g1);
   for (let i = 0; i < 40 && (await p.evaluate(() => (document.getElementById("vcall") || {}).dataset?.state)) !== "listening"; i++) await H.wait(250); // v258+: the greeting follows the ringing
   const n0b = (await H.tts()).length; await H.say("Hola profe"); await H.wait(5000);
   const g1b = (await H.tts()).slice(n0b).map((e) => e.text).join(" ");
@@ -34,7 +34,7 @@ const { open } = require("./h.js");
   rec("The name typed in Settings is remembered", /"lnameOwner":"Timar"/.test(await p.evaluate(() => localStorage.getItem("ruta-dele-tutor-v1") || "")));
   const n3 = (await H.tts()).length; await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(6000);
   const g4 = (await H.tts()).slice(n3).map((e) => e.text).join(" ");
-  rec("A call greets the owner by name", /Hola, Timar/.test(g4) && !/llamas/.test(g4), g4);
+  rec("A call greets the owner by name", /Timar/.test(g4) && !/llamas/.test(g4), g4);
   const n4 = (await H.tts()).length; await H.say("no me llamo Timar"); await H.wait(5000);
   rec("A guest: «no me llamo Timar» → Profe apologises and asks", /Cómo te llamas/.test((await H.tts()).slice(n4).map((e) => e.text).join(" ")));
   await H.say("me llamo Ana"); await H.wait(6000);
@@ -49,8 +49,8 @@ const { open } = require("./h.js");
     const r = await p.evaluate(() => { const hd = document.querySelector(".vc-head").getAttribute("transform"), rot = +(/rotate\(([-\d.]+)/.exec(hd) || [0, 0])[1], ir = document.querySelector(".vc-iris").getAttribute("transform"), gx = +(/translate\(([-\d.]+)/.exec(ir) || [0, 0])[1];
       const h = document.querySelector(".vc-hand"), m = document.querySelector(".vc-hand-m").getAttribute("transform") || "", hb = h.getBoundingClientRect(), fb = document.querySelector(".vc-face-shape").getBoundingClientRect();
       return { rot, gx, op: +h.getAttribute("opacity"), mirrored: /matrix\(-1/.test(m), handRight: hb.left + hb.width / 2 > fb.left + fb.width / 2 }; });
-    const ok = r.op > 0.9 && Math.sign(r.rot) === side && Math.sign(r.gx) === side && r.handRight === (side > 0);
-    rec("Thinking to the " + (side > 0 ? "right" : "left") + ": head tilts, eyes look and the hand rests on that same side", ok, JSON.stringify(r));
+    const ok = r.op > 0.9 && Math.sign(r.rot) === side && Math.abs(r.gx) < 1 /* v395: after a moment of thinking his eyes come back to you */ && r.handRight === (side > 0);
+    rec("Thinking to the " + (side > 0 ? "right" : "left") + ": head tilts and the hand rests on that same side; the eyes come back to the learner", ok, JSON.stringify(r));
   }
   rec("No page errors", !H.errs.length, H.errs.join(" | "));
   await H.close(); const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);

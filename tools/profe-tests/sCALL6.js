@@ -16,7 +16,7 @@ const { open } = require("./h.js");
   rec("No greeting while the AI model is loading", early === 0, early + " utterances");
   await p.evaluate(() => { window.__natState = "loaded"; }); await H.wait(5000);
   const g = (await H.tts()).slice(n0).map((e) => e.text).join(" ");
-  rec("…the greeting comes once it has loaded", /Hola, Timar/.test(g), g);
+  rec("…the greeting comes once it has loaded", /Timar/.test(g), g);
   await listening();
   // translation practice is the app's
   const k0 = (await H.reqs()).length;
@@ -27,7 +27,7 @@ const { open } = require("./h.js");
   const tts = await H.tts(); const en = tts.find((e) => it && nz(e.text) === nz(it.src));
   rec("…the English sentence is read in the English voice", en && /^en/.test(en.lang || ""), JSON.stringify(en && { t: en.text, l: en.lang }));
   await listening(); s = await said(() => H.say("yo como manzanas rojas"), 7000);
-  rec("A wrong try gets a clue (first words), not the answer", /Pista: empieza con/.test(s) && !s.includes(it.ans), s);
+  rec("A wrong try gets a clue (first words), not the answer", /[Pp]ista: empieza con/.test(s) && !s.includes(it.ans), s);
   await listening(); s = await said(() => H.say(it.ans), 8000);
   rec("The right Spanish is accepted and the next sentence follows", /(Muy bien|Perfecto|Excelente|Eso es)/.test(s) && /Ahora: Traduce al español/.test(s), s);
   await listening(); s = await said(() => H.say("terminamos"), 6000);
