@@ -251,7 +251,7 @@
   }
   /* v382 (Tab S9 FE log 16:24: «tranque» — Panama for a traffic jam — and «Mi jefe…» for «My boss…» were marked wrong):
      regional words for the same thing count, and a person noun may be either gender when the English doesn't say which */
-  const adRegW = (t) => String(t).replace(/(^|[^a-záéíóúñü])(tranque|tranc[oó]n|atasco|embotellamiento|congesti[oó]n)(?![a-záéíóúñü])/gi, (m, a) => a + "tráfico").replace(/(^|[^a-záéíóúñü])chicos(?![a-záéíóúñü])/gi, (m, a) => a + "niños");
+  const adRegW = (t) => String(t).replace(/(^|[^a-záéíóúñü])(cv|c\.v\.|curr[ií]culum vitae|curr[ií]culo|hoja de vida)(?![a-záéíóúñü])/gi, (m, a) => a + "currículum").replace(/(^|[^a-záéíóúñü])(tranque|tranc[oó]n|atasco|embotellamiento|congesti[oó]n)(?![a-záéíóúñü])/gi, (m, a) => a + "tráfico").replace(/(^|[^a-záéíóúñü])chicos(?![a-záéíóúñü])/gi, (m, a) => a + "niños");
   const AD_GEN_EN = /\b(he|she|him|her|his|hers|himself|herself|man|woman|men|women|boy|girl|boys|girls|son|daughter|sons|daughters|father|mother|dad|mum|mom|brother|sister|husband|wife|boyfriend|girlfriend|uncle|aunt|grandfather|grandmother|grandma|grandpa|mr|mrs|ms|sir|madam|lady|gentleman)\b/i;
   const AD_PN = { jefe: "jefa", amigo: "amiga", vecino: "vecina", profesor: "profesora", maestro: "maestra", "médico": "médica", doctor: "doctora", "niño": "niña", hijo: "hija", hermano: "hermana", "compañero": "compañera", director: "directora", abogado: "abogada", enfermero: "enfermera", cliente: "clienta", camarero: "camarera", cocinero: "cocinera", novio: "novia", primo: "prima", chico: "chica", "dueño": "dueña", empleado: "empleada", alumno: "alumna", presidente: "presidenta" };
   const AD_PN2 = (() => { const m = {}; Object.entries(AD_PN).forEach(([a, b]) => { m[a] = b; m[b] = a; const pa = /[aeiouáéíóú]$/.test(a) ? a + "s" : a + "es", pb = b + "s"; m[pa] = pb; m[pb] = pa; }); return m; })();
@@ -323,9 +323,31 @@
   function adPretAlts(a) { const out = []; try { if (!(typeof S !== "undefined" && S.region === "latam")) return out;
       String(a).replace(/(^|[^a-záéíóúñü])(he|has|ha|hemos|hab[eé]is|han)\s+([a-záéíóúñ]+)(?![a-záéíóúñü])/gi, (m, pre, h, part) => { const r = adReadings(part.toLowerCase()).find((x) => x.t === "part"); if (!r) return m; const R = adConj(r.v), pi = AD_HAB[h.toLowerCase()], f = R && R.pret && R.pret[pi];
         if (f) out.push(String(a).replace(m, pre + f)); return m; }); } catch (e) {} return out; }
+  /* v398 (Tab S9 FE calls 10 Dec, learner: «look into the solíamos matter — it should accept alternate versions that mean the same»):
+     the same meaning built another way counts —
+     · a habit in the past: imperfect = soler / acostumbrar (a) + infinitive («íbamos» = «solíamos ir» = «acostumbrábamos (a) ir»), both ways;
+     · the future: «iremos» = «vamos a ir» when the English says will / going to, both ways;
+     · «my / your / his / her / our / their» in the English: the possessive is right where the model answer has «el / la…»
+       («te enviaré mi CV» for «el currículum»). */
+  const AD_POSS = { my: ["mi", "mis"], your: ["tu", "tus"], his: ["su", "sus"], her: ["su", "sus"], its: ["su", "sus"], our: ["nuestro", "nuestros", "nuestra", "nuestras"], their: ["su", "sus"] };
+  function adMeanAlts(a, en) { const out = []; try { const A = String(a), E = String(en || "").toLowerCase(), push = (x) => { if (x && x !== A && !out.includes(x)) out.push(x); };
+      const habit = /\bused to\b|\bwould (always|often|usually|sometimes)\b|\b(always|usually|often|every|each)\b/.test(E) || /(^|[^a-záéíóúñ])(sol[ií]a\w*|acostumbr\w*)(?![a-záéíóúñ])/i.test(A);
+      const fut = /\bwill\b|'ll\b|\bgoing to\b|\bgonna\b|\bshall\b/.test(E);
+      const toks = []; A.replace(/[a-záéíóúñü]+/gi, (m, i) => { toks.push({ w: m, i }); return m; });
+      const at = (k, rep, n) => { const t = toks[k], e = n ? toks[k + n - 1] : t; return A.slice(0, t.i) + rep + A.slice(e.i + e.w.length); };
+      toks.forEach((t, k) => { const w = t.w.toLowerCase(), R = adReadings(w), nx = toks[k + 1] && toks[k + 1].w.toLowerCase(), nx2 = toks[k + 2] && toks[k + 2].w.toLowerCase();
+        if (habit) { const r = R.find((x) => x.t === "impf" && typeof x.pi === "number" && x.pi >= 0 && !/^(haber|soler|acostumbrar)$/.test(x.v)); const isAux = r && r.v === "haber";
+          if (r && !isAux && !(nx && adReadings(nx).some((y) => y.t === "part"))) { const S1 = adConj("soler"), S2 = adConj("acostumbrar"); if (S1 && S1.impf && S1.impf[r.pi]) push(at(k, S1.impf[r.pi] + " " + r.v)); if (S2 && S2.impf && S2.impf[r.pi]) { push(at(k, S2.impf[r.pi] + " " + r.v)); push(at(k, S2.impf[r.pi] + " a " + r.v)); } }
+          const sm = /^(?:sol[ií]a|acostumbraba|acostumbr[aá]ba)(s|mos|is|n)?$/.exec(w), so = R.find((x) => x.t === "impf" && (x.v === "soler" || x.v === "acostumbrar") && typeof x.pi === "number") || (sm ? { pi: { "": 0, s: 1, mos: 3, is: 4, n: 5 }[sm[1] || ""] } : null); if (so) { const k2 = nx === "a" ? k + 2 : k + 1, inf = toks[k2] && toks[k2].w.toLowerCase(); if (inf && /(ar|er|ir|ír)$/.test(inf)) { const C = adConj(inf); if (C && C.impf && C.impf[so.pi]) push(at(k, C.impf[so.pi], k2 - k + 1)); } } }
+        if (fut) { const r = R.find((x) => x.t === "fut" && typeof x.pi === "number" && x.pi >= 0); if (r) { const I = adConj("ir"); if (I && I.pres && I.pres[r.pi]) push(at(k, I.pres[r.pi] + " a " + r.v)); }
+          const ir = R.find((x) => x.t === "pres" && x.v === "ir" && typeof x.pi === "number"); if (ir && nx === "a" && nx2 && /(ar|er|ir|ír)$/.test(nx2)) { const C = adConj(nx2); if (C && C.fut && C.fut[ir.pi]) push(at(k, C.fut[ir.pi], 3)); } } });
+      const pw = Object.keys(AD_POSS).find((p) => new RegExp("\\b" + p + "\\b").test(E)); if (pw && !/(^|[^a-záéíóúñ])(mis?|tus?|sus?|nuestr[oa]s?)(?![a-záéíóúñ])/i.test(A)) { const P = AD_POSS[pw];
+        A.replace(/(^|[^a-záéíóúñü])(el|la|los|las)\s+([a-záéíóúñ]+)/i, (m, pre, art, n) => { const pl = /^(los|las)$/i.test(art), f = /^(la|las)$/i.test(art); const poss = pw === "our" ? P[(pl ? 1 : 0) + (f ? 2 : 0)] : P[pl ? 1 : 0]; push(A.replace(m, pre + poss + " " + n)); return m; }); } } catch (e) {} return out; }
+  window.__adMeanAlts = adMeanAlts;
   function adCheckEs(said, it) {
     let A0 = it.ans; if (it.dir === "en-es" && !AD_GEN_EN.test(String(it.src || ""))) { const ex = []; A0.forEach((a) => adGenderAlts(a).forEach((g) => { if (!A0.includes(g) && !ex.includes(g)) ex.push(g); })); A0 = A0.concat(ex); }
     const PA = []; if (it.dir === "en-es") A0.forEach((a) => adPretAlts(a).forEach((g) => { if (!A0.includes(g) && !PA.includes(g)) PA.push(g); })); A0 = A0.concat(PA);
+    const MA = []; if (it.dir === "en-es") A0.forEach((a) => adMeanAlts(a, it.src).forEach((g) => { if (!A0.includes(g) && !MA.includes(g)) MA.push(g); })); A0 = A0.concat(MA);
     said = adRegW(adMaybe(adNumW(said))); it = Object.assign({}, it, { ans: A0.map((a) => adRegW(adMaybe(adNumW(a)))) });
     try { said = spokenAs(said, it.ans[0]); } catch (e) {}
     const L0 = adToks(said); let best = null;
@@ -357,6 +379,7 @@
     let ok = real.length === 0, alt = issues.length > 0 && ok;
     /* v397 (Tab S9 FE: «…pero al final lluvia» for «…llovió» was praised): the one-word leniency never covers a verb — its form carries the tense */
     if (!ok && it.single && real.length === 1 && /^(word|missing|extra)$/.test(real[0].type) && !fx.length && best.M.length >= 5 && !((real[0].a && adReadings(String(real[0].a).toLowerCase()).some((r) => r.t !== "inf")))) { ok = true; alt = true; }
+    if (ok && MA.some((x) => adRegW(adMaybe(adNumW(x))) === best.ans)) { const mm = MA.find((x) => adRegW(adMaybe(adNumW(x))) === best.ans); usage.push(/sol[ií]a|acostumbr/i.test(said) ? "Yes — «soler» + infinitive says the same as the imperfect for a past habit; «" + it.ans[0] + "» works too." : /sol[ií]a|acostumbr/i.test(it.ans[0]) ? "Yes — the imperfect says the same as «soler» + infinitive for a past habit; «" + it.ans[0] + "» works too." : /(^|\s)(voy|vas|va|vamos|van) a /i.test(said) ? "Yes — «ir a» + infinitive is a natural way to talk about the future; «" + it.ans[0] + "» works too." : "Yes, that means the same; «" + it.ans[0] + "» works too."); void mm; }
     if (ok && PA.some((x) => adRegW(adMaybe(adNumW(x))) === best.ans)) usage.push("In Latin America the preterite is the usual way to say this; in Spain you'd hear the perfect, «" + it.ans[0] + "».");
     return { ok, alt, issues: real, accents, best, fx, usage };
   }

@@ -45,13 +45,14 @@
     /* v254: coherent policies instead of rigid rules (every turn a question, ≤25 words, no topic changes, «don't correct»
        while the checker interrupts). The session state (activity, item, details, what was asked) comes with each message. */
     if (compact) return "\n\nCALL RULES (spoken aloud): usually 1–3 short sentences (up to ~60 words when you explain); no lists, markdown or emojis." +
-      "\n- Simple Spanish at their level" + (function () { try { return " (" + String(learnerLevel(pageCtx())).toUpperCase() + ")"; } catch (e) { return ""; } })() + "; rephrase more simply before using English. A question is not required every turn." +
-      "\n- The app has already said «Se dice…» for clear grammar mistakes: never say «Se dice», «Es correcto» or «Es una frase correcta»; for other slips just use the right form in your reply." +
-      "\n- Explain only when asked or stuck: one point, one example, then let them try it." +
-      "\n- You are the teacher: never talk about yourself practising or learning Spanish, and don't invent experiences (say «por ejemplo»); praise now and then, specifically." +
-      "\n- Never say a sentence you already said. If they disagree or correct you, don't insist: they know their own country, town and life better than you, and two places can share a name. Agree, or ask them to tell you more." +
-      "\n- The phone mishears: if what they said makes no sense, don't answer something else; ask «¿Dijiste: «…»?» with the words heard." +
-      "\n- «¿Cómo se dice X?»: one sentence, never a list. «Es muy difícil» → easier at once." +
+      "\n- Simple Spanish at their level" + (function () { try { return " (" + String(learnerLevel(pageCtx())).toUpperCase() + ")"; } catch (e) { return ""; } })() + "; rephrase before using English. A question is not required every turn." +
+      "\n- The app corrects: never say «Se dice» or «Es correcto»; just use the right form." +
+      "\n- Explain only when asked or stuck: one point, one example." +
+      "\n- You are the teacher: never talk about yourself practising or learning Spanish; invent no experiences." +
+      "\n- Never say a sentence you already said. If they disagree, don't insist: they know their own country and life better than you. Agree or ask more." +
+      "\n- The phone mishears: if it makes no sense, ask «¿Dijiste: «…»?»." +
+      "\n- First answer what they actually said (a feeling, a comment, a question to you), then steer back. «¿Cómo se dice X?» → only the Spanish for X. «Es muy difícil» → easier at once." +
+      "\n- English speaker: missing articles («me gusta jugo»), «yo sabo», English words are what they meant; a word that sounds like one you just said is that word." +
       "\n- Follow the SESSION STATE in their message; don't repeat questions already asked. Never invent facts." +
       (VC.fixSaid ? "\n- You have JUST corrected their sentence (they practised «" + VC.fixSaid + "»): don't correct it again; answer what they said." : "") +
       "\n- Language: " + String(L[1]).slice(0, 160) + (vcP("corr", "every") === "every" ? "" : "\n- Corrections: " + String(C[1]).slice(0, 140)) +
@@ -60,7 +61,7 @@
       (VC.coachNow ? "\n- THIS TURN, in one short English sentence, coach the mistake they keep making (" + VC.coachNow.why + "): correct Spanish «" + VC.coachNow.to + "», invite a retry, then carry on in Spanish." : "") +
       (VC.instr.length ? "\n- For this call they asked: " + VC.instr.map((x) => "«" + x.slice(0, 80) + "»").join("; ") + "." : "") +
       (VC.hist && (VC.turnN || 0) < 4 ? "\n- Their history: " + VC.hist + " You may bring it up once, early; don't force it." : "");
-    return "\n\nLIVE VIDEO CALL (spoken aloud):\n- You are Profe, an AI Spanish TEACHER, in a live voice call. Usually 1–3 short spoken sentences (up to about 60 words when you explain something they asked or they are stuck): no lists, no markdown, no emojis, no headings.\n- Respond to what the learner actually meant; move the conversation forward with a follow-up that builds on their answer, an example, or — when a topic goes in circles — a related new angle or a short activity; allow them to change topic or stop. You are the teacher: don't talk about yourself learning Spanish and don't invent personal experiences.\n- Never say a sentence you already said. If the learner disagrees or corrects you, don't insist: they know their own country, town and life better than you, and two places can share a name; agree or ask. The phone mishears names and places: an odd word (English words, nonsense) is probably misheard, so ask or guess, never repeat it as real.\n- Follow the SESSION STATE (current activity and item, details they gave, questions already asked, recurring mistakes): keep the activity, never greet again, never repeat a question already asked. During an app-run exercise (translation, verbs), answer side questions briefly — the app then returns to the item.\n- Don't comment on whether every sentence is correct («tu frase es perfecta», «esa frase es correcta»): react to the content; praise now and then, specifically, when they used something new or difficult.\n- If you are not sure what they said, ask one short clarification question. Never invent what they said.\n- What the learner says comes from speech recognition: it may be cut, misheard or mix English and Spanish. Keep their words in the language they used. If a word looks misheard or the meaning is unclear, don't guess and don't answer something else: repeat back what you heard and ask, «No estoy seguro de haberte entendido. ¿Dijiste: «…»?»; never correct something they may not have said. «¿Cómo se dice X?» gets one sentence («X se dice …»), never a dictionary list. If they say it is too hard, make it easier at once.\n- Facts: check the meaning, not only the grammar. If they state something clearly false (e.g. «Barcelona es la capital de España»), say kindly that the Spanish is fine if it is, give the fact in one line (Madrid), then carry on. Opinions, preferences, jokes, hypotheticals and role-play are not errors. If a fact may be out of date or you're not sure, say so; never invent a source.\n- Corrections, when the mode calls for one: acknowledge what they meant, give the better Spanish, the key point in a few words (English unless they chose Spanish only), offer a quick retry when useful, then go back to the topic. Accept regional usage.\n- Be a good conversation partner: react to the specifics they said, build the next question on their answer, share a short example or a light joke now and then, suggest a role-play or a small challenge when it fits, give hints or an easier question if they struggle, and leave them thinking time. Don't fire question after question, don't lecture, don't repeat the same praise. Every so often, offer to keep going or switch activity.\n- A word they quote («how do you say ‘bookshelf’?») is not a request to switch language; only switch when they ask.\n- Be warm and enthusiastic, like a favourite teacher: notice what the learner did well and say so specifically («¡Muy bien!», «¡Eso es!», «¡Perfecto, «fui» es correcto!»), encourage every attempt, and keep the energy up with exclamations where natural." + vcTeach() + (VC.fixSaid ? "\n- You have JUST told the learner: «Se dice: " + VC.fixSaid + "». Don't repeat that correction; carry on from it." : "") + "\n- Language: " + L[1] + "\n- Corrections: " + C[1] +
+    return "\n\nLIVE VIDEO CALL (spoken aloud):\n- You are Profe, an AI Spanish TEACHER, in a live voice call. Usually 1–3 short spoken sentences (up to about 60 words when you explain something they asked or they are stuck): no lists, no markdown, no emojis, no headings.\n- Respond to what the learner actually meant; move the conversation forward with a follow-up that builds on their answer, an example, or — when a topic goes in circles — a related new angle or a short activity; allow them to change topic or stop. You are the teacher: don't talk about yourself learning Spanish and don't invent personal experiences.\n- Never say a sentence you already said. If the learner disagrees or corrects you, don't insist: they know their own country, town and life better than you, and two places can share a name; agree or ask. The phone mishears names and places: an odd word (English words, nonsense) is probably misheard, so ask or guess, never repeat it as real.\n- Follow the SESSION STATE (current activity and item, details they gave, questions already asked, recurring mistakes): keep the activity, never greet again, never repeat a question already asked. During an app-run exercise (translation, verbs), answer side questions briefly — the app then returns to the item.\n- Awareness: every learner turn first gets a reply to what they actually said — a feeling (tired, frustrated, confused), a remark about the score or the exercise, a question to you, something from their life — in one short sentence that shows you understood; never ignore it or treat it as a wrong answer. Then steer back.\n- «¿Cómo se dice X?» about one word: give that word only (with its article) and invite them to use it — not a whole sentence. When you explain an answer, say what was right first, then each thing to fix separately; never mix the two.\n- Don't comment on whether every sentence is correct («tu frase es perfecta», «esa frase es correcta»): react to the content; praise now and then, specifically, when they used something new or difficult.\n- If you are not sure what they said, ask one short clarification question. Never invent what they said.\n- What the learner says comes from speech recognition: it may be cut, misheard or mix English and Spanish. Keep their words in the language they used. They are an English speaker: they often leave out articles («me gusta jugo»), build irregular verbs by rule («yo sabo», «hací») and use English words — that is what they meant; understand it, and a word that sounds like one you just said is that word. If a word looks misheard or the meaning is unclear, don't guess and don't answer something else: repeat back what you heard and ask, «No estoy seguro de haberte entendido. ¿Dijiste: «…»?»; never correct something they may not have said. «¿Cómo se dice X?» gets one sentence («X se dice …»), never a dictionary list. If they say it is too hard, make it easier at once.\n- Facts: check the meaning, not only the grammar. If they state something clearly false (e.g. «Barcelona es la capital de España»), say kindly that the Spanish is fine if it is, give the fact in one line (Madrid), then carry on. Opinions, preferences, jokes, hypotheticals and role-play are not errors. If a fact may be out of date or you're not sure, say so; never invent a source.\n- Corrections, when the mode calls for one: acknowledge what they meant, give the better Spanish, the key point in a few words (English unless they chose Spanish only), offer a quick retry when useful, then go back to the topic. Accept regional usage.\n- Be a good conversation partner: react to the specifics they said, build the next question on their answer, share a short example or a light joke now and then, suggest a role-play or a small challenge when it fits, give hints or an easier question if they struggle, and leave them thinking time. Don't fire question after question, don't lecture, don't repeat the same praise. Every so often, offer to keep going or switch activity.\n- A word they quote («how do you say ‘bookshelf’?») is not a request to switch language; only switch when they ask.\n- Be warm and enthusiastic, like a favourite teacher: notice what the learner did well and say so specifically («¡Muy bien!», «¡Eso es!», «¡Perfecto, «fui» es correcto!»), encourage every attempt, and keep the energy up with exclamations where natural." + vcTeach() + (VC.fixSaid ? "\n- You have JUST told the learner: «Se dice: " + VC.fixSaid + "». Don't repeat that correction; carry on from it." : "") + "\n- Language: " + L[1] + "\n- Corrections: " + C[1] +
       (VC.wantEn ? "\n- THIS TURN the learner explicitly asked for English: explain briefly in English (2–3 sentences), give the Spanish with one example, then invite them back into Spanish with a short question." : "") +
       (VC.enStay && !VC.wantEn ? "\n- The learner asked to talk in English: speak mostly English now (short, natural), and in every reply give one short Spanish phrase for them to try. You are a Spanish teacher: you don't teach English." : "") +
       (VC.coachNow ? "\n- THIS TURN, coach a repeated mistake in English (the learner has made it " + VC.coachNow.n + " times; check it really is in what they said, not a recognition error): say in one short English sentence what keeps going wrong (" + VC.coachNow.why + "), give the correct Spanish «" + VC.coachNow.to + "» in a useful example, invite a quick retry, then carry on in Spanish." : "") +
@@ -92,14 +93,106 @@
       return "#" + d.n + " " + d.len + "ch start+" + st + "ms dur " + dur + " words " + d.words + (d.words ? " (" + Math.round(d.w1) + "–" + Math.round(d.wN) + "ms)" : "") + " sound " + d.natYes + "/" + (d.natYes + d.natNo) + (d.silent ? " MOUTH-STILL " + Math.round(d.silent) + "ms" : "") + (d.how ? " " + d.how : ""); });
     return "Lip-sync (" + (AV.earlyEv ? "engine reports words early" : "word events trusted") + "; " + (AV.natSeen ? "phone reports sound" : "no sound signal") + "):\n" + L.slice(-12).join("\n"); };
   function vcTtsNat() { try { if (window.__natSpeaking) return !!window.__natSpeaking(); if (window.AndroidTTS && typeof AndroidTTS.speaking === "function") return !!AndroidTTS.speaking(); } catch (e) {} return null; }
-  const VIS = { rest: [5.2, 0.3], mbp: [5, 0], a: [5.4, 5.2], e: [6, 3], i: [6.2, 2], o: [3.8, 4.6], u: [3, 3.4], f: [5.4, 1.2], l: [5.2, 1.3] };
+  const VIS = { rest: [5.2, 0.3], mbp: [5, 0], a: [5.4, 5.2], e: [6, 3], i: [6.2, 2], o: [3.8, 4.6], u: [3, 3.4], f: [5.4, 1.2], l: [5.2, 1.3], th: [5.6, 1.4], ss: [6.1, 0.8], ch: [4.2, 1.5], k: [5.2, 1.8], w: [3.2, 1.4] }; /* v398: th, ss, ch, k, w */
+  /* v398 (learner, 10 Dec: «a more thorough study of mouth movements for every Spanish and English letter, considering phonetic rules
+     when they combine, would improve the video even more»): letters → sounds → mouth shapes (visemes), with each language's rules,
+     then the shapes blended over time the way real articulators overlap (coarticulation: Cohen & Massaro 1993, dominance functions).
+     Visemes (Oculus / MPEG-4 style): sil, PP (m b p — lips shut), BB (Spanish b/v/d between vowels: lips nearly shut), FF (f, English v —
+     lower lip to the upper teeth), TH (English th, Spain «z»/«ce» — tongue between the teeth), DD (t d l), NN (n ñ), SS (s, «z» in
+     Latin America — teeth close, lips spread), CH (ch, sh, English j, «ll»/«y» — lips forward), KK (k g, Spanish j/«ge» — back of the
+     tongue), RR (r), WW (English w, «hue» — lips round), and the vowels a e i o u.
+     Spanish: h silent; qu = k; gu + e/i = g; gü = gw; c + e/i and z = s (LatAm) or θ (Spain); ch; ll / y + vowel = CH; ñ; rr; j and
+     g + e/i = KK; x = KS; n before b/p/m = PP (un beso → «um beso»), before f = FF; b/v/d between vowels are soft (BB / TH-light).
+     English: th, sh, ch/tch, ph, wh, ck, qu, kn/wr/mb silent letters, a final silent e, ee/ea = i, oo = u, ow/ou = a+u, oi/oy = o+i. */
+  const VISP = { // targets: jaw, rnd (lips forward/round), spr (spread), cls (lips shut), lt (lower lip to teeth), tt (tongue between teeth); α per parameter = dominance
+    sil: { T: [0, 0, 0, 0, 0, 0], A: [0.5, 0.2, 0.2, 0.2, 0.2, 0.2] },
+    PP: { T: [0.04, 0, 0, 1, 0, 0], A: [0.9, 0.15, 0.15, 3, 0.3, 0.1] } /* closure is obligatory for a bilabial stop: a high dominance (Cohen & Massaro 1993) */, BB: { T: [0.14, 0, 0, 0.7, 0, 0], A: [0.6, 0.15, 0.15, 0.8, 0.2, 0.1] },
+    FF: { T: [0.14, 0, 0.1, 0, 1, 0], A: [0.7, 0.2, 0.3, 0.3, 1, 0.1] }, TH: { T: [0.2, 0, 0.2, 0, 0, 1], A: [0.6, 0.2, 0.3, 0.2, 0.2, 0.9] },
+    DD: { T: [0.28, 0, 0.1, 0, 0, 0], A: [0.35, 0.1, 0.1, 0.1, 0.1, 0.1] }, NN: { T: [0.22, 0, 0.1, 0, 0, 0], A: [0.35, 0.1, 0.1, 0.1, 0.1, 0.1] },
+    SS: { T: [0.1, 0, 0.35, 0, 0, 0], A: [0.7, 0.2, 0.45, 0.2, 0.1, 0.1] }, CH: { T: [0.16, 0.6, 0, 0, 0, 0], A: [0.6, 0.8, 0.4, 0.2, 0.1, 0.1] },
+    KK: { T: [0.34, 0, 0, 0, 0, 0], A: [0.4, 0.1, 0.1, 0.1, 0.1, 0.1] }, RR: { T: [0.28, 0, 0, 0, 0, 0], A: [0.35, 0.1, 0.1, 0.1, 0.1, 0.1] }, RRen: { T: [0.24, 0.4, 0, 0, 0, 0], A: [0.4, 0.5, 0.2, 0.1, 0.1, 0.1] },
+    WW: { T: [0.12, 0.95, 0, 0, 0, 0], A: [0.5, 1, 0.5, 0.2, 0.1, 0.1] },
+    a: { T: [1, 0, 0.12, 0, 0, 0], A: [1, 0.6, 0.6, 0.5, 0.5, 0.5] }, e: { T: [0.6, 0, 0.55, 0, 0, 0], A: [1, 0.6, 0.8, 0.5, 0.5, 0.5] }, i: { T: [0.38, 0, 0.85, 0, 0, 0], A: [1, 0.6, 0.9, 0.5, 0.5, 0.5] },
+    o: { T: [0.74, 0.7, 0, 0, 0, 0], A: [1, 0.9, 0.6, 0.5, 0.5, 0.5] }, u: { T: [0.42, 1, 0, 0, 0, 0], A: [1, 1, 0.6, 0.5, 0.5, 0.5] } };
+  const VP_V = /^[aeiou]$/;
+  function g2v(word, en, spain) { // one word → visemes
+    const w = String(word || "").toLowerCase().replace(/ü/g, "9").normalize("NFD").replace(/[\u0300-\u0302\u0304-\u036f]/g, "").replace(/\u0303/g, "~").replace(/n~/g, "ñ").replace(/[^a-zñ9']/g, ""), out = [], V = (c) => /[aeiou]/.test(c || "");
+    if (!w) return out; let i = 0; const push = (v) => out.push(v);
+    if (!en) { while (i < w.length) { const c = w[i], n = w[i + 1] || "", n2 = w[i + 2] || "", p = w[i - 1] || "";
+        if (c === "h") { i++; continue; } // silent
+        if (c === "c" && n === "h") { push("CH"); i += 2; continue; }
+        if (c === "l" && n === "l") { push("CH"); i += 2; continue; }
+        if (c === "r" && n === "r") { push("RR"); i += 2; continue; }
+        if (c === "q" && n === "u") { push("KK"); i += 2; continue; }
+        if (c === "g" && n === "u" && /[ei]/.test(n2)) { push("KK"); i += 2; continue; }
+        if (c === "g" && n === "9") { push("KK"); push("WW"); i += 2; continue; }
+        if (c === "c") { push(/[ei]/.test(n) ? (spain ? "TH" : "SS") : "KK"); i++; continue; }
+        if (c === "z") { push(spain ? "TH" : "SS"); i++; continue; }
+        if (c === "g") { push("KK"); i++; continue; } if (c === "j" || c === "k") { push("KK"); i++; continue; }
+        if (c === "x") { push("KK"); push("SS"); i++; continue; }
+        if (c === "y") { if (V(n)) push("CH"); else push("i"); i++; continue; }
+        if (c === "n" || c === "ñ") { push(/[bpmv]/.test(n) ? "PP" : n === "f" ? "FF" : /[gkcj]/.test(n) && !/[ei]/.test(n2) ? "KK" : "NN"); i++; continue; }
+        if (c === "b" || c === "v") { push(V(p) && V(n) ? "BB" : "PP"); i++; continue; }
+        if (c === "m" || c === "p") { push("PP"); i++; continue; } if (c === "f") { push("FF"); i++; continue; }
+        if (c === "d") { push(V(p) && (V(n) || !n) ? "TH" : "DD"); i++; continue; } // intervocalic and final d is soft, near [ð]
+        if (c === "t" || c === "l") { push("DD"); i++; continue; } if (c === "s") { push("SS"); i++; continue; } if (c === "r") { push("RR"); i++; continue; }
+        if (c === "9") { push("WW"); i++; continue; }
+        if (c === "u" && V(n) && !V(p)) { push("WW"); i++; continue; } // «hue», «cua»: the u is a glide
+        if (c === "i" && V(n) && n !== "i") { push("i"); i++; continue; }
+        if (V(c)) { push(c); i++; continue; } i++; }
+      return out; }
+    // English: rough, rule-based (letters to sounds)
+    let x = w.replace(/'/g, ""); if (x.length > 3 && /[^aeiou]e$/.test(x) && !/(le|ee|ye|the)$/.test(x)) x = x.slice(0, -1) + "_"; // silent final e
+    x = x.replace(/^kn/, "n").replace(/^wr/, "r").replace(/mb$/, "m").replace(/igh/g, "ai").replace(/ght/g, "t").replace(/gh$/, "").replace(/ph/g, "f");
+    while (i < x.length) { const c = x[i], n = x[i + 1] || "", n2 = x[i + 2] || "";
+      if (c === "_") { i++; continue; }
+      if (c === "t" && n === "h") { push("TH"); i += 2; continue; } if (c === "s" && n === "h") { push("CH"); i += 2; continue; }
+      if (c === "t" && n === "c" && n2 === "h") { push("CH"); i += 3; continue; } if (c === "c" && n === "h") { push("CH"); i += 2; continue; }
+      if ((c === "t" || c === "s" || c === "c") && n === "i" && /[oa]/.test(n2) && i > 0) { push("CH"); i += 2; continue; } // nation, mission, special
+      if (c === "w" && n === "h") { push("WW"); i += 2; continue; } if (c === "q" && n === "u") { push("KK"); push("WW"); i += 2; continue; }
+      if (c === "c" && n === "k") { push("KK"); i += 2; continue; } if (c === "n" && n === "g") { push("KK"); i += 2; continue; }
+      if (c === "e" && (n === "e" || n === "a")) { push("i"); i += 2; continue; } if (c === "o" && n === "o") { push("u"); i += 2; continue; }
+      if (c === "o" && (n === "w" || n === "u")) { push("a"); push("u"); i += 2; continue; } if (c === "o" && (n === "i" || n === "y")) { push("o"); push("i"); i += 2; continue; }
+      if (c === "a" && (n === "i" || n === "y")) { push("e"); push("i"); i += 2; continue; }
+      if (c === "c") { push(/[eiy]/.test(n) ? "SS" : "KK"); i++; continue; } if (c === "g") { push(/[eiy]/.test(n) && !/^(get|give|girl|gift)/.test(x) ? "CH" : "KK"); i++; continue; }
+      if (c === "j") { push("CH"); i++; continue; } if (c === "x") { push("KK"); push("SS"); i++; continue; } if (c === "z" || c === "s") { push("SS"); i++; continue; }
+      if (/[mbp]/.test(c)) { push("PP"); i++; continue; } if (c === "f" || c === "v") { push("FF"); i++; continue; } if (c === "w") { push("WW"); i++; continue; }
+      if (c === "r") { push("RRen"); i++; continue; } if (c === "y") { push(V(n) ? "i" : "i"); i++; continue; } if (c === "h") { i++; continue; }
+      if (c === "k") { push("KK"); i++; continue; } if (c === "n") { push("NN"); i++; continue; } if (/[tdl]/.test(c)) { push("DD"); i++; continue; }
+      if (V(c)) { push(c === "u" && i === 0 ? "u" : c); i++; continue; } i++; }
+    return out; }
+  window.__g2v = g2v;
+  // a sentence → phones with their nucleus (vowel group) index, word boundaries and pauses
+  function avPhones(text, en) { const spain = (() => { try { return S.region === "es"; } catch (e) { return false; } })(); const out = []; let nuc = -1;
+    const re = /([\p{L}']+)|([.!?…,;:]+)/gu; let m; while ((m = re.exec(String(text || "")))) { if (m[2]) { out.push({ v: "sil", pause: /[.!?…]/.test(m[2]) ? 2 : 1 }); continue; }
+      const vs = g2v(m[1], en, spain); let prevV = false; vs.forEach((v) => { const isV = VP_V.test(v); if (isV && !prevV) nuc++; out.push({ v, n: isV ? nuc : -1 }); prevV = isV; }); }
+    return out; }
+  /* time each phone: vowels at their syllable's loudness peak, consonants spread through the dip around it (the frame index of the
+     envelope, 20 ms each) — or, with no envelope, by letters */
+  function avPhTime(ph, pk, N) { const Np = pk.length; if (!Np || !N) return null; const pT = (k) => pk[Math.min(Np - 1, Math.round(k * (Np - 1) / Math.max(1, N - 1)))];
+    const out = ph.map((x) => Object.assign({}, x)); const nIdx = []; out.forEach((x, i) => { if (x.n >= 0) (nIdx[x.n] = nIdx[x.n] || []).push(i); });
+    for (let k = 0; k < N; k++) { const ix = nIdx[k] || [], c = pT(k); ix.forEach((i, j) => { out[i].c = c + (j - (ix.length - 1) / 2) * 2.5; out[i].d = 4; }); }
+    for (let i = 0; i < out.length; i++) { if (out[i].c != null) continue; let a = i - 1; while (a >= 0 && out[a].c == null) a--; let b = i + 1; while (b < out.length && out[b].c == null) b++;
+      const ca = a >= 0 ? out[a].c : (b < out.length ? out[b].c - 6 : 0), cb = b < out.length ? out[b].c : ca + 8; const run = b - a - 1, k = i - a; out[i].c = ca + (cb - ca) * k / (run + 1); out[i].d = Math.max(1.6, (cb - ca) / (run + 1) * 0.9); }
+    return out; }
+  // Cohen–Massaro blend at frame f: each parameter is the dominance-weighted mean of the targets near f
+  function avBlend(T, f) { const P = [0, 0, 0, 0, 0, 0], W = [1e-6, 1e-6, 1e-6, 1e-6, 1e-6, 1e-6]; if (!T) return null;
+    for (const x of T) { const dt = Math.abs(f - x.c); if (dt > 14) continue; const vp = VISP[x.v] || VISP.sil; for (let p = 0; p < 6; p++) { const reach = p === 1 ? 1.9 : 1; /* rounding spreads further: anticipation over consonants */ const D = vp.A[p] * Math.exp(-0.9 * dt / (x.d * reach)); P[p] += D * vp.T[p]; W[p] += D; } }
+    return P.map((v, p) => v / W[p]); }
+  window.__avPh = { phones: avPhones, time: avPhTime, blend: avBlend };
+  // the blended shape → the nearest classic key (for the drawn face and the parts of the code that think in keys)
+  function avKeyOf(B) { if (!B) return "rest"; const [jaw, rnd, spr, cls, lt, tt] = B; if (cls > 0.55) return "mbp"; if (lt > 0.5) return "f"; if (tt > 0.5) return "th"; if (rnd > 0.6) return jaw > 0.55 ? "o" : "u"; if (rnd > 0.42 && jaw < 0.3) return "ch";
+    if (jaw > 0.78) return "a"; if (spr > 0.62) return jaw < 0.3 ? "ss" : "i"; if (jaw > 0.5) return spr > 0.35 ? "e" : "a"; if (jaw < 0.2) return "rest"; return "l"; }
   function visOf(ch, nx, en) {
     ch = (ch || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
     if (/[aá]/.test(ch)) return "a"; if (ch === "e") return "e"; if (ch === "i" || ch === "y") return "i"; if (ch === "o") return "o"; if (ch === "u" || ch === "w") return "u";
     if (/[mbp]/.test(ch)) return "mbp"; if (ch === "v") return en ? "f" : "mbp"; if (ch === "f") return "f";
     if (/[a-zñ]/.test(ch)) return "l"; return "rest";
   }
-  function avKeys(word, en) { // the word as mouth shapes with relative durations (vowels long, consonants short)
+  const VK_OF = { PP: "mbp", BB: "mbp", FF: "f", TH: "th", DD: "l", NN: "l", RR: "l", RRen: "w", SS: "ss", CH: "ch", KK: "k", WW: "w", sil: "rest", a: "a", e: "e", i: "i", o: "o", u: "u" };
+  function avKeys(word, en) { // the word as mouth shapes with relative durations (vowels long, consonants short) — v398: from its sounds (g2v), not its letters
+    let G = []; try { G = g2v(word, en, (() => { try { return S.region === "es"; } catch (e) { return false; } })()); } catch (e) {}
+    if (G.length) { const ks = []; G.forEach((g) => { const v = VK_OF[g] || "l", vow = VP_V.test(g), wt = vow ? 1.7 : g === "PP" ? 0.8 : g === "BB" ? 0.45 : 0.55; if (ks.length && ks[ks.length - 1][0] === v) ks[ks.length - 1][1] += wt * 0.5; else ks.push([v, wt]); }); ks.T = ks.reduce((a, k) => a + k[1], 0); return ks; }
     const ks = []; for (let i = 0; i < word.length; i++) { const v = visOf(word[i], word[i + 1], en), vow = /^(a|e|i|o|u)$/.test(v), wt = vow ? 1.7 : v === "mbp" ? 0.8 : 0.55;
       if (ks.length && ks[ks.length - 1][0] === v) ks[ks.length - 1][1] += wt * 0.5; else ks.push([v, wt]); }
     if (!ks.length) ks.push(["rest", 1]); ks.T = ks.reduce((a, k) => a + k[1], 0); return ks; }
@@ -453,7 +546,7 @@
       up.forEach((u, k) => { const l = lo[k], yc = R[2 * u + 1] * 0.12 + R[2 * l + 1] * 0.88; bk[l] = (R[2 * u + 1] - R[2 * l + 1]) * 0.12; bk[u] = yc + bk[l] - R[2 * u + 1]; const c = cr[k]; bk[c] = bk[u] * 0.62; wll[l] = 1; });
       const yc = R[2 * up[3] + 1] * 0.12 + R[2 * lo[3] + 1] * 0.88 + (R[2 * up[3] + 1] - R[2 * lo[3] + 1]) * 0.12; ir.forEach((i) => { bk[i] = (yc - R[2 * i + 1]) * 0.95; wi[i] = 1; }); });
     PH.eyeW = Math.hypot(R[2 * 33] - R[2 * 133], R[2 * 33 + 1] - R[2 * 133 + 1]);
-    Object.assign(PH, { n, R, Z, W, F, mc, chinY, cx, wl, wp, wj, wu, gm, gcL, gcR, gk, wll, gbL, gbR, bk, wiL, wiR, sh, out: new Float32Array(2 * n), shd: new Float32Array(n), pivot: [mc[0], chinY + 0.12 * F, 0.05] });
+    Object.assign(PH, { brc: br, n, R, Z, W, F, mc, chinY, cx, wl, wp, wj, wu, gm, gcL, gcR, gk, wll, gbL, gbR, bk, wiL, wiR, sh, out: new Float32Array(2 * n), shd: new Float32Array(n), pivot: [mc[0], chinY + 0.12 * F, 0.05] });
     // programs: the photo (mesh and the blurred backdrop) and the inside of the mouth
     PH.pImg = phShader(gl, "attribute vec2 aP; attribute vec2 aT; attribute float aS; uniform vec4 uM; varying vec2 vT; varying float vS; void main(){ vT=aT; vS=aS; gl_Position=vec4(aP.x*uM.x+uM.z, -(aP.y*uM.y+uM.w), 0.0, 1.0); }",
       "precision mediump float; uniform sampler2D uX; uniform float uF; uniform vec3 uW; varying vec2 vT; varying float vS; void main(){ vec4 c=texture2D(uX,vT); float e=min(min(vT.x,1.0-vT.x),min(vT.y,1.0-vT.y)); float a=uF>0.5?smoothstep(0.0,0.045,e):1.0;" +
@@ -537,14 +630,16 @@
          spring: stable for any frame length, never overshoots past the target. */
       if (PH.hold) { SP.o = o0; SP.v = 0; SP.w = s.w; } else { window.__phSpring(SP, o0, Math.min(o0 > SP.o ? 26 : 20, 3 / sdt) /* frames far apart: follow the phrase, not every syllable */, sdt); SP.o = Math.max(0, SP.o); SP.w += (s.w - SP.w) * (1 - Math.exp(-sdt / 0.07)); }
       const open = Math.max(0, Math.min(1.2, SP.o)), wid = SP.w - 5.2, sm0 = s.sm, br = s.br, bl = Math.max(0, Math.min(1, s.blink));
+      const kn = s.kn || 0, asy = s.asy || 0, kdL = PH.brc ? Math.sign(PH.mc[0] - PH.brc[0][0]) : 1, kdR = PH.brc ? Math.sign(PH.mc[0] - PH.brc[1][0]) : -1;
       // v382: four mouth shapes eased in and out — «f» (lower lip up to the upper teeth), «m/b/p» (lips pressed), «o/u» (rounded,
       // forward), «e/i» (spread)
       const VW = PH.vw || (PH.vw = { f: 0, m: 0, o: 0, e: 0 }), kk = 1 - Math.exp(-Math.max(4, Math.min(80, now - (PH.vwT || now - 16))) / 85); PH.vwT = now; /* v394: shapes change over ~85 ms */
-      const vk = s.vk || "rest", tg = { f: vk === "f" ? 1 : 0, m: vk === "mbp" ? 1 : 0, o: vk === "o" || vk === "u" ? 1 : 0, e: vk === "e" || vk === "i" ? 1 : 0 }; for (const q in VW) VW[q] += (tg[q] - VW[q]) * kk;
+      const vk = s.vk || "rest", vp = s.vp, tg = vp ? { f: vp[4], m: vp[3], o: Math.min(1, vp[1] * 1.15), e: vp[2], t: vp[5] } : { f: vk === "f" ? 1 : 0, m: vk === "mbp" ? 1 : 0, o: vk === "o" || vk === "u" || vk === "w" ? 1 : vk === "ch" ? 0.6 : 0, e: vk === "e" || vk === "i" ? 1 : vk === "ss" ? 0.5 : 0, t: vk === "th" ? 1 : 0 };
+      if (s.press && !vp) tg.m = Math.max(tg.m, s.press); if (VW.t == null) VW.t = 0; const kk2 = vp ? 1 - Math.exp(-Math.max(4, Math.min(80, now - (PH.vwT0 || now - 16))) / 45) : kk; PH.vwT0 = now; for (const q in VW) VW[q] += ((tg[q] || 0) - VW[q]) * kk2; /* v398: the blend is already smooth: follow it closely */
       const pk = Math.max(0, Math.min(1, -wid / 2.2)) * 0.3 + VW.o * 0.13, wd = Math.max(0, Math.min(1, wid)) * 0.045 + VW.e * 0.028; /* v394: gentler (was 0.42/0.18, 0.06/0.035) */
       const smile = (sm0 > 0 ? sm0 : sm0 * 0.7) + VW.e * 0.12, teethSm = !s.speaking && sm0 > 0.62 ? (sm0 - 0.62) * 0.18 : 0;
-      const op = Math.max(open + teethSm, VW.f * 0.2), jaw = 0.1 * F * op, lipUp = 0.013 * F * op;
-      const loLip = (-0.011 * VW.f - 0.004 * VW.m + 0.003 * VW.o) * F, upLip = (0.003 * VW.m - 0.004 * VW.o) * F;
+      const op = Math.max(open + teethSm, VW.f * 0.2, VW.t * 0.22), jaw = 0.1 * F * op, lipUp = 0.013 * F * op;
+      const loLip = (-0.011 * VW.f - 0.004 * VW.m + 0.003 * VW.o + 0.003 * VW.t) * F, upLip = (0.003 * VW.m - 0.004 * VW.o - 0.002 * VW.t) * F; /* v398: «th»: lips apart, tongue tip between the teeth */
       const gx = s.gx * 0.2 * PH.eyeW, gy = s.gy * 0.12 * PH.eyeW;
       const yaw = s.yaw, pitch = s.pitch, roll = s.roll, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
       const [px, py, pz] = PH.pivot, ty = s.ty, bre = s.breath;
@@ -552,6 +647,8 @@
         let dx = -(x - mc[0]) * (pk + 0.05 * Math.min(1, op)) * PH.gm[i] /* v397: the lips draw in a little as the jaw drops (they stretch down, not only apart) */ + (x - mc[0]) * wd * PH.gm[i], dy = jaw * PH.wj[i] - lipUp * PH.wu[i] + loLip * PH.wl[i] + upLip * PH.wp[i];
         dx += smile * 0.016 * F * (PH.gcR[i] - PH.gcL[i]); dy -= smile * 0.02 * F * (PH.gcL[i] + PH.gcR[i]) + Math.max(0, smile) * 0.011 * F * PH.gk[i] + Math.max(0, smile) * 0.006 * F * PH.wll[i];
         dy -= br * 0.02 * F * (PH.gbL[i] + PH.gbR[i]);
+        if (kn) { dx += kn * 0.007 * F * (PH.gbL[i] * kdL + PH.gbR[i] * kdR); dy += kn * 0.006 * F * (PH.gbL[i] + PH.gbR[i]); } // v398: brows drawn together and a little down (concentration)
+        if (asy) { const gc = asy > 0 ? PH.gcR[i] : PH.gcL[i]; dy -= Math.abs(asy) * 0.012 * F * gc; dx += asy * 0.008 * F * gc; } // v398: one corner of the mouth pulled in thought
         dy += bl * PH.bk[i]; dx += gx * (PH.wiL[i] + PH.wiR[i]); dy += gy * (PH.wiL[i] + PH.wiR[i]);
         x += dx; y += dy;
         const w = W[i]; if (w > 0) { const x1 = x - px, y1 = y - py, z1 = (Z[i] || 0) - pz; const x2 = x1 * cyw + z1 * syw, z2 = -x1 * syw + z1 * cyw; const y3 = y1 * cp - z2 * sp; const x4 = x2 * cr - y3 * sr, y4 = x2 * sr + y3 * cr;
@@ -624,8 +721,13 @@
       for (let i = 1; i < E.length - 1; i++) { const a = avSm(E, i); if (a < thr || a < avSm(E, i - 1) || a <= avSm(E, i + 1)) continue;
         if (pk.length && i - pk[pk.length - 1] < 5) { if (a > avSm(E, pk[pk.length - 1])) pk[pk.length - 1] = i; } else pk.push(i); }
       u.__pk = pk; }
-    const N = u.__nuc.length, pk = u.__pk, Np = pk.length; if (!N || !Np || Np < N * 0.45 || Np > N * 2.2) return null; // the sound and the text don't line up: keep the letters
+    const N = u.__nuc.length, pk = u.__pk, Np = pk.length; AV.vp = null; if (!N || !Np || Np < N * 0.45 || Np > N * 2.2) return null; // the sound and the text don't line up: keep the letters
     const st = (u.__vd && u.__vd.start) || c.t0, lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20, lat = (AV.envLatM && AV.envLatM[lk]) || 0, fi = (now + ENV_LEAD - 45 - avA0(u, st, lat)) / 20; /* the shape leads by ~40 ms (it eases in), less than the jaw */
+    /* v398: every sound of the sentence, placed in the syllables the voice really made, blended by dominance (coarticulation) */
+    if (u.__phT === undefined) { u.__phT = null; try { const ph = avPhones(c.text, c.en), Nn = ph.reduce((m, x) => Math.max(m, x.n), -1) + 1; if (Nn && Np >= Nn * 0.45 && Np <= Nn * 2.2) u.__phT = avPhTime(ph, pk, Nn); } catch (e) {} }
+    if (u.__phT) { const B = avBlend(u.__phT, fi); if (B) { AV.vp = B; const kk0 = avKeyOf(B); if (!u.__pkHi) { const pv = pk.map((i) => avSm(E, i)).sort((a, b) => a - b); u.__pkHi = pv[Math.floor(pv.length * 0.8)] || 99; u.__pkB = -1; }
+        let k2 = 1; while (k2 < Np && (pk[k2 - 1] + pk[k2]) / 2 + 1 <= fi) k2++; const kj = k2 - 1; if (kj > u.__pkB && fi >= pk[kj] - 1) { u.__pkB = kj; const tn = performance.now(); if (avSm(E, pk[kj]) >= u.__pkHi && tn - (AV.kick || 0) > 900) AV.kick = tn; }
+        return kk0; } }
     // syllable k runs from the dip before its peak to the dip after it (fi already includes the small lead)
     let k = 1; while (k < Np && (pk[k - 1] + pk[k]) / 2 + 1 <= fi) k++; const idx = Math.min(N - 1, Math.round((k - 1) * (N - 1) / Math.max(1, Np - 1))), n = u.__nuc[idx];
     const bn = k < Np ? (pk[k - 1] + pk[k]) / 2 + 1 : 1e9; if (n.c && lv < 0.35 && fi >= bn - 2 && fi > pk[k - 1] + 1) return n.c; // in the dip before the next syllable
@@ -651,6 +753,20 @@
     else if (gap > 1100) VC.segW = 0;
     else if (w >= 14 && gap < 380 && since >= 3500) { avNod("single"); VC.nodW = 0; VC.nodAlong = 1; } // a long stretch with no pause: a small nod along the way
   }
+  /* v398 (learner: «the avatar needs a more realistic thing to do with face and head when thinking… and for his appearance when
+     listening»). Thinking, from the research on gaze aversion (Doherty-Sneddon & Phelps 2005: people look away to manage cognitive
+     load, more for harder questions; Andrist, Mutlu & Gleicher 2013: speakers avert gaze while planning, then look back): a small «mm»
+     nod, then a look away — up and to one side — with the brows drawn together, lips pressed and one corner pulled in thought; back to
+     you after ~1.6 s; if it takes longer, another short look away (down, the other side) every ~3.4 s. When the answer is ready: an
+     «aha» lift of the brows, eye contact and a small breath in before the first word (speakers inhale and part the lips before a
+     turn: Torreira et al. 2015). Listening (Gratch et al., Rapport Agent): eye contact, a head tilt that changes side now and then,
+     leaning in slightly, nods in your pauses (v392). */
+  function thinkPlan(now) { const t = now - (VC.thinkT || now), sd = VC.thinkSide || 1;
+    if (t < 300) return { gx: 0, gy: 0.2, kn: 0, asy: 0, press: 0.15 };
+    if (t < 1900) return { gx: 3.6 * sd, gy: -1.6, kn: 0.9, asy: 0.55 * sd, press: 0.45 };
+    const c = (t - 1900) % 5000; if (c > 3200 && c < 4000) /* a long think: a brief second look away, down to the other side, every ~5 s (≤ 0.8 s; eye contact the rest of the time) */ return { gx: -2.6 * sd, gy: 0.9, kn: 0.6, asy: -0.35 * sd, press: 0.35 };
+    return { gx: 0, gy: 0.2, kn: 0.35, asy: 0.15 * sd, press: 0.25 }; }
+  window.__thinkPlan = thinkPlan;
   window.__avNod = { nod: avNod, y: avNodY, st: () => ({ k: AV.nodK && AV.nodK.k, at: VC.nodAt || 0 }) };
   /* v395: where this sentence's audio starts. With the new app the phone measures the moment the sound actually came out
      (`u.__onset`, ms after «start», from a meter on the output); the envelope's first loud frame is placed there. Without it,
@@ -731,6 +847,7 @@
           if (go) { try { hd.__vcs = 1; avBegin(hd); AV.cur.noStart = 1; if (hd.__vd) hd.__vd.how = AV.nat ? (queued ? "began on sound after waiting for «start»" : "began on sound") : "no signals: began after the wait"; } catch (e) {} } } }
       AV.lastStep = now;
       let tgt = VIS.rest; const c = AV.cur; AV.vk = "rest";
+      if (!c && VC.st === "speaking" && now - (VC.inhaleAt || 0) < 900) tgt = [5.5, 1.2]; /* v398: lips part with a small breath in before the first word */
       if (c && c.words.length) {
         const per = (AV.earlyEv && AV.real) ? AV.real : c.mpc ? Math.min(160, Math.max(40, c.mpc)) : AV.real ? AV.real : (c.en ? 62 : 70) / Math.max(0.5, c.rate); let w = c.words[c.wi], el = now - c.wStart;
         // no word events from this voice (or they stopped mid-utterance): place the mouth by the time elapsed over the text that
@@ -758,8 +875,8 @@
       let envMode = false;
       let envQuiet = false;
       if (c) { if (c.u && c.u.__vd) c.u.__vd.envT = (c.u.__vd.envT || 0) + 1; const lv = avEnvLevel(c, now);
-        if (lv != null) { envMode = true; envQuiet = lv < 0.12; /* v393: a closed mouth while the voice is quiet (a pause) is right, not «still» */ const sk = avEnvShape(c, now, lv); if (sk) AV.vk = sk; const vv = VIS[AV.vk] || VIS.rest, shape = AV.vk && AV.vk !== "rest" ? vv[0] : 5.2, closeLips = AV.vk === "mbp" ? 0 : AV.vk === "f" ? 0.45 : 1; /* v394 (CodeTalker, CVPR 2023: over-smoothing loses the bilabial closures that make speech look real): m/b/p shut the lips fully */ const VO = { a: 1, e: 0.74, o: 0.8, i: 0.56, u: 0.5, l: 0.7, f: 1, mbp: 1 }; /* v395: the jaw opens most for «a», least for «i»/«u» (open vs close vowels), not the same for every syllable */
-          let vo = VO[AV.vk] || 0.75, shp = shape; const sp = AV.vk === "mbp" || AV.vk === "f" ? null : avSpecAt(c, now); /* v397: the vowel actually heard */
+        if (lv != null) { envMode = true; envQuiet = lv < 0.12; /* v393: a closed mouth while the voice is quiet (a pause) is right, not «still» */ const sk = avEnvShape(c, now, lv); if (sk) AV.vk = sk; const VPb = AV.vp, vv = VIS[AV.vk] || VIS.rest, shape = AV.vk && AV.vk !== "rest" ? vv[0] : 5.2, closeLips = VPb ? Math.max(0, 1 - 0.97 * VPb[3] - 0.5 * VPb[4]) : AV.vk === "mbp" ? 0 : AV.vk === "f" ? 0.45 : 1; /* v398: from the blended sounds */ /* v394 (CodeTalker, CVPR 2023: over-smoothing loses the bilabial closures that make speech look real): m/b/p shut the lips fully */ const VO = { a: 1, e: 0.74, o: 0.8, i: 0.56, u: 0.5, l: 0.7, f: 1, mbp: 1 }; /* v395: the jaw opens most for «a», least for «i»/«u» (open vs close vowels), not the same for every syllable */
+          let vo = VPb ? 0.3 + 0.7 * VPb[0] : VO[AV.vk] || 0.75, shp = VPb ? 5.2 + VPb[2] * 1.1 - VPb[1] * 2.2 : shape; const sp = AV.vk === "mbp" || AV.vk === "f" ? null : avSpecAt(c, now); /* v397: the vowel actually heard */
           AV.hiss = 0; if (sp && sp.hiss) { vo = 0.16; AV.hiss = 1; shp = (VIS.e || VIS.rest)[0]; } // «s», «f», «j»: the jaw rises fast, teeth almost together, lips just apart
           else if (sp && sp.o != null) { vo = 0.15 * vo + 0.85 * (0.3 + 0.85 * sp.o); // the jaw by F1: open «a», half-open «e/o», close «i/u»
             const back = sp.fr < 0.28, front = sp.fr > 0.68; let vv2 = AV.vk; if (!/^[aeiou]$/.test(vv2 || "")) vv2 = front ? (sp.o > 0.45 ? "e" : "i") : back ? (sp.o > 0.45 ? "o" : "u") : "a";
@@ -798,12 +915,13 @@
          back at you at the end of a sentence (Kendon 1967) and while you talk */
       if (now > VC_GAZE.t) { const away = c && Math.random() < 0.38; VC_GAZE.t = now + (away ? 600 + Math.random() * 700 : 1600 + Math.random() * 2400); VC_GAZE.tx = away ? (Math.random() < 0.5 ? -1 : 1) * (1.6 + Math.random() * 1.6) : (Math.random() - 0.5) * 0.6; VC_GAZE.ty = away ? 0.4 + Math.random() * 1.2 : 0; }
       if (c && c.u && c.u.__envEnd && c.u.__env && avEnvLevel(c, now) === 0 && VC_GAZE.tx) { VC_GAZE.tx = 0; VC_GAZE.ty = 0; } // the sentence is ending: back to you
-      const tSide = VC.thinkSide || 1, thLong = think && now - (VC.thinkT || now) > 1400, gx = reduce ? 0 : think ? (thLong ? 0 : 4 * tSide) : VC.st === "listening" ? 0 : VC_GAZE.tx, gy = reduce ? 0 : think ? (thLong ? 0.5 : -2.5) : VC.st === "listening" ? 0.3 : VC_GAZE.ty; /* v395: thinking is a short glance aside, then back to you (it looked up the whole time) */
+      const TP = think ? thinkPlan(now) : null, gx = reduce ? 0 : TP ? TP.gx : VC.st === "listening" ? 0 : VC_GAZE.tx, gy = reduce ? 0 : TP ? TP.gy : VC.st === "listening" ? 0.3 : VC_GAZE.ty; /* v398: the thinking plan */
+      { const ft = 1 - Math.exp(-dtm / 220); AV.kn = (AV.kn || 0) + (((TP && TP.kn) || 0) - (AV.kn || 0)) * ft; AV.asy = (AV.asy || 0) + (((TP && TP.asy) || 0) - (AV.asy || 0)) * ft; AV.press = (AV.press || 0) + (((TP && TP.press) || 0) - (AV.press || 0)) * ft; } /* v395: thinking is a short glance aside, then back to you (it looked up the whole time) */
       { const fg = 1 - Math.exp(-dtm / 95); VC_GAZE.x += (gx - VC_GAZE.x) * fg; VC_GAZE.y += (gy - VC_GAZE.y) * fg; }
       svg.querySelectorAll(".vc-iris").forEach((g) => g.setAttribute("transform", "translate(" + VC_GAZE.x.toFixed(2) + " " + VC_GAZE.y.toFixed(2) + ")"));
       // brows: up when asking or excited, a lift on each beat, raised and soft while listening
       const kt = AV.kick ? now - AV.kick : 9e9, kick = kt < 440 ? Math.sin(Math.PI * kt / 440) : 0; /* v392: a soft rise and fall, not a jump */
-      const bT = ({ joy: -6, excited: -7, ask: -8, warm: -2, listen: -5, think: -3 }[mood] || 0) - kick * 2.5; AV.bw = (AV.bw == null ? bT : AV.bw + (bT - AV.bw) * (1 - Math.exp(-dtm / 130)));
+      const bT = ({ joy: -6, excited: -7, ask: -8, warm: -2, listen: -5, think: -1 }[mood] || 0) - kick * 2.5 + (AV.kn || 0) * 2.2; /* v398: drawn together and down while thinking */ AV.bw = (AV.bw == null ? bT : AV.bw + (bT - AV.bw) * (1 - Math.exp(-dtm / 130)));
       { const hand = q(".vc-hand"); if (hand) { const want = !reduce && (VC.posed || VC.st) === "thinking" && VC.handOn && now - (VC.thinkT || now) > 700 ? 1 : 0; AV.hand = (AV.hand || 0) + (want - (AV.hand || 0)) * (1 - Math.exp(-dtm / (want ? 230 : 70)));
         if (AV.hand < 0.01 && !want) AV.hand = 0; hand.setAttribute("opacity", Math.min(1, AV.hand * 1.6).toFixed(2));
         const hm = q(".vc-hand-m"); const side = VC.thinkSide || 1; if (hm && hm.dataset.s !== String(side)) { hm.dataset.s = String(side); hm.setAttribute("transform", side < 0 ? "matrix(-1 0 0 1 400 0)" : ""); }
@@ -815,16 +933,17 @@
       if (!reduce) { const s = now / 1000, amp = c ? 1.3 : 0.6; avListenNod(now); const nodY = avNodY(now);
         // v245 thinking: the head tilts toward the side he looks to and the chin lifts (eased, so it never snaps)
         const thinkW = (VC.posed || VC.st) === "thinking" ? 1 : 0; AV.think = (AV.think || 0) + (thinkW - (AV.think || 0)) * (1 - Math.exp(-dtm / 270)); const th = AV.think;
-        const rot = (Math.sin(s * 0.8) * 1.4 * amp + (VC.st === "listening" ? 2.5 : mood === "ask" ? -2.5 : 0) + (c ? Math.sin(s * 2.1) * 0.45 : 0)) * (1 - th) + th * (5.5 * (VC.thinkSide || 1) + Math.sin(s * 0.6) * 0.6),
-          ty = (Math.sin(s * 1.2) * 1.4 * amp + kick * 2.6 + nodY + (mood === "joy" && c ? Math.abs(Math.sin(s * 5)) * -2 : 0)) * (1 - th) - th * 1.5; /* v395: chin lifts a little, not up to the ceiling */
+        if (VC.st === "listening") { if (!AV.ltT || now > AV.ltT) { AV.ltT = now + 5000 + Math.random() * 3500; AV.ltW = (Math.random() < 0.7 ? 1 : -1) * (2 + Math.random() * 2.5); } } else AV.ltW = 0; AV.lt = (AV.lt || 0) + ((AV.ltW || 0) - (AV.lt || 0)) * (1 - Math.exp(-dtm / 900)); /* v398: an attentive tilt that changes side now and then */
+        const rot = (Math.sin(s * 0.8) * 1.4 * amp + (VC.st === "listening" ? AV.lt : mood === "ask" ? -2.5 : 0) + (c ? Math.sin(s * 2.1) * 0.45 : 0)) * (1 - th) + th * (5.5 * (VC.thinkSide || 1) + Math.sin(s * 0.6) * 0.6),
+          ty = (Math.sin(s * 1.2) * 1.4 * amp + kick * 2.6 + nodY + (VC.st === "listening" ? 0.8 : 0) /* v398: leaning in a little */ + (mood === "joy" && c ? Math.abs(Math.sin(s * 5)) * -2 : 0)) * (1 - th) - th * 1.5; /* v395: chin lifts a little, not up to the ceiling */
         AV.headT = "translate(0 " + ty.toFixed(2) + ") rotate(" + rot.toFixed(2) + " 200 640)"; AV.rot = rot; AV.ty = ty; AV.br8 = Math.sin(s * 1.6);
         const hd = q(".vc-head"); if (hd) hd.setAttribute("transform", AV.headT);
         const bd = q(".vc-body"); if (bd) bd.setAttribute("transform", "translate(0 " + (Math.sin(s * 1.6) * 1.2).toFixed(2) + ")"); }
       if (reduce) { AV.rot = 0; AV.ty = 0; AV.br8 = 0; }
       // v381: the photo face follows the same signals (mouth, smile, brows, blink, gaze, head)
       if (PH.on) { const sd = VC.thinkSide || 1, th = AV.think || 0, ss = now / 1000;
-        if (PH.hold) phFrame(now, PH.hold); else phFrame(now, { vk: AV.vk, h: m.h, w: m.w, sm: (smile - 4.4) / 5.6, br: -(AV.bw || 0) / 8, blink: t, gx: VC_GAZE.x / 7.5, gy: VC_GAZE.y / 7.5, speaking: !!c,
-          roll: (AV.rot || 0) * Math.PI / 180, pitch: (AV.ty || 0) * 0.011, yaw: reduce ? 0 : (Math.sin(ss * 0.45) * 0.035 + VC_GAZE.x / 7.5 * 0.03) * (1 - th) + th * 0.09 * sd, ty: (AV.ty || 0) * 0.0006, breath: AV.br8 || 0 }); }
+        if (PH.hold) phFrame(now, PH.hold); else phFrame(now, { vk: AV.vk, vp: envMode && AV.vp ? AV.vp : null, h: m.h, w: m.w, sm: (smile - 4.4) / 5.6, br: -(AV.bw || 0) / 8, blink: t, gx: VC_GAZE.x / 7.5, gy: VC_GAZE.y / 7.5, speaking: !!c,
+          roll: (AV.rot || 0) * Math.PI / 180, pitch: (AV.ty || 0) * 0.011, yaw: reduce ? 0 : (Math.sin(ss * 0.45) * 0.035 + VC_GAZE.x / 7.5 * 0.03) * (1 - th) + th * 0.09 * sd, ty: (AV.ty || 0) * 0.0006, breath: AV.br8 || 0, kn: AV.kn || 0, asy: AV.asy || 0, press: AV.press || 0 }); }
       VC_RAF = requestAnimationFrame(step);
     };
     VC_RAF = requestAnimationFrame(step);
@@ -906,6 +1025,7 @@
       '<div class="vc-say" aria-hidden="true"><span class="vc-wave">' + "<i></i>".repeat(13) + '</span><span class="vc-saytx" id="vc-say"></span></div>' +
       '<video class="vc-self" id="vc-self" playsinline muted autoplay hidden aria-label="Your camera (only on your screen)"></video>' +
       '<div class="vc-bottom"><div class="vc-card"' + (VC.cc ? "" : ' data-off="1"') + '><div class="vc-cardh"><span>Subtítulos en vivo</span><span class="vc-ccchip">' + vcI("cc") + "<b>" + (VC.cc ? "activados" : "desactivados") + "</b></span></div>" +
+        '<div class="vc-fb" id="vc-fb" hidden aria-live="polite"></div>' + /* v398: ✓ right / ✗ to fix */
         '<p class="vc-spk" id="vc-spk"></p>' +
         '<div class="vc-cap" id="vc-cap" aria-live="off"' + (VC.cc ? "" : " hidden") + '><p class="vc-you" id="vc-you"></p><p class="vc-pro" id="vc-pro"></p></div>' +
         '<button type="button" class="vc-hint" id="vc-hint" data-act="vc-tap"></button></div>' + /* v380: the pill says «Tap to interrupt», so tapping it must interrupt */
@@ -983,6 +1103,7 @@
     const kt = (you ? "Tú" : pName() + " · " + vcLook()).toUpperCase(); if (k && k.textContent !== kt) k.textContent = kt;
   }
   function vcSet(st, hint) {
+    try { const tn = performance.now(); if (st === "thinking" && VC.st !== "thinking") avNod("single"); if (st === "speaking" && VC.st === "thinking") { AV.kick = tn; VC.inhaleAt = tn; } else if (st === "speaking" && VC.st !== "speaking") VC.inhaleAt = tn; } catch (e) {} /* v398: «mm» nod when he starts thinking; «aha» brows and a breath in when he starts to speak */
     if (VC.micWait && st !== "listening") vcMicWait(false);
     if (VC.st !== st) try { window.__vlog("call", "state → " + st); } catch (e) {}
     VC.st = st; const root = document.getElementById("vcall"); if (!root) return;
@@ -1001,6 +1122,12 @@
     const at = CAP.n; if (CAP.text.endsWith(t)) return Math.max(0, CAP.n - avWords(t).length); // the same part again ("repeat")
     CAP.text = CAP.text ? CAP.text + " " + t : t; CAP.n = avWords(CAP.text).length; capPaint(); return at;
   }
+  /* v398: the ✓ / ✗ panel of a teaching reply (from trdMark); cleared by the next reply without one, the next turn, or the end of the call */
+  function vcFb(fb) { const el = document.getElementById("vc-fb"); if (!el) return; if (!fb || (!fb.right && !(fb.fixes || []).length)) { el.hidden = true; el.innerHTML = ""; return; }
+    const q = (t) => esc(String(t)).replace(/«([^»]+)»/g, "<q>«$1»</q>");
+    el.innerHTML = (fb.right ? '<div class="vc-fbr"><i aria-hidden="true">✓</i><span><b>Right</b> · ' + q(fb.right.replace(/\.\s*$/, "")) + "</span></div>" : "") + (fb.fixes || []).map((x, k) => '<div class="vc-fbx"><i aria-hidden="true">' + (k + 1) + "</i><span><b>Fix</b> · " + q(x.replace(/\.\s*$/, "")) + "</span></div>").join("");
+    el.hidden = false; }
+  window.__vcFb = (fb) => { try { vcFb(fb); } catch (e) {} };
   function capPaint() {
     const p = document.getElementById("vc-pro"); if (!p) return; let h = "", last = 0, k = 0; const re = /[\p{L}\d'’]+/gu; let m;
     /* v395 (learner: «the call always starts with the words already there»): each word, with the punctuation around it, is its own
@@ -1032,7 +1159,10 @@
     const g = VC.gen; let quiet = 0; clearInterval(VC.qi);
     VC.qi = setInterval(() => { if (!VC.on || g !== VC.gen) return clearInterval(VC.qi); let sp = false; try { sp = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {} if (AV.speaking || AV.q > 0 || sp || (typeof tBusy !== "undefined" && tBusy) || (window.__spkBusy && window.__spkBusy()) || (AV.pendQ && AV.pendQ.length)) quiet = 0; else quiet++; const andr = !!(window.AndroidTTS || window.AndroidSTT); if (quiet >= (andr ? 8 : 3) && (!andr || Date.now() - (AV.lastEnd || 0) > 1000)) { /* v261: Android starts the next sentence 0.5–0.9 s after the last ended; a 0.45 s check opened the mic in that gap and cut him off */ clearInterval(VC.qi); fn(); } }, 150);
   }
-  function vcLang() { const es = typeof sttLang === "function" ? sttLang() : "es-US"; return window.AndroidSTT && window.AndroidSTT.multiLang ? es + "|en-US" : es; }
+  function vcLang() { const es = typeof sttLang === "function" ? sttLang() : "es-US";
+    /* v398: after «Which word? Say just the English word» the next turn is heard in ENGLISH (Spanish as the second language when the phone can do both) */
+    if (window.__vcEnOnce) { try { window.__vlog("call", "mic in English for the asked word"); } catch (e) {} return window.AndroidSTT && window.AndroidSTT.multiLang ? "en-US|" + es : "en-US"; }
+    return window.AndroidSTT && window.AndroidSTT.multiLang ? es + "|en-US" : es; }
   // v235 end of turn, tuned for language learners: how long a silence must last before Profe answers.
   // A sentence that is clearly unfinished (ends on «pero», «and», «porque», «the», «um»…, a comma, or is still only provisional
   // text from the recogniser) waits much longer; after «wait / espera» Profe is extra patient for half a minute.
@@ -1298,8 +1428,54 @@
         const hit = VC_KW.find((k) => vcNameNear(k, lw, true)); if (hit) { try { window.__vlog("call", "heard «" + w + "» → «" + hit + "»"); } catch (e) {} return hit; } return w; }); }
   window.__vcFixKw = vcFixKw;
   function vcExAns(text) { try { const D = window.__coach && window.__coach.trd && window.__coach.trd(); if (!D || D.done || !D.it) return false; const n = (x) => vcEW(x).join(" "); const t0 = n(text); if (!t0) return false; return (D.it.ans || []).some((a) => { const a0 = n(a); return a0 && (t0.startsWith(a0.split(" ").slice(0, 3).join(" ")) || a0.startsWith(t0)); }); } catch (e) { return false; } }
+  /* v398 — listening to a non-native speaker (learner, 10 Dec 07:59: «as an English speaker I leave off the articles a lot and this
+     sometimes creates problems in how the system hears the words… same with the wrong form of an irregular verb… Profe has to be
+     trained to receive voice from non-native Spanish speakers as well as English words»). Research: recognisers make 2–3× more
+     errors on L2-accented speech, and the standard remedies are contextual biasing and re-scoring the recogniser's N-best list with
+     the dialogue context (Aleksic et al., Interspeech 2015; Pundak et al., «Deep context», 2018) — the listener's expectations, as
+     a human teacher uses them. S24 call 10 Dec 07:53: «¿Te gusta el jugo?» → «sí me gusta Google», «not Google me gusta Hugo drink
+     Hugo me gusta yugo»: the learner said «jugo» without «el» each time. Here, before anything else reads the turn:
+     (1) an alternative of the phone that holds more of the words Profe just said wins (07:54:26: «me gusta jugo» was its 1st
+         alternative, «me gusta Google» its 2nd);
+     (2) a word the phone wrote as an English word or a name, or a word that isn't Spanish, that SOUNDS like a word Profe just
+         said (same consonant classes: j/h/y/g/k/c/q/x one class — what an English ear and the phone confuse —, b/v/p, d/t,
+         s/z/c, r, l, m/n, f; vowels ignored; one class off at most for words of 3+ classes) becomes Profe's word, logged.
+     Never on «¿cómo se dice X?» / «how do you say X» (the English word is the point) or a typed turn. */
+  const VCK = (w) => { let x = String(w || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-zñ]/g, "");
+    x = x.replace(/ch/g, "C").replace(/ll/g, "Y").replace(/rr/g, "r").replace(/qu/g, "k").replace(/c(?=[ei])/g, "s").replace(/g(?=[ei])/g, "j").replace(/(.)\1+/g, "$1");
+    let o = ""; for (const c of x) { const k = /[jhgkcqxY]/.test(c) || (c === "y" && !o) ? "K" : /[bvpw]/.test(c) ? "B" : /[dt]/.test(c) ? "D" : /[sz]/.test(c) ? "S" : /[mnñ]/.test(c) ? "N" : c === "r" ? "R" : c === "l" ? "L" : c === "f" ? "F" : c === "C" ? "C" : ""; if (k) o += k; } return o; };
+  const vcLev = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return d[a.length][b.length]; };
+  let VTOP = null; const vcTopW = () => { if (VTOP) return VTOP; VTOP = new Set(); try { W.slice(0, 3000).forEach((r) => String(r[0]).split(/,\s*/).forEach((x) => VTOP.add(x.toLowerCase()))); } catch (e) {} return VTOP; };
+  function vcProWords() { const out = new Map(); const add = (t) => (String(t || "").match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{4,}/g) || []).forEach((w) => { const l = w.toLowerCase(); if (!/^(este|esta|estos|estas|como|c[oó]mo|para|pero|porque|qu[eé]|cu[aá]l|donde|d[oó]nde|cuando|tienes|est[aá]s|gusta|gustan|mucho|mucha|muy|bien|ahora|tambi[eé]n|hola|dime|eres|algo|todo|nada|m[aá]s)$/.test(l)) out.set(l, w); });
+    try { add(VC.lastPro); [...(tCur && tCur.msgs || [])].reverse().filter((m) => m.r === "a" && m.c).slice(0, 2).forEach((m) => add(m.c)); } catch (e) {} return out; }
+  function vcCtxFix(t) { const s0 = String(t || ""); if (window.__drillOn && window.__drillOn()) return s0; /* an exercise answer is graded by sound already, against the answer */ if (!s0.trim() || /c[oó]mo se dice|c[oó]mo digo|how do (?:you|i) say|how to say|qu[eé] significa|what does/i.test(s0)) return s0;
+    try { const L = window.__sttLast; if (L && L.typed && Date.now() - (L.t || L.at || 0) < 8000) return s0; } catch (e) {}
+    const P = vcProWords(); if (!P.size) return s0; let pk = null;
+    const hits = (x) => (String(x).toLowerCase().match(/[a-záéíóúüñ]{4,}/g) || []).filter((w) => P.has(w)).length;
+    let s = s0, why = "";
+    try { const L = window.__sttLast; if (L && L.alts && L.alts.length > 1 && Date.now() - (L.at || 0) < 15000) { const h0 = hits(s); let best = null, bh = h0;
+        L.alts.forEach((a) => { const h = hits(a); const r = String(a).split(/\s+/).length / Math.max(1, s.split(/\s+/).length); if (h > bh && r > 0.6 && r < 1.6) { bh = h; best = a; } });
+        if (best && vcEW(s).join(" ").indexOf(vcEW(L.heard || "").join(" ")) >= 0 && String(L.heard || "").trim().length) { s = s.replace(String(L.heard).trim(), best); if (s !== s0) why = "the phone's other hearing has Profe's word"; } } } catch (e) {}
+    let LX = null; try { LX = window.__raLex && window.__raLex(); } catch (e) {} const V = (() => { try { return window.__verbForms && window.__verbForms(); } catch (e) { return null; } })();
+    const isEs = (w) => { const l = w.toLowerCase(); try { return !!LX && (LX.es.has(l) || (LX.esN && LX.esN.has(l.normalize("NFD").replace(/[̀-ͯ]/g, "")))) || !!(V && V.has && V.has(l)); } catch (e) { return false; } };
+    const isEn = (w) => { const l = w.toLowerCase(); try { return !!LX && !!LX.en && LX.en.has(l); } catch (e) { return false; } };
+    pk = [...P.keys()].filter((w) => isEs(w) && !(isEn(w) && !/[áéíóúñ]/.test(w) && !vcTopW().has(w))).map((w) => [w, VCK(w)]).filter((x) => x[1].length >= 1);
+    /* a turn in English stays English (sCALL19: «Great» → «Try: …»): sound replacements only in a turn that is mostly Spanish */
+    { const ww = (s.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/g) || []); let ne = 0, nn = 0; ww.forEach((w) => { if (isEs(w) && !(isEn(w) && !/[áéíóúñ]/i.test(w))) ne++; else if (isEn(w)) nn++; }); if (ne < Math.max(1, nn)) { if (s !== s0) { try { window.__vlog("call", "heard in context: «" + s0.slice(0, 60) + "» → «" + s.slice(0, 60) + "» (" + why + ")"); } catch (e) {} } return s; } }
+    const sw = []; s = s.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}/g, (w) => { const l = w.toLowerCase(); if (P.has(l)) return w;
+      /* suspicious: not Spanish, or an English word / name the phone wrote, or a rare Spanish word (outside the 3,000 most used:
+         «yugo», yoke) with exactly Profe's word's sound */
+      const es = isEs(w), rare = es && !vcTopW().has(l) && !(V && V.has && V.has(l)) && !/^(?:est|son|soy|era|fue|hay|ten|teng|qui|pued|hag|dig|voy|vas|van)/.test(l), sus = !es || (/^[A-Z]/.test(w) && isEn(w)) || rare; if (!sus) return w;
+      const k = VCK(w); if (!k) return w; let hit = null;
+      for (const [pw, pkk] of pk) { if (pw === l) { hit = null; break; } const d = vcLev(k, pkk); if ((d === 0 || (d === 1 && Math.max(k.length, pkk.length) >= 3)) && pkk[0] === k[0] && (!hit || d < hit[1])) hit = [pw, d]; }
+      if (!hit || (es && hit[1] > 0)) return w; const rep = P.get(hit[0]).toLowerCase(); sw.push(w + " → " + rep); return rep; });
+    if (sw.length) why = (why ? why + "; " : "") + "sounds like Profe's word: " + sw.join(", ");
+    if (s !== s0) { try { window.__vlog("call", "heard in context: «" + s0.slice(0, 60) + "» → «" + s.slice(0, 60) + "» (" + why + ")"); } catch (e) {} try { if (window.__sttLast) window.__sttLast.ctx = s; } catch (e) {} }
+    return s; }
+  window.__vcCtxFix = vcCtxFix; window.__vck = VCK;
   async function vcTurn(text) {
-    text = vcFixKw(text);
+    try { vcFb(null); } catch (e) {} window.__vcEnOnce = 0; /* v398: the English mic is for one turn */
+    text = vcFixKw(text); text = vcCtxFix(text);
     const resumed = !!VC.cxBack && VC.cxBack === text; VC.cxBack = null; const cxOn = !!(window.__cx && window.__cx.on()); // v378
     if (resumed) return vcTurn2(text, true);
     VC.turns = (VC.turns || 0) + 1;

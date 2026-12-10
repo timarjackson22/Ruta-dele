@@ -18,7 +18,7 @@ const MOCKS = () => {
       setTimeout(() => {
         T.log.filter((e) => !e.t1 && !e.dropped).forEach(halt); T.cur = null;
         const vl = vlangOf(voice, lang);
-        const e = { id, text, lang, voice, vl, tq: now() }; T.log.push(e);
+        const e = { id, text, lang, voice, vl, tq: now(), rate, pitch }; T.log.push(e);
         if ((T.failEs || T.missingEs) && /^es/.test(lang)) { e.failed = 1; e.dropped = 1; setTimeout(() => window.__atts && __atts.ev("error", id), 30); return; }
         e.tm = setTimeout(() => {
           e.t0 = now(); T.cur = e; window.__atts && __atts.ev("start", id);
@@ -37,7 +37,7 @@ const MOCKS = () => {
   const closeWin = () => { const w = R.wins[R.wins.length - 1]; if (w && !w[1]) w[1] = now(); };
   window.AndroidSTT = {
     setBias() {},
-    start(lang, interim, cont) { setTimeout(() => { R.sid++; const my = R.sid; R.log.push(["start", now()]); closeWin(); R.on = true; R.wins.push([now(), null]); setTimeout(() => ev("start", null, my), R.readyDelay || 40); }, 0); },
+    start(lang, interim, cont) { setTimeout(() => { R.sid++; const my = R.sid; R.lang = lang; R.log.push(["start", now(), lang]); closeWin(); R.on = true; R.wins.push([now(), null]); setTimeout(() => ev("start", null, my), R.readyDelay || 40); }, 0); },
     stop() { setTimeout(() => { R.log.push(["stop", now()]); const my = R.sid; setTimeout(() => { if (R.sid !== my) return; if (R.pend) { ev("final", R.pend, my); R.pend = null; } R.on = false; closeWin(); ev("end", null, my); }, 80); }, 0); },
     cancel() { setTimeout(() => { R.log.push(["cancel", now()]); const my = R.sid; R.on = false; closeWin(); setTimeout(() => ev("end", null, my), 30); }, 0); },
   };
@@ -85,7 +85,7 @@ async function open(o = {}) {
     mic: () => p.evaluate(() => { const b = document.querySelector('[data-act="t-mic"]'); window.__micT = performance.now(); b.click(); }),
     say: (t, o) => p.evaluate(([t, o]) => window.__say(t, o), [t, o || {}]),
     sttEnd: (err) => p.evaluate((e) => window.__sttEnd(e), err || null),
-    tts: () => p.evaluate(() => window.__T.log.map((e) => ({ text: e.text, lang: e.lang, vl: e.vl, voice: e.voice, tq: Math.round(e.tq), t0: e.t0 && Math.round(e.t0), t1: e.t1 && Math.round(e.t1), stopped: e.stopped, dropped: e.dropped, failed: e.failed }))),
+    tts: () => p.evaluate(() => window.__T.log.map((e) => ({ text: e.text, lang: e.lang, vl: e.vl, voice: e.voice, tq: Math.round(e.tq), t0: e.t0 && Math.round(e.t0), t1: e.t1 && Math.round(e.t1), stopped: e.stopped, dropped: e.dropped, failed: e.failed, rate: e.rate, pitch: e.pitch }))),
     stt: () => p.evaluate(() => window.__R.wins.map((w) => [Math.round(w[0]), w[1] && Math.round(w[1])])),
     reqs: () => p.evaluate(() => window.__L.reqs.map((r) => ({ user: r.user, text: r.text, cancelled: r.cancelled, t: Math.round(r.t) }))),
     msgs: () => p.evaluate(() => [...document.querySelectorAll("#t-msgs .tm")].map((x) => (x.classList.contains("u") ? "U: " : "P: ") + x.innerText.replace(/\s+/g, " ").trim())),

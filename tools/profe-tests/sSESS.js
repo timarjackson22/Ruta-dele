@@ -39,9 +39,10 @@ const { open } = require("./h.js");
   await listening(); s = await said(() => H.say(alt), 8000);
   rec("A correct answer phrased differently (with/without the subject pronoun) is accepted", /(Muy bien|Perfecto|Excelente|Eso es)/.test(s) && !/Casi/.test(s), alt + " → " + s);
   // 4. a wrong answer → a hint that names the problem (not always «empieza con»), then the answer and a retry
-  await listening(); s = await said(() => H.say("yo no sé hablar bien hoy"), 7000);
+  await p.evaluate(() => { const D = window.__trd(); D.it = { id: "t-car", dir: "en-es", src: "I have a new car.", ans: ["Tengo un coche nuevo.", "Tengo un carro nuevo."], ui: 0, len: 4, tags: [] }; D.tries = 0; D.retry = 0; }); // v398: the item again (the right answer above moved on)
+  await listening(); s = await said(() => H.say("yo tengo una casa vieja"), 7000);
   rec("A wrong answer gets «Casi.» + a hint + the English sentence again", /Casi|Bien empezado/.test(s) && /Otra vez:/.test(s), s);
-  await listening(); s = await said(() => H.say("perro gato casa"), 7000);
+  await listening(); s = await said(() => H.say("tengo una casa nueva"), 7000);
   const ans2 = await p.evaluate(() => window.__trd().it.ans[0]);
   rec("Second miss: the answer, then «Ahora dilo tú» (waits for the learner)", /Se dice:/.test(s) && /Ahora dilo tú/.test(s) && !/Traduce al español/.test(s), s);
   await listening(); s = await said(() => H.say(ans2), 8000);

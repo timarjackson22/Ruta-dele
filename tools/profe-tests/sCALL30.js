@@ -20,9 +20,9 @@ const { open } = require("./h.js");
   const PARTY = { src: "The party was amazing, but in the end it rained.", ans: ["La fiesta fue increíble, pero al final llovió."], tags: ["v:pret"] };
   await set(PARTY);
   let a = await turn("la fiesta fue muy bien pero al fondo lluvia");
-  rec("1st wrong try: «What works» names the right pieces and their grammar («la fiesta»: feminine; «fue»: preterite)", /What works/.test(txt(a)) && /feminine/.test(txt(a)) && /preterite/.test(txt(a)), txt(a));
-  rec("…«To fix» says what each wrong word means and what is needed, with a clue — not the whole answer yet", /To fix/.test(txt(a)) && /'very well'/.test(txt(a)) && /'bottom'/.test(txt(a)) && /Try again/.test(txt(a)) && !/llovió»/.test(txt(a)), txt(a));
-  rec("…in English, the Spanish words in the Spanish voice", /EN:[^|]*What works/.test(voices(a)) && /ES:[^|]*fiesta/i.test(voices(a)), voices(a));
+  rec("1st wrong try: «Right:» names the right pieces and their grammar («la fiesta»: feminine; «fue»: preterite)", /Right:/.test(txt(a)) && /feminine/.test(txt(a)) && /preterite/.test(txt(a)), txt(a));
+  rec("…«Two things to fix» says what each wrong word means and what is needed, with a clue — not the whole answer yet", /things to fix/.test(txt(a)) && /'very well'/.test(txt(a)) && /'bottom'/.test(txt(a)) && /Try again/.test(txt(a)) && !/llovió»/.test(txt(a)), txt(a));
+  rec("…in English, the Spanish words in the Spanish voice", /EN:[^|]*Right:/.test(voices(a)) && /ES:[^|]*fiesta/i.test(voices(a)), voices(a));
   a = await turn("la fiesta fue increíble pero al final lluvia");
   rec("2nd wrong try: the right words with the reason («lluvia» is a noun; the verb 'it rained' = «llovió»), the whole sentence, «Now you say it»", /noun/.test(txt(a)) && /it rained/.test(txt(a)) && /llovió/.test(txt(a)) && /Now you say it/.test(txt(a)), txt(a));
   a = await turn("la fiesta fue increíble pero al final lluvia");
@@ -39,12 +39,12 @@ const { open } = require("./h.js");
   // restarts: the last start is graded (22:44:57 «Revisa el artículo la»)
   await set(PARTY);
   a = await turn("la fiesta fui la fiesta fui la fiesta fue");
-  rec("«la fiesta fui la fiesta fui la fiesta fue»: the last start is graded — no «article» complaint; what's right and what's still missing", !/art[ií]culo|article/i.test(txt(a)) && /rest of the sentence/.test(txt(a)), txt(a));
+  rec("«la fiesta fui la fiesta fui la fiesta fue»: the last start is graded — no «article» complaint; what's right and what's still missing", !/art[ií]culo|article/i.test(txt(a)) && /stops early/.test(txt(a)), txt(a));
 
   // LatAm: «ya compramos» for «we've already bought» (22:48:04 «Revisa compramos»)
   await set({ src: "We've already bought the tickets for the concert.", ans: ["Ya hemos comprado los boletos para el concierto."], tags: ["v:perf"] });
   a = await turn("ya compramos los boletos para concierto");
-  rec("«ya compramos…» is fine in Latin America (preterite named as right); only the missing article «el» is to fix", /compramos»?: the preterite/.test(txt(a)) && /article/.test(txt(a)) && !/compramos»? is/.test(txt(a)), txt(a));
+  rec("«ya compramos…» is fine in Latin America (preterite named as right); only the missing article «el» is to fix", /compramos»?:? —? ?the preterite/.test(txt(a)) && /article/.test(txt(a)) && !/compramos»? is/.test(txt(a)), txt(a));
   a = await turn("ya compramos los boletos para el concierto");
   rec("…and with it, it's right", /That's it|Muy bien|Perfecto|Excelente|Eso es/.test(txt(a)), txt(a));
 

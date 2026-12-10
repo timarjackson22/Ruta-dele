@@ -1,0 +1,68 @@
+# The learner's standing requests (keep every one of these true)
+
+A register of what the learner has asked for, so that no later change undoes it. When a change touches one of these areas,
+check its line here and say in the commit how it is kept. Newest requests are at the end of each group.
+
+## Listening to the learner
+- Profe hears what the learner says. When he is not sure, he repeats what he heard and asks («¿Dijiste…?»). He does not guess, and he does not answer something else. (v380)
+- Give the learner time to talk: wait as long as role-plays do (Profe › Settings «Wait after I stop talking»). (v377, v388)
+- When speech is lost, Profe asks again. He never grades a cut answer, and never punishes the learner for what the phone lost. (v383–v385)
+- No keyboard in calls. (v389)
+- The learner is a non-native speaker, an English speaker. He often leaves out articles («me gusta jugo»), builds irregular verbs by rule («yo sabo», «hací», «ponido») and mixes in English words. That is what he meant, so Profe reads for meaning:
+  - A word that sounds like one Profe just said is that word.
+  - The phone's other hearings are used.
+  - A learner's own verb form is never an «odd» word.
+  - The checker says the real form.
+  (v398)
+
+## Teaching and correcting
+- Correct one mistake at a time:
+  - what you said → what is said → why, in simple words;
+  - then «Repite» and listen;
+  - explain in English if asked. (v378)
+- Explanations of the learner's answers are in English by default (Call settings › «How Profe explains your answers»). (v397)
+- What is right and what needs fixing are clearly apart:
+  - first «Right: …», then «One/Two things to fix», then «First: … Second: …»;
+  - on screen, a green ✓ row and an amber row for each fix;
+  - in the voice, a brighter tone for what is right and a pause before each fix. (v398)
+- Clues say the rule or the meaning of the word that is needed («should match «abrigo», which is masculine»). They never give half a word or a cut-off fragment. (v398)
+- Never move on from a sentence the learner got wrong without teaching it:
+  - a breakdown;
+  - then the whole sentence;
+  - then piece by piece. (v397)
+- Accept answers that mean the same:
+  - regional forms;
+  - the preterite for «haber + participle» in Latin America;
+  - «solía / acostumbraba + infinitive» = the imperfect;
+  - «ir a + infinitive» = the future;
+  - «mi CV» = «el currículum». (v397, v398)
+- «¿Cómo se dice X?» gives the Spanish for that one word, with its article, not the whole sentence. If the word was lost or misheard, Profe asks for just the English word and listens in English. (v398)
+- Coach from the learner's mistakes. Offer a short lesson on a point that keeps going wrong, then focused practice. (v382)
+- Profe answers what the learner actually said first, then steers back. This covers a feeling (tired, frustrated), a remark about the score, a question to Profe, and the English sentence said back. (v398)
+- Profe is the teacher in the session:
+  - he stays in the chosen activity;
+  - he doesn't ask permission for each step;
+  - he doesn't quiz in casual talk. (v387)
+
+## Profe's voice and face
+- Spanish in the Spanish voice, English in the English voice, decided by what the app knows rather than by guessing. (v388)
+- The voice sounds human and is clear for a learner:
+  - learner-directed pace;
+  - pauses at section boundaries;
+  - calmer and slower for corrections;
+  - brighter for praise. (v398)
+- Lips follow the sound:
+  - the voice's own loudness;
+  - its vowels heard by formants (new APK);
+  - its sound onset;
+  - mouth shapes for every Spanish and English letter by its sound, with coarticulation. (v392–v398)
+- Eye contact most of the time. Natural thinking:
+  - a short «mm» nod;
+  - a look up and aside with knit brows and pressed lips;
+  - back to the learner. (v395, v398)
+- Natural listening: nods in the learner's pauses, a slight head tilt, leaning in. (v392, v398)
+- The real photo of Profe, animated. (v381)
+
+## The app
+- Each release updates the design doc and CLAUDE.md, and reminds the learner of the backlog items. (CLAUDE.md)
+- Never claim tests on a real phone unless they were run on one.

@@ -174,24 +174,55 @@
     while (i > 0 || j > 0) { if (i > 0 && j > 0 && H[i - 1] === M[j - 1]) { if (h.length || m.length) gaps.push([h, m]); h = []; m = []; i--; j--; } else if (j > 0 && (i === 0 || T[i][j - 1] >= T[i - 1][j])) { m.unshift(M[--j]); } else { h.unshift(H[--i]); } }
     if (h.length || m.length) gaps.push([h, m]); if (!gaps.length) return false; // identical words: the normal checker already decided
     let slips = 0;
-    for (const [hs, ms] of gaps) { const hc = hs.filter((w) => !CO_FILL.test(w));
+    const CO_LET = { b: "be", c: "ce", d: "de", f: "efe", g: "ge", h: "hache", j: "jota", k: "ka", l: "ele", m: "eme", n: "ene", p: "pe", q: "cu", r: "erre", s: "ese", t: "te", v: "uve", x: "equis", z: "zeta" };
+    for (const [hs0, ms] of gaps) { const hs = hs0.map((w) => CO_LET[String(w).toLowerCase()] || w), hc = hs.filter((w) => !CO_FILL.test(w));
       if (!ms.length) { if (hc.length) return false; continue; } if (!hs.length) return false;
-      const odd = hs.some((w) => coEs(w) === false); if (!odd && hs.length === ms.length) return false;
+      /* v398 (07:15:22 «tío enorme» for «patio enorme», 07:22:24 «mi F» for «mi jefe»): the start of a word lost, or a word written as a
+         letter («F» = «efe» ≈ «jefe»), is the phone's slip */
+      if (hs.length === 1 && ms.length === 1) { const a = coSnd(hs[0]), b = coSnd(ms[0]); if (a.length >= 3 && b.length - a.length >= 1 && b.length - a.length <= 2 && b.endsWith(a)) { slips++; continue; } }
+      const odd = hs.some((w) => coEs(w) === false) || hs0.some((w) => CO_LET[String(w).toLowerCase()]); if (!odd && hs.length === ms.length) return false;
       const mk = coSnd(ms.join("")), d = Math.min(coLev(coSnd(hs.join("")), mk), coLev(coSnd(hc.join("")), mk)); if (d > Math.max(1, Math.floor(mk.length / 5))) return false; slips++; }
     return slips > 0 && slips <= Math.max(2, Math.ceil(M.length / 4));
   }
   const coEnKey = (w) => String(w || "").toLowerCase().replace(/gh/g, "").replace(/ck/g, "k").replace(/(.)\1+/g, "$1").replace(/[aeiouy]+/g, "a").replace(/a$/, "");
   const coLev = (a, b) => { const d = []; for (let i = 0; i <= a.length; i++) { d[i] = [i]; for (let j = 1; j <= b.length; j++) d[i][j] = i ? Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) : j; } return d[a.length][b.length]; };
+  /* v398 (Tab S9 FE call 10 Dec 07:17–07:21, learner: «when I say "cómo se dice" it's almost as if it's trying not to hear the word —
+     it heard "throat" as so many other words — and I'm usually asking for ONE word, not the whole sentence it always gives»):
+     · every hearing the phone gave (its alternatives, each segment) is scored against the English words of the sentence by their
+       sound skeleton (th = t, ph = f, silent letters, vowels loose: «fruit / suit / true» → «throat»);
+     · when no word wins clearly, Profe asks for the word alone and the next mic listens in ENGLISH (window.__vcEnOnce);
+     · the answer is that one word, as it is in this sentence («'throat' is «la garganta»»), then «Now say the whole sentence» —
+       never the whole sentence again. */
+  const CO_SAYRE = /(c[oó]mo se dice|c[oó]mo digo|c[oó]mo se escribe|how (do|are|is|can|would) (you|i) sa(y|id)|how to say|what('?s| is) .+ in spanish|qu[eé] es .+ en espa[nñ]ol)/i;
+  const coSkel = (w) => { let x = String(w || "").toLowerCase().replace(/[^a-z]/g, ""); x = x.replace(/^kn/, "n").replace(/^wr/, "r").replace(/mb$/, "m").replace(/th/g, "t").replace(/ph/g, "f").replace(/gh/g, "").replace(/ck/g, "k").replace(/qu/g, "kw").replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/x/g, "ks").replace(/z/g, "s").replace(/sh/g, "s").replace(/(.)\1+/g, "$1"); if (x.length > 3) x = x.replace(/e$/, ""); return x; };
+  const coSim = (a, b) => { const A = coSkel(a), B = coSkel(b); if (!A || !B) return 0; if (A === B) return 1; const ca = A.replace(/[aeiouy]/g, "") || A, cb = B.replace(/[aeiouy]/g, "") || B, m = Math.max(ca.length, cb.length);
+    return Math.max(0, 1 - coLev(ca, cb) / m) * 0.75 + (A[0] === B[0] ? 0.15 : 0) + (Math.max(0, 1 - coLev(A, B) / Math.max(A.length, B.length))) * 0.1; };
+  const CO_SAYFILL = /^(c[oó]mo|se|dice|digo|escribe|say|said|you|how|do|are|is|can|would|i|spanish|espa[nñ]ol|espanol|ingl[eé]s|english|in|en|the|a|an|to|de|el|la|los|las|word|palabra|por|favor|please|what|qu[eé]|es|this|esta|frase|sentence)$/i;
+  function coSpanishFor(hit, ans) { const toks = String(ans).replace(/[¿?¡!.,;:]/g, "").split(/\s+/).filter(Boolean), h = String(hit).toLowerCase(), hs = [h, h.replace(/ies$/, "y"), h.replace(/(es|s|ed|ing)$/, ""), h.replace(/'s$/, "")];
+    for (let k = 0; k < toks.length; k++) { const w = toks[k].toLowerCase(); if (TB_FW[w] || TB_ART.test(w)) continue; let g = ""; try { g = String(tbG(w) || "").toLowerCase(); } catch (e) {} if (!g) continue;
+      const gw = g.split(/[^a-z']+/).filter(Boolean); if (hs.some((x) => x.length >= 3 && gw.some((y) => y === x || (y.length >= 4 && (y.startsWith(x) || x.startsWith(y)))))) { const pv = k > 0 ? toks[k - 1].toLowerCase() : ""; return (TB_ART.test(pv) ? toks[k - 1] + " " : "") + toks[k]; } }
+    return null; }
   function coSay(D, text, q) {
-    if (!D.it || !/(c[oó]mo se dice|c[oó]mo digo|how do (you|i) sa(y|id)|how to say|how can i say|what('?s| is) .+ in spanish)/i.test(text)) return null;
-    const src = String(D.it.say || D.it.src || "").replace(/\s*\([^)]*\)/g, ""), EW = (src.match(/[a-z']{3,}/gi) || []).filter((w) => !/^(the|and|are|you|was|were|what|this|that|with|for|have|has|did|does|will|would|i'm|it's|they|their|there)$/i.test(w));
-    const asked = String(text).replace(/(c[oó]mo se dice|c[oó]mo digo|how do (you|i) sa(y|id)|how to say|how can i say|in spanish|en espa[nñ]ol|en ingl[eé]s|to)\b/gi, " ").match(/[\p{L}*']+/gu) || [];
-    const masked = /\*{2,}/.test(text); let hit = null;
-    for (const a of asked) { const ka = coEnKey(a); const m = EW.find((w) => { const kw = coEnKey(w); return kw && ka && (kw === ka || (kw.length >= 3 && coLev(kw, ka) <= 1) || w.toLowerCase().startsWith(a.toLowerCase().slice(0, 4)) && a.length >= 4); }); if (m) { hit = m; break; } }
+    const pend = D.askWord && Date.now() - D.askWord < 90000;
+    if (!D.it || (!CO_SAYRE.test(text) && !pend)) return null;
+    if (pend && !CO_SAYRE.test(text) && String(text).split(/\s+/).length > 5) { D.askWord = 0; return null; } // a sentence instead of the word: an attempt, not the word
+    const EN = typeof trdEn === "function" ? trdEn() : true, src = String(D.it.say || D.it.src || "").replace(/\s*\([^)]*\)/g, ""), EW = [...new Set((src.match(/[a-z']{2,}/gi) || []).filter((w) => !/^(the|and|are|you|was|were|what|this|that|with|for|have|has|did|does|will|would|i'm|it's|they|their|there|a|an|to|of|in|on|at|is|it|my|i|me|we|he|she|his|her|its|our)$/i.test(w)))];
+    const H = [String(text)]; try { const sl = window.__sttLast; if (sl && !sl.typed) { (sl.alts || []).forEach((a) => H.push(String(a))); (sl.segs || []).forEach((sg) => (Array.isArray(sg) ? sg : []).forEach((a) => H.push(String(a)))); } } catch (e) {}
+    const cut = (x) => (pend && !CO_SAYRE.test(x) ? x : String(x).split(CO_SAYRE).slice(-1)[0] || "");
+    const asked = [...new Set(H.flatMap((v) => (cut(v).match(/[\p{L}*']+/gu) || [])).filter((w) => w.length >= 2 && !CO_SAYFILL.test(w)))];
+    const masked = /\*{2,}/.test(text); let hit = null, alt = null;
+    if (asked.length && EW.length) { const sc = EW.map((w) => { let tot = 0, bestA = 0; asked.forEach((a) => { const v = a.toLowerCase() === w.toLowerCase() ? 1.5 : coSim(a, w); tot += v; bestA = Math.max(bestA, v); }); return [w, bestA + tot * 0.15]; }).sort((x, y) => y[1] - x[1]);
+      if (sc[0][1] >= 0.62 && (!sc[1] || sc[0][1] - sc[1][1] >= 0.08 || sc[0][1] >= 1.4)) hit = sc[0][0]; else if (sc[0][1] >= 0.45) { alt = sc.filter((x) => x[1] >= sc[0][1] - 0.12).slice(0, 2).map((x) => x[0]); } }
     if (!hit && masked && EW.length) hit = EW.slice().sort((a, b) => b.length - a.length)[0];
-    if (!hit) return null;
-    D.retry = 1; try { window.__vlog("call", "coach: «how do you say» → the sentence's word «" + hit + "»"); } catch (e) {}
-    return "En esta frase, «" + src + "» se dice: «" + D.it.ans[0] + "». Ahora dilo tú.";
+    // a real English word that isn't in this sentence: the dictionary, one word
+    if (!hit && !alt && asked.length === 1 && /^[a-z']{3,}$/i.test(asked[0])) { let r = null; try { r = window.__sayCall && window.__sayCall(asked[0]); } catch (e) {} const m = r && /se dice «([^»]+)»/.exec(r); if (m) { D.askWord = 0; window.__vcEnOnce = 0; try { window.__vlog("call", "coach: «how do you say» «" + asked[0] + "» (not in the sentence) → «" + m[1] + "»"); } catch (e) {} return typeof trdMark === "function" ? trdMark(EN ? "'" + asked[0] + "' is «" + m[1] + "». Now back to the sentence." : "«" + asked[0] + "» se dice «" + m[1] + "». Volvemos a la frase.") : "«" + asked[0] + "» se dice «" + m[1] + "»."; } }
+    if (!hit) { if (pend && D.askN >= 2) { D.askWord = 0; return null; } D.askWord = Date.now(); D.askN = (D.askN || 0) + 1; window.__vcEnOnce = Date.now(); try { window.__vlog("call", "coach: «how do you say» — which word? asked again with the English mic" + (alt ? " (" + alt.join(" / ") + ")" : "")); } catch (e) {}
+      const ex = alt && alt.length > 1 ? (EN ? "Did you mean '" + alt[0] + "' or '" + alt[1] + "'? " : "¿«" + alt[0] + "» o «" + alt[1] + "»? ") : alt ? (EN ? "Did you mean '" + alt[0] + "'? " : "¿«" + alt[0] + "»? ") : "";
+      return EN ? ex + "Say just the English word, and I'll tell you the Spanish." : ex + "Dime solo la palabra en inglés."; }
+    D.askWord = 0; D.askN = 0; window.__vcEnOnce = 0;
+    const sp = coSpanishFor(hit, D.it.ans[0]); try { window.__vlog("call", "coach: «how do you say» → the sentence's word «" + hit + "»" + (sp ? " = «" + sp + "»" : " (not found in the answer)")); } catch (e) {}
+    if (!sp) { D.retry = 1; return EN ? trdMark("In this sentence, '" + hit + "' is part of «" + D.it.ans[0] + "». Now you say it.") : "En esta frase se dice: «" + D.it.ans[0] + "». Ahora dilo tú."; }
+    return EN ? trdMark("'" + hit + "' is «" + sp + "». Now say the whole sentence.") : "«" + hit + "» se dice «" + sp + "». Ahora di la frase entera.";
   }
   window.__coach = { offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
     trd: () => (typeof tCur !== "undefined" && tCur ? tCur.trd : null), // tests: the exercise state; set(item) puts a known sentence on

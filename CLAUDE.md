@@ -539,6 +539,73 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Hearing a non-native speaker; right vs to-fix; one-word «cómo se dice»; voice prosody; mouth by sound; thinking — v398 (Tab S9 FE logs 10 Dec 07:12–07:31 + S24 call 07:48–07:55, build 202612100611 = v397; the learner: «still missing a lot of what I'm saying… the solíamos matter… accept versions that mean the same… «cómo se dice» = one word… make what I have right more distinct from what I need to improve… awareness… voice cadence, pitch, pause… mouth movements for every letter… thinking and listening… as an English speaker I leave off the articles… the wrong form of an irregular verb»)
+- Every standing request of the learner is listed in tools/LEARNER_REQUESTS.md. Check it before changing Profe.
+- Same meaning (tools/adaptive.js `adMeanAlts`, `window.__adMeanAlts`), en→es only:
+  - «soler / acostumbrar (a) + infinitive» ⇄ the imperfect, for habits (used to / always / usually / every…);
+  - «ir a + infinitive» ⇄ the future;
+  - a possessive where the English has my / your / his…;
+  - `adRegW`: CV, c.v., currículo, hoja de vida → currículum.
+  - Each acceptance comes with a usage note.
+  - soler is not in the verb list, so its forms are matched by pattern.
+- Breakdown (index.html TRD-BREAK `trdBreak`, `tbFormWhy`, `tbNear`):
+  - Order: «Right: …», then «One / Two things to fix.», then «First: … Second: …», then «Try again: …».
+  - Clues give the rule or the meaning of the needed word («should match «abrigo», which is masculine»; «we need the word for 'of or from'»). Never half-words.
+  - The phone's slips (letter names, a cut start, one sound) are recognised as such.
+  - At most two «right» items.
+- Sections are marked with private-use characters `\uE010` G (right), `\uE011` F (fixes), `\uE012` N (each fix) and `\uE013` T (try again).
+  - `trdMark` turns them into `window.__knownSay` parts [text, isSpanish, mode, gap] and fills the call's panel `#vc-fb` (`window.__vcFb`: a green ✓ row and an amber row per fix).
+  - Never put these characters in other text.
+- Voice prosody (index.html `ksMatcher` / `ksApply` / `PZM`; used by speakMixed AND streamSpeaker):
+  - right: pitch +6 %;
+  - fixes: rate 0.97 (Spanish words of a fix ×0.94 more), pitch 0.98;
+  - try again: rate 0.96;
+  - pauses: 120 ms before right, 560 ms before «things to fix», 360 ms before each fix, 520 ms before try again.
+  - Pieces from different sections are never joined.
+  - A piece with a gap is not queued early.
+  - The matcher reads `__knownSay` lazily (≤ 30 s old), because a streamed reply marks its parts after the speaker starts.
+  - Research basis: foreigner-directed speech (slower rate, hyperarticulated vowels); pause length grows with the strength of the boundary.
+- Several tries in one turn: `trdBestWindow` (`window.__trdWin`) grades the stretch that sounds most like the answer.
+- Awareness (`trdAware`, called before grading), handled during translation practice:
+  - the English sentence said back → «That's the English sentence…»;
+  - a question about the score → the score, kindly;
+  - frustration → empathy, then piece by piece;
+  - tiredness → «One more sentence, or shall we stop here?»;
+  - thanks;
+  - a question to Profe → answered as a side question (\u0000side sentinel).
+  - A meaningful off-topic sentence goes to the AI, then back to the item.
+- «¿Cómo se dice X?» in an exercise (tools/coach.js `coSay`):
+  - Gives only the word, with its article: «'throat' is «la garganta»».
+  - The word is found by sound across the phone's alternatives and segments (`coSkel`, `coSim`).
+  - When the word is unclear or lost: «Say just the English word», and the next turn's mic is English (`window.__vcEnOnce`, cleared at the start of vcTurn).
+  - Words not in the sentence go through `__sayCall`.
+  - `aiIntent` no longer reads «traduciendo / traducir / traducción» as «translate that».
+- Hearing a non-native speaker:
+  - `vcCtxFix` (tools/vcall.js), at the start of vcTurn, outside exercises and «cómo se dice»:
+    1. the phone's alternative holding more of Profe's recent words wins;
+    2. a word that is not Spanish, or is an English word or name, or is a rare Spanish word (outside W top 3,000) that sounds like a Spanish word Profe just said, becomes that word.
+    - Sound key `VCK`: j/h/g/k/c/q/x/initial y = one class; b/v/p/w; d/t; s/z/soft c; m/n/ñ; r; l; f; ch. Vowels are ignored.
+    - Match rule: the same key, or one class off for keys of 3+ classes, with the same first class.
+    - Logged «heard in context». Hooks: `__vcCtxFix`, `__vck`.
+    - Research basis: contextual biasing and N-best rescoring with the dialogue context.
+  - `garbled` never flags a word from Profe's last two lines (papaya), nor a learner's form.
+  - `LRN_VF` / `window.__lrnForm` are rule-built forms of irregular verbs (sabo, conozo, hací, poní, ponido, escribido, poneré…), only when not a real verb form. The checker says the real form.
+  - Both call briefs say the learner is an English speaker who drops articles, regularises verbs and mixes in English.
+- Mouth by sound (tools/vcall.js):
+  - `g2v` converts letters to sounds (Spanish rules: Spain / Latin America for c/z; English rules).
+  - Visemes `VISP` hold targets [jaw, round, spread, closed, lower lip to teeth, tongue between teeth] and a dominance for each.
+  - `avPhones` → `avPhTime` (vowels on the envelope's peaks) → `avBlend` (Cohen–Massaro dominance blend; rounding reaches 1.9× further).
+  - p/b/m closure dominance is 3, so closure is obligatory.
+  - Hooks: `__g2v`, `__avPh`.
+- Thinking (`thinkPlan`, `window.__thinkPlan`):
+  - 0–0.3 s: a «mm» nod with the eyes on the learner;
+  - 0.3–1.9 s: up and aside, brows knit, lips pressed, one corner pulled;
+  - then eye contact, with a short glance down to the other side (0.8 s) every 5 s.
+  - Thinking → speaking: an «aha» brow lift and a breath in.
+  - Listening: the head tilts, changing side every 5–8.5 s, and leans in.
+- Tests: `node tools/profe-tests/sCALL31.js` (26) and `sLIP12.js` (7) must pass. sCALL30 now expects the «Right / things to fix» wording.
+- One release note: the read-aloud code was cut by a wrong `s.index` once while this was being built and was restored from v397. Before writing a slice, always check that a search string is unique in the WHOLE file.
+
 ## Word-by-word teaching in English; the jaw by the vowel heard; quiet mic restarts — v397 (Tab S9 FE call log 9 Dec 22:33–22:56 + 23:05, build 202612100158 = v396; learner: «check this dialogue against the standard… model the mouth movements better… my answers were being deliberately misinterpreted without much clue… the teacher cut away from questions I was getting wrong… break down what I say word by word… in English»; «too many errors popping up»)
 - Audit of that call against the standard: tools/VCALL_STANDARD.md §3c (12 moments → rule → fix). Teaching rule: tools/CORRECTION_SPEC.md §7.
 - Translation practice in calls (index.html `/* ==TRD-BREAK== */`, before `trdAnswer`): `trdBreak(text, D, chk, level)` matches the learner's words to the answer's (`tbMatch`: same word, same sound by `coSnd`, one heard word = two answer words with h/j dropped — «queja» = «qué ha» —, the same verb in another form `tbLem`, same stem, same meaning) and says **What works** (articles with their noun's gender, verbs with tense / person / meaning via `__cjEN`) and **To fix** (form errors `tbFormWhy`: tense, «tú» vs polite «usted»; a noun where a verb is needed; meaning of the learner's word vs the word needed `tbG` — function words `TB_FW`, phrases `TB_PH`, irregular participles `TB_PP`; missing articles; extra subject pronouns). Level 1 = clue (start of the word), level 2 = the words. Ladder: 1st wrong → breakdown + «Try again»; 2nd → breakdown + whole sentence + «Now you say it»; still wrong → piece by piece (`trdChunks`, `trdChunkStart`, `trdChunkAns`: «Say: …» → «Good. Next: …» → whole sentence; a wrong piece says «You said X; it's Y»); never moves on unless right or the learner says «siguiente / next». «no sé / traduce para mí / help / dame una pista» → a start + key words, then the answer with why (`D.help`); «puedes repetir / no comprendo» anywhere in a short turn → repeat (+ the task explained); «no puedes comprenderme / tengo un problema» → apology + piece by piece; an answer to the previous sentence (`D.prevIt`) is marked against it; restarts → the last start is graded (`trdLastTry`); aiHandle leaves «traduce para mí» to the exercise.

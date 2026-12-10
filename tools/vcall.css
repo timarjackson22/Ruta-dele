@@ -219,4 +219,15 @@ button.vc-hint:active { transform: scale(.96) }
 #vc-pro span { transition: opacity .12s ease-out; }
 /* v396: once Profe's first word shows, the learner's line steps aside */
 #vcall .vc-cap.pro-on #vc-you { display: none; }
+/* v398: what is right (✓, green) and what to fix (✗ 1, 2…, amber) as separate rows above the captions, so a right word never looks
+   like a correction */
+#vcall .vc-fb { margin: 10px 0 2px; display: grid; gap: 6px; font-size: .92rem; line-height: 1.35 }
+#vcall .vc-fb[hidden] { display: none }
+#vcall .vc-fbr, #vcall .vc-fbx { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 7px 10px; border-radius: 12px }
+#vcall .vc-fbr { background: rgba(34, 197, 94, .16); color: #d9fbe6 }
+#vcall .vc-fbx { background: rgba(245, 158, 11, .16); color: #fff2d6 }
+#vcall .vc-fbr i, #vcall .vc-fbx i { font-style: normal; font-weight: 800; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: .78rem }
+#vcall .vc-fbr i { background: #22c55e; color: #052e16 }
+#vcall .vc-fbx i { background: #f59e0b; color: #3a2300 }
+#vcall .vc-fb q { quotes: none; font-weight: 700; color: #fff }
 /* ==/VCALL-CSS== */

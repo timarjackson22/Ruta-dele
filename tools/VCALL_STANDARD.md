@@ -129,3 +129,11 @@ what to say or how to improve… the teacher cut away from questions I was getti
 - Ships with the web app (no APK change). Rollback: revert the commit, or `VC_FLAG = false` / `TS.vcall = false` to hide the call.
 - Monitor: call settings timing line (per call), learner reports with screenshots of call settings.
 - Next validation on a real phone: a 15-minute call with the four example sentences, an interrupt, «Barcelona es la capital de España», and a lesson command; read the timing line after.
+
+## §3d v398: listening to a non-native speaker, prosody, mouth by sound, thinking
+- What the learner said is read in context:
+  - the phone's alternatives are checked against Profe's last words;
+  - a word that sounds like a word Profe just said is that word («Hugo / yugo / Google» → «jugo»);
+  - learner forms of irregular verbs are understood, then corrected.
+- Teaching replies use learner-directed prosody: a brighter voice for praise, pauses before each fix, a slower voice for the Spanish words of a fix.
+- Visemes are built from each letter's sound, with dominance blending. Thinking follows the gaze-aversion research: one look away, then back to eye contact.
