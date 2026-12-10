@@ -316,8 +316,16 @@
     /* v384 (21:33:38: «Ojalá continúe (el) buen clima» for «Ojalá que continúe el buen tiempo»): «ojalá» with or without «que»;
        «buen / mal clima» = «buen / mal tiempo» (the weather) */
     .replace(/(^|[^a-záéíóúñü])ojal[aá] que(?![a-záéíóúñü])/gi, (m, a) => a + "ojalá").replace(/(^|[^a-záéíóúñü])(buen|mal) clima(?![a-záéíóúñü])/gi, (m, a, b) => a + b + " tiempo");
+  /* v397 (Tab S9 FE 9 Dec 22:48: «ya compramos los billetes» for «We've already bought the tickets» got «Revisa compramos» — in Latin
+     America the preterite is the normal way to say it): with the Latin American variety, «haber + participle» answers also accept
+     the preterite of the same verb and person, with a note */
+  const AD_HAB = { he: 0, has: 1, ha: 2, hemos: 3, "habéis": 4, habeis: 4, han: 5 };
+  function adPretAlts(a) { const out = []; try { if (!(typeof S !== "undefined" && S.region === "latam")) return out;
+      String(a).replace(/(^|[^a-záéíóúñü])(he|has|ha|hemos|hab[eé]is|han)\s+([a-záéíóúñ]+)(?![a-záéíóúñü])/gi, (m, pre, h, part) => { const r = adReadings(part.toLowerCase()).find((x) => x.t === "part"); if (!r) return m; const R = adConj(r.v), pi = AD_HAB[h.toLowerCase()], f = R && R.pret && R.pret[pi];
+        if (f) out.push(String(a).replace(m, pre + f)); return m; }); } catch (e) {} return out; }
   function adCheckEs(said, it) {
     let A0 = it.ans; if (it.dir === "en-es" && !AD_GEN_EN.test(String(it.src || ""))) { const ex = []; A0.forEach((a) => adGenderAlts(a).forEach((g) => { if (!A0.includes(g) && !ex.includes(g)) ex.push(g); })); A0 = A0.concat(ex); }
+    const PA = []; if (it.dir === "en-es") A0.forEach((a) => adPretAlts(a).forEach((g) => { if (!A0.includes(g) && !PA.includes(g)) PA.push(g); })); A0 = A0.concat(PA);
     said = adRegW(adMaybe(adNumW(said))); it = Object.assign({}, it, { ans: A0.map((a) => adRegW(adMaybe(adNumW(a)))) });
     try { said = spokenAs(said, it.ans[0]); } catch (e) {}
     const L0 = adToks(said); let best = null;
@@ -339,11 +347,17 @@
     const usage = []; issues.forEach((x) => { if ((x.type !== "syn" && x.type !== "word" && x.type !== "verb") || !window.__us) return; const lem = (w) => { try { return [...new Set((adReadings(w) || []).map((r) => r.v))]; } catch (e) { return []; } };
       const lL = lem(x.l), lA = lem(x.a); if (x.type === "verb" && (!lL.length || !lA.length || lL.some((v) => lA.includes(v)))) return; // a wrong form of the right verb stays a form mistake
       const r = window.__us.word(x.l, x.a, it.q || "", lL, lA); if (!r) return; if (x.type === "verb" && r.v !== "no" && !r.note) return; if (r.v === "no") { x.type = "usage"; x.note = r.note; } else { x.type = "syn"; if (r.note) usage.push(r.note); } });
+    /* v397 (Tab S9 FE: «…pero al final lluvia» for «…llovió» was accepted as a synonym): a «synonym» of another part of speech — a noun for
+       a verb — is a mistake */
+    { const pos = (w) => { w = String(w || "").toLowerCase(); let p = ""; try { p = (TG[w] || [])[1] || ""; } catch (e) {} if (!p) { try { if (adReadings(w).some((r) => r.t !== "inf")) p = "verb"; } catch (e) {} } return p; };
+      issues.forEach((x) => { if (x.type === "syn" && x.l && x.a) { const a = pos(x.l), b = pos(x.a); if (a && b && a !== b && (a === "verb" || b === "verb")) x.type = "word"; } }); }
     // synonyms the dictionary agrees on are accepted; one other word in a sentence with a single model answer is accepted if nothing else is wrong
     const real = issues.filter((x) => x.type !== "syn");
     let fx = []; try { fx = quickFixes(said) || []; } catch (e) {}
     let ok = real.length === 0, alt = issues.length > 0 && ok;
-    if (!ok && it.single && real.length === 1 && /^(word|missing|extra)$/.test(real[0].type) && !fx.length && best.M.length >= 5) { ok = true; alt = true; }
+    /* v397 (Tab S9 FE: «…pero al final lluvia» for «…llovió» was praised): the one-word leniency never covers a verb — its form carries the tense */
+    if (!ok && it.single && real.length === 1 && /^(word|missing|extra)$/.test(real[0].type) && !fx.length && best.M.length >= 5 && !((real[0].a && adReadings(String(real[0].a).toLowerCase()).some((r) => r.t !== "inf")))) { ok = true; alt = true; }
+    if (ok && PA.some((x) => adRegW(adMaybe(adNumW(x))) === best.ans)) usage.push("In Latin America the preterite is the usual way to say this; in Spain you'd hear the perfect, «" + it.ans[0] + "».");
     return { ok, alt, issues: real, accents, best, fx, usage };
   }
   const adPers = (pi) => (typeof pi === "number" ? ["yo", "tú", "él/ella/usted", "nosotros", "vosotros", "ellos/ustedes"][pi] : { tu: "tú", ud: "usted", uds: "ustedes", vosotros: "vosotros", nos: "nosotros", vos: "vos" }[pi] || pi);

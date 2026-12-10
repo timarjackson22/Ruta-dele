@@ -63,3 +63,16 @@ written). Typing the corrected words back gets «¡Muy bien!».
 ## 6. Measures
 Session vitals log each mistake («correction 1/2 «…» → «…»»), each answer (right / again / tag team / skipped / moved on).
 Test: `node tools/profe-tests/sCALL18.js`.
+
+## 7. Translation practice in calls (v397)
+Every try gets a breakdown of what the learner said, word by word, in English (Call settings › «How Profe explains your answers»;
+Spanish on request), the Spanish words in the Spanish voice:
+- **What works** — each right piece and the rule behind it («la fiesta»: «fiesta» is feminine, so «la»; «fue»: the preterite of «ser»,
+  a finished event).
+- **To fix** — each wrong piece: what the learner's word means, what the sentence needs, and the rule (a noun where a verb is needed,
+  a tense, «usted» vs «tú», an article English leaves out). 1st try: a clue (the start of the word); 2nd try: the right words and the
+  whole sentence, «Now you say it».
+- **Still wrong** — built up piece by piece («Say: «La fiesta fue increíble»» → «Good. Next: …» → the whole sentence). A wrong piece
+  says what was different («You said «lluvia»; it's «llovió»»).
+- Nothing moves on until the learner gets it right or says «siguiente / next». «no sé / traduce para mí / help» teach the answer.
+- The phone's spellings are named as such («queja» — I think the phone wrote that for «qué ha»), never treated as the learner's word.

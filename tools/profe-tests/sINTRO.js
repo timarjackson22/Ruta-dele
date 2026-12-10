@@ -11,7 +11,7 @@ const { open } = require("./h.js");
   const n0 = (await H.tts()).length;
   await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(6000);
   const g1 = (await H.tts()).slice(n0).map((e) => e.text).join(" ");
-  rec("First call: Profe introduces himself and asks the name", /Soy .+profes?or|Soy .+profesora/.test(g1) && /c[oó]mo te llamas\?/i.test(g1), g1);
+  rec("First call: Profe introduces himself and asks the name", /(Soy|Aqu[ií]) .+profes?or|Soy .+profesora/.test(g1) && /c[oó]mo te llamas\?/i.test(g1), g1);
   for (let i = 0; i < 40 && (await p.evaluate(() => (document.getElementById("vcall") || {}).dataset?.state)) !== "listening"; i++) await H.wait(250); // v258+: the greeting follows the ringing
   const n0b = (await H.tts()).length; await H.say("Hola profe"); await H.wait(5000);
   const g1b = (await H.tts()).slice(n0b).map((e) => e.text).join(" ");
@@ -35,6 +35,7 @@ const { open } = require("./h.js");
   const n3 = (await H.tts()).length; await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); await H.wait(6000);
   const g4 = (await H.tts()).slice(n3).map((e) => e.text).join(" ");
   rec("A call greets the owner by name", /Timar/.test(g4) && !/llamas/.test(g4), g4);
+  for (let i = 0; i < 60 && !(await p.evaluate(() => (document.getElementById("vcall") || {}).dataset?.state === "listening" && window.__R.on)); i++) await H.wait(250); // v397: the longer openings (v395) end later
   const n4 = (await H.tts()).length; await H.say("no me llamo Timar"); await H.wait(5000);
   rec("A guest: «no me llamo Timar» → Profe apologises and asks", /Cómo te llamas/.test((await H.tts()).slice(n4).map((e) => e.text).join(" ")));
   await H.say("me llamo Ana"); await H.wait(6000);

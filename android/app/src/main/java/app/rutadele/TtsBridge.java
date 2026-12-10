@@ -79,9 +79,13 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
     /** one utterance's loudness, 20 ms a value (0–99, a log scale of the RMS), streamed to the page in batches */
     static class Env {
         int sr, fmt, ch, win, n = 0; double sum = 0; long sent = 0; boolean done = false; int carry = -1; StringBuilder out = new StringBuilder();
-        void push(double v) { sum += v * v; if (++n >= win) { double rms = Math.sqrt(sum / n); n = 0; sum = 0;
+        /* v397: the same 20 ms frame also gives F1 / F2 / hiss (SpecFrame), sent beside the loudness as «F1.F2.z» */
+        StringBuilder spec = new StringBuilder(); double[] fb; SpecFrame sf; boolean specOff = false;
+        void push(double v) { sum += v * v; if (fb == null) fb = new double[Math.max(1, win)]; if (n < fb.length) fb[n] = v; if (++n >= win) { double rms = Math.sqrt(sum / n);
             int lv = rms < 1e-5 ? 0 : (int) Math.max(0, Math.min(99, Math.round((20 * Math.log10(rms) + 60) * 99 / 60))); // -60 dBFS → 0, 0 dBFS → 99
-            if (out.length() > 0) out.append(','); out.append(lv); } }
+            String sp = "0.0.0"; if (!specOff) { try { if (sf == null) sf = new SpecFrame(sr); int[] r = sf.analyse(fb, Math.min(n, fb.length)); sp = r[0] + "." + r[1] + "." + r[2]; } catch (Throwable t) { specOff = true; } }
+            n = 0; sum = 0;
+            if (out.length() > 0) { out.append(','); spec.append(','); } out.append(lv); spec.append(sp); } }
         void add(byte[] a) {
             if (fmt == android.media.AudioFormat.ENCODING_PCM_8BIT) { for (int i = 0; i < a.length; i += ch) push(((a[i] & 0xff) - 128) / 128.0); return; }
             if (fmt == android.media.AudioFormat.ENCODING_PCM_FLOAT) { java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(a).order(java.nio.ByteOrder.LITTLE_ENDIAN); while (b.remaining() >= 4 * ch) { push(b.getFloat()); for (int c = 1; c < ch; c++) b.getFloat(); } return; }
@@ -92,9 +96,9 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
     }
     final java.util.concurrent.ConcurrentHashMap<String, Env> envs = new java.util.concurrent.ConcurrentHashMap<>();
     void flushEnv(String id, Env e, boolean end) {
-        final String vals; synchronized (e) { vals = e.out.toString(); e.out.setLength(0); }
+        final String vals, sp; synchronized (e) { vals = e.out.toString(); e.out.setLength(0); sp = e.spec.toString(); e.spec.setLength(0); }
         if (vals.isEmpty() && !end) return;
-        js("window.__atts && __atts.env && __atts.env('" + id.substring(2).replaceAll("[^0-9]", "") + "','" + vals + "'," + (end ? 1 : 0) + ")");
+        js("window.__atts && __atts.env && __atts.env('" + id.substring(2).replaceAll("[^0-9]", "") + "','" + vals + "'," + (end ? 1 : 0) + ",'" + sp + "')");
     }
     /* v395 — when the sound really starts. «start» comes when the engine begins a sentence, but the audio reaches the speaker
        0–150 ms later, and that delay changes from sentence to sentence (S24 log: 3–151 ms). A Visualizer on the output mix
@@ -125,6 +129,8 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
     /** the page asks whether this app sends the voice's loudness */
     @JavascriptInterface
     public boolean envelope() { return true; }
+    @JavascriptInterface
+    public boolean spectrum() { return true; } // v397: F1 / F2 / hiss frames beside the loudness
 
     void event(String id, String type) {
         if (id == null) return;

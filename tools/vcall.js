@@ -226,7 +226,7 @@
           // v247: a sentence's own start always takes the mouth (unless it already has it)
           u.onstart = function (ev) { try { AV.stN = (AV.stN || 0) + 1; if (u.__vd) u.__vd.start = performance.now(); if (!(AV.cur && AV.cur.u === u)) { u.__vcs = 1; avBegin(u); } else if (u.__vd && AV.cur.noStart) u.__vd.lead = Math.round(performance.now() - AV.cur.t0); /* v380: how long before «start» the mouth began on the sound signal */ } catch (x) {} if (o.s) return o.s.call(this, ev); };
           u.onboundary = function (ev) { try { const d = u.__vd; if (d) { const tt = performance.now() - (d.start || d.tq); d.words++; if (d.w1 == null) d.w1 = tt; d.wN = tt; } if (!ev || ev.name === "word" || ev.name == null) avWord(u, ev ? ev.charIndex : 0); } catch (x) {} if (o.b) return o.b.call(this, ev); };
-          u.onend = function (ev) { try { if (u.__vd && !u.__vd.cut) { AV.lastNs = !u.__vd.start; if (!u.__vd.start) AV.nsN = (AV.nsN || 0) + 1; } } catch (x) {} /* v382: a sentence that played without «start» */ try { avUnq(u); AV.lastEndP = performance.now(); if (u.__vd) { const d = u.__vd; d.end = performance.now(); try { avEnvLearn(u, d); } catch (x) {} window.__vlog("speak", "#" + d.n + " " + d.len + " chars · start " + (d.start != null ? "+" + Math.round(d.start - d.tq) + " ms" : "NONE") + " · " + (d.start != null ? ((d.end - d.start) / 1000).toFixed(1) + " s" : "?") + " · word events " + d.words + " · sound yes " + d.natYes + "/" + (d.natYes + d.natNo) + (d.silent ? " · LIPS STILL " + Math.round(d.silent) + " ms" : " · lips ok") + (d.how ? " · " + d.how : "") + (d.env ? " · mouth by the voice's loudness (" + d.env + "% of frames" + (d.envLat != null ? ", audio " + d.envLat + " ms after «start»" : "") + ")" : "") + (d.lead != null ? " (" + d.lead + " ms before «start»)" : "") + " · rate " + (u.rate || 1) + " · voice " + ((u.voice && u.voice.name) || u.lang || "?") + " · «" + String(u.text || "").slice(0, 50) + "»"); } if (AV.pend === u) AV.pend = null; avDone(u); } catch (x) {} if (o.e) return o.e.call(this, ev); };
+          u.onend = function (ev) { try { if (u.__vd && !u.__vd.cut) { AV.lastNs = !u.__vd.start; if (!u.__vd.start) AV.nsN = (AV.nsN || 0) + 1; } } catch (x) {} /* v382: a sentence that played without «start» */ try { avUnq(u); AV.lastEndP = performance.now(); if (u.__vd) { const d = u.__vd; d.end = performance.now(); try { avEnvLearn(u, d); } catch (x) {} window.__vlog("speak", "#" + d.n + " " + d.len + " chars · start " + (d.start != null ? "+" + Math.round(d.start - d.tq) + " ms" : "NONE") + " · " + (d.start != null ? ((d.end - d.start) / 1000).toFixed(1) + " s" : "?") + " · word events " + d.words + " · sound yes " + d.natYes + "/" + (d.natYes + d.natNo) + (d.silent ? " · LIPS STILL " + Math.round(d.silent) + " ms" : " · lips ok") + (d.how ? " · " + d.how : "") + (d.env ? " · mouth by the voice's loudness (" + d.env + "% of frames" + (d.envLat != null ? ", audio " + d.envLat + " ms after «start»" : "") + ")" : "") + (d.spF ? " · vowels heard " + Math.min(100, Math.round(d.spF * 100 / Math.max(1, d.envT || d.spF))) + "%" : "") + (d.lead != null ? " (" + d.lead + " ms before «start»)" : "") + " · rate " + (u.rate || 1) + " · voice " + ((u.voice && u.voice.name) || u.lang || "?") + " · «" + String(u.text || "").slice(0, 50) + "»"); } if (AV.pend === u) AV.pend = null; avDone(u); } catch (x) {} if (o.e) return o.e.call(this, ev); };
           u.onerror = function (ev) {
             // v251 (S24 log: the first greeting failed with «synthesis-failed» and the call went silent): try once more
             if (ev && ev.error === "synthesis-failed") AV.synthFail = Date.now(); // vcSay says the line again
@@ -485,7 +485,7 @@
     const L = (pr, a) => ({ uM: gl.getUniformLocation(pr, "uM"), aP: gl.getAttribLocation(pr, "aP"), ...a });
     PH.lI = L(PH.pImg, { aT: gl.getAttribLocation(PH.pImg, "aT"), aS: gl.getAttribLocation(PH.pImg, "aS"), uX: gl.getUniformLocation(PH.pImg, "uX"), uF: gl.getUniformLocation(PH.pImg, "uF"), uW: gl.getUniformLocation(PH.pImg, "uW") });
     PH.lM = L(PH.pMo, { aR: gl.getAttribLocation(PH.pMo, "aR"), uTe: gl.getUniformLocation(PH.pMo, "uTe"), uLo: gl.getUniformLocation(PH.pMo, "uLo"), uOp: gl.getUniformLocation(PH.pMo, "uOp"), uFs: gl.getUniformLocation(PH.pMo, "uFs") });
-    PH.q = Math.min(2, window.devicePixelRatio || 1); PH.fi = 0; PH.slowT = 0;
+    PH.q = Math.min(2, window.devicePixelRatio || 1); PH.q0 = PH.q; PH.fi = 0; PH.slowT = 0; PH.fastT = 0;
     PH.bP = gl.createBuffer(); PH.bT = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, PH.bT); gl.bufferData(gl.ARRAY_BUFFER, R, gl.STATIC_DRAW);
     PH.bS = gl.createBuffer(); PH.bI = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, PH.bI); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(D.t), gl.STATIC_DRAW); PH.nt = D.t.length;
     PH.bQ = gl.createBuffer(); PH.bQT = gl.createBuffer();
@@ -517,8 +517,14 @@
     if (!PH.hold && VC.st === "thinking" && now - (PH.thinkDraw || 0) < 125) return; PH.thinkDraw = now;
     const t0 = performance.now();
     // a slow phone: frames further apart than ~45 ms for 1.5 s → a lighter canvas (down to 0.6× the screen's pixels)
-    if (PH.lastNow) { const dt = now - PH.lastNow; PH.fi = PH.fi ? PH.fi * 0.9 + dt * 0.1 : dt; if (PH.fi > 45 && PH.q > 0.6) { if (!PH.slowT) PH.slowT = now; else if (now - PH.slowT > 1500) { PH.q = Math.max(0.6, PH.q * 0.75); PH.slowT = 0; PH.place = null; try { window.__vlog("call", "photo face: lighter canvas (" + PH.q.toFixed(2) + "×) — frames every " + Math.round(PH.fi) + " ms"); } catch (e) {} } } else PH.slowT = 0; }
-    PH.lastNow = now;
+    /* v397 (Tab S9 FE log 9 Dec 22:41–23:05: «lighter canvas … frames every 13828 ms»): frames slowed on purpose while Profe thinks
+       (8 a second) and the gap after the app was in the background were taken as a slow phone, so the face went down to 0.6× its
+       pixels for good and looked soft when he spoke. Only frames while he speaks or listens count, gaps over 1 s are ignored, and
+       the canvas goes back up once frames are quick again for 4 s. */
+    const thinkT = !PH.hold && VC.st === "thinking";
+    if (PH.lastNow && !thinkT) { const dt = now - PH.lastNow; if (dt < 1000) { PH.fi = PH.fi ? PH.fi * 0.9 + dt * 0.1 : dt; if (PH.fi > 45 && PH.q > 0.6) { PH.fastT = 0; if (!PH.slowT) PH.slowT = now; else if (now - PH.slowT > 1500) { PH.q = Math.max(0.6, PH.q * 0.75); PH.slowT = 0; PH.place = null; try { window.__vlog("call", "photo face: lighter canvas (" + PH.q.toFixed(2) + "×) — frames every " + Math.round(PH.fi) + " ms"); } catch (e) {} } }
+      else { PH.slowT = 0; if (PH.fi < 30 && PH.q < (PH.q0 || 1)) { if (!PH.fastT) PH.fastT = now; else if (now - PH.fastT > 4000) { PH.q = Math.min(PH.q0 || 1, PH.q / 0.75); PH.fastT = 0; PH.place = null; try { window.__vlog("call", "photo face: canvas back up (" + PH.q.toFixed(2) + "×)"); } catch (e) {} } } else PH.fastT = 0; } } }
+    PH.lastNow = thinkT ? 0 : now;
     try {
       if (!PH.place || now - PH.placeT > 500) { PH.place = phPlace(); PH.placeT = now; } const pl = PH.place; if (!pl) return;
       const gl = PH.gl, n = PH.n, R = PH.R, Z = PH.Z, W = PH.W, F = PH.F, out = PH.out, shd = PH.shd, mc = PH.mc;
@@ -543,7 +549,7 @@
       const yaw = s.yaw, pitch = s.pitch, roll = s.roll, cyw = Math.cos(yaw), syw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), cr = Math.cos(roll), sr = Math.sin(roll);
       const [px, py, pz] = PH.pivot, ty = s.ty, bre = s.breath;
       for (let i = 0; i < n; i++) { let x = R[2 * i], y = R[2 * i + 1];
-        let dx = -(x - mc[0]) * pk * PH.gm[i] + (x - mc[0]) * wd * PH.gm[i], dy = jaw * PH.wj[i] - lipUp * PH.wu[i] + loLip * PH.wl[i] + upLip * PH.wp[i];
+        let dx = -(x - mc[0]) * (pk + 0.05 * Math.min(1, op)) * PH.gm[i] /* v397: the lips draw in a little as the jaw drops (they stretch down, not only apart) */ + (x - mc[0]) * wd * PH.gm[i], dy = jaw * PH.wj[i] - lipUp * PH.wu[i] + loLip * PH.wl[i] + upLip * PH.wp[i];
         dx += smile * 0.016 * F * (PH.gcR[i] - PH.gcL[i]); dy -= smile * 0.02 * F * (PH.gcL[i] + PH.gcR[i]) + Math.max(0, smile) * 0.011 * F * PH.gk[i] + Math.max(0, smile) * 0.006 * F * PH.wll[i];
         dy -= br * 0.02 * F * (PH.gbL[i] + PH.gbR[i]);
         dy += bl * PH.bk[i]; dx += gx * (PH.wiL[i] + PH.wiR[i]); dy += gy * (PH.wiL[i] + PH.wiR[i]);
@@ -672,6 +678,30 @@
     if (u.__onset == null) AV.envLatM[lk] = AV.envLatM[lk] == null ? lat : Math.round(AV.envLatM[lk] * 0.6 + lat * 0.4); d.envLat = AV.envLatM[lk];
     d.env = d.envF ? Math.min(100, Math.round(d.envF * 100 / Math.max(1, d.envT || d.envF))) : 0;
   }
+  /* v397 (learner, 9 Dec 23:04: «double down… a higher level of accuracy and precision… realistic and properly synced»): the new app
+     also measures, every 20 ms of the voice's own audio, its two lowest resonances (F1, F2 — LPC on the frame, SpecFrame.java) and
+     how hissy it is. F1 is how open the jaw really is (high for «a», low for «i»/«u»), F2 whether the tongue is front («e», «i»,
+     lips spread) or back («o», «u», lips rounded); a hiss («s», «f», «j») has teeth almost together. Each is placed against this
+     voice's own range (its 10th–90th percentile over every voiced frame heard so far), so a high or low voice reads the same. The
+     jaw's height then follows the vowel actually heard instead of a table per letter; the letters still decide m/b/p and f/v. */
+  function avSpecNorm(u) {
+    const lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + ((u.voice && u.voice.name) || ""); AV.spS = AV.spS || {}; const S = AV.spS[lk] || (AV.spS[lk] = { f1: [], f2: [] });
+    const P = u.__spec; if (P && (u.__spN || 0) < P.length) { for (let i = u.__spN || 0; i < P.length; i++) { const f = P[i]; if (f[0] > 0) { S.f1.push(f[0]); if (f[1] > 0) S.f2.push(f[1]); } } u.__spN = P.length;
+      if (S.f1.length > 900) S.f1.splice(0, S.f1.length - 900); if (S.f2.length > 900) S.f2.splice(0, S.f2.length - 900); S.dirty = 1; }
+    if (S.dirty && S.f1.length >= 20 && S.f2.length >= 10) { const q = (a, p) => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(p * (b.length - 1))]; }; S.a = q(S.f1, 0.1); S.b = q(S.f1, 0.9); S.c = q(S.f2, 0.1); S.d = q(S.f2, 0.9); S.dirty = 0; }
+    return S.a != null ? S : null; }
+  function avSpecAt(c, now) {
+    const u = c && c.u, P = u && u.__spec; if (!P || P.length < 3) return null; const S = avSpecNorm(u); if (!S) return null;
+    const st = (u.__vd && u.__vd.start) || c.t0; if (!st) return null;
+    const lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + Math.round((u.rate || 1) * 20) / 20, lat = (AV.envLatM && AV.envLatM[lk]) || 0, at = now + ENV_LEAD - 45 - avA0(u, st, lat);
+    if (at < 0) return null; const i = Math.floor(at / 20); if (i >= P.length) return null;
+    const f1 = [], f2 = []; for (let k = i - 1; k <= i + 1; k++) { const f = P[k]; if (f && f[0] > 0) { f1.push(f[0]); if (f[1] > 0) f2.push(f[1]); } }
+    let hz = 0; for (let k = i; k <= Math.min(P.length - 1, i + 1); k++) if (P[k][2] >= 30 && !P[k][0]) hz++;
+    const med = (a) => a.sort((x, y) => x - y)[Math.floor(a.length / 2)], cl = (x) => Math.max(0, Math.min(1, x));
+    if (u.__vd) u.__vd.spF = (u.__vd.spF || 0) + 1;
+    return { o: f1.length ? cl((med(f1) - S.a) / Math.max(80, S.b - S.a)) : null, fr: f2.length ? cl((med(f2) - S.c) / Math.max(200, S.d - S.c)) : 0.5, hiss: hz >= 1 && !f1.length };
+  }
+  window.__avSpec = { at: avSpecAt, norm: avSpecNorm };
   window.__avEnv = { level: avEnvLevel, lat: () => AV.envLatM || {}, shape: avEnvShape, nuc: avNuclei };
   function vcAnimate() {
     cancelAnimationFrame(VC_RAF);
@@ -729,14 +759,20 @@
       let envQuiet = false;
       if (c) { if (c.u && c.u.__vd) c.u.__vd.envT = (c.u.__vd.envT || 0) + 1; const lv = avEnvLevel(c, now);
         if (lv != null) { envMode = true; envQuiet = lv < 0.12; /* v393: a closed mouth while the voice is quiet (a pause) is right, not «still» */ const sk = avEnvShape(c, now, lv); if (sk) AV.vk = sk; const vv = VIS[AV.vk] || VIS.rest, shape = AV.vk && AV.vk !== "rest" ? vv[0] : 5.2, closeLips = AV.vk === "mbp" ? 0 : AV.vk === "f" ? 0.45 : 1; /* v394 (CodeTalker, CVPR 2023: over-smoothing loses the bilabial closures that make speech look real): m/b/p shut the lips fully */ const VO = { a: 1, e: 0.74, o: 0.8, i: 0.56, u: 0.5, l: 0.7, f: 1, mbp: 1 }; /* v395: the jaw opens most for «a», least for «i»/«u» (open vs close vowels), not the same for every syllable */
-          tgt = [lv > 0.08 ? shape : 5.2, Math.min(5.6, lv * 5.8) * (VO[AV.vk] || 0.75) * closeLips];
+          let vo = VO[AV.vk] || 0.75, shp = shape; const sp = AV.vk === "mbp" || AV.vk === "f" ? null : avSpecAt(c, now); /* v397: the vowel actually heard */
+          AV.hiss = 0; if (sp && sp.hiss) { vo = 0.16; AV.hiss = 1; shp = (VIS.e || VIS.rest)[0]; } // «s», «f», «j»: the jaw rises fast, teeth almost together, lips just apart
+          else if (sp && sp.o != null) { vo = 0.15 * vo + 0.85 * (0.3 + 0.85 * sp.o); // the jaw by F1: open «a», half-open «e/o», close «i/u»
+            const back = sp.fr < 0.28, front = sp.fr > 0.68; let vv2 = AV.vk; if (!/^[aeiou]$/.test(vv2 || "")) vv2 = front ? (sp.o > 0.45 ? "e" : "i") : back ? (sp.o > 0.45 ? "o" : "u") : "a";
+            else if (back && sp.o < 0.55 && /[ei]/.test(vv2)) vv2 = sp.o < 0.25 ? "u" : "o"; else if (front && /[ou]/.test(vv2)) vv2 = sp.o < 0.3 ? "i" : "e"; // the sound wins when the letters were placed on the wrong syllable
+            AV.vk = vv2; shp = (VIS[vv2] || VIS.rest)[0]; }
+          tgt = [lv > 0.08 ? shp : 5.2, Math.min(5.6, lv * 5.8) * vo * closeLips];
           /* v395: speakers blink at pauses between phrases (Nakano & Kitazawa 2010), not at random mid-word */
           if (lv < 0.08) { AV.qz = AV.qz || now; if (!AV.qzB && now - AV.qz > 200 && now - VC_BLINK > 1400) { AV.qzB = 1; if (Math.random() < 0.7) VC_BLINKT = now; } } else if (lv > 0.3) { AV.qz = 0; AV.qzB = 0; } } }
       { const d = c && c.u && c.u.__vd; if (d) { if (AV.m.h < 0.8 && !envQuiet) { AV.stillT = AV.stillT || now; if (now - AV.stillT > 600) d.silent += Math.min(100, now - (AV.stillLast || now)); } else AV.stillT = 0; AV.stillLast = now; } else AV.stillT = 0; }
       // v381: the easing follows the clock, not the frame count (same feel at 60 fps; a slow phone no longer lags the voice)
       const dtm = Math.min(120, Math.max(4, now - (AV.lastMf || now - 16.7))); AV.lastMf = now;
       const m = AV.m, f = 1 - Math.exp(-dtm / (c ? 30.7 : 38.7));
-      if (envMode) { const fa = 1 - Math.exp(-dtm / 50), fr = 1 - Math.exp(-dtm / (AV.vk === "mbp" ? 28 : 80)); m.h += (tgt[1] - m.h) * (tgt[1] > m.h ? fa : fr); m.w += (tgt[0] - m.w) * (1 - Math.exp(-dtm / 90)); } /* v394: 50/80/90 ms (was 22/55/45: twitchy) */ // opens fast, closes softly (no flutter)
+      if (envMode) { const fa = 1 - Math.exp(-dtm / 50), fr = 1 - Math.exp(-dtm / (AV.vk === "mbp" ? 28 : AV.hiss ? 35 : 80)); m.h += (tgt[1] - m.h) * (tgt[1] > m.h ? fa : fr); m.w += (tgt[0] - m.w) * (1 - Math.exp(-dtm / 90)); } /* v394: 50/80/90 ms (was 22/55/45: twitchy) */ // opens fast, closes softly (no flutter)
       else { m.w += (tgt[0] - m.w) * f; m.h += (tgt[1] - m.h) * f; } if (!c && m.h < 0.05) m.h = 0;
       const mood = c ? AV.mood : VC.st === "listening" ? "listen" : VC.st === "thinking" ? "think" : AV.after > now ? "joy" : "warm";
       const smileT = { joy: 10, excited: 6.5, ask: 4.2, warm: 4.4, listen: 5, think: 2.2 }[mood] || 4; const smB = AV.smB && now - AV.smB < 900 ? 1.3 * Math.sin(Math.PI * (now - AV.smB) / 900) : 0; const smArt = c ? Math.min(1.6, AV.m.h * 0.3) : 0; /* v395: a full smile relaxes while the lips shape the words */ AV.sm = (AV.sm == null ? smileT : AV.sm + (smileT + smB - smArt - AV.sm) * (1 - Math.exp(-dtm / 200))); /* v392: eased by time, not per frame */
@@ -896,6 +932,7 @@
       (window.PV_PHOTO ? '<p class="vc-l">Profe’s look</p>' + opt("look", { photo: ["Real person · photo"], drawn: ["Drawn"] }, "photo") : "") + /* v381 */
       '<p class="vc-l">Check what I said</p>' + opt("hear", { unsure: ["When Profe isn’t sure he heard you"], always: ["Always repeat it back"], off: ["Never"] }, "unsure") + /* v380 */
       "<p class=\"vc-l\">Corrections</p>" + opt("corr", VC_CORR, "every") +
+      '<p class="vc-l">How Profe explains your answers</p>' + opt("expl", { en: ["In English · word by word"], es: ["In Spanish"] }, "en") + /* v397 */
       (/^(every|now)$/.test(vcP("corr", "every")) ? '<p class="vc-l">How many corrections</p>' + opt("cxn", { all: ["Every mistake, one by one"], one: ["One now, the rest at the end"] }, "all") +
         '<p class="vc-l">Let me fix it myself first</p>' + opt("cxp", { on: ["On · for things I’ve studied"], off: ["Off · tell me the answer"] }, "on") : "") +
       '<p class="vc-l">English help for a repeated mistake</p>' + opt("enhelp", { "2": ["After 2 times"], "3": ["After 3 times"], off: ["Only when I ask"] }, "3") +
@@ -932,7 +969,8 @@
     vcBanner(note, (why === "credit" || why === "limit" ? '<button class="vc-bb" data-act="vc-credit">Add credit</button>' : "") + (canPhone && TS.engine === "api" ? '<button class="vc-bb" data-act="vc-free">Use free AI</button>' : ""));
     if (!canPhone) return; vcSet("aiswitch", "Switching to Gemma on your phone…"); setTimeout(() => { if (VC.on && VC.st === "aiswitch") vcAwaitPhoneAI(); }, 900); };
   window.__vcAiBack = () => { if (!VC.on) return; vcToast("Connected · " + (window.__aiShort ? window.__aiShort() : "Claude")); const b = document.querySelector("#vcall .vc-banner"); if (b) b.hidden = true; vcSet(VC.st); };
-  function vcMicWait(on) { VC.micWait = !!on; const root = document.getElementById("vcall"); if (root) { if (on) root.dataset.mic = "wait"; else delete root.dataset.mic; }
+  function vcMicWait(on, quiet) { VC.micWait = !!on; const root = document.getElementById("vcall"); if (root) { if (on) root.dataset.mic = "wait"; else delete root.dataset.mic; }
+    if (quiet) return;
     if (VC.st === "listening") { const h = document.getElementById("vc-hint"); if (h) h.textContent = on ? "Un momento… el micrófono se reinicia" : "Tu turno · habla ahora"; } const y = document.getElementById("vc-say"); if (y && VC.st === "listening") y.textContent = on ? "Un momento…" : VC_SAY.listening; }
   /* v396 (S24 recording: «PROFE · MATEO» above the learner's own «Hola mi nombre es tima» while Profe's first words had not come yet,
      since v395 hides each word until it is said): the label names whoever's words are on screen; once Profe's first word shows,
@@ -1081,7 +1119,12 @@
            phone returned is the end of the answer — it is marked, and the end-of-turn wait starts again so the learner can go on */
         const tail = String(live || "").trim() && (r.__resAt || 0) < (r.__spAt || 0); if (tail) { r.__cutTail = 1; if (!done) { clearTimeout(VC.qT); VC.qT = setTimeout(fT, wait(live, true)); } }
         try { window.__vlog("call", "part of the answer was lost (the phone returned no words for " + (dur / 1000).toFixed(1) + " s of speech" + (tail ? ", after the last words" : "") + ")"); } catch (e) {} }
-      vcMicWait(true); };
+      /* v397 (Tab S9 FE log 9 Dec 22:33–22:56: 57 restarts in 23 min — «Un momento… el micrófono se reinicia» popped up every ~5 s of
+         silence, which read as errors): the phone restarting its listening while nobody is speaking is routine and takes ~0.2 s — the
+         button still leaves green (it is not listening), but no message is shown. «Un momento…» shows only when speech was going on. */
+      const quiet = !r.__spOn && !(r.__spEnd && now - r.__spEnd < 3000) && !(r.__spAt && now - r.__spAt < 3000);
+      if (quiet) VC.quietRe = (VC.quietRe || 0) + 1;
+      vcMicWait(true, quiet); };
     r.onstart = () => { if (r._vcDead) return; if (VC.micWait) { vcMicWait(false); if (VC.st === "listening") return; } VC.fails = 0; vcSet("listening"); clearTimeout(VC.sT); VC.sT = setTimeout(() => finish(live), 20000);
       if (seed) { VC.lastHeard = Date.now(); vcCapYou(seed, ""); clearTimeout(VC.qT); VC.qT = setTimeout(() => finish(live), wait(seed, true)); } }; // a continued turn: answer after the usual pause if nothing more comes
     if (!seed) VC.heardAt = 0;

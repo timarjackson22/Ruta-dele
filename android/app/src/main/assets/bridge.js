@@ -48,7 +48,9 @@
       voices: function () { load(); },
       // v392: the voice's loudness every 20 ms (0–99), streamed while the engine prepares the sentence; the page's lip-sync reads u.__env
       onset: function (id, ms) { var u = cbs[id]; if (u) u.__onset = +ms; }, // v395: when the sound of this sentence really began (ms after «start»)
-      env: function (id, vals, end) { var u = cbs[id]; if (!u) return; var a = u.__env || (u.__env = []); if (vals) { var p = String(vals).split(","); for (var k = 0; k < p.length; k++) a.push(+p[k] || 0); } if (end) u.__envEnd = 1; }
+      env: function (id, vals, end, spec) { var u = cbs[id]; if (!u) return; var a = u.__env || (u.__env = []); if (vals) { var p = String(vals).split(","); for (var k = 0; k < p.length; k++) a.push(+p[k] || 0); }
+        /* v397: F1 / F2 / hiss per 20 ms frame, beside the loudness */ if (spec) { var s = u.__spec || (u.__spec = []), q = String(spec).split(","); for (var j = 0; j < q.length; j++) { var f = q[j].split("."); s.push([+f[0] || 0, +f[1] || 0, +f[2] || 0]); } }
+        if (end) u.__envEnd = 1; }
     };
     try { Object.defineProperty(window, "speechSynthesis", { value: S, configurable: true, writable: true }); } catch (e) { window.speechSynthesis = S; }
     window.SpeechSynthesisUtterance = U;

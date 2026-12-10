@@ -129,7 +129,7 @@ const INIT = () => {
       u.onboundary = function (ev) { const tb = performance.now(), d0 = mouth().getAttribute("d"); const chk = () => { if (mouth().getAttribute("d") !== d0) lags.push(performance.now() - tb); else if (performance.now() - tb < 300) requestAnimationFrame(chk); }; requestAnimationFrame(chk); return b0 && b0.call(this, ev); };
       u.onend = function (ev) { const te = performance.now(); const chk = () => { if (window.__vcMouthH && window.__vcMouthH() < 1.2) closes.push(performance.now() - te); else if (performance.now() - te < 1000) requestAnimationFrame(chk); }; requestAnimationFrame(chk); return e0 && e0.call(this, ev); }; return sp.call(ss, u); };
     window.__vc.open(); await sleep(8000); ss.speak = sp; window.__vc.end(); lags.sort((a, b) => a - b); return { n: lags.length, med: lags[Math.floor(lags.length / 2)], p95: lags[Math.floor(lags.length * 0.95)], close: Math.max(...closes) }; });
-  rec("Lip sync measured: the mouth follows each spoken word (median < 100 ms) and closes when speech ends (< 150 ms)", ls.n >= 8 && ls.med < 100 && ls.close < 150, JSON.stringify(ls));
+  rec("Lip sync measured: the mouth follows each spoken word (median < 100 ms) and closes when speech ends (< 150 ms)", ls.n >= 5 /* v397: the opening varies (v395); a short one has 5–6 words */ && ls.med < 100 && ls.close < 150, JSON.stringify(ls));
   console.log("   lip sync: " + JSON.stringify(ls));
   // 15. expressions: praise → a big smile with smiling eyes; a question → brows up; Profe's voice brighter in a call
   const ex = await p.evaluate(async () => { const sleep = (ms) => new Promise((x) => setTimeout(x, ms)); window.__vc.open(); await sleep(5500);

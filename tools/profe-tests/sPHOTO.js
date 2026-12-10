@@ -63,7 +63,7 @@ const src = fs.readFileSync(__dirname + "/sVC.js", "utf8"); const INIT = eval(sr
     window.__micNative("phone ready"); await sleep(450); const r1 = { mic: root.dataset.mic || "", bg: btn(), hint: document.getElementById("vc-hint").textContent, st: window.__vc.state() };
     window.__micNative("reopen"); await sleep(1500); const r2 = { mic: root.dataset.mic || "", bg: btn() }; return { g0, w1, r1, r2 }; });
   const green = "rgb(34, 197, 94)";
-  rec("Mic: when the phone restarts its listening the button leaves green («One moment…») until the phone is ready again", /^rgba?\(\d+, (1[5-9]\d|2\d\d),/.test(mic.g0) && mic.w1.mic === "wait" && mic.w1.bg !== green && /One moment|Un momento/.test(mic.w1.hint) && !mic.r1.mic && mic.r1.bg === green && mic.r1.st === "listening" && /speak now|habla ahora/.test(mic.r1.hint), JSON.stringify(mic));
+  rec("Mic: when the phone restarts its listening the button leaves green until the phone is ready again", /^rgba?\(\d+, (1[5-9]\d|2\d\d),/.test(mic.g0) && mic.w1.mic === "wait" && mic.w1.bg !== green /* v397: no message on a quiet restart, only the button */ && !mic.r1.mic && mic.r1.bg === green && mic.r1.st === "listening" && /speak now|habla ahora/.test(mic.r1.hint), JSON.stringify(mic));
   rec("Mic: with an older app (no «ready» signal) green comes back after 0.9 s", !mic.r2.mic && mic.r2.bg === green, JSON.stringify(mic.r2));
   await p.evaluate(() => window.__vc.end());
   // no WebGL → the drawn face, the call still works

@@ -77,6 +77,26 @@ recognition error). The count resets after coaching.
 hand rests under the chin (to the side, below the mouth) and leaves at once when speech starts, the learner talks
 (`vcHold`), or the call ends. Hidden with reduced motion. Driven by the real state only (`VC.st`), never a delay.
 
+## 3c. v397 audit: Tab S9 FE call, 9 Dec 2026 22:33–22:56 (23 min, translation practice, build 202612100158 = v396)
+
+Checked against §2 and tools/CORRECTION_SPEC.md (the learner: «my answers were being deliberately misinterpreted without much clue on
+what to say or how to improve… the teacher cut away from questions I was getting wrong»).
+
+| Time | What happened | Standard | Fix (v397) |
+|---|---|---|---|
+| 22:40:44 | Retry wrong → «Bien, lo practicaremos otra vez más tarde» + next sentence | Teach until understood; the learner decides when to move on | No automatic move-on: 2nd wrong try gives the words + why; still wrong → built piece by piece; «siguiente» moves on |
+| 22:40:59 | The learner said the previous sentence again → «Creo que eso no era para mí» | Never treat a real attempt as off-task | An answer to the previous sentence is marked against it |
+| 22:41:43, 22:48:04, 22:53:10 | «Casi. Revisa preg… / compramos: aquí va otra forma del verbo» | Say what is wrong, why, and how to improve | Word-by-word breakdown in English: what works + the rule; what to fix + meaning + rule + clue |
+| 22:42:31–22:43:51 | App-owned mic audio failing: sessions ending every 0.3–3 s, the learner unheard for 52 s | §2 A (one working mic) | Own audio off for the run after 3 empty sessions < 1.5 s apart |
+| 22:43:58 | «(no) comprendo, ¿puedes repetir?» → «Creo que eso no era para mí» | «repite / no entiendo» → repeat / explain | Repeat requests anywhere in a short turn; «no entiendo» also explains the task |
+| 22:44:57 | «la fiesta fui la fiesta fui La fiesta fue» → «Revisa el artículo la» (the article was right) | Never correct what was right | The last start of a restarted answer is graded |
+| 22:48:04 | «Ya compramos los billetes» (normal in Latin America) → «Revisa compramos» | Accept valid regional answers (v387 policy) | With the LatAm variety, haber + participle answers accept the preterite, with a note |
+| 22:54:35 | «I un problema, no puedes comprenderme» → «Creo que eso no era para mí» | Respond to the learner, not the transcript | An apology and the slow way, piece by piece |
+| 22:54:56 | «traduce para mí» → «para mí en inglés es: as far as I know» | Requests about the sentence on screen go to the exercise | Help: a start + key words, then the whole answer with why |
+| 22:55:17 | «no sé» → answer + next sentence | Teach, don't skip | «no sé» teaches the answer, then «Now you say it» |
+| all call | «Un momento… el micrófono se reinicia» every ~5 s of silence (57×) | §2 B: states shown are real states | Routine silent restarts show nothing |
+| 22:41–23:05 | «lighter canvas» while thinking / after the background → the face stayed soft | §2 F/G | Only speaking/listening frames count; quality comes back |
+
 ## 4. Measurements (automation, desktop Chromium emulating a Pixel 7; NOT a real phone)
 
 | Metric | Before | After |
