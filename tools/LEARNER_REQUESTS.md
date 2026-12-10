@@ -69,3 +69,8 @@ check its line here and say in the commit how it is kept. Newest requests are at
 
 ## Ending a call (v399)
 - Saying goodbye, «I have to go» or «I want to leave this call» ends the call at once, with the recap. Profe does not ask another question first.
+
+## Feedback that is clear and gets out of the way (v400)
+- «Right» must not sound like the whole sentence is correct: partly right answers say «You got these right»; a fully right answer says «All correct». Explanations are natural sentences.
+- The feedback panel moves up and out of sight so there is room for what Profe says next.
+- «¿Cómo se dice X?» gives the word asked about, not the whole sentence.

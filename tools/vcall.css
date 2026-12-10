@@ -230,4 +230,8 @@ button.vc-hint:active { transform: scale(.96) }
 #vcall .vc-fbr i { background: #22c55e; color: #052e16 }
 #vcall .vc-fbx i { background: #f59e0b; color: #3a2300 }
 #vcall .vc-fb q { quotes: none; font-weight: 700; color: #fff }
+#vcall .vc-fb { transition: transform .7s cubic-bezier(.4, 0, .2, 1), opacity .7s ease, max-height .7s ease; max-height: 320px; overflow: hidden }
+#vcall .vc-fb.vc-fb-out { transform: translateY(-28px); opacity: 0; max-height: 0; margin: 0 }
+#vcall .vc-fball { background: linear-gradient(90deg, rgba(34, 197, 94, .32), rgba(250, 204, 21, .18)); color: #ecfdf3; box-shadow: 0 0 0 1px rgba(134, 239, 172, .45) inset }
+#vcall .vc-fball b { color: #bbf7d0 }
 /* ==/VCALL-CSS== */

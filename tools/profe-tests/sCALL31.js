@@ -8,7 +8,7 @@ const { open } = require("./h.js");
   const H = await open(); const p = H.p;
   await H.wait(7500);
   await p.waitForFunction(() => window.__verbsReady, null, { timeout: 20000 }).catch(() => {});
-  await p.evaluate(() => { window.__explEs = 0; window.__store().region = "latam"; });
+  await p.evaluate(() => { window.__fbKeep = 1; window.__explEs = 0; window.__store().region = "latam"; });
   const listening = () => p.waitForFunction(() => window.__vc.state() === "listening" && window.__R.on, null, { timeout: 25000 }).catch(() => {});
   let lastMsg = "";
   const turn = async (t, ms) => { await listening(); const n = (await H.tts()).length; await H.say(t); await H.wait(ms || 9000); await listening(); const M = await H.msgs(); lastMsg = (M.filter((x) => /^P: /.test(x)).pop() || ""); return (await H.tts()).slice(n); };
@@ -42,12 +42,12 @@ const { open } = require("./h.js");
   await set(COAT);
   a = await turn("es el abrigo más cómoda en la tienda");
   const t4 = txt(a);
-  rec("Breakdown: «Right: …» first, then «Two things to fix», «First: … Second: …»", /Right:/.test(t4) && /Two things to fix/.test(t4) && /First:/.test(t4) && /Second:/.test(t4) && t4.indexOf("Right:") < t4.indexOf("things to fix"), t4);
+  rec("Breakdown: «You got these right: …» first, then «Two things to fix», «First: … Second: …»", /You got these right:/.test(t4) && /Two things to fix/.test(t4) && /First:/.test(t4) && /Second:/.test(t4) && t4.indexOf("You got these right:") < t4.indexOf("things to fix"), t4);
   rec("…a level-1 fix says the rule, not half a word («cómoda» should match «abrigo», which is masculine)", /should match «?abrigo»?, which is masculine/.test(t4) && !/«?c[oó]m…/.test(t4) && !/starts «/.test(t4), t4);
   rec("…«en» → 'of or from' — the meaning of the word they need, no letters", /'in or at'/.test(t4) && /'of or from'/.test(t4), t4);
   const fb = await p.evaluate(() => { const el = document.getElementById("vc-fb"); return el ? { hidden: el.hidden, r: el.querySelectorAll(".vc-fbr").length, x: el.querySelectorAll(".vc-fbx").length, t: el.textContent } : null; });
   rec("…on screen: a green ✓ row for what is right and an amber row per fix", fb && !fb.hidden && fb.r === 1 && fb.x === 2, JSON.stringify(fb));
-  { const iR = a.findIndex((e) => /Right/.test(e.text)), iF = a.findIndex((e) => /things to fix/.test(e.text)), iN = a.findIndex((e) => /^Second/.test(e.text));
+  { const iR = a.findIndex((e) => /got these right/.test(e.text)), iF = a.findIndex((e) => /things to fix/.test(e.text)), iN = a.findIndex((e) => /^Second/.test(e.text));
     const pr = iR >= 0 ? a[iR].pitch : 0, pf = iF >= 0 ? a[iF].pitch : 0, gap = iF > 0 && a[iF - 1].t1 ? a[iF].tq - a[iF - 1].t1 : -1, gap2 = iN > 0 && a[iN - 1].t1 ? a[iN].tq - a[iN - 1].t1 : -1;
     rec("Voice: what is right a little brighter than the fixes; a pause (≥ 400 ms) before «things to fix» and before each fix", pr > pf && gap >= 400 && gap2 >= 250, JSON.stringify({ pr, pf, gap, gap2, seq: a.map((e) => e.text + "@" + (e.pitch || 0).toFixed(2)) })); }
 

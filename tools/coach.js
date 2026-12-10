@@ -220,8 +220,33 @@
       const ex = alt && alt.length > 1 ? (EN ? "Did you mean '" + alt[0] + "' or '" + alt[1] + "'? " : "¿«" + alt[0] + "» o «" + alt[1] + "»? ") : alt ? (EN ? "Did you mean '" + alt[0] + "'? " : "¿«" + alt[0] + "»? ") : "";
       return EN ? ex + "Say just the English word, and I'll tell you the Spanish." : ex + "Dime solo la palabra en inglés."; }
     D.askWord = 0; D.askN = 0; window.__vcEnOnce = 0;
-    const sp = coSpanishFor(hit, D.it.ans[0]); try { window.__vlog("call", "coach: «how do you say» → the sentence's word «" + hit + "»" + (sp ? " = «" + sp + "»" : " (not found in the answer)")); } catch (e) {}
-    if (!sp) { D.retry = 1; return EN ? trdMark("In this sentence, '" + hit + "' is part of «" + D.it.ans[0] + "». Now you say it.") : "En esta frase se dice: «" + D.it.ans[0] + "». Ahora dilo tú."; }
+    let sp = coSpanishFor(hit, D.it.ans[0]); try { window.__vlog("call", "coach: «how do you say» → the sentence's word «" + hit + "»" + (sp ? " = «" + sp + "»" : " (not found in the answer)")); } catch (e) {}
+    /* v400 — the word for «how do you say X» in THIS sentence, in order: (1) the sentence's own glosses (above); (2) any of the dictionary's
+       words for X (or its stem: packing → pack) found in the answer by stem; (3) by elimination — the one content word whose meaning no
+       other English word claims; (4) when X ends the English, the last 1–3 words of the answer; (5) the dictionary's word alone. Never the
+       whole sentence. */
+    const nz0 = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), aToks = String(D.it.ans[0]).replace(/[¿?¡!.,;:]/g, "").split(/\s+/).filter(Boolean);
+    const withArt = (k) => (k > 0 && TB_ART.test(aToks[k - 1].toLowerCase()) ? aToks[k - 1] + " " : "") + aToks[k];
+    let dict = []; if (!sp) { const forms = [hit, String(hit).replace(/ing$/, ""), String(hit).replace(/ing$/, "e"), String(hit).replace(/(ed|es|s)$/, "")].filter((x, k, A) => x.length >= 3 && A.indexOf(x) === k);
+      for (const f of forms) { try { const r = window.__sayCall && window.__sayCall(f); const L = (String(r || "").match(/«([^»]+)»/g) || []).slice(1).map((x) => x.slice(1, -1)); if (L.length) { dict = L; break; } } catch (e) {} }
+      for (const dw of dict) { const ws = nz0(dw).replace(/^(el|la|los|las|un|una|unos|unas)\s+/, "").split(/\s+/), core = ws.slice(-1)[0], c0 = ws[0];
+        for (let k = 0; k < aToks.length && !sp; k++) { const t = nz0(aToks[k]); const stem = (a, b) => a.length >= 4 && b.length >= 4 && a.slice(0, Math.min(5, a.length - 1)) === b.slice(0, Math.min(5, a.length - 1));
+          if (t === core || stem(core, t) || stem(c0, t)) { if (ws.length > 1 && k >= ws.length - 1 && nz0(aToks[k]) === core) sp = aToks.slice(k - ws.length + 1, k + 1).join(" "); else sp = withArt(k); } }
+        if (sp) { try { window.__vlog("call", "coach: «how do you say» «" + hit + "» — the dictionary's «" + dw + "» is «" + sp + "» here"); } catch (e) {} break; } } }
+    const hitVerb = /ing$/i.test(hit) || dict.some((x) => /(ar|er|ir)$/.test(nz0(x).split(/\s+/)[0])); /* a noun asked for: the sentence's verbs are not candidates */
+    if (sp && /ing$/i.test(hit) && !/ndo(?![a-záéíóúñ])/i.test(sp)) { try { const f = nz0(sp.split(/\s+/)[0]), k = aToks.findIndex((t) => nz0(t) === f); if (k > 0 && /ndo$/i.test(aToks[k - 1])) sp = aToks[k - 1] + " " + sp; } catch (e) {} }
+    let elim = null; if (!sp) { try { const ew = (src.match(/[a-z']{3,}/gi) || []).map((w) => w.toLowerCase()), others = ew.filter((w) => w !== String(hit).toLowerCase() && !/^(the|and|you|are|was|were|what|this|that|with|for|have|has|did|does|will|would|they|their|there|used|time|from|our|his|her|i'm|it's)$/.test(w));
+        const left = []; aToks.forEach((t, k) => { const w = t.toLowerCase(); if (TB_FW[w] || TB_ART.test(w) || w.length < 3) return; if (!hitVerb) { try { if (tbVerb(w).some((r) => r.t !== "inf")) return; } catch (e) {} } let g = ""; try { g = String(tbG(w) || "").toLowerCase(); } catch (e) {} const gw = g.split(/[^a-z']+/).filter(Boolean); if (others.some((o) => gw.some((y) => y === o || (o.length >= 4 && y.length >= 4 && (y.startsWith(o.slice(0, 4)) || o.startsWith(y.slice(0, 4))))))) return; left.push(k); });
+        try { window.__vlog("call", "coach: «how do you say» «" + hit + "» — words no other English word claims: " + left.map((k) => aToks[k]).join(", ")); } catch (e) {}
+        if (left.length === 1) { const k0 = left[0], kA = k0 > 0 && TB_ART.test(aToks[k0 - 1].toLowerCase()) ? k0 - 1 : k0; elim = /ing$/i.test(hit) && kA > 0 && /ndo$/i.test(aToks[kA - 1]) ? aToks.slice(kA - 1, k0 + 1).join(" ") : withArt(k0); }
+        else if (left.length > 1 && left.length <= 3) { const hr = Math.max(0, ew.indexOf(String(hit).toLowerCase())) / Math.max(1, ew.length - 1), d = (k) => Math.abs(k / Math.max(1, aToks.length - 1) - hr), L2 = left.slice().sort((a, b) => d(a) - d(b)); if (d(L2[1]) - d(L2[0]) >= 0.2) elim = withArt(L2[0]); } /* where the word sits: «break» opens the English, «recreo» the Spanish */
+        else if (left.length && ew[ew.length - 1] === String(hit).toLowerCase() && left[left.length - 1] === aToks.length - 1) { let a = aToks.length - 1, n = 1; while (a > 0 && n < 3 && (left.includes(a - 1) || TB_ART.test(aToks[a - 1].toLowerCase()))) { a--; n++; } if (/ing$/i.test(hit) && a > 0 && /ndo$/i.test(aToks[a - 1])) a--; /* «packing» → «haciendo la maleta» */ elim = aToks.slice(a).join(" "); } } catch (e) {} }
+    if (elim && /ing$/i.test(hit) && !/ndo(?![a-záéíóúñ])/i.test(elim)) { try { const f = nz0(elim.split(/\s+/)[0]), k = aToks.findIndex((t) => nz0(t) === f); if (k > 0 && /ndo$/i.test(aToks[k - 1])) elim = aToks[k - 1] + " " + elim; } catch (e) {} }
+    if (elim) { const gen = dict.filter((x) => !nz0(elim).includes(nz0(x)));
+      try { window.__vlog("call", "coach: «how do you say» «" + hit + "» by elimination → «" + elim + "»"); } catch (e) {}
+      return EN ? trdMark("In this sentence, '" + hit + "' is «" + elim + "»." + (gen.length ? " Elsewhere it can also be «" + gen.slice(0, 2).join("» or «") + "»." : "") + " Now say the whole sentence.") : "En esta frase, «" + hit + "» se dice «" + elim + "». Ahora di la frase entera."; }
+    if (!sp && dict.length) { sp = dict[0]; try { window.__vlog("call", "coach: «how do you say» «" + hit + "» from the dictionary → «" + sp + "»"); } catch (e) {} }
+    if (!sp) { return EN ? trdMark("I don't have '" + hit + "' on its own in my dictionary. Ask me another word, or try the sentence and I'll help you with each part.") : "No tengo «" + hit + "» sola en mi diccionario. Pregúntame otra palabra, o di la frase y te ayudo por partes."; }
     return EN ? trdMark("'" + hit + "' is «" + sp + "». Now say the whole sentence.") : "«" + hit + "» se dice «" + sp + "». Ahora di la frase entera.";
   }
   window.__coach = { offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,

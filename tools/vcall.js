@@ -1123,10 +1123,23 @@
     CAP.text = CAP.text ? CAP.text + " " + t : t; CAP.n = avWords(CAP.text).length; capPaint(); return at;
   }
   /* v398: the ✓ / ✗ panel of a teaching reply (from trdMark); cleared by the next reply without one, the next turn, or the end of the call */
-  function vcFb(fb) { const el = document.getElementById("vc-fb"); if (!el) return; if (!fb || (!fb.right && !(fb.fixes || []).length)) { el.hidden = true; el.innerHTML = ""; return; }
+  /* v400 (learner, 10 Dec 10:11, screenshot: «Right · ¡Eso es! duelen…» — «when it says right I think my whole sentence is correct; prefer
+     those structures don't remain on screen but move up and out of view to make space for what is said after»):
+     - a fully correct answer is its own row, «✓ All correct», gold-green; a partly right one says «You got right»;
+     - the panel slides up and fades out once Profe moves on (his «Try again / Next one» piece starts: `__vcFbOut`), when he starts
+       listening, or after 14 s at most. */
+  let FBT = null, FBW = null;
+  function vcFbOut(ms) { if (window.__fbKeep) return; const el = document.getElementById("vc-fb"); if (!el || el.hidden || el.classList.contains("vc-fb-out")) return; clearTimeout(FBT);
+    FBT = setTimeout(() => { el.classList.add("vc-fb-out"); setTimeout(() => { if (el.classList.contains("vc-fb-out")) { el.hidden = true; el.innerHTML = ""; el.classList.remove("vc-fb-out"); } }, 750); }, Math.max(0, ms || 0)); }
+  window.__vcFbOut = vcFbOut;
+  function vcFb(fb) { const el = document.getElementById("vc-fb"); if (!el) return; clearTimeout(FBT); clearInterval(FBW); el.classList.remove("vc-fb-out");
+    if (!fb || (!fb.right && !(fb.fixes || []).length)) { el.hidden = true; el.innerHTML = ""; return; }
     const q = (t) => esc(String(t)).replace(/«([^»]+)»/g, "<q>«$1»</q>");
-    el.innerHTML = (fb.right ? '<div class="vc-fbr"><i aria-hidden="true">✓</i><span><b>Right</b> · ' + q(fb.right.replace(/\.\s*$/, "")) + "</span></div>" : "") + (fb.fixes || []).map((x, k) => '<div class="vc-fbx"><i aria-hidden="true">' + (k + 1) + "</i><span><b>Fix</b> · " + q(x.replace(/\.\s*$/, "")) + "</span></div>").join("");
-    el.hidden = false; }
+    el.innerHTML = (fb.all ? '<div class="vc-fbr vc-fball"><i aria-hidden="true">✓</i><span><b>All correct</b>' + (fb.right ? " · " + q(fb.right.replace(/\.\s*$/, "")) : "") + "</span></div>"
+      : fb.right ? '<div class="vc-fbr"><i aria-hidden="true">✓</i><span><b>You got right</b> · ' + q(fb.right.replace(/\.\s*$/, "")) + "</span></div>" : "") + (fb.fixes || []).map((x, k) => '<div class="vc-fbx"><i aria-hidden="true">' + (k + 1) + "</i><span><b>To fix</b> · " + q(x.replace(/\.\s*$/, "")) + "</span></div>").join("");
+    el.hidden = false; const t0 = Date.now(); let spoke = false;
+    FBW = setInterval(() => { if (el.hidden) { clearInterval(FBW); return; } const st = VC.st; if (st === "speaking") spoke = true;
+      if ((spoke && st === "listening") || Date.now() - t0 > 14000) { clearInterval(FBW); vcFbOut(st === "listening" ? 1200 : 0); } }, 250); }
   window.__vcFb = (fb) => { try { vcFb(fb); } catch (e) {} };
   function capPaint() {
     const p = document.getElementById("vc-pro"); if (!p) return; let h = "", last = 0, k = 0; const re = /[\p{L}\d'’]+/gu; let m;
