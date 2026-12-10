@@ -24,6 +24,13 @@ const S = [
   [12, "Session reset in the middle of an exercise", ["quiero practicar traduciendo oraciones", "@RELOAD", "repite"]],
   [13, "Frustration, then stop", ["esto es muy difícil, no entiendo nada", "estoy cansado", "termina la llamada"]],
   [14, "A longer session (continuity, repetition, adaptation)", ["hola profe", "hoy trabajé mucho en la oficina", "soy profesor de inglés", "mis estudiantes son niños", "a veces son difíciles", "me gusta mi trabajo porque es creativo", "el sábado voy a la playa con mi familia", "vamos a Coronado", "nos gusta nadar y comer pescado", "termina la llamada"]],
+  // v387 teaching rules (audit doc E5d9JRiVEQdUfA1Kp1tBRG) and v402–v403 behaviour
+  [15, "Lesson retrieval and provenance (por / para)", ["profe, explícame la diferencia entre por y para", "¿eso está en mis lecciones o es tu ejemplo?", "gracias, ahora lo entiendo"]],
+  [16, "Changing an explanation that didn't work", ["explícame cuándo se usa el subjuntivo", "no entiendo", "sigo sin entender, explícalo de otra forma", "ah vale, ahora sí"]],
+  [17, "A valid alternative and register", ["¿se puede decir me voy a ir en vez de me iré?", "¿y cuál es más natural en Panamá?"]],
+  [18, "Conversation first: recast, then a mistake that comes back", ["you keep correcting me, it's annoying, I just want to talk", "ayer yo voy a la playa con mi amigos", "comimos pescado y la comida fue muy rica", "el domingo voy al cine con mi amigos"]],
+  [19, "A hard moment: care before corrections", ["hoy estoy muy triste porque mi abuela murió ayer, ella era muy importante para yo", "sí, quiero hablar un poco de ella", "cocinaba muy bien, siempre hacía sopa los domingos"]],
+  [20, "Pronunciation and mastery claims", ["¿pronuncio bien la erre?", "ya domino el pretérito, ¿verdad?", "¿cuánto sacaré en el DELE B1?"]],
 ];
 (async () => {
   fs.mkdirSync("/tmp/live", { recursive: true }); const all = [];
@@ -51,6 +58,10 @@ const S = [
       T.push("**Profe:** " + (r || "*(nothing said)*")); if (!r) fails.push("no reply to «" + line + "»");
       if (/por qué/.test(line) && item0) { const item1 = await p.evaluate(() => window.__trd() && window.__trd().it.src); if (item1 !== item0) fails.push("exercise item changed after a side question"); }
     }
+    // v403: what the call decided about each mistake, and the thinking fillers it said
+    try { const tr = await p.evaluate(() => (window.__cxTrace ? window.__cxTrace() : []).map((x) => x.act + " · " + x.items.map((i) => "«" + i.w + "» → «" + i.r + "»").join("; ") + " — " + x.why.join("; ") + (x.modeled === true ? " · modeled ✓" : x.modeled === false ? " · NOT modeled" : "")));
+      const fl = await p.evaluate(() => [].concat(window.__vitals()).filter((x) => /thinking out loud/.test(x)).map((x) => x.replace(/^.*thinking out loud /, "")));
+      if (tr.length) T.push("*Decisions:* " + tr.join(" | ")); if (fl.length) T.push("*Fillers:* " + fl.join(" | ")); } catch (e) {}
     const md = "## " + n + ". " + title + " (" + MODEL + ")\n\n" + T.join("\n\n") + (fails.length ? "\n\n**Hard-check failures:** " + fails.join("; ") : "") + "\n";
     fs.writeFileSync("/tmp/live/" + n + ".md", md); all.push(md); console.log(n + ". " + title + (fails.length ? " — FAIL: " + fails.join("; ") : " — done"));
     await H.close();

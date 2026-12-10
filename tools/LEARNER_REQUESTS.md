@@ -82,3 +82,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - A friend chatting with Profe gets corrected (10 Dec, after the behavioural audit): the checker must catch the common conversation mistakes; «Conversation first» still corrects a mistake that comes back.
 - Asking how to say «leave this call» never ends the call; «you keep correcting me» / «I just want to talk» means fewer corrections; a sad moment gets care, not corrections.
 - Profe thinks out loud when he needs a moment, with a wide range of natural Spanish fillers (10 Dec); thinking must be obvious on screen.
+- English explanations are said whole, in the English voice; Profe never claims something is in the learner's lessons unless it is (10 Dec, live Claude test).

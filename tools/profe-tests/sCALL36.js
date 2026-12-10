@@ -54,6 +54,7 @@ const { open } = require("./h.js");
   let tt = (await H.tts()).slice(k0).map((e) => e.text), fi = tt.findIndex((x) => /^(A ver|Vale|Mmm|Bueno|Buena|Pues|Uf|Interesante|Esa|Vaya|¡Uy|Déjame|Ah)/.test(x)), ri = tt.findIndex((x) => /estado/.test(x));
   const vf = await p.evaluate(() => [].concat(window.__vitals()).filter((x) => /thinking out loud/.test(x)).slice(-1)[0] || "");
   rec("a question to Profe: a thinking filler first, then his answer", fi >= 0 && ri > fi && /thinking out loud \((ex|q)\)/.test(vf), [tt, vf]);
+  await p.evaluate(() => { window.__fillSlow = 1600; }); // v404: after a filler, a slow answer gets none unless forced
   await listening(); await H.replies([{ text: "Claro, el fin de semana es para descansar. [[·]]", delay: 2600, wordMs: 40 }]);
   k0 = (await H.tts()).length; await H.say("el fin de semana descansé en casa"); await H.wait(9000);
   tt = (await H.tts()).slice(k0).map((e) => e.text); const vs = await p.evaluate(() => [].concat(window.__vitals()).filter((x) => /thinking out loud/.test(x)).slice(-1)[0] || "");

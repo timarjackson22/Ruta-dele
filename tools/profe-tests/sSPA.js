@@ -25,7 +25,9 @@ const src = fs.readFileSync(__dirname + "/sVC.js", "utf8"); const INIT = eval(sr
   const ask = await p.evaluate(async () => { await new Promise((r) => { const w = () => (window.__vc.state() === "listening" && window.__micOpen() ? r() : setTimeout(w, 100)); w(); }); window.__vcThinkDelay = 800; window.__say("Can you explain that in English please?"); let seen = false, enOK = false; const t0 = Date.now();
     while (Date.now() - t0 < 4000) { if (/explicitly asked for English/.test(window.__vc.note())) { seen = true; enOK = window.__vc.enOK(); } await new Promise((r) => setTimeout(r, 40)); }
     window.__vcThinkDelay = 0; return { seen, enOK, after: window.__vc.enOK() }; });
-  rec("An explicit request for English: brief English that turn (English voice allowed), then back to Spanish", ask.seen && ask.enOK && !ask.after, JSON.stringify(ask));
+  /* v404 (live Claude test): English stays allowed for the two turns after the request, so an English note in the next reply is not cut */
+  const enTo = await p.evaluate(() => { const V = window.__vc.st; return [V.enTo, V.turnN]; });
+  rec("An explicit request for English: English that turn and the two after it (English voice allowed), then back to Spanish", ask.seen && ask.enOK && ask.after && enTo[0] === enTo[1] + 2, JSON.stringify([ask, enTo]));
   // thinking gesture: only while an answer is pending and not shown with reduced motion
   const th = await p.evaluate(async () => { const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); window.__vc.pose("thinking"); await sleep(1200); const on = +document.querySelector("#vcall .vc-hand").getAttribute("opacity");
     window.__vc.pose(null); window.__vc.st.st = "listening"; await sleep(800); const off = +document.querySelector("#vcall .vc-hand").getAttribute("opacity"); return { on, off }; });

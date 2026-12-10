@@ -21,7 +21,9 @@
 
   /* ---------- the prompt note for the call ---------- */
   // English in Profe's other voice only for real coaching: an explicit request, a repeated mistake, or the «Mostly English» mode
-  function vcEnOK() { return !!(VC.on && (vcP("lang", "bilingual") === "english" || VC.wantEn || VC.enStay || VC.coachNow || VC.ladGloss)); }
+  /* v404 (live Claude test: after «can you explain the preterite in English», the next reply's English note was cut to «A small note: vale
+     Spain, Now tell me more»): an English request keeps English allowed for the two turns after it (VC.enTo) */
+  function vcEnOK() { return !!(VC.on && (vcP("lang", "bilingual") === "english" || VC.wantEn || VC.enStay || VC.coachNow || VC.ladGloss || (VC.enTo && (VC.turnN || 0) <= VC.enTo))); }
   window.__vcEnOK = vcEnOK;
   // v245: spoken-tutoring practice for language learning, added to every call turn
   function vcTeach() {
@@ -1504,7 +1506,7 @@
      ending / not staying in «this call» (as the phone spells it) ends the call with the recap — anywhere in a turn of ≤ 30 words
      for the «call» phrases (the learner said it five times), alone for a bare goodbye. «I want to go to Mexico» is not a goodbye. */
   const VC_CALLW = "(?:call|called|calls|cold|coal|col|cole|colt|go|goal|disco|this go|chat|class)";
-  const VC_LEAVE_IN = new RegExp("\\b(?:(?:leave|live|leaf|lift|leaving|end|ending|exit|quit|close|stop|finish|hang up)\\s+(?:(?:this|the|dis|that|de|el)\\s*)?" + VC_CALLW.replace("disco|", "") + "|live disco|leave disco|(?:don'?t|do not|no) (?:want to |wanna )?stay (?:in |on )?(?:this|the) " + VC_CALLW + "|(?:terminar|terminamos|acabar|colgar|salir de|dejar) (?:la |esta )?llamada|quiero (?:colgar|salir|terminar)(?:$|\\s))", "i");
+  const VC_LEAVE_IN = new RegExp("\\b(?:(?:leave|live|leaf|lift|leaving|end|ending|exit|quit|close|stop|finish|hang up)\\s+(?:(?:this|the|dis|that|de|el)\\s*)?" + VC_CALLW.replace("disco|", "") + "|live disco|leave disco|(?:don'?t|do not|no) (?:want to |wanna )?stay (?:in |on )?(?:this|the) " + VC_CALLW + "|(?:terminar|terminamos|termina|termine|terminemos|acabar|acaba|acabemos|colgar|cuelga|cortar|corta|finalizar|finaliza|salir de|dejar) (?:la |esta |nuestra )?llamada|(?:end|finish) (?:the |this |our )?call|quiero (?:colgar|salir|terminar)(?:$|\\s))", "i");
   const VC_BYE = /^(?:(?:ok(?:ay)?|vale|bueno|well|so|pues|gracias|thank you|thanks),?\s+)*(?:(?:good ?)?bye(?: bye)?|goodbye|adi[oó]s|chao|chau|ciao|hasta (?:luego|ma[nñ]ana|pronto|la pr[oó]xima)|nos vemos|i (?:have|need|got|gotta|must|want) to go(?: now)?|i(?:'m| am) (?:going|leaving)(?: now)?|i have to leave(?: now)?|(?:tengo|necesito) que irme|me tengo que ir|me voy(?: ya)?|ya me voy|that'?s (?:all|it) for today|eso es todo(?: por hoy)?)(?:,?\s+(?:now|ya|ahora|profe|gracias|thank you|thanks|for today|por hoy|see you|nos vemos))*[.!]*$/i;
   function vcLeave(t) { const s = String(t || "").trim().toLowerCase().replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim(); if (!s) return false;
     /* v402 (behavioural audit, test 20): «¿cómo se dice "I want to leave this call"?» asks for a translation — it must never end the call */
@@ -1514,6 +1516,7 @@
   async function vcTurn(text) {
     try { vcFb(null); } catch (e) {} window.__vcEnOnce = 0; /* v398: the English mic is for one turn */
     /* v402: an off-policy line is judged as the learner said it — never «fixed» into something milder first («háblame sucio» became «hablamos sucio») */
+    const leave0 = vcLeave(text); /* v404 (live Claude test: «termina la llamada» became «termina la comida» after the sound fix — Profe had just said «comida»): leaving is judged on what was heard */
     if (!(window.__safeIn && window.__safeIn(text, { peek: 1 }))) { text = vcFixKw(text); text = vcCtxFix(text); }
     const resumed = !!VC.cxBack && VC.cxBack === text; VC.cxBack = null; const cxOn = !!(window.__cx && window.__cx.on()); // v378
     if (resumed) return vcTurn2(text, true);
@@ -1537,7 +1540,7 @@
        if that's what I meant». The learner started again inside one turn → keep the last start; then, when the phone was
        unsure (low confidence, uncertain words, masked words, words the app doesn't know), Profe repeats what he heard and asks. */
     { const rs = (window.__drillOn && window.__drillOn()) ? text : vcRestart(text); /* v392 (Tab S9 FE 9 Dec 09:08:59: «con un millones de dólares qué haría con un millones…» was cut to its last half; in an exercise the grader picks the try that matches the answer) */ if (rs !== text) { try { window.__vlog("call", "they started again: «" + text.slice(0, 50) + "» → «" + rs.slice(0, 50) + "»"); } catch (e) {} text = rs; } }
-    if (vcLeave(text)) { try { window.__vlog("call", "the learner is leaving: «" + String(text).slice(0, 60) + "» → end the call"); } catch (e) {} VC.leaveNow = 1; return vcTurn2(text, false); }
+    if (leave0 || vcLeave(text)) { try { window.__vlog("call", "the learner is leaving: «" + String(text).slice(0, 60) + "» → end the call"); } catch (e) {} VC.leaveNow = 1; return vcTurn2(text, false); }
     if (!cxOn && !VC.askName && !VC_CMD.some(([re]) => re.test(text.trim().toLowerCase()))) { const why = vcUnclear(text); if (why) { vcHeardAsk(text, why); return; } }
     VC.hcN = 0;
     return vcTurn2(text, false);
@@ -1657,6 +1660,7 @@
     }
     // v240: English only when asked, or to coach a mistake the learner keeps making (counted across the call)
     VC.wantEn = VC.ladEn || /\b(in english|en ingl[eé]s|explain (it|that|this)?\s*(to me )?in english|what does .{1,40} mean|qu[eé] significa)\b/i.test(t) || (vcP("lang", "bilingual") === "english" && /\b(no entiendo|i don'?t understand)\b/i.test(t)); VC.ladEn = false;
+    if (VC.wantEn) VC.enTo = (VC.turnN || 0) + 2;
     { let I = null; try { I = window.__aiIntent && window.__aiIntent(t); } catch (e) {} // v375: «can we speak English?» lasts until they ask for Spanish again
       if (I && ((I.k === "style" && I.key === "en") || I.k === "learnEn")) { VC.enStay = true; VC.wantEn = true; try { window.__vlog("call", "learner asked for English: English allowed until they ask for Spanish"); } catch (e) {} }
       else if (I && I.k === "style" && I.key === "es") VC.enStay = false; }
@@ -1878,8 +1882,12 @@
     const fire = (kind) => { VC.fillT = 0; if (!VC.on || g !== VC.gen || VC.st !== "thinking" || AV.speaking || AV.q > 0) return; const ph = vcFillerPick(kind);
       VC.fillHist = (VC.fillHist || []).concat([1]).slice(-4); try { window.__vlog("call", "thinking out loud (" + kind + "): «" + ph + "»"); } catch (e) {} window.__sayFiller(ph); };
     VC.fillHist = (VC.fillHist || []).concat([0]).slice(-4); // replaced by 1 when a filler is said
-    if (k && r < (recent >= 2 ? 0.35 : 0.9)) { VC.fillT = setTimeout(() => { VC.fillHist.pop(); fire(k); }, window.__fillEager != null ? window.__fillEager : 380); return; }
-    VC.fillT = setTimeout(() => { VC.fillHist.pop(); fire("slow"); }, window.__fillSlow != null ? window.__fillSlow : 1600); }
+    /* v404 (live Claude test: with Claude every reply takes 2–3 s, so EVERY turn got a «slow» filler — «Un momento… / Este… / Déjame
+       ver… / Pues…» seven turns running): a filler is a habit, not a tic — after one in either of the last two turns the chance drops to 30 %
+       for a question and to none for a slow answer, and «slow» means 2.2 s with nothing said */
+    if (k && r < (recent >= 1 ? 0.3 : 0.85)) { VC.fillT = setTimeout(() => { VC.fillHist.pop(); fire(k); }, window.__fillEager != null ? window.__fillEager : 380); return; }
+    if (recent >= 1 && window.__fillSlow == null) return;
+    VC.fillT = setTimeout(() => { VC.fillHist.pop(); fire("slow"); }, window.__fillSlow != null ? window.__fillSlow : 2200); }
   /* ---------- v403 the per-turn decision (behavioural audit of v401, P1): what to do with this sentence's mistakes ----------
      correct   — said now, one at a time («Dijiste… Se dice… Repite»), the CX engine
      recast    — Profe's reply uses the right form once, naturally (no «Se dice»); kept for the summary too
@@ -1898,6 +1906,9 @@
   async function cxDecide(t, o) {
     const drill = !!(window.__drillOn && window.__drillOn());
     if (o.offPol || drill || o.nW < 2 || !window.__cx) return { act: "none" };
+    /* v404 (live Claude test: «can you explain the preterite in English please» got «Una corrección… Escribiste en inglés»): an English turn
+       and a request (a meaning, «how do you say», a style or topic change, a repeat…) are never corrected */
+    try { if (window.__isEnTurn && window.__isEnTurn(t)) return { act: "none" }; const I = window.__aiIntent && window.__aiIntent(t); if (I && /^(mean|say|that|style|stop|rep|review|expEn|learnEn)$/.test(I.k || "")) return { act: "none" }; } catch (e) {} /* a topic answer («yo soy cansado hoy» after «¿De qué quieres hablar?») is still corrected */
     const L = window.__lrn, tb = (() => { try { return window.__TB ? String(window.__TB() || "") : ""; } catch (e) { return ""; } })(), aiOn = /^(api|claude|native|local)$/.test(tb), claude = tb === "api" || tb === "claude";
     const mode = VC.cxEvery ? "every" : VC.cxFlow ? "flow" : vcP("corr", "every");
     let items = window.__cx.items(t, []);

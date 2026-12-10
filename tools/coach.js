@@ -69,7 +69,7 @@
       return pick.map((i) => (t === "subj" || t === "subjRa" ? "que " : "") + CO_PRON[i] + " " + A[i]).join(", "); } catch (e) { return ""; }
   }
   function coLesson(k, it, lv) {
-    const T = CO_T[k]; if (!T) return "";
+    const T = CO_T[k]; if (!T) return ""; window.__lastSrc = { topic: T.n, at: Date.now() }; /* v404: where this explanation came from (provenance for the AI) */
     const iv = coItemVerb(it), v = (iv && iv.v) || "hablar", parts = ["Vamos a repasar " + T.n + ".", T.es];
     if (CO_TENSE.includes(k) && k !== "si") { const f = coForms(v, k); if (f) parts.push("Con «" + v + "»: " + f + "."); }
     let ex = T.ex || [];
