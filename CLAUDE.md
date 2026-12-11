@@ -534,6 +534,15 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Calls that free their memory; fewer wrong corrections — v408 (Tab S9 FE call logs 11 Dec 09:55–10:17, build v407)
+- 10:17:07 «page restarted: its renderer was closed by Android (memory)» as the 4th call in five minutes opened. Every call made a new WebGL context for the photo face and only dropped the old one (two 1024-px textures kept until the browser collected them). `phOff()` now deletes `PH.tImg`/`PH.tBg`, calls `WEBGL_lose_context.loseContext()` and shrinks the canvas; a lost-context event from an old canvas no longer turns off the new one.
+- A background AI job started 22 s after a call ended and ran 27 s into the next call (screen froze 2.2 s). `window.__natStopBg()` (called in `vcOpen`) aborts a running background job; on ≤ 4 GB devices (`navigator.deviceMemory`) background jobs wait 2 min after a call (20 s elsewhere).
+- Checker: «…hablar sobre | yo quiero hablar…» (the learner starting again) is no longer corrected to «sobre mí»: «yo» + a verb that is not a noun is a fresh subject.
+- Breakdown: a word with the same English as the needed one («estuve» / «era», both «I was») says «also means 'I was', but it is «estar»; here we need «ser»», never «we need the word for I was» (`tbLem`).
+- Name step: «amigo, sí» (a short turn holding sí / claro / exacto, no «no») is a yes to «¿Te llamas X?».
+- Claude was still not in use (Gemma answered): the learner needs to add a key in Profe › Settings › AI brain.
+- `node tools/profe-tests/sCALL40.js` (7) must pass.
+
 ## Profe knows the world; his home only when asked — v407 (learner, 10 Dec 22:20: «internationally aware… sports, food, music, science, technology, business, health… no need to throw in Mexico unless asked about his origin or needed for the answer»)
 - `personaNote()` (calls and, now, the full brief for Claude via `rules0`): Profe's city/country/likes only when asked about himself or when the answer needs it; «You know culture, sport, food, music, science, tech, business and health worldwide: draw on the learner's country and interests, not <country> by default». `accNote()` keeps the variety's words «without naming the country».
 - The phone AI's call prompt stays under 2,800 characters (sCALL16): the level guide is cut at 180 characters and a few lines are shorter. sCALL9's 4 older failures are unchanged.

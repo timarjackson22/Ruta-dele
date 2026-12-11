@@ -483,7 +483,10 @@
   const phKey = () => { const k = (typeof pvKey === "function" ? pvKey() : "") || ""; return window.PV_PHOTO && window.PV_PHOTO[k] ? k : "p:luis"; };
   function phOff(why) {
     PH.on = false; PH.ok = false; const root = document.getElementById("vcall"); if (root) root.classList.remove("vc-photo");
-    if (PH.cv) { try { PH.cv.remove(); } catch (e) {} } PH.cv = null; PH.gl = null;
+    /* v408 (Tab S9 FE 11 Dec 10:17: the page was closed by Android for memory as the 4th call in five minutes opened): every call made a
+       new graphics context and only dropped the old one, which kept its two 1024-px textures until the browser got round to it. Free them now. */
+    if (PH.gl) { const gl = PH.gl; try { ["tImg", "tBg"].forEach((k) => { if (PH[k]) gl.deleteTexture(PH[k]); PH[k] = null; }); const x = gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch (e) {} }
+    if (PH.cv) { try { PH.cv.width = 1; PH.cv.height = 1; PH.cv.remove(); } catch (e) {} } PH.cv = null; PH.gl = null;
     if (why) { PH.err = why; try { window.__vlog("call", "photo face off: " + why + " (drawn face shown)"); } catch (e) {} }
   }
   function phShader(gl, vs, fs) {
@@ -499,7 +502,7 @@
     let gl = null; try { gl = cv.getContext("webgl", { antialias: false, alpha: false, premultipliedAlpha: false, powerPreference: "low-power" }); } catch (e) {}
     if (!gl) { phOff("no WebGL on this device"); return false; }
     face.appendChild(cv); PH.cv = cv; PH.gl = gl; PH.key = key; PH.D = D; PH.gen = (PH.gen || 0) + 1; const gen = PH.gen;
-    cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); phOff("graphics context lost"); }, false);
+    cv.addEventListener("webglcontextlost", (e) => { e.preventDefault(); if (PH.cv === cv) phOff("graphics context lost"); }, false);
     try { phSetup(gl, D); } catch (e) { phOff("setup: " + (e && e.message || e)); return false; }
     // the textures: the photo and its blurred copy; the drawn face stays until both are ready
     let left = 2; const tex = (src, k) => { const im = new Image(); im.onload = () => { if (gen !== PH.gen || !PH.gl) return; try { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -1608,7 +1611,7 @@
       /* v357: «Sí me llamo chimar» was not a yes — JS \b after «í» never matches — and «chimar» is the phone's spelling of the same name */
       /* v384: «me llamo timar» answering «¿Te llamas Timar?» is a yes (it was asked a third time); «puedes repetir» repeats the question */
       if (/(repet|repit|otra vez|no (te )?(entend|o[ií]))/i.test(low) && nW <= 5) { vcSay([["¿Te llamas " + VC.nameGuess + "? Di «sí» o «no».", true]], () => vcListen()); return; }
-      const said0 = vcNameFrom(t), yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])/i.test(low) || !!(said0 && vcNameNear(said0, VC.nameGuess || "")), better = said0, fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
+      const said0 = vcNameFrom(t), yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])/i.test(low) || (nW <= 3 && !/(^|\s)no(?![a-záéíóúñ])/.test(low) && /(^|\s)(s[ií]|claro|exacto|correcto|yes)(?![a-záéíóúñ])/.test(low)) /* v408: «amigo, sí» */ || !!(said0 && vcNameNear(said0, VC.nameGuess || "")), better = said0, fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
       if (yes && !(better && vcNameFrom.sure && !vcNameNear(better, VC.nameGuess || ""))) { const enG = (x) => { try { const L = window.__raLex && window.__raLex(), lx = String(x).toLowerCase(); return !!(L && L.en && L.en.has && (L.en.has(lx) || (/er$/.test(lx) && (L.en.has(lx.slice(0, -1)) || L.en.has(lx.slice(0, -2)))))); } catch (e) { return false; } }; const nm3 = said0 && vcNameNear(said0, VC.nameGuess || "") && enG(VC.nameGuess) && !enG(said0) ? said0 : VC.nameGuess; /* v388: «me llamo timar» answering «¿Te llamas Timer?» → Timar */ VC.askName = 0; TS.lname = nm3; tsave(); vcSay([["¡Mucho gusto, " + nm3 + "! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       if (better && vcNameFrom.sure) { VC.askName = 0; TS.lname = better; tsave(); vcSay([["¡Ah, " + better + "! ¡Mucho gusto! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       /* v385 (Tab S9 FE log 22:25:13–23: «¿Te llamas Iván?» → «cimar … timar» — the learner gave the right name, and Profe asked
@@ -1744,6 +1747,7 @@
   function vcPaintBar() { const b = document.querySelector('#vcall [data-act="vc-rate"] .vc-rt'); if (b) b.textContent = vcRate().toFixed(1) + "×"; }
   function vcTimer() { clearInterval(VC.tick); VC.tick = setInterval(() => { const e = document.getElementById("vc-time"); if (!e || !VC.on) return; const s = Math.floor((Date.now() - VC.t0) / 1000); e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000); }
   function vcOpen() {
+    try { window.__natStopBg && window.__natStopBg(); } catch (e) {} /* v408 */
     if (!vcEnabled()) return; if (VC.on) { vcResume(); return; }
     VC.cfN = 0; VC.nameSeen = []; /* v357: names heard in this call */ VC.heard = null; /* v373: level heard in this call */ VC.langFails = 0; clearTimeout(VC.lnT); VC.enStay = false; VC.askedRep = false; clearTimeout(VC.nhT); VC.cxOff = false; VC.cxFlow = 0; VC.cxEvery = 0; VC.flowSeen = {}; VC.trace = []; VC.recastNow = null; window.__vcRecast = null; VC.cxBack = null; VC.cxFixed = null; try { window.__cx && window.__cx.stop(); } catch (e) {}
     try { if (typeof listening !== "undefined" && listening) stopListening(); } catch (e) {}
