@@ -534,6 +534,18 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Tab S9 FE call logs of 10 Dec 21:50–22:15 (APK v405, Gemma; Claude refused the key) — v406
+- Checker: after querer / preferir / poder / necesitar / deber / esperar / intentar / ir a / tener que the next verb is the infinitive («yo prefiere hablan toros» was corrected to «Yo prefiero hablan toros»); only clearly verbal endings (-an, -en, -amos, -emos, -imos, -aron, -ieron, -ió) and never a word that is also a noun (`window.__verbLemma`). Adjectives agree with masculine nouns (the determiner gives the gender when the dictionary doesn't: «el lugar es muy bonita» → bonito) and after mi / tu / su («mi casa es muy bonito» → bonita); only common adjectives; never after «poco» or el + stressed-a nouns (el agua fría). sGRADE: 0 false corrections.
+- Corrections: a retry in the learner's own words that uses the corrected form and has no mistake of its own is right (`cxMatch` `own`).
+- Phone slips (tools/coach.js `coSndOk`): two forms of the same verb (same stem, different verb ending: «rompí / rompe» for «rompió») are a real mistake, never a slip («All correct» before).
+- Breakdown: `TB_BASE` venir = «come» («vendrá» was «he or she will senses relating to literal movement»); a heard infinitive is called «the infinitive, the dictionary form», not «another form of venir».
+- Translation practice: «I'm changing topic / change the subject / new topic» ends it (also while Profe's clarifying question is pending, `stopW`); an English sentence of 4+ words is a question for Profe (answered, then the same sentence), never a try — except the item's own English said back.
+- The coach never gives the canned lesson for a question about where or how much a form is used (Latin America / Spain / se usa mucho…): the AI answers. The app answers «is the perfect used much in Latin America?» itself (aiHandle, logged «app answer: the perfect…»): the phone's AI said «Es una forma de hablar el español».
+- «¿Cómo se dice X en inglés?» for a word the dictionary lacks goes to the AI when there is one («reconfortante», which Profe had just said, got «no voy a inventar»).
+- Background AI jobs wait while the app is hidden and for 20 s after a call (`window.__vcEndAt`): three ran in the background right after the call and the page restarted on the 4 GB tablet.
+- APK (next build): MainActivity `onRenderProcessGone` records crash / killed + priority; `AndroidApp.renderGone()` → Session vitals «page restarted …: its renderer crashed / was closed by Android (memory)». The exit list (v405) showed no app death at 22:06:15, so the page's renderer is the suspect.
+- `node tools/profe-tests/sCALL39.js` (9) must pass.
+
 ## Names after a lost first turn, praise said once, why the app closed — v405 (S24 call log 10 Dec 18:03–18:23, builds 202612102047 / 202612102311)
 - Names: when the greeting's name step is over (the first turn was lost: «la misa no no» ended it) and no name is known, an introduction («Hola profe soy timer», «My name is to Mark») whose name the phone wasn't sure of goes straight to «¿Te llamas X?» (`VC.askName = "confirm"`, logged «an introduction with an unsure name»), not the AI (which said «Mark, it is nice to meet you» in English).
 - Translation breakdown: another try at the same item (`D.tbG` = the praised words + the item) doesn't repeat «You got these words right: …» — only new right words are praised, then what is still to fix (the learner tapped to skip the repeat twice).

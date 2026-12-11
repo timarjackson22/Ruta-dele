@@ -47,6 +47,12 @@ public class AppBridge {
         } catch (Throwable e) { return "[]"; }
     }
 
+    /** v406: the page's renderer ended (crash or killed for memory) and the app restarted it: "time|crash|priority", read once. */
+    @JavascriptInterface
+    public String renderGone() {
+        try { android.content.SharedPreferences p = a.getSharedPreferences("ruta-diag", android.content.Context.MODE_PRIVATE); String v = p.getString("renderGone", ""); if (v.length() > 0) p.edit().remove("renderGone").apply(); return v; } catch (Throwable e) { return ""; }
+    }
+
     /** v263: the file chooser opens the camera for «Take a photo» and the photo picker for «Choose photos» */
     @JavascriptInterface
     public boolean photos() { return true; }

@@ -2008,6 +2008,7 @@
     let R0 = null; if (VC.on) { try { R0 = o.R || vcRecap(); vcSaveRecap(R0); } catch (e) {} }
     try { if (window.__nameReset) window.__nameReset(); } catch (e) {} // a guest's name lasts for their call only
     if (VC.on) { try { window.__freshAfterCall && window.__freshAfterCall(); } catch (e) {} } /* v389: the next call starts fresh */
+    window.__vcEndAt = Date.now(); /* v406: background AI jobs wait 20 s after a call */
     try { window.__vlog("call", "call ended after " + Math.round((Date.now() - (VC.t0 || Date.now())) / 1000) + " s"); } catch (e) {}
     if (!VC.on) return; const secs = Math.round((Date.now() - VC.t0) / 1000), turns = VC.metrics.length;
     VC.on = false; window.__vcOn = false; VC.gen++; clearInterval(VC.qi); clearInterval(VC.tick); cancelAnimationFrame(VC_RAF); vcStopMic(); vcCamOff();

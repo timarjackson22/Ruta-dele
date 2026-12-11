@@ -109,6 +109,8 @@ public class MainActivity extends Activity {
             @Override
             public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail detail) {
                 // the page's renderer crashed or was killed: start again instead of showing a blank screen
+                // v406: remember why, so the page can write it in Session vitals after the restart
+                try { getSharedPreferences("ruta-diag", MODE_PRIVATE).edit().putString("renderGone", System.currentTimeMillis() + "|" + (detail != null && detail.didCrash() ? "crash" : "killed") + "|" + (detail != null ? detail.rendererPriorityAtExit() : -1)).apply(); } catch (Exception ignored) { }
                 try { recreate(); } catch (Exception ignored) { }
                 return true;
             }

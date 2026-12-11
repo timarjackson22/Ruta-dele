@@ -124,6 +124,10 @@
     /* v389 (05:44:32: «Can you explain again» started a lesson on «el presente» while the item was a subjunctive one): «again / otra vez /
        de nuevo» asks for the explanation again — not for a new lesson (the AI answers it, then the same sentence) */
     if (/(again|otra vez|de nuevo|una vez m[aá]s)/.test(q) && !coWant(q)) { D.side = 1; return null; }
+    /* v406 (Tab S9 FE call 10 Dec 22:02–22:04: «¿puedes explicarme si en Latinoamérica se usa mucho el perfecto?» got the canned
+       perfect-tense lesson twice): a question about where or how much a form is used is a real question — the AI answers it (it sees
+       the item), then the same sentence */
+    if (CO_TEACH.test(q) && /(latino?am[eé]ric|latin ?am[eé]ric|espa[nñ]a|spain|m[eé]xico|se usa(n)?( mucho| m[aá]s)?|usan mucho|m[aá]s com[uú]n|m[aá]s usad|diferencia entre|difference between|which is more|used (a lot|more)|in (latin america|spain))/.test(q)) { D.side = 1; try { window.__vlog("call", "coach: a question about usage → answered, not the canned lesson"); } catch (e) {} return "\u0000side"; }
     if (CO_TEACH.test(q) && nw <= 16) {
       const w = coWant(q) || {}; let k = w.topic; const iv = coItemVerb(D.it);
       const tgT = (() => { const tg = (D.it && D.it.tags) || []; return tg.includes("g:si") ? "si" : ["subjRa", "subj", "cond", "fut", "plusc", "perf", "impf", "pret", "imp", "pres"].find((t) => tg.includes("v:" + t)) || (D.it && D.it.t) || null; })(); /* v389: the item's own point first */
@@ -179,6 +183,10 @@
       if (!ms.length) { if (hc.length) return false; continue; } if (!hs.length) return false;
       /* v398 (07:15:22 «tío enorme» for «patio enorme», 07:22:24 «mi F» for «mi jefe»): the start of a word lost, or a word written as a
          letter («F» = «efe» ≈ «jefe»), is the phone's slip */
+      /* v406 (Tab S9 FE 22:02:18: «alguien rompí / rompe la ventana» for «rompió» was taken as the phone's slip → «All correct»): two forms
+         of the same verb (same stem, different verb ending) are a real tense or person mistake, never a slip */
+      if (hs.length === 1 && ms.length === 1) { const na = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), A = na(hs[0]), B = na(ms[0]), VE = /(o|a|e|i|as|es|an|en|amos|emos|imos|aste|iste|aron|ieron|io|aba|ia|ado|ido|ara|iera|are|era|ira)$/;
+        if (A !== B && A.length >= 4 && B.length >= 4 && A.slice(0, 4) === B.slice(0, 4) && VE.test(A) && VE.test(B) && /(o|io|aron|ieron|aste|iste|e|i)$/.test(B)) return false; }
       if (hs.length === 1 && ms.length === 1) { const a = coSnd(hs[0]), b = coSnd(ms[0]); if (a.length >= 3 && b.length - a.length >= 1 && b.length - a.length <= 2 && b.endsWith(a)) { slips++; continue; } }
       const odd = hs.some((w) => coEs(w) === false) || hs0.some((w) => CO_LET[String(w).toLowerCase()]); if (!odd && hs.length === ms.length) return false;
       const mk = coSnd(ms.join("")), d = Math.min(coLev(coSnd(hs.join("")), mk), coLev(coSnd(hc.join("")), mk)); if (d > Math.max(1, Math.floor(mk.length / 5))) return false; slips++; }
