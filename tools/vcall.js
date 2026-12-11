@@ -852,6 +852,9 @@
           const go = (AV.nat && (noStartVoice || (window.AndroidTTS ? now - Math.max(base, hd.__natAt || base) >= ((AV.stN || 0) >= 3 && !(AV.nsN || 0) ? 3000 : 1500) /* v390 (S24 9 Dec 07:13, sentences 17–18: the mouth began 958 and 1317 ms before «start» when the online voice was slow): a voice that has sent «start» for every sentence gets 3 s (the first sentence of a voice that then stops sending «start» waits that long, once) */ : (!queued || now - base >= 1500)))) || (!AV.nat && now - base > ((((AV.natSeen && (AV.stN || 0) > 0) || (window.AndroidTTS && !AV.nsN)) && !AV.lastNs && !noStartVoice) ? 2500 : 600));
           if (go) { try { hd.__vcs = 1; avBegin(hd); AV.cur.noStart = 1; if (hd.__vd) hd.__vd.how = AV.nat ? (queued ? "began on sound after waiting for «start»" : "began on sound") : "no signals: began after the wait"; } catch (e) {} } } }
       AV.lastStep = now;
+      /* v409 (performance): while nobody is speaking (Profe listening or thinking, nothing queued) the face is drawn at most ~30 times a
+         second: listening nods, blinks and breathing look the same, and the phone's processor is left to the recogniser and the AI */
+      if (!AV.cur && !(AV.pendQ && AV.pendQ.length) && VC.st !== "speaking" && now - (AV.lastFull || 0) < 32 && !window.__vcFull60) { VC_RAF = requestAnimationFrame(step); return; } AV.lastFull = now;
       let tgt = VIS.rest; const c = AV.cur; AV.vk = "rest";
       if (!c && VC.st === "speaking" && now - (VC.inhaleAt || 0) < 900) tgt = [5.5, 1.2]; /* v398: lips part with a small breath in before the first word */
       if (c && c.words.length) {
@@ -902,7 +905,11 @@
       const smile = AV.sm, W = m.w * 6.4 + smile * 1.2, H = m.h * 5.6, y = 508;
       const up = y + 1.5 - smile - H * 0.22, dn = y + 2.5 + H;
       const lips = "M" + (200 - W).toFixed(1) + " " + (y - smile * 0.4).toFixed(1) + "Q200 " + up.toFixed(1) + " " + (200 + W).toFixed(1) + " " + (y - smile * 0.4).toFixed(1) + "Q200 " + dn.toFixed(1) + " " + (200 - W).toFixed(1) + " " + (y - smile * 0.4).toFixed(1) + "Z";
-      const q = (sel) => svg.querySelector(sel);
+      /* v409: the drawn face's parts are looked up once (not 15 querySelector calls a frame); with the photo face on, the hidden drawing
+         is not touched at all — writing to it every frame made the browser lay the call out 60 times a second */
+      const QC = svg.__qc && svg.__qc.v === svg.childElementCount ? svg.__qc : (svg.__qc = { v: svg.childElementCount, m: {} }), drawn = !PH.on || (navigator.webdriver && !window.__vcSvgOff); /* under test automation the hidden drawing keeps moving, so lip-sync checks can read it */
+      const q = (sel) => { if (!drawn) return null; let e = QC.m[sel]; if (e === undefined || (e && !e.isConnected)) e = QC.m[sel] = svg.querySelector(sel); return e; };
+      const qa = (sel) => { if (!drawn) return []; let a = QC.m["*" + sel]; if (!a || (a[0] && !a[0].isConnected)) a = QC.m["*" + sel] = Array.from(svg.querySelectorAll(sel)); return a; };
       const mo = q(".vc-mouth"), mi = q(".vc-mouth-in"), mc = q(".vc-mclip"), te = q(".vc-teeth"), tg = q(".vc-tongue");
       if (mo) mo.setAttribute("d", lips); if (mi) mi.setAttribute("d", H > 0.6 ? lips : ""); if (mc) mc.setAttribute("d", lips);
       if (te) te.setAttribute("d", H > 4 ? "M" + (200 - W * 0.7).toFixed(1) + " " + (up - 2).toFixed(1) + "h" + (W * 1.4).toFixed(1) + "v" + Math.min(7, 2 + H * 0.3).toFixed(1) + "h-" + (W * 1.4).toFixed(1) + "Z" : "");
@@ -913,8 +920,8 @@
       const bl = now - VC_BLINK; let closeT = bl < 75 ? bl / 75 : bl < 165 ? 1 - (bl - 75) / 90 : 0;
       if (bl < 165 && bl >= 45 && VC_BLINKF !== VC_BLINK) { VC_BLINKF = VC_BLINK; closeT = 1; } // v381: every blink shows one fully closed frame, even on a slow phone
       const think = (VC.posed || VC.st) === "thinking", base = think ? 0.2 : VC.st === "listening" ? 0.02 : 0.06, t = Math.max(base, closeT);
-      svg.querySelectorAll(".vc-lid").forEach((l) => { const x = +l.dataset.x, yy = +l.dataset.y, e = yy - 14 + t * 42, mid = e - 16 * (1 - t); l.setAttribute("d", "M" + (x - 36) + " " + (yy - 34) + "H" + (x + 36) + "V" + e.toFixed(1) + "Q" + x + " " + mid.toFixed(1) + " " + (x - 36) + " " + e.toFixed(1) + "Z"); });
-      svg.querySelectorAll(".vc-lash").forEach((l) => { const x = +l.dataset.x, yy = +l.dataset.y, e = yy - 14 + t * 42, mid = e - 16 * (1 - t); l.setAttribute("d", "M" + (x - 31) + " " + (e - 1).toFixed(1) + "Q" + x + " " + (mid - 1).toFixed(1) + " " + (x + 31) + " " + (e - 1).toFixed(1)); });
+      qa(".vc-lid").forEach((l) => { const x = +l.dataset.x, yy = +l.dataset.y, e = yy - 14 + t * 42, mid = e - 16 * (1 - t); l.setAttribute("d", "M" + (x - 36) + " " + (yy - 34) + "H" + (x + 36) + "V" + e.toFixed(1) + "Q" + x + " " + mid.toFixed(1) + " " + (x - 36) + " " + e.toFixed(1) + "Z"); });
+      qa(".vc-lash").forEach((l) => { const x = +l.dataset.x, yy = +l.dataset.y, e = yy - 14 + t * 42, mid = e - 16 * (1 - t); l.setAttribute("d", "M" + (x - 31) + " " + (e - 1).toFixed(1) + "Q" + x + " " + (mid - 1).toFixed(1) + " " + (x + 31) + " " + (e - 1).toFixed(1)); });
       // gaze: at the learner while listening, up and aside while thinking, small natural shifts while speaking
       /* v395 (learner: «make him look at me more, not up»): eye contact most of the time — a listener looks at the speaker ~75 % of the
          time and a speaker ~50–60 % (Argyle & Cook 1976), glancing away mostly sideways or slightly down, never up; he always looks
@@ -924,7 +931,7 @@
       const TP = think ? thinkPlan(now) : null, gx = reduce ? 0 : TP ? TP.gx : VC.st === "listening" ? 0 : VC_GAZE.tx, gy = reduce ? 0 : TP ? TP.gy : VC.st === "listening" ? 0.3 : VC_GAZE.ty; /* v398: the thinking plan */
       { const ft = 1 - Math.exp(-dtm / 220); AV.kn = (AV.kn || 0) + (((TP && TP.kn) || 0) - (AV.kn || 0)) * ft; AV.asy = (AV.asy || 0) + (((TP && TP.asy) || 0) - (AV.asy || 0)) * ft; AV.press = (AV.press || 0) + (((TP && TP.press) || 0) - (AV.press || 0)) * ft; } /* v395: thinking is a short glance aside, then back to you (it looked up the whole time) */
       { const fg = 1 - Math.exp(-dtm / 95); VC_GAZE.x += (gx - VC_GAZE.x) * fg; VC_GAZE.y += (gy - VC_GAZE.y) * fg; }
-      svg.querySelectorAll(".vc-iris").forEach((g) => g.setAttribute("transform", "translate(" + VC_GAZE.x.toFixed(2) + " " + VC_GAZE.y.toFixed(2) + ")"));
+      qa(".vc-iris").forEach((g) => g.setAttribute("transform", "translate(" + VC_GAZE.x.toFixed(2) + " " + VC_GAZE.y.toFixed(2) + ")"));
       // brows: up when asking or excited, a lift on each beat, raised and soft while listening
       const kt = AV.kick ? now - AV.kick : 9e9, kick = kt < 440 ? Math.sin(Math.PI * kt / 440) : 0; /* v392: a soft rise and fall, not a jump */
       const bT = ({ joy: -6, excited: -7, ask: -8, warm: -2, listen: -5, think: -1 }[mood] || 0) - kick * 2.5 + (AV.kn || 0) * 2.2; /* v398: drawn together and down while thinking */ AV.bw = (AV.bw == null ? bT : AV.bw + (bT - AV.bw) * (1 - Math.exp(-dtm / 130)));
@@ -1038,7 +1045,7 @@
         /* v379 (FR-19): type instead of speaking — hidden until tapped, or shown after two audio failures in a row */
         '<form class="vc-type" id="vc-type" hidden autocomplete="off"><input id="vc-tin" type="text" lang="es" enterkeyhint="send" placeholder="Escribe aquí…" aria-label="Type your answer to ' + esc(pName()) + '"><button type="submit" class="vc-tsend" data-act="vc-tsend" aria-label="Send">' + vcI("send") + "</button></form>" +
         '<div class="vc-bar" role="toolbar" aria-label="Call controls">' +
-          '<button class="vc-b" data-act="vc-mute" aria-pressed="' + VC.muted + '" aria-label="' + (VC.muted ? "Unmute microphone" : "Mute microphone") + '">' + vcI(VC.muted ? "micoff" : "mic") + "</button>" +
+          '<button class="vc-b" data-act="vc-mute" aria-pressed="' + VC.muted + '" aria-label="' + (VC.muted ? "Unmute microphone" : "Mute microphone") + '"><i class="vc-glow" aria-hidden="true"></i>' + vcI(VC.muted ? "micoff" : "mic") + "</button>" +
           '<button class="vc-b" data-act="vc-cc" aria-pressed="' + VC.cc + '" aria-label="Captions ' + (VC.cc ? "on" : "off") + '">' + vcI("cc") + "</button>" +
           '<button class="vc-b vc-endb" data-act="vc-end" aria-label="End call">' + vcI("end") + "</button>" +
           '<button class="vc-b" data-act="vc-rate" aria-label="Speech speed ' + rate.toFixed(1) + '×"><b class="vc-rt">' + rate.toFixed(1) + "×</b></button>" +

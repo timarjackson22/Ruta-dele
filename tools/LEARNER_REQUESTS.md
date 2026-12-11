@@ -88,3 +88,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 10 Dec 22:20 (v407): Profe internationally aware (culture, sport, food, music, science, technology, business, health); his home country only when asked or needed.
 
 - 11 Dec (logs 09:55–10:17, Tab S9 FE): app closed by Android for memory on repeated call starts → v408 frees the photo face graphics at call end and stops background AI around calls; «sobre yo quiero» false correction; same-meaning verb clue; «amigo sí» as yes.
+- 11 Dec 12:18: «make Profe overall sharper, more responsive, less sluggish; improve memory use without losing performance or functionality» → v409 (idle work stopped, call loop lighter, compact verb index, chat keeps its bubbles, warm-up in idle moments; sPERF).

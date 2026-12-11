@@ -8,7 +8,7 @@ const src = fs.readFileSync(__dirname + "/sVC.js", "utf8"); const INIT = eval(sr
   const c = await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block" }); await c.addInitScript(INIT); const p = await c.newPage(); const er = []; p.on("pageerror", (e) => er.push(e.message));
   await p.goto(URL + "#a1-u1"); await p.waitForTimeout(1500);
   await p.evaluate(() => window.__tsSet("pav", "p:sofia"));
-  const thumb = await p.evaluate(() => /<image href="data:image\/jpeg/.test(document.body.innerHTML) || (window.__pvPortrait ? 1 : 0));
+  const thumb = await p.evaluate(() => /<image href="(data:image\/jpeg|blob:)/.test(document.body.innerHTML) || (window.__pvPortrait ? 1 : 0));
   await p.evaluate(() => window.__vc.open()); await p.waitForFunction(() => window.__vc.state() === "listening", null, { timeout: 15000 });
   await p.waitForFunction(() => window.__vcPhoto && window.__vcPhoto.on(), null, { timeout: 5000 }).catch(() => {});
   const s0 = await p.evaluate(() => ({ on: window.__vcPhoto.on(), st: window.__vcPhoto.st(), cls: document.getElementById("vcall").classList.contains("vc-photo"), cv: !!document.querySelector("#vcall canvas.vc-phcv"), svgVis: getComputedStyle(document.querySelector("#vcall .vc-char")).visibility }));
@@ -71,7 +71,7 @@ const src = fs.readFileSync(__dirname + "/sVC.js", "utf8"); const INIT = eval(sr
   const p2 = await c2.newPage(); await p2.goto(URL + "#a1-u1"); await p2.waitForTimeout(1200); await p2.evaluate(() => window.__vc.open()); await p2.waitForFunction(() => window.__vc.state() === "listening", null, { timeout: 15000 });
   const fb = await p2.evaluate(() => ({ on: window.__vcPhoto.on(), vis: getComputedStyle(document.querySelector("#vcall .vc-char")).visibility, err: window.__vcPhoto.st().err })); await p2.evaluate(() => window.__vc.end());
   rec("No WebGL on the phone: the drawn face shows and the call goes on", !fb.on && fb.vis === "visible" && /WebGL/.test(fb.err), JSON.stringify(fb));
-  rec("Small portraits (chat, settings) use the same photos", await p.evaluate(() => { const h = document.createElement("div"); h.innerHTML = (window.__portrait ? window.__portrait("p:ana") : ""); return /<image href="data:image\/jpeg/.test(h.innerHTML); }), "");
+  rec("Small portraits (chat, settings) use the same photos", await p.evaluate(() => { const h = document.createElement("div"); h.innerHTML = (window.__portrait ? window.__portrait("p:ana") : ""); return /<image href="(data:image\/jpeg|blob:)/.test(h.innerHTML); }), "");
   rec("No page errors", !er.length, er.join(" | "));
   await b.close(); const bad = R.filter((x) => !x).length; console.log(bad ? bad + " FAILED of " + R.length : "ALL " + R.length + " PASS"); process.exit(bad ? 1 : 0);
 })();

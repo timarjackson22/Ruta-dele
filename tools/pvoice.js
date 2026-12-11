@@ -50,6 +50,9 @@
     LV: "a1|a2|b1|b2|c1|c2", ORD: Object.keys(PV_ORD).join("|"), TOPIC: PV_TOPIC.map((x) => x[0]).join("|"), GCAT: PV_GCAT.map((x) => x[0]).join("|"), PAPER: PV_PAPER.map((x) => x[0]).join("|") };
   const PV_SUFFIX = "(?: (?:section|page|tab|screen|area|part|seccion|pagina|pestana|apartado))?";
   PVR.actions.forEach((a) => { a.re = a.match.map((p) => { if (/^\^\{OPEN\}/.test(p) && /\)\$$/.test(p)) p = p.slice(0, -1) + PV_SUFFIX + "$"; try { return new RegExp(p.replace(/\{(OPEN|LV|ORD|TOPIC|GCAT|PAPER)\}/g, (m, k) => PV_TPL[k])); } catch (e) { pvLog("bad pattern " + a.id); return /$^/; } }); });
+  /* v409: each command pattern is prepared by the browser the first time it runs — that used to happen on the learner's first message
+     (~0.1 s on a phone); done in idle moments instead, 15 actions at a time, on text no pattern can match */
+  setTimeout(() => { try { for (let k = 0; k < PVR.actions.length; k += 15) { const part = PVR.actions.slice(k, k + 15); window.__idleWarm && window.__idleWarm(() => part.forEach((a) => (a.re || []).forEach((re) => { const li = re.lastIndex; try { re.test("\u0001"); } catch (e) {} re.lastIndex = li; }))); } } catch (e) {} }, 11000);
   const pvFind = (s, table) => { for (const [re, id] of table) if (new RegExp("\\b(" + re + ")\\b").test(s)) return id; return null; };
   const pvLv = (s) => (s.match(/\b(a1|a2|b1|b2|c1|c2)\b/) || [])[1] || null;
   const pvN = (s) => { const m = s.match(/\b(\d{1,2})\b/); return m ? +m[1] : null; };

@@ -240,4 +240,17 @@ button.vc-hint:active { transform: scale(.96) }
 @keyframes vcthink { 50% { box-shadow: 0 0 0 6px #fbbf24, 0 0 44px 14px rgba(251, 191, 36, .6), 0 18px 40px rgba(0, 0, 0, .45) } }
 #vcall[data-state="thinking"] .vc-say { color: #fcd34d }
 @media (prefers-reduced-motion: reduce) { #vcall[data-state="thinking"] .vc-stage { animation: none } }
+/* v409 (performance): the call's moving parts run on the graphics chip — transform and opacity only. The «talk now» glow was a
+   box-shadow (repainted 60 times a second while Profe listened) and the voice wave changed the bars' height (a layout every frame). */
+#vcall[data-state="listening"] .vc-b[data-act="vc-mute"][aria-pressed="false"] { animation: none; box-shadow: none; position: relative }
+#vcall .vc-glow { display: none; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 7px rgba(34, 197, 94, .6); pointer-events: none }
+#vcall[data-state="listening"]:not([data-mic="wait"]) .vc-b[data-act="vc-mute"][aria-pressed="false"] .vc-glow { display: block; animation: vcmicgo2 1.1s ease-out infinite; will-change: transform, opacity }
+@keyframes vcmicgo2 { 0% { transform: scale(.92); opacity: .95 } 100% { transform: scale(1.32); opacity: 0 } }
+#vcall .vc-wave i { height: 26px; transform: scaleY(.154); will-change: transform }
+#vcall .vc-wave i:nth-child(n+4):nth-child(-n+10) { height: 26px; transform: scaleY(.31) }
+#vcall[data-state="speaking"] .vc-wave i { animation-name: vcwave2 }
+@keyframes vcwave2 { 0%, 100% { transform: scaleY(.19) } 50% { transform: scaleY(1) } }
+/* thinking: the amber ring and glow stay lit (the «…» bubble moves); a breathing box-shadow repainted the call while the phone's AI needed the processor */
+#vcall[data-state="thinking"] .vc-stage { animation: none; box-shadow: 0 0 0 5px #fbbf24, 0 0 38px 11px rgba(251, 191, 36, .58), 0 18px 40px rgba(0, 0, 0, .45) }
+@media (prefers-reduced-motion: reduce) { #vcall .vc-glow { animation: none !important } }
 /* ==/VCALL-CSS== */
