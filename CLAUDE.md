@@ -534,6 +534,10 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Profe knows the world; his home only when asked — v407 (learner, 10 Dec 22:20: «internationally aware… sports, food, music, science, technology, business, health… no need to throw in Mexico unless asked about his origin or needed for the answer»)
+- `personaNote()` (calls and, now, the full brief for Claude via `rules0`): Profe's city/country/likes only when asked about himself or when the answer needs it; «You know culture, sport, food, music, science, tech, business and health worldwide: draw on the learner's country and interests, not <country> by default». `accNote()` keeps the variety's words «without naming the country».
+- The phone AI's call prompt stays under 2,800 characters (sCALL16): the level guide is cut at 180 characters and a few lines are shorter. sCALL9's 4 older failures are unchanged.
+
 ## Tab S9 FE call logs of 10 Dec 21:50–22:15 (APK v405, Gemma; Claude refused the key) — v406
 - Checker: after querer / preferir / poder / necesitar / deber / esperar / intentar / ir a / tener que the next verb is the infinitive («yo prefiere hablan toros» was corrected to «Yo prefiero hablan toros»); only clearly verbal endings (-an, -en, -amos, -emos, -imos, -aron, -ieron, -ió) and never a word that is also a noun (`window.__verbLemma`). Adjectives agree with masculine nouns (the determiner gives the gender when the dictionary doesn't: «el lugar es muy bonita» → bonito) and after mi / tu / su («mi casa es muy bonito» → bonita); only common adjectives; never after «poco» or el + stressed-a nouns (el agua fría). sGRADE: 0 false corrections.
 - Corrections: a retry in the learner's own words that uses the corrected form and has no mistake of its own is right (`cxMatch` `own`).

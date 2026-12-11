@@ -85,3 +85,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - English explanations are said whole, in the English voice; Profe never claims something is in the learner's lessons unless it is (10 Dec, live Claude test).
 - 10 Dec 18:24 (S24 call log, v405): app closed during a call → exit reason logged (APK), app-owned mic off 24 h after such a restart; name check after a lost first turn; praise not repeated on a retry; «deberías» = you should.
 - 10 Dec 22:07–22:15 (Tab S9 FE logs, v406): corrections that are themselves wrong («prefiero hablan»); English questions and «changing topic» graded as tries; the perfect in Latin America; «cómo se dice» for words the dictionary lacks; the page restarting after a call.
+- 10 Dec 22:20 (v407): Profe internationally aware (culture, sport, food, music, science, technology, business, health); his home country only when asked or needed.
