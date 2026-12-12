@@ -1350,8 +1350,13 @@
   function vcInterrupt(seed) {
     VC.gen++; clearInterval(VC.qi);
     try { if (typeof SPK_GEN !== "undefined") SPK_GEN++; } catch (e) {}
+    const wasThink = VC.st === "thinking";
     try { if (typeof tBusy !== "undefined" && tBusy && tCtl) tCtl.abort(); } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {} avStopAll();
+    /* v411 (Tab S9 FE 12 Dec 05:47:22: a tap while the phone's AI was writing, then its next reply came back empty at once and the
+       retry read the whole brief again, 5.6 s): a cut-off reply leaves the model's session unusable, so a fresh one is prepared now,
+       while the learner speaks */
+    if (wasThink) setTimeout(() => { try { window.__natPrime && window.__natPrime("fresh"); } catch (e) {} }, 400);
     VC.paused = false; vcListen(seed);
   }
   async function vcSay(parts, then) { // Profe speaks something of the call's own (greeting, confirmations)
@@ -1777,6 +1782,7 @@
        a restart during a call, calls run in SAFE MODE for a day (lighter scene without blur; the model loads with the
        learner's first sentence). */
     VC.safe = (() => { try { return Date.now() - (+localStorage.getItem("rd-vcsafe") || 0) < 24 * 3600000; } catch (e) { return false; } })();
+    try { window.__sttOwnLog && window.__sttOwnLog(); } catch (e) {}
     VC.primed = false; VC.preloadAt = VC.safe ? 0 : 1; if (VC.safe) try { window.__vlog("call", "safe mode (the app restarted during an earlier call)"); } catch (e) {}
     hookSpeech(); window.__vcOn = true; window.__vcRate = vcRate(); VC.cc = vcP("cc", true) !== false;
     let root = document.getElementById("vcall"); if (!root) { root = document.createElement("div"); root.id = "vcall"; root.className = "vc"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Video call with " + pName()); document.body.appendChild(root); }

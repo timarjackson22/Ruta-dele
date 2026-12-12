@@ -11,7 +11,7 @@ const { open } = require("./h.js");
   await p.evaluate(() => { window.__fbKeep = 1; window.__explEs = 0; window.__store().region = "latam"; });
   const listening = () => p.waitForFunction(() => window.__vc.state() === "listening" && window.__R.on, null, { timeout: 25000 }).catch(() => {});
   let lastMsg = "";
-  const turn = async (t, ms) => { await listening(); const n = (await H.tts()).length; await H.say(t); await H.wait(ms || 9000); await listening(); const M = await H.msgs(); lastMsg = (M.filter((x) => /^P: /.test(x)).pop() || ""); return (await H.tts()).slice(n); };
+  const turn = async (t, ms) => { await listening(); await H.wait(1600); /* v411: a learner who speaks within 1.5 s of Profe saying the same sentence is taken as his echo */ const n = (await H.tts()).length; await H.say(t); await H.wait(ms || 9000); await listening(); const M = await H.msgs(); lastMsg = (M.filter((x) => /^P: /.test(x)).pop() || ""); return (await H.tts()).slice(n); };
   const txt = (a) => (a && a.length ? lastMsg : "") + " || " + a.map((e) => e.text).join(" | ");
   const set = (it) => p.evaluate((it) => { window.__coach.set(it); const D = window.__coach.trd(); D.tries = 0; D.retry = 0; D.chunk = null; D.help = 0; D.askWord = 0; D.endAsk = 0; }, it);
   await p.evaluate(() => window.__setName("Timar", true));
