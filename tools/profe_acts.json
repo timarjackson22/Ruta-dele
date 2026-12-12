@@ -713,6 +713,10 @@
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
  },
+ "pr-resume": {
+  "voice": "complete",
+  "why": "Opening Profe by voice lands on the practice icons; the parked exercise is one tap (v413)"
+ },
  "pr-exit": {
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
