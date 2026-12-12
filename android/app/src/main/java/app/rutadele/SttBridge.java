@@ -137,12 +137,21 @@ public class SttBridge {
     void ownOff(String why) { ownOk = false; js("note", "own audio off for this run: " + why); keepStop(); }
     boolean ttsBusy() { try { return act.tts != null && act.tts.speaking(); } catch (Throwable t) { return false; } }
     /** the recogniser lost a stretch of speech: send the kept audio once more, as one plain session */
+    long spAt = 0; // v410: when the phone last reported «speech started» in this session
+    String noRecover = "";
     boolean recover(final int my, int e) {
-        if (!useOwn || recovering || !keep.running() || feed == null) return false;
-        int v = keep.voiced(); long vs = keep.voiceStart();
-        if (v < 300 || vs < 0 || ttsBusy()) return false;
-        long b = keep.pos(), a = Math.max(feed.from, Math.max(vs - MicKeep.bytes(450), b - MicKeep.bytes(12000)));
-        if (b - a < MicKeep.bytes(350)) return false;
+        noRecover = "";
+        if (!useOwn) { noRecover = "app-owned audio not in use"; return false; }
+        if (recovering) { noRecover = "already sending a stretch"; return false; }
+        if (!keep.running() || feed == null) { noRecover = "no recording"; return false; }
+        if (ttsBusy()) { noRecover = "Profe was speaking"; return false; }
+        int v = keep.voiced(); long vs = keep.voiceStart(), b = keep.pos(), a;
+        /* v410 (Tab S9 FE call 11 Dec: five stretches of 0.8–1.7 s after a recognised phrase came back as error 7 and no second
+           pass ran — the app's own voice detector had not counted them): the phone's own «speech started» also starts a second pass */
+        if (v >= 300 && vs >= 0) a = Math.max(feed.from, Math.max(vs - MicKeep.bytes(450), b - MicKeep.bytes(12000)));
+        else if (heard && spAt > 0) { long ago = System.currentTimeMillis() - spAt; a = Math.max(feed.from, Math.max(b - MicKeep.bytes((int) Math.min(12000, ago + 450)), b - MicKeep.bytes(12000))); v = (int) ago; }
+        else { noRecover = "no speech counted (voiced " + v + " ms)"; return false; }
+        if (b - a < MicKeep.bytes(350)) { noRecover = "stretch too short (" + MicKeep.ms(b - a) + " ms)"; return false; }
         js("note", "recover: error " + e + " after " + v + " ms of speech; sending " + MicKeep.ms(b - a) + " ms to the recogniser again");
         feedClose();
         try { feed = keep.feed(a, b, 900); } catch (Throwable t) { js("note", "recover: no pipe"); return false; }
@@ -253,7 +262,7 @@ public class SttBridge {
                 // the start beep plays right after this: unmute a moment later. A restart tells the page it is listening again.
                 main.removeCallbacks(unhushR); main.postDelayed(unhushR, 450);
                 if (first) js("start", null); else js("note", "ready again"); }
-            @Override public void onBeginningOfSpeech() { if (mine()) heard = true; if (mine() && evidence && !recovering) js("speech", "start"); }
+            @Override public void onBeginningOfSpeech() { if (mine()) { heard = true; spAt = System.currentTimeMillis(); } if (mine() && evidence && !recovering) js("speech", "start"); }
             @Override public void onRmsChanged(float v) { }
             @Override public void onBufferReceived(byte[] b) { }
             @Override public void onEndOfSpeech() { if (mine() && evidence && !recovering) js("speech", "end"); }
@@ -265,7 +274,7 @@ public class SttBridge {
             }
             // segmented session (Android 13+): each pause gives a segment; the session (and the mic) stays open
             @Override public void onSegmentResults(Bundle b) {
-                if (!mine()) return; gotSegment = true; ownFail = 0; if (useOwn && keep.running()) keep.mark(keep.pos());
+                if (!mine()) return; gotSegment = true; ownFail = 0; spAt = 0; if (useOwn && keep.running()) keep.mark(keep.pos());
                 ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if (r != null && !r.isEmpty() && !r.get(0).isEmpty()) { sendEvidence(b); js("final", r.get(0)); }
                 else if (!lastPartial.isEmpty()) js("final", lastPartial);
@@ -295,10 +304,11 @@ public class SttBridge {
                     if ((e == SpeechRecognizer.ERROR_RECOGNIZER_BUSY || e == SpeechRecognizer.ERROR_CLIENT) && lastPartial.isEmpty() && recovTry++ == 0) { feedClose(); final int id = recovId; main.postDelayed(() -> recoverGo(my, id), 250); return; }
                     String t = lastPartial; js("note", "recover: " + (t.isEmpty() ? "nothing (error " + e + ")" : "kept the words heard (error " + e + ")")); recoverDone(my, t); return; }
                 // v391: speech was heard and the recogniser has no words for it: the kept audio goes to it once more first
+                noRecover = "";
                 if (useOwn && ready && active && lastPartial.isEmpty() && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) && recover(my, e)) return;
                 // v391: this phone's recogniser refuses the app's audio (an error before it opens, twice): the ordinary path from now on
                 if (useOwn && !ready && active && e != SpeechRecognizer.ERROR_RECOGNIZER_BUSY && ++ownBefore >= 3) { ownPend = false; ownOff("error " + e + " before the recogniser opened"); main.postDelayed(() -> { if (sid == my && active) listenOnce(); }, 150); return; }
-                js("note", "error " + e + (ready ? " after open" : " before open")); // v328: every native error is in Session vitals
+                js("note", "error " + e + (ready ? " after open" : " before open") + (useOwn && (e == SpeechRecognizer.ERROR_NO_MATCH || e == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) ? " · no second pass: " + (noRecover.isEmpty() ? (!ready ? "not open" : !lastPartial.isEmpty() ? "words already heard" : "skipped") : noRecover) : "")); // v328: every native error is in Session vitals; v410: why the kept audio was not sent again
                 // v338: no connection to Google's servers: the phone's offline recogniser, now and for the next 5 minutes
                 if ((e == SpeechRecognizer.ERROR_NETWORK || e == SpeechRecognizer.ERROR_NETWORK_TIMEOUT || e == SpeechRecognizer.ERROR_SERVER) && active && !offline && offlineBroken && netTries < 6) {
                     netTries++; js("note", "network error " + e + ": the offline recogniser has no Spanish here, trying online again (" + netTries + ")");

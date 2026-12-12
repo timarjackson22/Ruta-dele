@@ -18,7 +18,7 @@ const { open } = require("./h.js");
 
   const E = await p.evaluate(() => (window.__eotFast = 0, { c1: window.__vcEot("sí", true), r1: window.__endWait("sí"), c2: window.__vcEot("me gusta la playa porque", true), r2: window.__endWait("me gusta la playa porque"), c3: window.__vcEot("Me gusta mucho la playa de Negril.", true) }));
   await p.evaluate(() => { window.__eotFast = 1; });
-  rec("The call gives as much time to talk as role-plays (same wait after the last words: ≥ 3 s, longer for short or unfinished answers)", E.c1 >= E.r1 && E.c1 >= 3000 && E.c2 >= E.r2 && E.c2 >= 5000 && E.c3 >= 3000, JSON.stringify(E));
+  rec("Unfinished answers get as much time as role-plays (≥ 5 s); finished ones end after 2 s (v410: the learner found calls too slow)", E.c2 >= E.r2 && E.c2 >= 5000 && E.c1 >= 1800 && E.c1 <= 2100 && E.c3 >= 1800 && E.c3 <= 2100, JSON.stringify(E));
   const F = await p.evaluate(() => [window.__fixOwn("¡Claro! Por ejemplo, yo me gusta el fútbol. ¿Qué te gusta a ti?"), window.__fixOwn("Me gusta mucho que te guste montar bicicleta. Es una actividad muy sana."), window.__qf("Yo me gusta el fútbol.")]);
   rec("Profe's own Spanish is corrected before it is spoken («yo me gusta» → «a mí me gusta», never «me gusto»); correct Spanish is untouched", /a mí me gusta el fútbol/.test(F[0]) && !/gusto/.test(F[0]) && F[1] === "Me gusta mucho que te guste montar bicicleta. Es una actividad muy sana." && /a mí me gusta/.test(F[2]), JSON.stringify(F));
   const BG = await p.evaluate(async () => { const W = (ms) => new Promise((r) => setTimeout(r, ms)); Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
@@ -59,8 +59,8 @@ const { open } = require("./h.js");
   // the real wait, end to end: a short answer is not answered within 2.5 s
   await p.evaluate(() => { window.__eotFast = 0; window.__L.replies.push({ text: "Muy bien. ¿Y qué más?" }); }); await listening();
   const n2 = (await H.reqs()).length; await H.say("me gusta mucho la playa");
-  await H.wait(2200); const early = (await H.reqs()).length - n2; await H.wait(4000); const late = (await H.reqs()).length - n2;
-  rec("End to end: after the learner stops, the call waits like a role-play (no reply within 2.2 s, a reply after)", early === 0 && late === 1, JSON.stringify({ early, late }));
+  await H.wait(1500); const early = (await H.reqs()).length - n2; await H.wait(4000); const late = (await H.reqs()).length - n2;
+  rec("End to end: after a finished sentence the call waits ~2 s (no reply within 1.5 s, a reply after)", early === 0 && late === 1, JSON.stringify({ early, late }));
   const ok = R.filter(Boolean).length; console.log(ok === R.length ? "ALL " + R.length + " PASS" : (R.length - ok) + " FAILED of " + R.length);
   process.exit(0);
 })();

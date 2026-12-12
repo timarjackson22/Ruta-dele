@@ -52,7 +52,7 @@ public class TtsBridge implements TextToSpeech.OnInitListener {
             @Override public void onDone(String id) { Env e = id == null ? null : envs.remove(id); if (e != null) flushEnv(id, e, true); event(id, "end"); }
             @Override public void onError(String id) { if (id != null) envs.remove(id); event(id, "error"); }
             @Override public void onError(String id, int code) { if (id != null) envs.remove(id); event(id, "error"); }
-            @Override public void onStop(String id, boolean interrupted) { if (id != null) envs.remove(id); }
+            @Override public void onStop(String id, boolean interrupted) { if (id != null) envs.remove(id); event(id, "stop"); } // v410: a sentence replaced by another (QUEUE_FLUSH) tells the page it stopped (a filler that never «ended» kept a call silent for 30 s)
             // each word as the engine starts it: lets the app keep the highlight and translation exactly with the voice
             @Override public void onRangeStart(String id, int start, int end, int frame) {
                 if (id != null && id.startsWith("u:")) js("window.__atts && __atts.ev('word','" + id.substring(2).replaceAll("[^0-9]", "") + "'," + start + ")");

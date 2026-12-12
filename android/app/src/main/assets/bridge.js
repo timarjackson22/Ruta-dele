@@ -29,7 +29,7 @@
     function fin(id, type) {
       var u = cbs[id]; if (!u) return; delete cbs[id];
       if (!Object.keys(cbs).length) S.speaking = false;
-      try { if (type === "end") { if (u.onend) u.onend({ utterance: u }); } else if (u.onerror) u.onerror({ error: "synthesis-failed", utterance: u }); } catch (e) {}
+      try { if (type === "end") { if (u.onend) u.onend({ utterance: u }); } else if (u.onerror) u.onerror({ error: type === "stop" ? "interrupted" : "synthesis-failed", utterance: u }); } catch (e) {} /* v410: «stop» = replaced by another sentence */
     }
     function load() {
       try {

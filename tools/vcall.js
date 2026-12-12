@@ -1209,6 +1209,13 @@
     if (n >= 2 && VC_OPEN_END2.test(tt.replace(/[.,;:!?…]+$/, "")) && !/[.?!]$/.test(tt) && !(window.__endWait && window.__endWait(tt) >= 5000)) w += 1300;
     if (!isFinal) w += 500; // still provisional: the phone usually sends the final words first
     if ((VC.patient || 0) > Date.now()) w += 2500;
+    /* v410 (Tab S9 FE call 11 Dec: «too many stops and starts… delayed speech»; Profe answered 3–5.5 s after the last word, then the
+       AI needed 1–8 s more): in open conversation, a finished sentence or a short complete answer («una hora», «mi día») that the
+       phone has finalised gets max(1.8 s, the learner's wait − 1 s) = 2 s by default. Unfinished turns (ending on «y», «pero»,
+       «porque», «eh», «bueno», a pronoun, a comma…), exercises, corrections and «espera» keep the longer waits. */
+    try { const exer = (typeof tCur !== "undefined" && tCur && ((tCur.trd && !tCur.trd.done) || (tCur.drill && !tCur.drill.done))) || (window.__drillOn && window.__drillOn()) || (window.__cx && window.__cx.on && window.__cx.on());
+      const open = (window.__eotOpen ? window.__eotOpen(tt) : false) || VC_OPEN_END.test(tt.replace(/[.,;:!?…]+$/, "")) || (n >= 2 && VC_OPEN_END2.test(tt.replace(/[.,;:!?…]+$/, ""))) || /[,…-]$/.test(tt);
+      if (isFinal && !exer && !open && !((VC.patient || 0) > Date.now()) && !window.__eotFast) { const quick = Math.max(1800, (TS.waitMs || 3000) - 1000); if (w > quick) { w = quick; VC.eotQuick = 1; } } } catch (e) {}
     return Math.max(1500, Math.min(w, 11000));
   }
   window.__vcEot = vcEot;
@@ -1226,6 +1233,7 @@
       if (adopt._ftxt && Date.now() - (adopt._t || 0) < 4000) { const sd = vcOwnSeed(adopt._ftxt); /* finals only: a partial still in progress goes on in this same session */ if (sd) { seed = sd; VC.heardAt = adopt._t; VC.barged = true; try { window.__vlog("call", "kept what the learner said as Profe finished: «" + sd.slice(0, 60) + "»"); } catch (x) {} } }
       vcHoldStop(); clearTimeout(VC.qT); clearTimeout(VC.sT); }
     else vcStopMic();
+    if (!VC.primed && window.__natPrime) { try { VC.primed = !!window.__natPrime("start"); } catch (e) {} } /* v410: the phone's AI reads Profe's brief while the learner answers, not on their first real turn */
     if (VC.preloadAt === 1) { VC.preloadAt = 0; setTimeout(() => { try { if (VC.on && window.__natState !== "loaded" && window.AndroidLLM && AndroidLLM.preload && !(window.__TB && window.__TB() === "api")) { /* v257: not when Claude is the brain (2 GB for nothing; loading it during calls caused the restarts) */ window.__vlog("ai", "loading the model after the greeting"); AndroidLLM.preload(); } } catch (e) {} }, 1200); }
     if (VC.muted) { vcSet("muted", "You’re muted. Tap the mic to talk."); return; }
     if (!CAN_MIC) { vcSet("paused", "This browser can’t listen. Use Chrome on Android or Safari on iPhone."); return; }
@@ -1769,7 +1777,7 @@
        a restart during a call, calls run in SAFE MODE for a day (lighter scene without blur; the model loads with the
        learner's first sentence). */
     VC.safe = (() => { try { return Date.now() - (+localStorage.getItem("rd-vcsafe") || 0) < 24 * 3600000; } catch (e) { return false; } })();
-    VC.preloadAt = VC.safe ? 0 : 1; if (VC.safe) try { window.__vlog("call", "safe mode (the app restarted during an earlier call)"); } catch (e) {}
+    VC.primed = false; VC.preloadAt = VC.safe ? 0 : 1; if (VC.safe) try { window.__vlog("call", "safe mode (the app restarted during an earlier call)"); } catch (e) {}
     hookSpeech(); window.__vcOn = true; window.__vcRate = vcRate(); VC.cc = vcP("cc", true) !== false;
     let root = document.getElementById("vcall"); if (!root) { root = document.createElement("div"); root.id = "vcall"; root.className = "vc"; root.setAttribute("role", "dialog"); root.setAttribute("aria-label", "Video call with " + pName()); document.body.appendChild(root); }
     root.innerHTML = vcxHTML(); root.hidden = false; try { phOpen(root); } catch (e) { phOff("open: " + (e && e.message || e)); } /* v381 */ root.classList.toggle("vc-safe", !!VC.safe || !!window.AndroidTTS); /* v251: the lighter scene is the default in the Android app (the full one crashed the S24 with the AI model loaded; the light one ran 13 min) */ document.body.classList.add("vc-open"); root.classList.toggle("vc-noyou", vcTxt() === "pro"); vcSet("connecting"); vcTimer(); vcAnimate();
