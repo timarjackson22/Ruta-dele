@@ -1498,6 +1498,10 @@
     try { const L = window.__sttLast; if (L && L.alts && L.alts.length > 1 && Date.now() - (L.at || 0) < 15000) { const h0 = hits(s); let best = null, bh = h0;
         L.alts.forEach((a) => { const h = hits(a); const r = String(a).split(/\s+/).length / Math.max(1, s.split(/\s+/).length); if (h > bh && r > 0.6 && r < 1.6) { bh = h; best = a; } });
         if (best && vcEW(s).join(" ").indexOf(vcEW(L.heard || "").join(" ")) >= 0 && String(L.heard || "").trim().length) { s = s.replace(String(L.heard).trim(), best); if (s !== s0) why = "the phone's other hearing has Profe's word"; } } } catch (e) {}
+    /* v412 (S24 12 Dec 08:12: «dusa dulsa», with «dulce» — Profe's word — among that piece's other hearings): each piece's alternatives count too */
+    try { const L = window.__sttLast; if (L && Array.isArray(L.segs) && Date.now() - (L.at || 0) < 15000) L.segs.forEach((sg) => { if (!Array.isArray(sg) || sg.length < 2) return; const top = String(sg[0] || "").trim(); if (!top || s.indexOf(top) < 0) return;
+        let best = null, bh = hits(top); sg.slice(1).forEach((a) => { const h = hits(a); const r = String(a).split(/\s+/).length / Math.max(1, top.split(/\s+/).length); if (h > bh && r > 0.4 && r < 1.6) { bh = h; best = String(a).trim(); } });
+        if (best) { s = s.replace(top, best); why = (why ? why + "; " : "") + "another hearing of that piece has Profe's word"; } }); } catch (e) {}
     let LX = null; try { LX = window.__raLex && window.__raLex(); } catch (e) {} const V = (() => { try { return window.__verbForms && window.__verbForms(); } catch (e) { return null; } })();
     const isEs = (w) => { const l = w.toLowerCase(); try { return !!LX && (LX.es.has(l) || (LX.esN && LX.esN.has(l.normalize("NFD").replace(/[̀-ͯ]/g, "")))) || !!(V && V.has && V.has(l)); } catch (e) { return false; } };
     const isEn = (w) => { const l = w.toLowerCase(); try { return !!LX && !!LX.en && LX.en.has(l); } catch (e) { return false; } };
@@ -1511,14 +1515,16 @@
           if (sim) { why = (why ? why + "; " : "") + "the same word tried again until the phone got it"; s = last; } } } } catch (e) {}
     pk = [...P.keys()].filter((w) => isEs(w) && !(isEn(w) && !/[áéíóúñ]/.test(w) && !vcTopW().has(w))).map((w) => [w, VCK(w)]).filter((x) => x[1].length >= 1);
     /* a turn in English stays English (sCALL19: «Great» → «Try: …»): sound replacements only in a turn that is mostly Spanish */
-    { const ww = (s.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/g) || []); let ne = 0, nn = 0; ww.forEach((w) => { const e1 = isEs(w), n1 = isEn(w); if (e1 && !n1) ne++; else if (n1 && !e1) nn++; else if (e1 && n1 && /^(me|te|se|le|lo|la|de|en|el|mi|tu|su|que|no|y|a|es|son)$/i.test(w)) ne++; }); /* v399: a word in both lists is neutral, Spanish function words count as Spanish (sCALL31 «not Google me gusta Hugo…») */ if (ne < Math.max(1, nn)) { if (s !== s0) { try { window.__vlog("call", "heard in context: «" + s0.slice(0, 60) + "» → «" + s.slice(0, 60) + "» (" + why + ")"); } catch (e) {} } return s; } }
+    { const ww = (s.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/g) || []); let ne = 0, nn = 0; ww.forEach((w) => { const e1 = isEs(w), n1 = isEn(w); if (e1 && !n1) ne++; else if (n1 && !e1) nn++; else if (e1 && n1 && /^(me|te|se|le|lo|la|de|en|el|mi|tu|su|que|no|y|a|es|son)$/i.test(w)) ne++; }); /* v399: a word in both lists is neutral, Spanish function words count as Spanish (sCALL31 «not Google me gusta Hugo…») */ if (nn > 0 && ne < nn) { /* v412: a turn of unknown words only («dusa dulsa» for «dulce») is not English: it is exactly what this fixes */ if (s !== s0) { try { window.__vlog("call", "heard in context: «" + s0.slice(0, 60) + "» → «" + s.slice(0, 60) + "» (" + why + ")"); } catch (e) {} } return s; } }
     const sw = []; s = s.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}/g, (w) => { const l = w.toLowerCase(); if (P.has(l)) return w;
       /* suspicious: not Spanish, or an English word / name the phone wrote, or a rare Spanish word (outside the 3,000 most used:
          «yugo», yoke) with exactly Profe's word's sound */
       const es = isEs(w), rare = es && !vcTopW().has(l) && !(V && V.has && V.has(l)) && !/^(?:est|son|soy|era|fue|hay|ten|teng|qui|pued|hag|dig|voy|vas|van)/.test(l), sus = !es || (/^[A-Z]/.test(w) && isEn(w)) || rare; if (!sus) return w;
       const k = VCK(w); if (!k) return w; let hit = null;
       for (const [pw, pkk] of pk) { if (pw === l) { hit = null; break; } const d = vcLev(k, pkk); if ((d === 0 || (d === 1 && Math.max(k.length, pkk.length) >= 3)) && pkk[0] === k[0] && (!hit || d < hit[1])) hit = [pw, d]; }
-      if (!hit || (es && hit[1] > 0)) return w; const rep = P.get(hit[0]).toLowerCase(); sw.push(w + " → " + rep); return rep; });
+      if (!hit || (es && hit[1] > 0)) return w; const rep = P.get(hit[0]).toLowerCase();
+      /* v412 (S24 12 Dec: «salada» → «salado»): a real Spanish word that is Profe's word with another ending (gender / number) is the learner's own form */
+      if (l.replace(/(os|as|es|o|a|s)$/, "") === rep.replace(/(os|as|es|o|a|s)$/, "")) return w; sw.push(w + " → " + rep); return rep; });
     if (sw.length) why = (why ? why + "; " : "") + "sounds like Profe's word: " + sw.join(", ");
     if (s !== s0) { try { window.__vlog("call", "heard in context: «" + s0.slice(0, 60) + "» → «" + s.slice(0, 60) + "» (" + why + ")"); } catch (e) {} try { if (window.__sttLast) window.__sttLast.ctx = s; } catch (e) {} }
     return s; }
@@ -1595,7 +1601,7 @@
     if (ex) return "";
     const un = same && L.unsure ? L.unsure.length : 0; if (un >= 2 || (un >= 1 && conf != null && conf < 0.9)) return "unsure " + L.unsure.join(",");
     const allEn = !/[áéíóúñ¿¡]/i.test(t) && !/\b(el|la|los|las|de|que|en|es|y|un|una|mi|yo|no|se|me|te|lo|por|para|con|qu[eé])\b/i.test(t); // plain English is English, not misheard Spanish
-    if (!allEn && !VC_NU.test(t.trim()) && !/c[oó]mo se dice|qu[eé] (?:significa|quiere decir)|what does|how do you say|en ingl[eé]s|in english|in spanish|en espa[ñn]ol/i.test(t)) { let gb = null; try { gb = window.__garbled && window.__garbled(t); } catch (e) {} gb = (gb || []).filter((w) => String(w).length > 3); /* short ones are often acronyms (CFI, ONU) */ if (gb.length) return "odd " + gb.join(","); }
+    if (!allEn && !VC_NU.test(t.trim()) && !/c[oó]mo se dice|qu[eé] (?:significa|quiere decir)|what does|how do you say|en ingl[eé]s|in english|in spanish|en espa[ñn]ol/i.test(t)) { let gb = null; try { gb = window.__garbled && window.__garbled(t); } catch (e) {} gb = (gb || []).filter((w) => String(w).length > 3); /* short ones are often acronyms (CFI, ONU) */ if (gb.length === 1 && conf != null && conf >= 0.9 && vcEW(t).length >= 3) { /* v412 (S24 12 Dec: «manuelitos de queso y guayaba» at 0.93): one unknown word, heard clearly, among real words is a name or a local food */ try { window.__vlog("call", "one unknown word «" + gb[0] + "» heard clearly (" + conf.toFixed(2) + "): not checked"); } catch (e) {} gb = []; } if (gb.length) return "odd " + gb.join(","); }
     return ""; }
   window.__vcUnclear = vcUnclear;
   function vcHeardAsk(t, why) {

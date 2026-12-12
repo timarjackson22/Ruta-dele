@@ -436,3 +436,26 @@ body.read-page #app .note2 .nl { font-size: 15px }
 .vcr-why li { margin: 4px 0; }
 .vcr-up { margin: 6px 0; padding-left: 18px; font-size: 14px; }
 .vcr-up li { margin: 3px 0; }
+
+/* v412: Profe › Settings in groups (S24: «the settings tab is a mess») */
+.pvsets { gap: 10px }
+.pvsets > * { flex-shrink: 0 }
+.pvg { border: 1px solid var(--line); background: var(--surface); border-radius: 16px; box-shadow: 0 1px 2px rgba(0, 0, 0, .04); overflow: hidden }
+.pvg > summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 14px 14px; cursor: pointer; min-height: 52px }
+.pvg > summary::-webkit-details-marker { display: none }
+.pvg-i { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--accent, #0b7a6b) 12%, transparent); font-size: 19px }
+.pvg-t { display: flex; flex-direction: column; min-width: 0; flex: 1 }
+.pvg-t b { font-size: 16px; font-weight: 650; line-height: 1.25 }
+.pvg-t small { color: var(--muted); font-size: 13px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pvg-c { font-size: 22px; color: var(--muted); transition: transform .2s ease; line-height: 1 }
+.pvg[open] > summary .pvg-c { transform: rotate(90deg) }
+.pvg[open] > summary { border-bottom: 1px solid var(--line) }
+.pvg-b { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px }
+.pvg-b .prbox { border: 0; padding: 0; background: transparent; border-radius: 0 }
+.pvg-b .prbox + .prbox, .pvg-b .prbox + .pvset, .pvg-b .prbox + .pvgl { border-top: 1px solid var(--line); padding-top: 12px }
+.pvg-b .pvset { margin: 0 }
+.pvgl { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted) }
+.pvg-b textarea { width: 100%; box-sizing: border-box; min-height: 7.5em }
+.pvg-b select, .pvg-b input:not([type=checkbox]) { max-width: 100% }
+.pvg-note { padding: 12px 14px; margin-bottom: 12px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line) }
+.pvg-note p { color: var(--muted) }

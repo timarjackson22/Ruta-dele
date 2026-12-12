@@ -14,10 +14,10 @@ const { open } = require("./h.js");
   const s1 = await said(() => H.say("quiero practicar cambiar"), 9000);
   rec("Drill starts in Spanish: tense + «cambiar» + the pronoun (no English labels read aloud)", /practicar «?cambiar»?/.test(s1) && /(Presente|Pretérito|Futuro|Imperfecto|Condicional)/.test(s1) && /(Yo|Tú|Él, ella o usted|Nosotros|Ellos o ustedes|Vosotros)…/.test(s1) && !/he\/she|formal|simple past/i.test(s1), s1);
   // 2. a wrong form gets a hint naming what it is, then the answer and «¿Está claro?»
-  const wrong = await p.evaluate(() => { const D = window.__drill(); const all = ["cambio", "cambiaba", "cambiaron", "cambiaremos", "cambiaría", "cambiamos"]; return all.find((x) => x !== D.q.ans.toLowerCase()); });
+  const wrong = await p.evaluate(() => { const D = window.__drill(); const all = ["cambio", "cambiaba", "cambiaron", "cambiaremos", "cambiaría", "cambiamos"]; const sn = (x) => (window.__drSnd ? window.__drSnd(x) : x); return all.find((x) => sn(x) !== sn(D.q.ans.toLowerCase())); }); /* v412: «cambio» sounds like «cambió», which a spoken answer may be (v377) */
   const s2 = await said(() => H.say(wrong), 7000);
   rec("A wrong form: «Casi.» + what that form is + the question again", /^Casi\./.test(s2.trim()) && /Otra vez:/.test(s2), s2);
-  const wrong2 = await p.evaluate((w) => { const D = window.__drill(); return ["cambiaste", "cambiasteis", "cambiaban", "cambiarán"].find((x) => x !== D.q.ans.toLowerCase() && x !== w); }, wrong);
+  const wrong2 = await p.evaluate((w) => { const D = window.__drill(); const sn = (x) => (window.__drSnd ? window.__drSnd(x) : x); return ["cambiaste", "cambiasteis", "cambiaban", "cambiarán"].find((x) => sn(x) !== sn(D.q.ans.toLowerCase()) && x !== w); }, wrong);
   const s3 = await said(() => H.say(wrong2), 7000);
   const ans = await p.evaluate(() => window.__drill().q.ans);
   rec("Second miss: the answer as pronoun + form, then «¿Está claro?» (no new question yet)", new RegExp("La respuesta es: .*" + ans).test(s3) && /¿Está claro\?/.test(s3) && !/Ahora:/.test(s3), s3);
