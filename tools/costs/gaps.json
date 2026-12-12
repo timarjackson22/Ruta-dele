@@ -37,7 +37,7 @@
    "mature": 0.4
   },
   "days_per_month": 12,
-  "ai_turns_per_day": 16,
+  "ai_turns_per_day": 17,
   "ai_in_tokens": 2500,
   "ai_cached_share": 0.8,
   "ai_out_tokens": 200,

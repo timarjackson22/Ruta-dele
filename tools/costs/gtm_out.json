@@ -164,15 +164,15 @@
        "cloud_share": 0.037,
        "cost": {
         "running": 898,
-        "running_all": 5854,
-        "running_cheap_all": 5854,
+        "running_all": 5866,
+        "running_cheap_all": 5866,
         "quotes": 0,
         "acquisition": 560,
         "people": 0,
         "total": 1458
        },
        "net": -12,
-       "net_all": -4968
+       "net_all": -4980
       },
       {
        "id": "launch",
@@ -189,16 +189,16 @@
        },
        "cloud_share": 0.077,
        "cost": {
-        "running": 4592,
-        "running_all": 50533,
-        "running_cheap_all": 50533,
+        "running": 4600,
+        "running_all": 50643,
+        "running_cheap_all": 50643,
         "quotes": 0,
         "acquisition": 5040,
         "people": 24000,
-        "total": 33632
+        "total": 33640
        },
-       "net": -16251,
-       "net_all": -62193
+       "net": -16260,
+       "net_all": -62303
       },
       {
        "id": "growth",
@@ -215,16 +215,16 @@
        },
        "cloud_share": 0.073,
        "cost": {
-        "running": 17217,
-        "running_all": 223665,
-        "running_cheap_all": 223665,
+        "running": 17253,
+        "running_all": 224155,
+        "running_cheap_all": 224155,
         "quotes": 0,
         "acquisition": 16800,
         "people": 90000,
-        "total": 124017
+        "total": 124053
        },
-       "net": -48710,
-       "net_all": -255158
+       "net": -48746,
+       "net_all": -255647
       },
       {
        "id": "mature",
@@ -241,16 +241,16 @@
        },
        "cloud_share": 0.083,
        "cost": {
-        "running": 37780,
-        "running_all": 447061,
-        "running_cheap_all": 447061,
+        "running": 37860,
+        "running_all": 448040,
+        "running_cheap_all": 448040,
         "quotes": 0,
         "acquisition": 19600,
         "people": 180000,
-        "total": 237380
+        "total": 237460
        },
-       "net": -78035,
-       "net_all": -487316
+       "net": -78116,
+       "net_all": -488296
       }
      ]
     },
@@ -273,16 +273,16 @@
        },
        "cloud_share": 0.068,
        "cost": {
-        "running": 1052,
-        "running_all": 5854,
-        "running_cheap_all": 5854,
+        "running": 1053,
+        "running_all": 5866,
+        "running_cheap_all": 5866,
         "quotes": 0,
         "acquisition": 560,
         "people": 0,
-        "total": 1612
+        "total": 1613
        },
-       "net": 920,
-       "net_all": -3882
+       "net": 919,
+       "net_all": -3894
       },
       {
        "id": "launch",
@@ -299,16 +299,16 @@
        },
        "cloud_share": 0.107,
        "cost": {
-        "running": 6086,
-        "running_all": 50533,
-        "running_cheap_all": 50533,
+        "running": 6098,
+        "running_all": 50643,
+        "running_cheap_all": 50643,
         "quotes": 0,
         "acquisition": 5040,
         "people": 24000,
-        "total": 35126
+        "total": 35138
        },
-       "net": -7969,
-       "net_all": -52416
+       "net": -7980,
+       "net_all": -52526
       },
       {
        "id": "growth",
@@ -325,16 +325,16 @@
        },
        "cloud_share": 0.103,
        "cost": {
-        "running": 23902,
-        "running_all": 223665,
-        "running_cheap_all": 223665,
+        "running": 23953,
+        "running_all": 224155,
+        "running_cheap_all": 224155,
         "quotes": 0,
         "acquisition": 16800,
         "people": 90000,
-        "total": 130702
+        "total": 130753
        },
-       "net": -11943,
-       "net_all": -211706
+       "net": -11993,
+       "net_all": -212195
       },
       {
        "id": "mature",
@@ -351,16 +351,16 @@
        },
        "cloud_share": 0.113,
        "cost": {
-        "running": 51162,
-        "running_all": 447061,
-        "running_cheap_all": 447061,
+        "running": 51272,
+        "running_all": 448040,
+        "running_cheap_all": 448040,
         "quotes": 0,
         "acquisition": 19600,
         "people": 180000,
-        "total": 250762
+        "total": 250872
        },
-       "net": -4514,
-       "net_all": -400412
+       "net": -4624,
+       "net_all": -401392
       }
      ]
     },
@@ -383,16 +383,16 @@
        },
        "cloud_share": 0.098,
        "cost": {
-        "running": 1207,
-        "running_all": 5854,
-        "running_cheap_all": 5854,
+        "running": 1208,
+        "running_all": 5866,
+        "running_cheap_all": 5866,
         "quotes": 0,
         "acquisition": 560,
         "people": 0,
-        "total": 1767
+        "total": 1768
        },
-       "net": 1852,
-       "net_all": -2795
+       "net": 1851,
+       "net_all": -2808
       },
       {
        "id": "launch",
@@ -409,16 +409,16 @@
        },
        "cloud_share": 0.138,
        "cost": {
-        "running": 7580,
-        "running_all": 50533,
-        "running_cheap_all": 50533,
+        "running": 7595,
+        "running_all": 50643,
+        "running_cheap_all": 50643,
         "quotes": 0,
         "acquisition": 5040,
         "people": 24000,
-        "total": 36620
+        "total": 36635
        },
-       "net": 314,
-       "net_all": -42639
+       "net": 299,
+       "net_all": -42749
       },
       {
        "id": "growth",
@@ -435,16 +435,16 @@
        },
        "cloud_share": 0.134,
        "cost": {
-        "running": 30587,
-        "running_all": 223665,
-        "running_cheap_all": 223665,
+        "running": 30652,
+        "running_all": 224155,
+        "running_cheap_all": 224155,
         "quotes": 0,
         "acquisition": 16800,
         "people": 90000,
-        "total": 137387
+        "total": 137452
        },
-       "net": 24825,
-       "net_all": -168254
+       "net": 24759,
+       "net_all": -168743
       },
       {
        "id": "mature",
@@ -461,16 +461,16 @@
        },
        "cloud_share": 0.142,
        "cost": {
-        "running": 64545,
-        "running_all": 447061,
-        "running_cheap_all": 447061,
+        "running": 64684,
+        "running_all": 448040,
+        "running_cheap_all": 448040,
         "quotes": 0,
         "acquisition": 19600,
         "people": 180000,
-        "total": 264145
+        "total": 264284
        },
-       "net": 69008,
-       "net_all": -313508
+       "net": 68868,
+       "net_all": -314488
       }
      ]
     }
@@ -479,11 +479,11 @@
     "soft": {
      "name": "Soft launch",
      "net_arppu": 6.03,
-     "cost_per_mau_month_all_cloud": 0.976,
-     "cost_per_payer_month_all_cloud": 16.26,
+     "cost_per_mau_month_all_cloud": 0.978,
+     "cost_per_payer_month_all_cloud": 16.3,
      "cost_per_payer_month": 2.82,
      "contribution_month": 3.22,
-     "ltv": 28.97,
+     "ltv": 28.96,
      "cac": 18.67,
      "ltv_cac": 1.6,
      "payback_months": 5.8
@@ -491,11 +491,11 @@
     "launch": {
      "name": "Launch",
      "net_arppu": 6.03,
-     "cost_per_mau_month_all_cloud": 0.936,
-     "cost_per_payer_month_all_cloud": 15.6,
+     "cost_per_mau_month_all_cloud": 0.938,
+     "cost_per_payer_month_all_cloud": 15.63,
      "cost_per_payer_month": 1.15,
-     "contribution_month": 4.89,
-     "ltv": 43.98,
+     "contribution_month": 4.88,
+     "ltv": 43.96,
      "cac": 20.74,
      "ltv_cac": 2.1,
      "payback_months": 4.2
@@ -503,11 +503,11 @@
     "growth": {
      "name": "Growth",
      "net_arppu": 6.03,
-     "cost_per_mau_month_all_cloud": 0.932,
-     "cost_per_payer_month_all_cloud": 15.53,
+     "cost_per_mau_month_all_cloud": 0.934,
+     "cost_per_payer_month_all_cloud": 15.57,
      "cost_per_payer_month": 0.99,
      "contribution_month": 5.05,
-     "ltv": 45.43,
+     "ltv": 45.42,
      "cac": 23.33,
      "ltv_cac": 1.9,
      "payback_months": 4.6
@@ -515,19 +515,19 @@
     "mature": {
      "name": "Maturity",
      "net_arppu": 6.03,
-     "cost_per_mau_month_all_cloud": 0.931,
-     "cost_per_payer_month_all_cloud": 15.52,
-     "cost_per_payer_month": 0.96,
+     "cost_per_mau_month_all_cloud": 0.933,
+     "cost_per_payer_month_all_cloud": 15.56,
+     "cost_per_payer_month": 0.97,
      "contribution_month": 5.07,
-     "ltv": 45.65,
+     "ltv": 45.63,
      "cac": 23.33,
      "ltv_cac": 2.0,
      "payback_months": 4.6
     }
    },
    "breakeven": {
-    "low": 173500.0,
-    "base": 102300.0,
+    "low": 173600.0,
+    "base": 102400.0,
     "high": 1000
    }
   },
@@ -552,16 +552,16 @@
        },
        "cloud_share": 0.037,
        "cost": {
-        "running": 33784,
-        "running_all": 50473,
-        "running_cheap_all": 5854,
+        "running": 33793,
+        "running_all": 50717,
+        "running_cheap_all": 5866,
         "quotes": 1,
         "acquisition": 560,
         "people": 0,
-        "total": 34344
+        "total": 34353
        },
-       "net": -32898,
-       "net_all": -49586
+       "net": -32907,
+       "net_all": -49831
       },
       {
        "id": "launch",
@@ -578,16 +578,16 @@
        },
        "cloud_share": 0.077,
        "cost": {
-        "running": 62926,
-        "running_all": 208431,
-        "running_cheap_all": 50533,
+        "running": 63097,
+        "running_all": 210635,
+        "running_cheap_all": 50643,
         "quotes": 1,
         "acquisition": 5040,
         "people": 24000,
-        "total": 91966
+        "total": 92137
        },
-       "net": -74585,
-       "net_all": -220091
+       "net": -74756,
+       "net_all": -222294
       },
       {
        "id": "growth",
@@ -604,16 +604,16 @@
        },
        "cloud_share": 0.073,
        "cost": {
-        "running": 164605,
-        "running_all": 742282,
-        "running_cheap_all": 223665,
+        "running": 165325,
+        "running_all": 752074,
+        "running_cheap_all": 224155,
         "quotes": 1,
         "acquisition": 16800,
         "people": 90000,
-        "total": 271405
+        "total": 272125
        },
-       "net": -196098,
-       "net_all": -773774
+       "net": -196818,
+       "net_all": -783566
       },
       {
        "id": "mature",
@@ -630,16 +630,16 @@
        },
        "cloud_share": 0.083,
        "cost": {
-        "running": 301078,
-        "running_all": 1351596,
-        "running_cheap_all": 447061,
+        "running": 302694,
+        "running_all": 1371180,
+        "running_cheap_all": 448040,
         "quotes": 1,
         "acquisition": 19600,
         "people": 180000,
-        "total": 500678
+        "total": 502294
        },
-       "net": -341334,
-       "net_all": -1391851
+       "net": -342950,
+       "net_all": -1411435
       }
      ]
     },
@@ -662,16 +662,16 @@
        },
        "cloud_share": 0.068,
        "cost": {
-        "running": 34304,
-        "running_all": 50473,
-        "running_cheap_all": 5854,
+        "running": 34321,
+        "running_all": 50717,
+        "running_cheap_all": 5866,
         "quotes": 1,
         "acquisition": 560,
         "people": 0,
-        "total": 34864
+        "total": 34881
        },
-       "net": -32332,
-       "net_all": -48500
+       "net": -32348,
+       "net_all": -48745
       },
       {
        "id": "launch",
@@ -688,16 +688,16 @@
        },
        "cloud_share": 0.107,
        "cost": {
-        "running": 67658,
-        "running_all": 208431,
-        "running_cheap_all": 50533,
+        "running": 67894,
+        "running_all": 210635,
+        "running_cheap_all": 50643,
         "quotes": 1,
         "acquisition": 5040,
         "people": 24000,
-        "total": 96698
+        "total": 96934
        },
-       "net": -69540,
-       "net_all": -210314
+       "net": -69777,
+       "net_all": -212517
       },
       {
        "id": "growth",
@@ -714,16 +714,16 @@
        },
        "cloud_share": 0.103,
        "cost": {
-        "running": 183310,
-        "running_all": 742282,
-        "running_cheap_all": 223665,
+        "running": 184324,
+        "running_all": 752074,
+        "running_cheap_all": 224155,
         "quotes": 1,
         "acquisition": 16800,
         "people": 90000,
-        "total": 290110
+        "total": 291124
        },
-       "net": -171351,
-       "net_all": -730322
+       "net": -172365,
+       "net_all": -740114
       },
       {
        "id": "mature",
@@ -740,16 +740,16 @@
        },
        "cloud_share": 0.113,
        "cost": {
-        "running": 335428,
-        "running_all": 1351596,
-        "running_cheap_all": 447061,
+        "running": 337631,
+        "running_all": 1371180,
+        "running_cheap_all": 448040,
         "quotes": 1,
         "acquisition": 19600,
         "people": 180000,
-        "total": 535028
+        "total": 537231
        },
-       "net": -288779,
-       "net_all": -1304947
+       "net": -290983,
+       "net_all": -1324531
       }
      ]
     },
@@ -772,16 +772,16 @@
        },
        "cloud_share": 0.098,
        "cost": {
-        "running": 34824,
-        "running_all": 50473,
-        "running_cheap_all": 5854,
+        "running": 34848,
+        "running_all": 50717,
+        "running_cheap_all": 5866,
         "quotes": 1,
         "acquisition": 560,
         "people": 0,
-        "total": 35384
+        "total": 35408
        },
-       "net": -31765,
-       "net_all": -47414
+       "net": -31789,
+       "net_all": -47659
       },
       {
        "id": "launch",
@@ -798,16 +798,16 @@
        },
        "cloud_share": 0.138,
        "cost": {
-        "running": 72390,
-        "running_all": 208431,
-        "running_cheap_all": 50533,
+        "running": 72692,
+        "running_all": 210635,
+        "running_cheap_all": 50643,
         "quotes": 1,
         "acquisition": 5040,
         "people": 24000,
-        "total": 101430
+        "total": 101732
        },
-       "net": -64496,
-       "net_all": -200537
+       "net": -64798,
+       "net_all": -202741
       },
       {
        "id": "growth",
@@ -824,16 +824,16 @@
        },
        "cloud_share": 0.134,
        "cost": {
-        "running": 202015,
-        "running_all": 742282,
-        "running_cheap_all": 223665,
+        "running": 203323,
+        "running_all": 752074,
+        "running_cheap_all": 224155,
         "quotes": 1,
         "acquisition": 16800,
         "people": 90000,
-        "total": 308815
+        "total": 310123
        },
-       "net": -146604,
-       "net_all": -686870
+       "net": -147912,
+       "net_all": -696662
       },
       {
        "id": "mature",
@@ -850,16 +850,16 @@
        },
        "cloud_share": 0.142,
        "cost": {
-        "running": 369777,
-        "running_all": 1351596,
-        "running_cheap_all": 447061,
+        "running": 372568,
+        "running_all": 1371180,
+        "running_cheap_all": 448040,
         "quotes": 1,
         "acquisition": 19600,
         "people": 180000,
-        "total": 569377
+        "total": 572168
        },
-       "net": -236225,
-       "net_all": -1218043
+       "net": -239015,
+       "net_all": -1237627
       }
      ]
     }
@@ -868,11 +868,11 @@
     "soft": {
      "name": "Soft launch",
      "net_arppu": 6.03,
-     "cost_per_mau_month_all_cloud": 8.412,
-     "cost_per_payer_month_all_cloud": 140.2,
-     "cost_per_payer_month": 94.93,
-     "contribution_month": -88.89,
-     "ltv": -800.04,
+     "cost_per_mau_month_all_cloud": 8.453,
+     "cost_per_payer_month_all_cloud": 140.88,
+     "cost_per_payer_month": 94.97,
+     "contribution_month": -88.93,
+     "ltv": -800.4,
      "cac": 18.67,
      "ltv_cac": -42.9,
      "payback_months": null
@@ -880,23 +880,23 @@
     "launch": {
      "name": "Launch",
      "net_arppu": 6.03,
-     "cost_per_mau_month_all_cloud": 3.86,
-     "cost_per_payer_month_all_cloud": 64.33,
-     "cost_per_payer_month": 18.57,
-     "contribution_month": -12.53,
-     "ltv": -112.81,
+     "cost_per_mau_month_all_cloud": 3.901,
+     "cost_per_payer_month_all_cloud": 65.01,
+     "cost_per_payer_month": 18.61,
+     "contribution_month": -12.58,
+     "ltv": -113.18,
      "cac": 20.74,
-     "ltv_cac": -5.4,
+     "ltv_cac": -5.5,
      "payback_months": null
     },
     "growth": {
      "name": "Growth",
      "net_arppu": 6.03,
-     "cost_per_mau_month_all_cloud": 3.093,
-     "cost_per_payer_month_all_cloud": 51.55,
-     "cost_per_payer_month": 10.85,
-     "contribution_month": -4.81,
-     "ltv": -43.3,
+     "cost_per_mau_month_all_cloud": 3.134,
+     "cost_per_payer_month_all_cloud": 52.23,
+     "cost_per_payer_month": 10.89,
+     "contribution_month": -4.85,
+     "ltv": -43.67,
      "cac": 23.33,
      "ltv_cac": -1.9,
      "payback_months": null
@@ -904,11 +904,11 @@
     "mature": {
      "name": "Maturity",
      "net_arppu": 6.03,
-     "cost_per_mau_month_all_cloud": 2.816,
-     "cost_per_payer_month_all_cloud": 46.93,
-     "cost_per_payer_month": 9.56,
-     "contribution_month": -3.52,
-     "ltv": -31.72,
+     "cost_per_mau_month_all_cloud": 2.857,
+     "cost_per_payer_month_all_cloud": 47.61,
+     "cost_per_payer_month": 9.6,
+     "contribution_month": -3.57,
+     "ltv": -32.09,
      "cac": 23.33,
      "ltv_cac": -1.4,
      "payback_months": null
@@ -917,7 +917,7 @@
    "breakeven": {
     "low": null,
     "base": null,
-    "high": 179900.0
+    "high": 180700.0
    }
   }
  }
