@@ -29,7 +29,7 @@ const { open } = require("./h.js");
   await listening(); s = await said(() => H.say("yo como manzanas rojas"), 7000);
   rec("A wrong try gets a clue (first words), not the answer", /[Pp]ista: empieza con/.test(s) && !s.includes(it.ans), s);
   await listening(); s = await said(() => H.say(it.ans), 8000);
-  rec("The right Spanish is accepted and the next sentence follows", /(Muy bien|Perfecto|Excelente|Eso es)/.test(s) && /Ahora: Traduce al español/.test(s), s);
+  rec("The right Spanish is accepted and the next sentence follows", /(Muy bien|Perfecto|Excelente|Eso es)/.test(s) && /traduce al español|Traduce al español/.test(s), s);
   await listening(); s = await said(() => H.say("terminamos"), 6000);
   rec("«Terminamos» ends it", /Paramos aquí/.test(s) && !(await p.evaluate(() => window.__drillOn())), s);
   // no verb drill from a verb in the middle of a long sentence

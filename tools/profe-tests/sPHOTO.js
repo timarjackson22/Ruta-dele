@@ -47,7 +47,7 @@ const src = fs.readFileSync(__dirname + "/sVC.js", "utf8"); const INIT = eval(sr
   // thinking: head turns to the thinking side, eyes up; the dots show instead of the drawn hand
   const th = await p.evaluate(async () => { const sleep = (ms) => new Promise((r) => setTimeout(r, ms)); window.__vc.pose("thinking", -1); const root = document.getElementById("vcall"); const st0 = root.dataset.state; root.dataset.state = "thinking"; await sleep(1500);
     const s = window.__vcPhoto.st(), dots = getComputedStyle(root.querySelector(".vc-thk")).display; window.__vc.pose(null); root.dataset.state = st0; await sleep(900); return { yaw: s.yaw, dots, after: window.__vcPhoto.st().yaw }; });
-  rec("Thinking: the head turns to the thinking side and the «…» bubble shows (the drawn hand's job)", th.yaw < -0.05 && th.dots === "flex" && Math.abs(th.after) < Math.abs(th.yaw), JSON.stringify(th));
+  rec("Thinking: the head turns to the thinking side and the «…» bubble shows (the drawn hand's job)", th.yaw < -0.025 && th.dots === "flex" && Math.abs(th.after) < Math.abs(th.yaw), JSON.stringify(th));
   // cost
   const ms = await p.evaluate(() => window.__vcPhoto.st().ms);
   rec("Frame cost of the mesh (JS + draw calls) under 4 ms", ms > 0 && ms < 4, String(ms));

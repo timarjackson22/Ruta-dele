@@ -339,8 +339,12 @@
      · «my / your / his / her / our / their» in the English: the possessive is right where the model answer has «el / la…»
        («te enviaré mi CV» for «el currículum»). */
   const AD_POSS = { my: ["mi", "mis"], your: ["tu", "tus"], his: ["su", "sus"], her: ["su", "sus"], its: ["su", "sus"], our: ["nuestro", "nuestros", "nuestra", "nuestras"], their: ["su", "sus"] };
+  const AD_GER = { decir: "diciendo", venir: "viniendo", pedir: "pidiendo", dormir: "durmiendo", morir: "muriendo", leer: "leyendo", "oír": "oyendo", oir: "oyendo", ir: "yendo", poder: "pudiendo", servir: "sirviendo", seguir: "siguiendo", sentir: "sintiendo", repetir: "repitiendo", preferir: "prefiriendo", vestir: "vistiendo", traer: "trayendo", caer: "cayendo", construir: "construyendo", creer: "creyendo", reír: "riendo", "reir": "riendo", mentir: "mintiendo", divertir: "divirtiendo", competir: "compitiendo", elegir: "eligiendo", corregir: "corrigiendo", conseguir: "consiguiendo", medir: "midiendo", sugerir: "sugiriendo" };
+  function adGer(v) { v = String(v).toLowerCase(); if (AD_GER[v]) return AD_GER[v]; if (/ar$/.test(v)) return v.slice(0, -2) + "ando"; if (/[aeo](er|ir)$/.test(v)) return v.slice(0, -2) + "yendo"; return v.slice(0, -2) + "iendo"; }
+  function adGerInf(g) { g = String(g).toLowerCase(); const k = Object.keys(AD_GER).find((v) => AD_GER[v] === g); if (k) return k; if (/ando$/.test(g)) return g.slice(0, -4) + "ar"; const st = g.replace(/(iendo|yendo)$/, ""); for (const e of ["er", "ir"]) { const C = adConj(st + e); if (C && C.impf) return st + e; } return null; }
   function adMeanAlts(a, en) { const out = []; try { const A = String(a), E = String(en || "").toLowerCase(), push = (x) => { if (x && x !== A && !out.includes(x)) out.push(x); };
       const habit = /\bused to\b|\bwould (always|often|usually|sometimes)\b|\b(always|usually|often|every|each)\b/.test(E) || /(^|[^a-záéíóúñ])(sol[ií]a\w*|acostumbr\w*)(?![a-záéíóúñ])/i.test(A);
+      const prog = /\b(was|were)\s+[a-z]+ing\b/.test(E);
       const fut = /\bwill\b|'ll\b|\bgoing to\b|\bgonna\b|\bshall\b/.test(E);
       const toks = []; A.replace(/[a-záéíóúñü]+/gi, (m, i) => { toks.push({ w: m, i }); return m; });
       const at = (k, rep, n) => { const t = toks[k], e = n ? toks[k + n - 1] : t; return A.slice(0, t.i) + rep + A.slice(e.i + e.w.length); };
@@ -348,6 +352,11 @@
         if (habit) { const r = R.find((x) => x.t === "impf" && typeof x.pi === "number" && x.pi >= 0 && !/^(haber|soler|acostumbrar)$/.test(x.v)); const isAux = r && r.v === "haber";
           if (r && !isAux && !(nx && adReadings(nx).some((y) => y.t === "part"))) { const S1 = adConj("soler"), S2 = adConj("acostumbrar"); if (S1 && S1.impf && S1.impf[r.pi]) push(at(k, S1.impf[r.pi] + " " + r.v)); if (S2 && S2.impf && S2.impf[r.pi]) { push(at(k, S2.impf[r.pi] + " " + r.v)); push(at(k, S2.impf[r.pi] + " a " + r.v)); } }
           const sm = /^(?:sol[ií]a|acostumbraba|acostumbr[aá]ba)(s|mos|is|n)?$/.exec(w), so = R.find((x) => x.t === "impf" && (x.v === "soler" || x.v === "acostumbrar") && typeof x.pi === "number") || (sm ? { pi: { "": 0, s: 1, mos: 3, is: 4, n: 5 }[sm[1] || ""] } : null); if (so) { const k2 = nx === "a" ? k + 2 : k + 1, inf = toks[k2] && toks[k2].w.toLowerCase(); if (inf && /(ar|er|ir|ír)$/.test(inf)) { const C = adConj(inf); if (C && C.impf && C.impf[so.pi]) push(at(k, C.impf[so.pi], k2 - k + 1)); } } }
+        /* v414 (Tab S9 FE call 12 Dec 10:59: «Eran las diez y estaba lloviendo» for «It was ten o'clock and it was raining» was marked
+           wrong): for «was/were …ing» the imperfect and estar (imperfect) + gerund say the same — each accepted for the other */
+        if (prog) { const gm = !R.length && /^([a-záéíóúñ]{2,})(aba|ía)$/.exec(w), r = R.find((x) => x.t === "impf" && typeof x.pi === "number" && x.pi >= 0 && !/^(ser|estar|haber|ir|tener|soler)$/.test(x.v)) || (gm && !/^(er|est|hab|t|i)$/.test(gm[1]) ? { v: gm[1] + (gm[2] === "aba" ? "ar" : "er"), pi: 2 } : null); /* a verb outside the list («llovía»): read from its ending, third person */ const E2 = adConj("estar");
+          if (r && E2 && E2.impf && E2.impf[r.pi]) push(at(k, E2.impf[r.pi] + " " + adGer(r.v)));
+          const er = R.find((x) => x.t === "impf" && x.v === "estar" && typeof x.pi === "number"); if (er && nx && /(ando|iendo|yendo)$/.test(nx)) { const vv = adGerInf(nx); const C = vv && adConj(vv); if (C && C.impf && C.impf[er.pi]) push(at(k, C.impf[er.pi], 2)); } }
         if (fut) { const r = R.find((x) => x.t === "fut" && typeof x.pi === "number" && x.pi >= 0); if (r) { const I = adConj("ir"); if (I && I.pres && I.pres[r.pi]) push(at(k, I.pres[r.pi] + " a " + r.v)); }
           const ir = R.find((x) => x.t === "pres" && x.v === "ir" && typeof x.pi === "number"); if (ir && nx === "a" && nx2 && /(ar|er|ir|ír)$/.test(nx2)) { const C = adConj(nx2); if (C && C.fut && C.fut[ir.pi]) push(at(k, C.fut[ir.pi], 3)); } } });
       /* v401 (S24 11:54: «Tienes que lavarte las manos antes de comer» for «You have to wash your hands before eating» was marked wrong
@@ -361,7 +370,7 @@
       A.replace(/(^|[^a-záéíóúñü])(mi|tu|su|nuestr[oa])\s+propi([oa])s?\s+([a-záéíóúñ]+)/i, (m, pre, ps, g, n) => { push(A.replace(m, pre + (g === "a" ? "una " : "un ") + n + " propi" + g)); return m; });
       const pw = Object.keys(AD_POSS).find((p) => new RegExp("\\b" + p + "\\b").test(E)); if (pw && !/(^|[^a-záéíóúñ])(mis?|tus?|sus?|nuestr[oa]s?)(?![a-záéíóúñ])/i.test(A)) { const P = AD_POSS[pw];
         A.replace(/(^|[^a-záéíóúñü])(el|la|los|las)\s+([a-záéíóúñ]+)/i, (m, pre, art, n) => { const pl = /^(los|las)$/i.test(art), f = /^(la|las)$/i.test(art); const poss = pw === "our" ? P[(pl ? 1 : 0) + (f ? 2 : 0)] : P[pl ? 1 : 0]; push(A.replace(m, pre + poss + " " + n)); return m; }); } } catch (e) {} return out; }
-  window.__adMeanAlts = adMeanAlts;
+  window.__adMeanAlts = adMeanAlts; window.__adReadings = (w) => adReadings(w); window.__adGer = adGer;
   function adCheckEs(said, it) {
     let A0 = it.ans; if (it.dir === "en-es" && !AD_GEN_EN.test(String(it.src || ""))) { const ex = []; A0.forEach((a) => adGenderAlts(a).forEach((g) => { if (!A0.includes(g) && !ex.includes(g)) ex.push(g); })); A0 = A0.concat(ex); }
     const PA = []; if (it.dir === "en-es") A0.forEach((a) => adPretAlts(a).forEach((g) => { if (!A0.includes(g) && !PA.includes(g)) PA.push(g); })); A0 = A0.concat(PA);

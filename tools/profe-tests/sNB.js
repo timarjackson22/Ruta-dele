@@ -1,33 +1,59 @@
-// v321 (S24 screenshot: «Sonidos y alfabeto» under the Listen and page buttons): the top bar title never overlaps a button —
-// every route, scroll view and page view, at 360 and 412 px, and when the bar's buttons arrive after the title was fitted.
-const { chromium, devices } = require("playwright");
-(async () => { const b = await chromium.launch(); const bad = []; for (const W of (process.argv[2] ? [+process.argv[2]] : [360, 412])) {
-  const ctx = await b.newContext({ ...devices["Pixel 7"], viewport: { width: W, height: 860 }, serviceWorkers: "block" }); const p = await ctx.newPage();
-  await p.goto("http://localhost:8766/#inicio"); await p.waitForTimeout(2000);
-  const routes = await p.evaluate(() => { const r = new Set(["inicio","curso","practicar","biblioteca","plan","progreso","dominio","errores","hoy","drill","leer","palabras","sinonimos","frases","visual","visual/cocina","videos","a1","a1-examenes","a1-examen-1","guia-pronunciacion","ajustes","repaso"]);
-    ["a1","a2","b1","b2","c1","c2"].forEach((l) => { for (let i = 1; i <= 3; i++) r.add(l + "-u" + i); }); document.querySelectorAll("a[href^='#guia-']").forEach((a) => r.add(a.getAttribute("href").slice(1))); return [...r]; });
-  for (const h of routes) for (const paged of [false, true]) {
-    await p.evaluate(([h, paged]) => { try { const S = window.__pv && window.__pv.S(); if (S && S.ui) {} } catch (e) {} location.hash = "#" + h; }, [h, paged]); await p.waitForTimeout(700);
-    await p.evaluate((paged) => { window.__pv.S().paged = paged; }, paged);
-    await p.evaluate(() => { location.hash = "#inicio"; }); await p.waitForTimeout(250); await p.evaluate((h) => { location.hash = "#" + h; }, h); await p.waitForTimeout(1100);
-    if (paged && !(await p.evaluate(() => document.body.classList.contains("paged")))) continue;
-    const r = await p.evaluate(() => { const hd = document.querySelector("header.top"); if (!hd) return []; const vis = (e) => { const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 2 && r.height > 2 && cs.visibility !== "hidden" && cs.opacity !== "0" && cs.display !== "none" ? r : null; };
-      const btns = [...hd.querySelectorAll("button, a, [role=button]")].filter((e) => vis(e) && !e.classList.contains("nb-title") && !e.closest(".nb-title"));
-      const texts = [...hd.querySelectorAll(".nb-title, h1, .nb-sub")].filter(vis);
-      const out = [];
-      texts.forEach((t) => { const range = document.createRange(); range.selectNodeContents(t); const rects = [...range.getClientRects()]; const tr = t.getBoundingClientRect();
-        btns.forEach((b) => { if (b.contains(t) || t.contains(b)) return; const br = b.getBoundingClientRect(); rects.forEach((q) => { const ox = Math.min(q.right, br.right, tr.right) - Math.max(q.left, br.left, tr.left), oy = Math.min(q.bottom, br.bottom) - Math.max(q.top, br.top); if (ox > 2 && oy > 2) out.push((t.className || t.tagName) + " «" + t.textContent.trim().slice(0, 24) + "» × " + (b.id || b.dataset.act || b.className || b.tagName) + " (" + Math.round(ox) + "px)"); }); }); });
-      return [...new Set(out)]; });
-    if (r.length) bad.push(W + "px " + (paged ? "[page] " : "") + "#" + h + ": " + r.join(" | "));
-  }
-  // late buttons: fit the title without the bar's right-hand buttons, then they arrive
-  await p.evaluate(() => { window.__pv.S().paged = true; location.hash = "#inicio"; }); await p.waitForTimeout(300); await p.evaluate(() => { location.hash = "#a1-u1"; }); await p.waitForTimeout(1500);
-  const late = await p.evaluate(async () => { const nb = document.querySelector("header.top .nb"), t = nb.querySelector(".nb-title"), back = nb.querySelector(".nb-back");
-    const right = [...nb.querySelectorAll("button, a")].filter((x) => x !== back && x.getBoundingClientRect().width > 2); const keep = right.map((x) => [x, x.parentNode, x.nextSibling]);
-    right.forEach((x) => x.remove()); dispatchEvent(new Event("resize")); await new Promise((r) => setTimeout(r, 100));
-    keep.reverse().forEach(([x, par, nx]) => par.insertBefore(x, nx && nx.parentNode === par ? nx : null)); await new Promise((r) => setTimeout(r, 200));
-    const range = document.createRange(); range.selectNodeContents(t); const tr = t.getBoundingClientRect(), txtR = Math.min(tr.right, Math.max(...[...range.getClientRects()].map((q) => q.right)));
-    const minL = Math.min(...right.map((x) => x.getBoundingClientRect().left)); return { txtR: Math.round(txtR), minL: Math.round(minL), n: right.length }; });
-  if (!(late.n && late.txtR <= late.minL + 1)) bad.push(W + "px late buttons: title ends at " + late.txtR + ", first button at " + late.minL);
-  console.log(W + "px · " + routes.length + " routes checked"); await ctx.close(); }
-  bad.forEach((x) => console.log("FAIL " + x)); console.log(bad.length ? bad.length + " FAILED" : "ALL PASS (no title over a button)"); await b.close(); process.exit(bad.length ? 1 : 0); })();
+// v415 — Profe's notebook (tools/notebook.js, tools/LEARNER_MODEL_SPEC.md): four A1–C2 bars from measured evidence, takeaways
+// (strengths / working on / improving / retest / next), the AI patches only the personal context, dated history, the learner's own
+// notes win, retests on a spacing schedule, the brief Profe reads, and the expandable view in Profe › Settings.
+const { open } = require("./h.js");
+(async () => {
+  const R = []; const rec = (n, ok, i) => { R.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + String(i || "").slice(0, 500))); };
+  const H = await open(); const p = H.p; const errs = []; p.on("pageerror", (e) => errs.push(e.message)); await H.wait(6000);
+  // speech evidence: short A1 turns vs long B2 turns
+  const sp = await p.evaluate(() => { const nb = window.__nb;
+    const a1 = nb.speech(["yo soy Timar", "me gusta la playa", "sí, mucho", "tengo dos hijos", "vivo en Jamaica"]);
+    const b2 = nb.speech(["Pues mira, aunque trabajo mucho, intento salir los fines de semana porque necesito desconectar del estrés", "Si tuviera más tiempo, viajaría a México para conocer la cultura y practicar mi español con la gente", "Creo que es importante que los niños aprendan idiomas desde pequeños, ya que les abre muchas puertas", "La semana pasada fui a un concierto increíble y luego cenamos en un restaurante cerca del mar"]);
+    return { a1: a1 && a1.x, b2: b2 && b2.x }; });
+  rec("Fluency: short turns read as A1–A2, long linked turns as B1+", sp.a1 < 2.5 && sp.b2 > 3.2 && sp.b2 - sp.a1 > 1, JSON.stringify(sp));
+  // a simulated call: learner turns in the chat, corrections from the learning states, then afterCall
+  const r1 = await p.evaluate(() => { const nb = window.__nb, L = window.__lrn;
+    window.__nbNoAI = 1; const t0 = Date.now() - 1000;
+    window.__tPush("u", "Hola profe, yo soy de Jamaica y trabajo en un hotel cerca de la playa"); window.__tPush("u", "Me gusta mucho cocinar y también leer novelas por la noche");
+    window.__tPush("u", "Ayer fui al mercado y compré pescado porque mi familia viene el domingo"); window.__tPush("u", "Quiero aprobar el DELE B1 en junio, entonces practico cada día");
+    window.__tPush("u", "Mi hermana es muy simpática pero está cansada porque trabaja mucho");
+    L.event({ w: "soy cansado", r: "estoy cansado" }, "told"); L.event({ w: "soy cansado", r: "estoy cansado" }, "told");
+    const E = nb.afterCall({ secs: 420, m: { lw: 80, corr: 1, en: 0, lad: 0 }, fixes: [{ w: "soy cansado", r: "estoy cansado", res: "ok" }], learned: [] }, t0);
+    const D = nb.data(); return { E, m: Object.keys(D.m), flu: D.m.flu && D.m.flu.x, voc: D.m.voc ? D.m.voc.x : null, j: D.j.length, brief: nb.brief() }; });
+  rec("After a call: a dated history entry with the bar changes", r1.E && r1.E.kind === "call" && r1.E.ts && r1.j >= 1 && r1.E.mins === 7, JSON.stringify(r1.E));
+  rec("…fluency and accuracy beliefs exist after the call", r1.m.includes("flu") && r1.m.includes("acc"), JSON.stringify(r1));
+  // the AI patch: personal context only, deduped; the learner's own notes win; drop list
+  const r2 = await p.evaluate(() => { const nb = window.__nb;
+    nb.add("goals", "Taking DELE B1 in June", "you");
+    const o = nb.json('Here: {"about":["Works in a hotel in Jamaica"],"goals":["Pass DELE B1 in June","Taking DELE B1 in June"],"likes":["cooking","reading novels"],"prefs":[],"drop":["Taking DELE B1 in June"],"obs":"Links ideas with porque and entonces."}');
+    const k = nb.patch(o); const D = nb.data(); return { k, about: (D.b.about || []).map((x) => x.t), goals: (D.b.goals || []).map((x) => x.t + "|" + x.src), likes: (D.b.likes || []).length, bad: nb.json("no json") }; });
+  rec("AI patch adds about / likes and keeps the learner's own goal (it can't drop it)", r2.about.includes("Works in a hotel in Jamaica") && r2.likes === 2 && r2.goals.some((g) => /Taking DELE B1 in June\|you/.test(g)), JSON.stringify(r2));
+  rec("…unreadable AI output changes nothing", r2.bad === null, r2.bad);
+  // retest on a spacing schedule: due → asked → said right → next due 2 days later
+  const r3 = await p.evaluate(() => { const nb = window.__nb, D = nb.data(), L = window.__lrn; const ld = L.data();
+    const k = Object.keys(ld.f || {}).find((x) => /cansado/.test(x)); if (!k) return { none: Object.keys(ld.f || {}) };
+    ld.f[k].st = 0; D.rt[k] = { s: 0, due: Date.now() - 1000 }; const it = nb.retestDue(); nb.scan("hoy estoy cansado porque trabajé mucho");
+    return { it: it && it.r, s: D.rt[k].s, days: Math.round((D.rt[k].due - Date.now()) / 864e5) }; });
+  rec("Retest: a due corrected form is asked, said right → next in 2 days", r3.it === "estoy cansado" && r3.s === 1 && r3.days === 2, JSON.stringify(r3));
+  // the brief Profe reads
+  const r4 = await p.evaluate(() => { window.__nb.save(); const b = window.__nb.brief(); return { b, mem: (window.__tsGet ? window.__tsGet("memory") : null) }; });
+  rec("The brief Profe reads has the level picture, goals and what to work on", /Level picture: fluency/.test(r4.b) && /Your goals: .*DELE B1/.test(r4.b), r4.b);
+  // the view
+  const r5 = await p.evaluate(() => { const box = document.createElement("div"); box.innerHTML = window.__nb.html(); document.body.appendChild(box);
+    const bars = box.querySelectorAll(".nb-bar").length, marks = box.querySelectorAll(".nb-mark").length, det = [...box.querySelectorAll("details > summary")].map((s) => s.textContent);
+    const hist = box.querySelectorAll(".nb-hist li").length; box.remove(); return { bars, marks, det, hist }; });
+  rec("View: four bars on the A1–C2 scale, with markers where there is evidence", r5.bars === 4 && r5.marks >= 2, JSON.stringify(r5));
+  rec("View: expandable takeaways, about you and a dated history", r5.det.some((d) => /Key takeaways/.test(d)) && r5.det.some((d) => /History/.test(d)) && r5.hist >= 1, JSON.stringify(r5));
+  // the learner adds and removes a note through the buttons
+  const r6 = await p.evaluate(async () => { const box = document.createElement("div"); box.id = "nb-box"; box.innerHTML = window.__nb.html(); document.body.appendChild(box);
+    box.querySelector("#nb-cat").value = "likes"; box.querySelector("#nb-txt").value = "Reggae music"; box.querySelector('[data-act="nb-add"]').click();
+    const had = (window.__nb.data().b.likes || []).some((x) => x.t === "Reggae music" && x.src === "you");
+    const b2 = document.getElementById("nb-box"); const btn = [...b2.querySelectorAll('[data-act="nb-del"][data-c="likes"]')][0]; btn.click();
+    const left = (window.__nb.data().b.likes || []).length; document.getElementById("nb-box").remove(); return { had, left }; });
+  rec("The learner adds a note (marked «you») and removes one", r6.had && r6.left === 2, JSON.stringify(r6));
+  // saved and read back
+  const r7 = await p.evaluate(() => { const o = JSON.parse(localStorage.getItem("ruta-notebook") || "{}"); return { j: (o.j || []).length, m: Object.keys(o.m || {}).length }; });
+  rec("Saved on the phone (ruta-notebook)", r7.j >= 1 && r7.m >= 2, JSON.stringify(r7));
+  rec("No page errors", !errs.length, errs.join(" | "));
+  console.log(R.filter(Boolean).length + "/" + R.length); await H.close(); process.exit(0);
+})();

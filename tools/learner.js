@@ -48,7 +48,7 @@
     if (P.lv) L.push("level heard in earlier calls " + P.lv);
     const top = lrnTop(2); if (top.length) L.push("most mistakes in: " + top.join(", "));
     const st = lrnStuck().slice(0, 2); if (st.length) L.push("keeps saying " + st.map((e) => "«" + e.w + "» for «" + e.r + "»").join(" and "));
-    const u = lrnUsed().slice(0, 2); if (u.length) L.push("now uses right on their own: " + u.map((e) => "«" + e.r + "»").join(", "));
+    const u = lrnUsed().filter((e) => { try { const f = window.__qf && window.__qf(e.r); return !(f && f.length); } catch (x) { return true; } }).slice(0, 2); /* v414: never quote a corrected chunk that still holds a mistake («Yo prefiero hablan toros») */ if (u.length) L.push("now uses right on their own: " + u.map((e) => "«" + e.r + "»").join(", "));
     if (P.pref && P.prefLast) L.push(P.prefLast === "less" ? "asked for fewer corrections last time" : P.prefLast === "off" ? "asked for no corrections last time" : "asked to be corrected last time");
     return L.length ? "Learner profile (from " + P.calls + " earlier call" + (P.calls > 1 ? "s" : "") + "): " + L.join("; ") + "." : ""; }
   // Profe › Settings › «What Profe remembers»

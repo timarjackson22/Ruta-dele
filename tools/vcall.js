@@ -768,10 +768,15 @@
      turn: Torreira et al. 2015). Listening (Gratch et al., Rapport Agent): eye contact, a head tilt that changes side now and then,
      leaning in slightly, nods in your pauses (v392). */
   function thinkPlan(now) { const t = now - (VC.thinkT || now), sd = VC.thinkSide || 1;
-    if (t < 300) return { gx: 0, gy: 0.2, kn: 0, asy: 0, press: 0.15 };
-    if (t < 1900) return { gx: 3.6 * sd, gy: -1.6, kn: 0.9, asy: 0.55 * sd, press: 0.45 };
-    const c = (t - 1900) % 5000; if (c > 3200 && c < 4000) /* a long think: a brief second look away, down to the other side, every ~5 s (≤ 0.8 s; eye contact the rest of the time) */ return { gx: -2.6 * sd, gy: 0.9, kn: 0.6, asy: -0.35 * sd, press: 0.35 };
-    return { gx: 0, gy: 0.2, kn: 0.35, asy: 0.15 * sd, press: 0.25 }; }
+    /* v416 (learner: «too dramatic… should appear more natural»): the same order as v398 — a «mm» with eyes on you, one look
+       aside, back to you — at about half the size and with slower onsets. Conversation studies show a brief, modest aversion is
+       what people read as thinking (Doherty-Sneddon & Phelps 2005; Andrist, Mutlu & Gleicher 2013); the furrowed-brow /
+       narrowed-eye «thinking face» is read as negative when held strongly (Ishi et al. / Sato et al., Int J Soc Robotics 2024),
+       so brows and lips move only a little, and one side more than the other (dynamic asymmetry reads as natural). */
+    if (t < 350) return { gx: 0, gy: 0.15, kn: 0, asy: 0, press: 0.08 };
+    if (t < 1700) return { gx: 2.2 * sd, gy: -0.8, kn: 0.42, asy: 0.28 * sd, press: 0.2 };
+    const c = (t - 1700) % 6500; if (c > 4200 && c < 4900) /* a long think: a brief glance down to the other side every ~6.5 s */ return { gx: -1.7 * sd, gy: 0.6, kn: 0.3, asy: -0.18 * sd, press: 0.16 };
+    return { gx: 0, gy: 0.15, kn: 0.16, asy: 0.08 * sd, press: 0.1 }; }
   window.__thinkPlan = thinkPlan;
   window.__avNod = { nod: avNod, y: avNodY, st: () => ({ k: AV.nodK && AV.nodK.k, at: VC.nodAt || 0 }) };
   /* v395: where this sentence's audio starts. With the new app the phone measures the moment the sound actually came out
@@ -929,13 +934,13 @@
       if (now > VC_GAZE.t) { const away = c && Math.random() < 0.38; VC_GAZE.t = now + (away ? 600 + Math.random() * 700 : 1600 + Math.random() * 2400); VC_GAZE.tx = away ? (Math.random() < 0.5 ? -1 : 1) * (1.6 + Math.random() * 1.6) : (Math.random() - 0.5) * 0.6; VC_GAZE.ty = away ? 0.4 + Math.random() * 1.2 : 0; }
       if (c && c.u && c.u.__envEnd && c.u.__env && avEnvLevel(c, now) === 0 && VC_GAZE.tx) { VC_GAZE.tx = 0; VC_GAZE.ty = 0; } // the sentence is ending: back to you
       const TP = think ? thinkPlan(now) : null, gx = reduce ? 0 : TP ? TP.gx : VC.st === "listening" ? 0 : VC_GAZE.tx, gy = reduce ? 0 : TP ? TP.gy : VC.st === "listening" ? 0.3 : VC_GAZE.ty; /* v398: the thinking plan */
-      { const ft = 1 - Math.exp(-dtm / 220); AV.kn = (AV.kn || 0) + (((TP && TP.kn) || 0) - (AV.kn || 0)) * ft; AV.asy = (AV.asy || 0) + (((TP && TP.asy) || 0) - (AV.asy || 0)) * ft; AV.press = (AV.press || 0) + (((TP && TP.press) || 0) - (AV.press || 0)) * ft; } /* v395: thinking is a short glance aside, then back to you (it looked up the whole time) */
+      { const ft = 1 - Math.exp(-dtm / 380); AV.kn = (AV.kn || 0) + (((TP && TP.kn) || 0) - (AV.kn || 0)) * ft; AV.asy = (AV.asy || 0) + (((TP && TP.asy) || 0) - (AV.asy || 0)) * ft; AV.press = (AV.press || 0) + (((TP && TP.press) || 0) - (AV.press || 0)) * ft; } /* v395: thinking is a short glance aside, then back to you (it looked up the whole time) */
       { const fg = 1 - Math.exp(-dtm / 95); VC_GAZE.x += (gx - VC_GAZE.x) * fg; VC_GAZE.y += (gy - VC_GAZE.y) * fg; }
       qa(".vc-iris").forEach((g) => g.setAttribute("transform", "translate(" + VC_GAZE.x.toFixed(2) + " " + VC_GAZE.y.toFixed(2) + ")"));
       // brows: up when asking or excited, a lift on each beat, raised and soft while listening
       const kt = AV.kick ? now - AV.kick : 9e9, kick = kt < 440 ? Math.sin(Math.PI * kt / 440) : 0; /* v392: a soft rise and fall, not a jump */
-      const bT = ({ joy: -6, excited: -7, ask: -8, warm: -2, listen: -5, think: -1 }[mood] || 0) - kick * 2.5 + (AV.kn || 0) * 2.2; /* v398: drawn together and down while thinking */ AV.bw = (AV.bw == null ? bT : AV.bw + (bT - AV.bw) * (1 - Math.exp(-dtm / 130)));
-      { const hand = q(".vc-hand"); if (hand) { const want = !reduce && (VC.posed || VC.st) === "thinking" && VC.handOn && now - (VC.thinkT || now) > 700 ? 1 : 0; AV.hand = (AV.hand || 0) + (want - (AV.hand || 0)) * (1 - Math.exp(-dtm / (want ? 230 : 70)));
+      const bT = ({ joy: -6, excited: -7, ask: -8, warm: -2, listen: -5, think: -1 }[mood] || 0) - kick * 2.5 + (AV.kn || 0) * 1.6; /* v398: drawn together and down while thinking */ AV.bw = (AV.bw == null ? bT : AV.bw + (bT - AV.bw) * (1 - Math.exp(-dtm / 130)));
+      { const hand = q(".vc-hand"); if (hand) { const want = !reduce && (VC.posed || VC.st) === "thinking" && VC.handOn && now - (VC.thinkT || now) > 2500 ? 1 : 0; /* v416: only on a long think */ AV.hand = (AV.hand || 0) + (want - (AV.hand || 0)) * (1 - Math.exp(-dtm / (want ? 420 : 160)));
         if (AV.hand < 0.01 && !want) AV.hand = 0; hand.setAttribute("opacity", Math.min(1, AV.hand * 1.6).toFixed(2));
         const hm = q(".vc-hand-m"); const side = VC.thinkSide || 1; if (hm && hm.dataset.s !== String(side)) { hm.dataset.s = String(side); hm.setAttribute("transform", side < 0 ? "matrix(-1 0 0 1 400 0)" : ""); }
         hand.setAttribute("transform", (AV.headT || "") + " translate(0 " + ((1 - AV.hand) * 70).toFixed(1) + ")"); } }
@@ -945,10 +950,10 @@
       // head and body: restrained, a little more while speaking; a slight tilt while listening; breathing
       if (!reduce) { const s = now / 1000, amp = c ? 1.3 : 0.6; avListenNod(now); const nodY = avNodY(now);
         // v245 thinking: the head tilts toward the side he looks to and the chin lifts (eased, so it never snaps)
-        const thinkW = (VC.posed || VC.st) === "thinking" ? 1 : 0; AV.think = (AV.think || 0) + (thinkW - (AV.think || 0)) * (1 - Math.exp(-dtm / 270)); const th = AV.think;
+        const thinkW = (VC.posed || VC.st) === "thinking" ? 1 : 0; AV.think = (AV.think || 0) + (thinkW - (AV.think || 0)) * (1 - Math.exp(-dtm / 480)); const th = AV.think;
         if (VC.st === "listening") { if (!AV.ltT || now > AV.ltT) { AV.ltT = now + 5000 + Math.random() * 3500; AV.ltW = (Math.random() < 0.7 ? 1 : -1) * (2 + Math.random() * 2.5); } } else AV.ltW = 0; AV.lt = (AV.lt || 0) + ((AV.ltW || 0) - (AV.lt || 0)) * (1 - Math.exp(-dtm / 900)); /* v398: an attentive tilt that changes side now and then */
-        const rot = (Math.sin(s * 0.8) * 1.4 * amp + (VC.st === "listening" ? AV.lt : mood === "ask" ? -2.5 : 0) + (c ? Math.sin(s * 2.1) * 0.45 : 0)) * (1 - th) + th * (5.5 * (VC.thinkSide || 1) + Math.sin(s * 0.6) * 0.6),
-          ty = (Math.sin(s * 1.2) * 1.4 * amp + kick * 2.6 + nodY + (VC.st === "listening" ? 0.8 : 0) /* v398: leaning in a little */ + (mood === "joy" && c ? Math.abs(Math.sin(s * 5)) * -2 : 0)) * (1 - th) - th * 1.5; /* v395: chin lifts a little, not up to the ceiling */
+        const rot = (Math.sin(s * 0.8) * 1.4 * amp + (VC.st === "listening" ? AV.lt : mood === "ask" ? -2.5 : 0) + (c ? Math.sin(s * 2.1) * 0.45 : 0)) * (1 - th) + th * (2.4 * (VC.thinkSide || 1) + Math.sin(s * 0.6) * 0.35) /* v416: ~2° not 5.5° */,
+          ty = (Math.sin(s * 1.2) * 1.4 * amp + kick * 2.6 + nodY + (VC.st === "listening" ? 0.8 : 0) /* v398: leaning in a little */ + (mood === "joy" && c ? Math.abs(Math.sin(s * 5)) * -2 : 0)) * (1 - th) - th * 0.6; /* v395: chin lifts a little, not up to the ceiling */
         AV.headT = "translate(0 " + ty.toFixed(2) + ") rotate(" + rot.toFixed(2) + " 200 640)"; AV.rot = rot; AV.ty = ty; AV.br8 = Math.sin(s * 1.6);
         const hd = q(".vc-head"); if (hd) hd.setAttribute("transform", AV.headT);
         const bd = q(".vc-body"); if (bd) bd.setAttribute("transform", "translate(0 " + (Math.sin(s * 1.6) * 1.2).toFixed(2) + ")"); }
@@ -956,7 +961,7 @@
       // v381: the photo face follows the same signals (mouth, smile, brows, blink, gaze, head)
       if (PH.on) { const sd = VC.thinkSide || 1, th = AV.think || 0, ss = now / 1000;
         if (PH.hold) phFrame(now, PH.hold); else phFrame(now, { vk: AV.vk, vp: envMode && AV.vp ? AV.vp : null, h: m.h, w: m.w, sm: (smile - 4.4) / 5.6, br: -(AV.bw || 0) / 8, blink: t, gx: VC_GAZE.x / 7.5, gy: VC_GAZE.y / 7.5, speaking: !!c,
-          roll: (AV.rot || 0) * Math.PI / 180, pitch: (AV.ty || 0) * 0.011, yaw: reduce ? 0 : (Math.sin(ss * 0.45) * 0.035 + VC_GAZE.x / 7.5 * 0.03) * (1 - th) + th * 0.09 * sd, ty: (AV.ty || 0) * 0.0006, breath: AV.br8 || 0, kn: AV.kn || 0, asy: AV.asy || 0, press: AV.press || 0 }); }
+          roll: (AV.rot || 0) * Math.PI / 180, pitch: (AV.ty || 0) * 0.011, yaw: reduce ? 0 : (Math.sin(ss * 0.45) * 0.035 + VC_GAZE.x / 7.5 * 0.03) * (1 - th) + th * 0.045 * sd, ty: (AV.ty || 0) * 0.0006, breath: AV.br8 || 0, kn: AV.kn || 0, asy: AV.asy || 0, press: AV.press || 0 }); }
       VC_RAF = requestAnimationFrame(step);
     };
     VC_RAF = requestAnimationFrame(step);
@@ -1738,13 +1743,15 @@
         vcSay(parts, () => vcListen()); return; }
       if (D.act === "recast") { const f = D.recast[0]; window.__vcRecast = "(In your reply use «" + f.right + "» once, naturally, the way a friend repeats something back — they said «" + f.wrong + "». Don't say it was a mistake, don't say «Se dice».)"; VC.recastNow = { f, g }; } } catch (e) { try { window.__vlog("call", "decision failed: " + e.message); } catch (x) {} }
     if (!resumed) VC.cxFixed = null;
-    vcSet("thinking"); VC.tTurn = Date.now(); VC.thinkT = performance.now(); VC.thinkSide = Math.random() < 0.5 ? -1 : 1; VC.handOn = !VC.handLast && Math.random() < 0.6; VC.handLast = VC.handOn; try { vcFillerArm(t, g); } catch (e) {} const h0 = location.hash; vcHold(t, g);
+    vcSet("thinking"); VC.tTurn = Date.now(); VC.thinkT = performance.now(); VC.thinkSide = Math.random() < 0.5 ? -1 : 1; VC.handOn = !VC.handLast && Math.random() < 0.3; VC.handLast = VC.handOn; try { vcFillerArm(t, g); } catch (e) {} const h0 = location.hash; vcHold(t, g);
     if (window.__vcThinkDelay) await new Promise((r) => setTimeout(r, window.__vcThinkDelay)); // tests: a slow answer
     if (!VC.on || g !== VC.gen) return;
     let n0 = 0; try { n0 = tCur ? tCur.msgs.length : 0; } catch (e) {}
     // a continued turn replaces the half-sentence that was sent first (so the model sees the learner's words once, complete)
     if (VC.contDrop && t.indexOf(VC.contDrop) === 0) { try { const k = tCur.msgs.map((m) => m.r === "u" && m.c === VC.contDrop).lastIndexOf(true); if (k >= 0) tCur.msgs.splice(k, 1); } catch (e) {} } VC.contDrop = null;
     window.__vcRc = null; window.__vcRcUsed = false; let rcE = null; try { rcE = vcRcDue(); if (rcE) window.__vcRc = "(When you reply, react to what they said, then ask a question whose natural answer uses «" + rcE.to + "» (as in «" + rcE.r + "»). Do not mention any earlier mistake.)"; } catch (e) {}
+    // v415: one notebook retest a call (a corrected form due on its 1–2–4–7–14–30-day schedule), when no in-call re-check is waiting
+    try { const NBk = window.__nb; if (NBk) { NBk.scan(t); if (!rcE && !VC.nbRt && VC.turnN >= 3 && !window.__drillOn) { const it = NBk.retestDue(); if (it) { VC.nbRt = 1; window.__vcRc = "(When you reply, react to what they said, then ask a question whose natural answer uses «" + it.r + "». Do not mention any earlier mistake.)"; try { window.__vlog("learn", "notebook retest due: «" + it.r + "»"); } catch (e) {} } } } } catch (e) {}
     try { await tSend(t, true); } catch (e) {}
     window.__vcHes = false;
     if (VC.enStay && VC.enOffer === 0 && ++VC.enN >= 4) { VC.enOffer = 1; VC.enOfferNow = true; }
@@ -2011,6 +2018,7 @@
   function vcSaveRecap(R) {
     if (!R || VC.recapDone) return; VC.recapDone = true;
     try { const L = window.__lrn; if (L) { if (VC.heard && VC.heard.lvl) L.prof("level", VC.heard.lvl); L.prof("call", VC.tm || {}); } } catch (e) {} /* v403: the learner profile */
+    try { if (window.__nb) window.__nb.afterCall(R, VC.t0); } catch (e) {} /* v415: Profe's notebook (four bars, takeaways, a dated entry) */
     try { TS.vcRecaps = [R].concat(TS.vcRecaps || []).slice(0, 10); tsave(); } catch (e) {}
     try { if (tCur) { const fl = R.fixes.length ? "\n\n" + R.fixes.map((f) => "- ~~" + f.w + "~~ → **" + f.r + "**" + (f.res === "ok" ? " ✓" : "")).join("\n") : ""; tCur.msgs.push({ r: "a", c: "📋 **Call summary** (" + Math.floor(R.secs / 60) + ":" + String(R.secs % 60).padStart(2, "0") + ")\n\n" + (R.say || "") + fl, t: Date.now(), local: 1, recap: 1 }); tCur.updated = Date.now(); if (typeof tPush === "function") tPush(tCur); } } catch (e) {}
     // corrections the learner didn't get right yet go to My mistakes, as «correct what you said»

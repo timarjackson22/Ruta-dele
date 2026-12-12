@@ -254,4 +254,8 @@ button.vc-hint:active { transform: scale(.96) }
 /* thinking: the amber ring and glow stay lit (the «…» bubble moves); a breathing box-shadow repainted the call while the phone's AI needed the processor */
 #vcall[data-state="thinking"] .vc-stage { animation: none; box-shadow: 0 0 0 5px #fbbf24, 0 0 38px 11px rgba(251, 191, 36, .58), 0 18px 40px rgba(0, 0, 0, .45) }
 @media (prefers-reduced-motion: reduce) { #vcall .vc-glow { animation: none !important } }
+/* v416 (learner: «the yellow light around Profe… too dramatic»): thinking keeps Profe's usual ring and adds only a faint warm
+   edge; the «…» bubble and the label say he is thinking. No glow, no breathing. */
+#vcall[data-state="thinking"] .vc-stage { animation: none; box-shadow: 0 0 0 3px rgba(251, 191, 36, .55), 0 0 12px 2px rgba(251, 191, 36, .14), 0 18px 40px rgba(0, 0, 0, .45) }
+#vcall[data-state="thinking"] .vc-say { color: #f5e1a8 }
 /* ==/VCALL-CSS== */

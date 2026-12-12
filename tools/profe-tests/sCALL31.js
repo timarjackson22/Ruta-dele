@@ -91,7 +91,7 @@ const { open } = require("./h.js");
   // 7. «traduciendo» as the answer to «¿Qué te gustaría practicar?»
   await p.evaluate(() => { window.__tPush("a", "¿Qué tipo de cosas te gustaría practicar hoy?"); });
   a = await turn("traduciendo");
-  rec("«traduciendo» after «¿Qué te gustaría practicar?» starts translation practice", /Vamos a traducir|frase en inglés|Next one|Traduce/.test(txt(a)), txt(a));
+  rec("«traduciendo» after «¿Qué te gustaría practicar?» starts translation practice", /Vamos a traducir|frase en inglés|Next one|Try this one|Traduce/.test(txt(a)), txt(a));
 
   // 9. a non-native speaker's Spanish, heard in context (S24 07:53: «¿Te gusta el jugo?» → «sí me gusta Google / Hugo / yugo»)
   await p.evaluate(() => { const D = window.__coach.trd(); D.done = 1; window.__tPush("a", "¿Te gusta el jugo?"); });

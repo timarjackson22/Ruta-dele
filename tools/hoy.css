@@ -470,3 +470,33 @@ body.read-page #app .note2 .nl { font-size: 15px }
 #tutor [data-act="pr-exit"], #tutor .prback { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px 8px 12px; border-radius: 999px; font-size: 15px; font-weight: 650; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 1px 4px rgba(0, 0, 0, .08) }
 #tutor [data-act="pr-exit"]::after, #tutor .prback::after { content: ""; width: 15px; height: 15px; margin-left: 2px; background: currentColor; opacity: .75; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='6' rx='1.6'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1.6'/%3E%3Crect x='1' y='9' width='6' height='6' rx='1.6'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='6' rx='1.6'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1.6'/%3E%3Crect x='1' y='9' width='6' height='6' rx='1.6'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.6'/%3E%3C/svg%3E") center / contain no-repeat }
 #tutor .tscroll > [data-act="pr-exit"], #tutor .tscroll > :has(> [data-act="pr-exit"]), #tutor .tscroll > :has(> .prback) { position: sticky; top: -14px; z-index: 5; margin-top: -14px; padding-top: 14px; padding-bottom: 6px; background: linear-gradient(to bottom, var(--bg, #f4f2ee) 70%, transparent) }
+/* v415 — Profe's notebook (Profe › Settings › What Profe remembers) */
+.nb { display: flex; flex-direction: column; gap: 12px; }
+.nb-bars { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent, #2563eb) 6%, transparent); }
+.nb-bh { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
+.nb-bh b { font-weight: 600; }
+.nb-bh span { font-weight: 600; font-variant-numeric: tabular-nums; }
+.nb-track { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); height: 22px; margin-top: 5px; border-radius: 11px; overflow: hidden; background: linear-gradient(90deg, #d8ecff, #cfe9dc 34%, #f6edc8 67%, #f7d9cf); }
+.nb-seg { font-size: 10px; display: flex; align-items: center; justify-content: center; color: rgba(0,0,0,.45); border-left: 1px solid rgba(255,255,255,.7); position: relative; z-index: 1; }
+.nb-seg:first-child { border-left: 0; }
+.nb-unc { position: absolute; top: 0; bottom: 0; background: rgba(37,99,235,.18); border-radius: 11px; }
+.nb-mark { position: absolute; top: 2px; bottom: 2px; width: 6px; margin-left: -3px; border-radius: 3px; background: #1d4ed8; box-shadow: 0 0 0 2px #fff; z-index: 2; }
+.nb-why { margin: 4px 0 0; font-size: 12px; color: var(--muted, #667); line-height: 1.35; }
+.nb-note { margin: 0; font-size: 11.5px; color: var(--muted, #667); }
+.nb-up { color: #15803d; font-size: 11px; } .nb-dn { color: #b45309; font-size: 11px; }
+.nb-det { border-radius: 12px; border: 1px solid rgba(0,0,0,.08); padding: 0 12px; }
+.nb-det > summary { cursor: pointer; padding: 11px 0; font-weight: 600; font-size: 14.5px; list-style-position: inside; }
+.nb-sec h4 { margin: 8px 0 4px; font-size: 13px; font-weight: 600; }
+.nb-ul, .nb-hist { margin: 0 0 8px; padding-left: 18px; font-size: 13.5px; line-height: 1.45; }
+.nb-hist { list-style: none; padding-left: 0; }
+.nb-hist li { padding: 8px 0; border-top: 1px solid rgba(0,0,0,.06); }
+.nb-hist p { margin: 3px 0 0; }
+.nb-hd { font-weight: 600; font-size: 13px; display: block; }
+.nb-dd { font-size: 12px; color: var(--muted, #667); }
+.nb-d, .nb-st, .nb-n, .nb-you { font-size: 11px; color: var(--muted, #667); }
+.nb-you { background: rgba(37,99,235,.12); color: #1d4ed8; border-radius: 8px; padding: 0 6px; }
+.nb-x { border: 0; background: none; color: var(--muted, #889); font-size: 12px; padding: 2px 6px; cursor: pointer; }
+.nb-add { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
+.nb-add input { flex: 1 1 160px; min-width: 0; }
+.nb-old { white-space: normal; }
+@media (prefers-color-scheme: dark) { .nb-track { filter: brightness(.75); } .nb-seg { color: rgba(255,255,255,.7); } .nb-det { border-color: rgba(255,255,255,.12); } }

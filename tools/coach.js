@@ -103,7 +103,7 @@
     if (!D.focus && !D.fverb) return null;
     if ((D.fn || 0) >= 3 && !D.fq) { D.fq = 1; D.fn = 0; const okN = Math.min(3, D.fok || 0); D.fok = 0; /* v390 (S24 9 Dec 07:08, 07:13: «Llevas cuatro de tres», «seis de tres»): the count starts again with every round */ return " Llevas " + okN + " de 3 bien con " + (D.focus ? coName(D.focus) : "«" + D.fverb + "»") + ". ¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?"; }
     const it = coPick(D, lv, max); if (!it) { D.focus = D.fverb = null; return null; }
-    D.it = it; D.seen.push(it.id); D.tries = 0; D.n++; D.fn = (D.fn || 0) + 1; D.total = Math.max(D.total, D.n + 3); return " Ahora: " + ask(D);
+    D.it = it; D.seen.push(it.id); D.tries = 0; D.n++; D.fn = (D.fn || 0) + 1; D.total = Math.max(D.total, D.n + 3); if (D.noLead) { D.noLead = 0; return " " + ask(D); } return " " + (window.__vary ? window.__vary("nextAsk", window.__VY.nextAsk) : "Ahora:") + " " + ask(D); /* v414: varied lead-in */
   }
   const CO_YES = /^(s[ií]|vale|dale|claro|ok(ay)?|bueno|por favor|yes|sure|perfecto|de acuerdo|venga|me gustar[ií]a|quiero|est[aá] bien|good|please|ejemplos?|con ejemplos|dame (un |unos )?ejemplos?|expl[ií]ca(me|lo)?|ens[eé][ñn]ame|por qu[eé] no|why not|examples?|go ahead|let'?s do it|okey)(?![a-záéíóúñ])/; /* v389 (05:43:20: «ejemplos» was taken as no) */
   const CO_NO = /^(no|seguimos|sigue|sigamos|contin[uú]\w*|ahora no|despu[eé]s|luego|m[aá]s tarde|next|skip|siguiente|otra frase)(?![a-záéíóúñ])/;
@@ -137,7 +137,7 @@
       D.focus = k; if (w.verb) D.fverb = w.verb; D.fn = 0; D.fok = 0; D.fq = 0; D.taught = (D.taught || []).concat(k);
       try { window.__vlog("call", "coach: taught " + k + (w.verb ? " with " + w.verb : "") + " on request"); } catch (e) {}
       const it0 = w.verb ? { verb: w.verb, t: k } : D.it;
-      return coLesson(k, it0, lv) + " Vamos a practicar." + next(D).replace(/^ Ahora:/, ""); /* v392: not «Vamos a practicar. Ahora: …» */
+      D.noLead = 1; return coLesson(k, it0, lv) + " Vamos a practicar." + next(D); /* v392: not «Vamos a practicar. Ahora: …» */
     }
     return null;
   }

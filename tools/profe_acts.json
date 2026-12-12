@@ -1744,5 +1744,17 @@
  "pv-lrnforget": {
   "voice": "unsuitable",
   "why": "erases what Profe remembers: a deliberate tap, not a voice command"
+ },
+ "nb-del": {
+  "voice": "unsuitable",
+  "why": "Profe panel buttons: Profe is driven by talking to it directly"
+ },
+ "nb-add": {
+  "voice": "unsuitable",
+  "why": "Profe panel buttons: Profe is driven by talking to it directly"
+ },
+ "nb-forget": {
+  "voice": "unsuitable",
+  "why": "Profe panel buttons: Profe is driven by talking to it directly"
  }
 }

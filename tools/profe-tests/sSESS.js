@@ -46,7 +46,7 @@ const { open } = require("./h.js");
   const ans2 = await p.evaluate(() => window.__trd().it.ans[0]);
   rec("Second miss: the answer, then «Ahora dilo tú» (waits for the learner)", /Se dice:/.test(s) && /Ahora dilo tú/.test(s) && !/Traduce al español/.test(s), s);
   await listening(); s = await said(() => H.say(ans2), 8000);
-  rec("Saying it after the answer → «¡Eso es! Ahora sí.» + next sentence", /Eso es! Ahora sí/.test(s) && /Traduce al español/.test(s), s);
+  rec("Saying it after the answer → «¡Eso es! Ahora sí.» + next sentence", /Eso es! Ahora sí/.test(s) && /[Tt]raduce al español/.test(s), s);
   // 5. Profe's own words heard right after he stopped are not an answer
   await listening(); await H.say("repite"); await H.wait(1500); await listening();
   rec("Echo: «traduce al español» right after Profe said it counts as his voice", await p.evaluate(() => window.__vcIsEcho("traduce al español")));
