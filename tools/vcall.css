@@ -258,4 +258,36 @@ button.vc-hint:active { transform: scale(.96) }
    edge; the «…» bubble and the label say he is thinking. No glow, no breathing. */
 #vcall[data-state="thinking"] .vc-stage { animation: none; box-shadow: 0 0 0 3px rgba(251, 191, 36, .55), 0 0 12px 2px rgba(251, 191, 36, .14), 0 18px 40px rgba(0, 0, 0, .45) }
 #vcall[data-state="thinking"] .vc-say { color: #f5e1a8 }
+/* v415 (S24 screenshot 13:24, learner: «the text box should ration out the space so more shows, especially when corrections are being
+   given… the top better organised and Profe pushed up… the interrupt can stay but be more see-through»): one compact header row,
+   a smaller portrait, a captions card that takes all the room left (no 40vh cap) with the right/fix panel scrolling inside it,
+   and the «Toca para interrumpir» pill floating faintly over the card's corner instead of taking a row */
+#vcall .vc-top { gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 12px 2px }
+#vcall .vc-logo { width: 30px; height: 30px } #vcall .vc-logo svg { width: 28px; height: 28px }
+#vcall .vc-who { margin-right: 0; flex: 1 1 auto }
+#vcall .vc-who b { font-size: 1.3rem; letter-spacing: -.01em }
+#vcall .vc-sub { font-size: .74rem; opacity: .72; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100% }
+#vcall .vc-model { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+#vcall .vc-top .vc-pill { flex: 0 1 auto; min-width: 0; max-width: 48vw; padding: 5px 10px; gap: 6px; font-size: .78rem; overflow: hidden }
+#vcall .vc-top .vc-pill .vc-st { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0 }
+#vcall .vc-top .vc-dot { width: 8px; height: 8px; flex: none }
+#vcall .vc-top .vc-time { font-size: .72rem; flex: none }
+#vcall .vc-top .vc-ibtn { width: 40px; height: 40px; margin-left: 0 } #vcall .vc-top .vc-ibtn svg { width: 20px; height: 20px }
+#vcall .vc-pillrow { display: none }
+#vcall .vc-stage { --d: min(50vw, 28vh, 300px); margin-top: 6px }
+#vcall .vc-say { margin: 8px 0 6px; min-height: 0; gap: 3px }
+#vcall .vc-wave { height: 18px } #vcall .vc-saytx { font-size: .98rem }
+@keyframes vcwave { 0%, 100% { height: 4px } 50% { height: 18px } }
+#vcall .vc-bottom { gap: 10px; padding: 0 12px calc(10px + env(safe-area-inset-bottom)) }
+#vcall .vc-card { position: relative; max-height: none; min-height: 140px; padding: 10px 14px 12px; border-radius: 20px }
+#vcall .vc-cardh { font-size: .8rem } #vcall .vc-ccchip { padding: 3px 9px; font-size: .78rem; gap: 6px } #vcall .vc-ccchip svg { width: 17px; height: 17px }
+#vcall .vc-fb { flex: 0 1 auto; max-height: 48%; overflow-y: auto; overscroll-behavior: contain; margin: 8px 0 0; font-size: .88rem; gap: 5px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent); padding-bottom: 8px }
+#vcall .vc-fb.vc-fb-out { max-height: 0; overflow: hidden }
+#vcall .vc-spk { margin: 8px 0 2px; font-size: .74rem }
+#vcall .vc-cap { flex: 1 1 auto; min-height: 3.2em; padding-bottom: 30px }
+#vcall .vc-cap .vc-pro { font-size: 1.08rem; line-height: 1.4 } #vcall .vc-cap .vc-you { font-size: .98rem }
+#vcall .vc-hint { position: absolute; right: 10px; bottom: 10px; margin: 0; padding: 5px 12px; min-height: 0; font-size: .8rem; color: rgba(238, 244, 251, .75); background: rgba(255, 255, 255, .035); box-shadow: inset 0 0 0 1px rgba(148, 190, 230, .14); opacity: .62; z-index: 2 }
+#vcall .vc-hint:active { opacity: 1 }
+@media (max-height: 700px) and (orientation: portrait) { #vcall .vc-stage { --d: min(44vw, 24vh) } #vcall .vc-who b { font-size: 1.15rem } }
+@media (orientation: landscape), (min-width: 900px) { #vcall .vc-top .vc-pill { max-width: 30vw } }
 /* ==/VCALL-CSS== */

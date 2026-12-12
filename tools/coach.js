@@ -217,7 +217,12 @@
     const EN = typeof trdEn === "function" ? trdEn() : true, src = String(D.it.say || D.it.src || "").replace(/\s*\([^)]*\)/g, ""), EW = [...new Set((src.match(/[a-z']{2,}/gi) || []).filter((w) => !/^(the|and|are|you|was|were|what|this|that|with|for|have|has|did|does|will|would|i'm|it's|they|their|there|a|an|to|of|in|on|at|is|it|my|i|me|we|he|she|his|her|its|our)$/i.test(w)))];
     const H = [String(text)]; try { const sl = window.__sttLast; if (sl && !sl.typed) { (sl.alts || []).forEach((a) => H.push(String(a))); (sl.segs || []).forEach((sg) => (Array.isArray(sg) ? sg : []).forEach((a) => H.push(String(a)))); } } catch (e) {}
     const cut = (x) => (pend && !CO_SAYRE.test(x) ? x : String(x).split(CO_SAYRE).slice(-1)[0] || "");
-    const asked = [...new Set(H.flatMap((v) => (cut(v).match(/[\p{L}*']+/gu) || [])).filter((w) => w.length >= 2 && !CO_SAYFILL.test(w)))];
+    /* v415 (S24 call 12 Dec 13:16: «Cómo se dice … How do you says adjustice in spanish How do you say so yest» → «suggest or get?»):
+       every request in the turn counts, not only the last one, and two heard words next to each other are also tried as one
+       («so yest» = «suggest»), since the phone splits an English word it doesn't expect */
+    const pieces = (v) => { const xs = String(v).split(new RegExp(CO_SAYRE.source, "gi")); const hadReq = xs.length > 1; return (hadReq ? xs.filter((x, k) => k > 0 && x && !CO_SAYRE.test(x) && !/^(do|are|is|can|would|you|i|y|said)$/i.test(String(x).trim())) : [cut(v)]); };
+    const words0 = []; H.forEach((v) => pieces(v).forEach((pc) => { const ws = (String(pc).match(/[\p{L}*']+/gu) || []).filter((w) => !CO_SAYFILL.test(w)); ws.forEach((w, k) => { if (w.length >= 2) words0.push(w); if (ws[k + 1] && w.length <= 4) words0.push(w + ws[k + 1]); }); }));
+    const asked = [...new Set(words0)];
     const masked = /\*{2,}/.test(text); let hit = null, alt = null;
     if (asked.length && EW.length) { const sc = EW.map((w) => { let tot = 0, bestA = 0; asked.forEach((a) => { const v = a.toLowerCase() === w.toLowerCase() ? 1.5 : coSim(a, w); tot += v; bestA = Math.max(bestA, v); }); return [w, bestA + tot * 0.15]; }).sort((x, y) => y[1] - x[1]);
       if (sc[0][1] >= 0.62 && (!sc[1] || sc[0][1] - sc[1][1] >= 0.08 || sc[0][1] >= 1.4)) hit = sc[0][0]; else if (sc[0][1] >= 0.45) { alt = sc.filter((x) => x[1] >= sc[0][1] - 0.12).slice(0, 2).map((x) => x[0]); } }

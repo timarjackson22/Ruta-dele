@@ -64,7 +64,7 @@ const { open } = require("./h.js");
   await p.evaluate(async () => { const r = window.__vc.st.rec; r.onspeechstart && r.onspeechstart(); await new Promise((x) => setTimeout(x, 800)); r.onspeechend && r.onspeechend(); await new Promise((x) => setTimeout(x, 100)); window.__micNative("reopen"); });
   await H.wait(1500); await H.say("la aplicación fue creada por dos estudiantes panameños"); await H.wait(7000);
   let t1 = txt((await H.tts()).slice(n0));
-  rec("Start of an answer lost, learner goes on: no «no te he oído», the answer is graded", !/no te he o[ií]do/i.test(t1) && /waiting 3.5 s/.test(await vit()) && /Ahora: Traduce/i.test(t1), t1 + " · grace logged: " + /waiting 3.5 s/.test(await vit()));
+  rec("Start of an answer lost, learner goes on: no «no te he oído», the answer is graded", !/no te he o[ií]do/i.test(t1) && /waiting 3.5 s/.test(await vit()) && /traduce al espa/i.test(t1), t1 + " · grace logged: " + /waiting 3.5 s/.test(await vit()));
   await listening(); n0 = (await H.tts()).length;
   await p.evaluate(async () => { const r = window.__vc.st.rec; r.onspeechstart && r.onspeechstart(); await new Promise((x) => setTimeout(x, 800)); r.onspeechend && r.onspeechend(); await new Promise((x) => setTimeout(x, 100)); window.__micNative("reopen"); });
   await H.wait(1800); const early = txt((await H.tts()).slice(n0)); await H.wait(4500); t1 = txt((await H.tts()).slice(n0));

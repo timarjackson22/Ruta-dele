@@ -1036,8 +1036,10 @@
        problem messages stay English. */
     return '<div class="vc-top"><span class="vc-logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M9 5h15a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6H13l-7 5v-5.4A6 6 0 0 1 3 19v-8a6 6 0 0 1 6-6Z"/></svg></span>' +
         '<span class="vc-who"><b>' + esc(pName()) + '</b><small class="vc-sub" id="vc-sub"></small><small class="vc-model" id="vc-model"></small></span>' +
+        /* v415 (learner: «the top can be better organised and the video of Profe pushed up»): one header row — logo, name, the level ·
+           Español · AI on one small line, the status pill, settings — so the portrait and the captions get the room */
+        '<span class="vc-pill"><i class="vc-dot" aria-hidden="true"></i><span class="vc-st" id="vc-st" role="status" aria-live="polite"></span><span class="vc-time" id="vc-time">0:00</span></span>' +
         '<button class="vc-ibtn" data-act="vc-set" aria-label="Call settings">' + vcI("gear") + "</button></div>" +
-      '<div class="vc-pillrow"><span class="vc-pill"><i class="vc-dot" aria-hidden="true"></i><span class="vc-st" id="vc-st" role="status" aria-live="polite"></span><span class="vc-time" id="vc-time">0:00</span></span></div>' +
       '<button type="button" class="vc-stage" data-act="vc-tap" aria-label="' + esc(pName()) + '. Tap to interrupt or to talk">' +
         (VC.audioOnly ? '<span class="vc-audio"><span class="vc-aav">' + esc(pName()[0]) + "</span><small>Audio only · the animation couldn’t load</small></span>" : '<span class="vc-face">' + face + '<span class="vc-thk" aria-hidden="true"><i></i><i></i><i></i></span></span>') + "</button>" +
       '<div class="vc-say" aria-hidden="true"><span class="vc-wave">' + "<i></i>".repeat(13) + '</span><span class="vc-saytx" id="vc-say"></span></div>' +
@@ -1128,7 +1130,7 @@
     VC.st = st; const root = document.getElementById("vcall"); if (!root) return;
     root.dataset.state = st; const e = document.getElementById("vc-st"), on = /^(listening|speaking|thinking|muted)$/.test(st), lk = vcLook(); if (e) { const tx = on ? "Conectado · " + lk : (VC_ES[st] || ""); if (e.textContent !== tx) e.textContent = tx; }
     { const y = document.getElementById("vc-say"); if (y) { const tx = VC_SAY[st] || ""; if (y.textContent !== tx) y.textContent = tx; } vcSpk();
-      const sb = document.getElementById("vc-sub"); if (sb) { let lv = ""; try { lv = (vcLevel() || "").toUpperCase(); } catch (x) {} const t2 = (lv ? lv + " · " : "") + "Español"; if (sb.textContent !== t2) sb.textContent = t2; } }
+      const sb = document.getElementById("vc-sub"); if (sb) { let lv = ""; try { lv = (vcLevel() || "").toUpperCase(); } catch (x) {} const ai = window.__aiShort ? window.__aiShort() : ""; const t2 = (lv ? lv + " · " : "") + "Español" + (ai ? " · " + ai : ""); if (sb.textContent !== t2) sb.textContent = t2; } }
     const mc = document.getElementById("vc-model"); if (mc) { const s = window.__aiShort ? window.__aiShort() : ""; let lv = ""; try { lv = vcLvlLabel(); } catch (e) {} const l = (lv ? lv + (s ? " · " : "") : "") + (s ? "powered by " + s : ""); /* v383: shown small under «B2 · Español» */ if (mc.textContent !== l) mc.textContent = l; }
     if (st !== "calling") vcRing(false);
     const h = document.getElementById("vc-hint"); if (h) h.textContent = hint != null ? hint : st === "speaking" ? "Toca para interrumpir" : st === "thinking" ? "Toca para interrumpir" : st === "listening" ? "Tu turno · habla ahora" : st === "paused" ? "Toca para hablar" : "";
