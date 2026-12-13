@@ -534,6 +534,15 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Corrections without wrong grammar, round two — v417 (Tab S9 FE call log 13 Dec 05:47–06:11, build v416; learner: «still having some problems»)
+- Glosses are never glued: `enOf` gives a phrase a meaning only from `TB_PH`, as article + noun, or as two plain words that are neither verbs nor small words («muy bien» = 'very well'); else the clue is «the phrase we need starts with «por»» (level 2 gives the words). Gone: «cuál vía estamos means 'which one way we are'», «'I knew to or at'», «'to him, her or you he or she passes to or at'».
+- New true statements in `trdBreak` (before the generic gap rules): the personal «a» («Add «a» before «mi esposo»: … the personal «a»»; «le pasa a tu hermano: the person it happens to takes «a» — «con» means 'with'»); verbs that mean something else (`VPAIR`: encontrar / conocer, saber / conocer, tocar / jugar, llevar / traer, pedir / preguntar, ser / estar); «estamos yendo» for «vamos» = one fix («Spanish says this with the simple present»), never «estamos isn't in this sentence»; a missing haber («Add «ha» before «roto»: the present perfect is haber + the participle — «ha roto» = 'has broken'»), never «add the word for 'he or she has'»; a missing «hace» before a time = '… ago'; a person noun of the other meaning («esposa» means 'wife'; 'husband' is «esposo»; `GP`); «hace diez años» praised as 'ago', never «he or she does»; a participle whose haber wasn't said is not praised.
+- Gaps carry the answer positions (`Mx`, `mAt`): «Add «la» before «cocina»», not before «ventana». A sentence cut short says «there are n more words — say the whole of '<English>'».
+- Glosses: pasar / ocurrir / suceder = 'happen' (subject 'it'); conocer in the preterite = 'met', saber = 'found out'.
+- Same meaning (tools/adaptive.js `adMoreAlts`): «¿Qué le pasa a X?» = «¿Qué tiene X?»; «por dónde» = «por qué camino» (with notes).
+- Translation practice: «repetir / repite / otra vez / repeat» anywhere in a short turn repeats the sentence («oraciones tú eres repetir el oración» was taken as off-topic); a shared verb lemma counts as a shared word for the «that wasn't for me» check («estamos yendo» / «vamos»).
+- `node tools/profe-tests/sCALL47.js` (16) must pass. Known, older: sVC «Expressions».
+
 ## Corrections that are true, and open to alternatives — v416 (Tab S9 FE call log 12 Dec 21:32–21:47, build v415, Gemma; learner: «really need more accuracy in the corrections… not open to alternatives… some of the statements are off… can't have the tool giving bad grammar advice»)
 - Rule: every line of a breakdown must be a TRUE statement about Spanish. When the app can't be sure why, it says only what is right («It's «X» here, not «Y»»), never a guessed reason.
 - Precision pre-pass in `trdBreak` (index.html, before the generic gap rules; `usedFix`, `noPraise`):
