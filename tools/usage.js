@@ -48,7 +48,11 @@
     { k: "old", s: { th: /\bold\b(?!.*(person|people|man|woman|elderly))|ancient|antique|former/, pp: /person|people|\bman\b|woman|elderly|older/ }, w: { "viejo": [["th", "pp"], "", "«viejo» is old for things; for people it can sound rude — say «mayor»."], "antiguo": [["th"], "", "«antiguo» is old in the sense of ancient or former."], "mayor": [["pp"], "", "«mayor» is the polite word for an old or older person."] } },
     { k: "know", s: { f: /\bfacts?\b|how to|information|\bthat\b|where|when|why|answer/, p: /person|people|place|city|country|meet|familiar|acquaint/ }, w: { "saber": [["f"], "", "«saber» is to know a fact or how to do something."], "conocer": [["p"], "", "«conocer» is to know a person or a place (be familiar with it)."] } },
     { k: "ask", s: { q: /\bask\b(?! for)|question|inquire/, r: /\bask for\b|request|order/ }, w: { "preguntar": [["q"], "", "«preguntar» is to ask a question."], "pedir": [["r"], "", "«pedir» is to ask for something (a favour, food, help)."] } },
-    { k: "look", s: { l: /look|watch|see/, s: /\bsee\b|watch/ }, w: { "mirar": [["l"], "", "«mirar» is to look at something on purpose."], "ver": [["s", "l"], "", "«ver» is to see, and also to watch (TV, a film)."] } },
+    /* v416 (Tab S9 FE 12 Dec: «nos quedamos en casa y miramos una película» got «mirar works for «long» but not for «the right sense»» —
+       the sense keys «l» / «s» collided with other groups' labels): own keys, and «mirar una película / la tele» is accepted */
+    { k: "look", s: { lk: /\blook/, wt: /watch/, se: /\bsee\b|\bsaw\b|\bseen\b/ }, w: { "mirar": [["lk", "wt"], "", "«mirar» is to look at; «mirar una película / la tele» is also fine, especially in Latin America («ver» is the most usual)."], "ver": [["se", "wt"], "", "«ver» is to see, and also to watch (TV, a film)."] } },
+    /* v416: to stay (at a hotel, at home) — quedarse, alojarse and hospedarse all fit */
+    { k: "stay", rf: 1, s: { st: /\bstay/ }, w: { "quedarse": [["st"], "", "«quedarse» is to stay (at home, at a hotel)."], "quedar": [["st"], "", "«quedarse» is to stay (at home, at a hotel)."], "alojarse": [["st"], "", "«alojarse» is to stay at a hotel or with someone (to be lodged)."], "alojar": [["st"], "", "«alojarse» is to stay at a hotel (to be lodged)."], "hospedarse": [["st"], "", "«hospedarse» is to stay at a hotel or guest house."], "hospedar": [["st"], "", "«hospedarse» is to stay at a hotel."] } },
     { k: "listen", s: { l: /listen/, h: /hear/ }, w: { "escuchar": [["l"], "", "«escuchar» is to listen (and in Latin America also to hear)."], "oír": [["h"], "", "«oír» is to hear."] } },
     { k: "play", s: { g: /\bplay\b(?!.*(instrument|guitar|piano|violin|drum|music|trumpet|flute))/, m: /instrument|guitar|piano|violin|drum|trumpet|flute|play music/ }, w: { "jugar": [["g"], "", "«jugar» is to play a game or sport."], "tocar": [["m"], "", "«tocar» is to play an instrument (or to touch)."] } },
     { k: "bring", s: { b: /bring/, t: /\btake\b|carry/ }, w: { "traer": [["b"], "", "«traer» is to bring (towards where you are)."], "llevar": [["t"], "", "«llevar» is to take or carry (away from here)."] } },
@@ -172,7 +176,7 @@
   function usFind(said) { const t = " " + usN(said).replace(/^(el|la|los|las|un|una|yo|tu|el|ella|usted) /, "") + " "; let best = null;
     US_IX.forEach((L, k) => { if (t.includes(" " + k + " ") && (!best || k.length > best[0].length)) best = [k, L]; }); return best ? best[1] : []; }
   function usActive(g, en) { const e = String(en || "").toLowerCase(); return Object.keys(g.s).filter((s) => g.s[s].test(e)); }
-  const usLabel = (g, s) => ({ sorry: "sorry", attn: "excuse me (to get attention)", pass: "excuse me (to get past)", again: "pardon?", f: "to know (facts, how to)", p: "to know (people, places)", q: "to ask a question", r: "to ask for something", th: "for things", pp: "for people", b: "big", l: "long", o: "to go out", a: "to go away", s: "the right sense" }[s] || s);
+  const usLabel = (g, s) => ({ sorry: "sorry", attn: "excuse me (to get attention)", pass: "excuse me (to get past)", again: "pardon?", f: "to know (facts, how to)", p: "to know (people, places)", q: "to ask a question", r: "to ask for something", th: "for things", pp: "for people", b: "big", l: "long", o: "to go out", a: "to go away", s: "the right sense", lk: "to look at", wt: "to watch", se: "to see", st: "to stay" }[s] || s);
   const usPlace = (where) => (where && US_RG[where] ? where : "");
   function usRegionNote(entry, w) { const wh = usPlace(entry[1]); if (!wh) return ""; const lat = usLat(); if ((wh === "es" && lat) || (wh !== "es" && !lat)) return " You chose " + (lat ? "Latin American" : "Spain") + " Spanish: «" + w + "» is mainly said in " + US_RG[wh] + "."; return ""; }
   // judge one word/short answer against the target(s) for an English prompt
@@ -186,7 +190,8 @@
       // reading of a plain gloss counts (one word on a card: «to know» → saber or conocer, with what each one means)
       let act = usActive(g, en); const named = act.length; if (!named) act = opt.strict ? et[0].slice() : [...new Set(et[0].concat(es[0]))];
       const need = named ? act.filter((s) => et[0].includes(s)) : et[0], cov = act.filter((s) => es[0].includes(s)), miss = (need.length ? need : act).filter((s) => !es[0].includes(s));
-      if (cov.length && !miss.length) return { v: "ok", note: "«" + ws + "» is right too. " + es[2] + (et[2] && et[2] !== es[2] ? " " + et[2] : "") + usRegionNote(es, ws), alt: wt };
+      const wsD = g.rf ? String(ws).replace(/(ar|er|ir)$/, "$1se") : ws; /* v416: «quedarse is right too», not «quedar» */
+      if (cov.length && !miss.length) return { v: "ok", note: "«" + wsD + "» is right too. " + es[2] + (et[2] && et[2] !== es[2] ? " " + et[2] : "") + usRegionNote(es, ws), alt: wt };
       if (cov.length) return { v: "part", note: "«" + ws + "» works for «" + cov.map((s) => usLabel(g, s)).join(" / ") + "» but not for «" + miss.map((s) => usLabel(g, s)).join(" / ") + "». " + es[2] + " For the whole meaning say «" + wt + "».", alt: wt };
       return { v: "no", note: "«" + ws + "» doesn't fit here. " + es[2] + " Here you need «" + wt + "»: " + et[2], alt: wt }; } }
     // the learner's word belongs to a group the target doesn't: is it a real word for the prompt?

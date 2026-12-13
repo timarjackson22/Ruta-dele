@@ -39,8 +39,10 @@
        spelling changes) when the verb list knows it; the conjugation below confirms it */
     if (!lem.size && w.length >= 3 && !(() => { try { return TG[w]; } catch (e) { return null; } })()) { try { if (VI && !adReadings.vs) adReadings.vs = new Set(VI.map((x) => x[0])); const VS = adReadings.vs;
         if (VS) for (let k = 1; k <= Math.min(6, w.length - 1) && lem.size < 3; k++) { const b = w.slice(0, -k); const bs = new Set([b, b.replace(/ue([^aeiouáéíóú]*)$/, "o$1"), b.replace(/ie([^aeiouáéíóú]*)$/, "e$1"), b.replace(/u([^aeiouáéíóú]*)$/, "o$1"), b.replace(/i([^aeiouáéíóú]*)$/, "e$1"), b.replace(/qu$/, "c"), b.replace(/gu$/, "g"), b.replace(/c$/, "z"), b.replace(/j$/, "g"), b.replace(/zc$/, "c"), b.replace(/g$/, "")]);
-          const verbal = /(amos|emos|imos|áis|éis|aron|ieron|ásemos|ábamos|íamos|aban|ían|aría|ería|iría|arán|erán|irán|ando|iendo)$/.test(w); /* a noun the dictionary lacks («recreo») must not turn into a verb */
+          const verbal = /(amos|emos|imos|áis|éis|aron|ieron|ásemos|ábamos|íamos|aban|ían|aría|ería|iría|arán|erán|irán|ando|iendo|an|en|aste|iste|ó|ió|aba|ará|erá|irá|aré|eré|iré|ado|ido)$/.test(w); /* v416: «alojan» (-an/-en are verb endings; plural nouns end in -s) */ /* a noun the dictionary lacks («recreo») must not turn into a verb */
           bs.forEach((x) => { if (x === b && !verbal) return; ["ar", "er", "ir"].forEach((e) => { if (VS.has(x + e)) lem.add(x + e); }); }); } } catch (e) {} }
+    /* v416: a gerund, infinitive or command with pronouns on the end («alojándose», «quedándoles», «dímelo») reads as its verb */
+    if (!lem.size && !adReadings.cl) { const m = /^(.+?(?:ndo|ar|er|ir|ír))(me|te|se|nos|os|le|les|lo|la|los|las)(lo|la|los|las|le|les)?$/.exec(w); if (m) { const base = m[1].normalize("NFD").replace(/([aeiou])\u0301(?=[a-zñ]*(?:ndo|r)$)/, "$1").normalize("NFC"); adReadings.cl = 1; let R = []; try { R = adReadings(base); } finally { adReadings.cl = 0; } if (R.length) return (adRdCache[w] = R.map((r) => Object.assign({}, r, { cl: m[2] }))); } }
     const out = [];
     lem.forEach((v) => { if (!/(ar|er|ir|ír)$/.test(v)) return; let R; try { R = adConj(v); } catch (e) { return; }
       ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa", "subjSe", "subjFut"].forEach((t) => (R[t] || []).forEach((f, pi) => { if (f && f.toLowerCase() === w) out.push({ v, t: t === "subjSe" ? "subjRa" : t, pi }); }));
@@ -412,6 +414,19 @@
       A.replace(/(^|[^a-záéíóúñü])(lo que\s+[a-záéíóúñ]+\s+)(son|es)(?![a-záéíóúñü])/i, (m, pre, lq, v) => { push(A.replace(m, pre + lq + (v.toLowerCase() === "son" ? "es" : "son"))); return m; });
       // «a holiday»
       if (/\bholiday|\bvacation/.test(El)) A.replace(/(^|[^a-záéíóúñü])unas vacaciones(?![a-záéíóúñü])/i, (m, pre) => { ["un descanso", "un día libre", "vacaciones"].forEach((x) => push(A.replace(m, pre + x))); return m; });
+      /* v416 (Tab S9 FE 12 Dec 21:35–21:46): more answers that mean the same —
+         · «will» + a planned time (tomorrow, on Saturday…): the present works for a fixed plan («tenemos que trabajar el sábado»)
+         · English object «you» = «te» (tú) or «lo / la» (usted): «la llamaré mañana»
+         · «in the centre» = «del centro» = «en el centro» */
+      if (/\bwill\b|'ll\b/.test(El) && /\b(tomorrow|tonight|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday)|next (week|month|year|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this (weekend|afternoon|evening)|later)\b/.test(El)) {
+        let B = "", last = 0, ch = 0; toks.forEach((t) => { const r = adReadings(t.w.toLowerCase()).find((x) => x.t === "fut" && typeof x.pi === "number"); if (!r) return; const C = adConj(r.v), f = C && C.pres && C.pres[r.pi]; if (!f) return; B += A.slice(last, t.i) + (t.w[0] === t.w[0].toUpperCase() ? f.charAt(0).toUpperCase() + f.slice(1) : f); last = t.i + t.w.length; ch++; }); if (ch === 1) push(B + A.slice(last)); }
+      if (/[a-z] you\b/.test(El) && !/\b(do|are|can|will|would|have|did|were|could|should|thank|see) you\b/.test(El)) A.replace(/(^|[^a-záéíóúñü])te(\s+[a-záéíóúñ]+)/i, (m, pre, rest) => { ["lo", "la"].forEach((x) => push(A.replace(m, pre + x + rest))); return m; });
+      if (/\b(in|at) the (centre|center|city centre|city center)\b|\bdowntown\b/.test(El)) { A.replace(/(^|[^a-záéíóúñü])del centro(?![a-záéíóúñü])/i, (m, pre) => { push(A.replace(m, pre + "en el centro")); return m; }); A.replace(/(^|[^a-záéíóúñü])en el centro(?![a-záéíóúñü])/i, (m, pre) => { push(A.replace(m, pre + "del centro")); return m; }); }
+      /* v416: «se están alojando» = «están alojándose»; «se van a quedar» = «van a quedarse»; an English «are …ing» (now, for a while)
+         may also be the simple present («se alojan») */
+      A.replace(/(^|[^a-záéíóúñü])(me|te|se|nos|os)\s+([a-záéíóúñ]+)\s+((?:a\s+)?)([a-záéíóúñ]+(?:ando|iendo|yendo|ar|er|ir))(?![a-záéíóúñü])/i, (m, pre, cl, aux, a2, v) => { const R = adReadings(aux.toLowerCase()); if (!R.some((r) => /^(estar|ir|seguir|poder|querer|deber|tener|empezar|acabar)$/.test(r.v))) return m;
+        const acc = /ndo$/i.test(v) ? v.replace(/ando$/i, "ándo").replace(/iendo$/i, "iéndo").replace(/yendo$/i, "yéndo") : v; push(A.replace(m, pre + aux + " " + a2 + acc + cl.toLowerCase()));
+        const g = /ndo$/i.test(v) && R.find((r) => r.v === "estar" && r.t === "pres" && typeof r.pi === "number"); if (g && /\b(are|is|am)\s+\w+ing\b/.test(El)) { const lem = adReadings(v.toLowerCase()).find((r) => r.t === "ger"); const C = lem && adConj(lem.v), f = C && C.pres && C.pres[g.pi]; if (f) push(A.replace(m, pre + cl + " " + f)); } return m; });
       // time words can move
       const TW = []; for (let k = 0; k < toks.length; k++) for (const n of [4, 3, 2, 1]) { if (k + n > toks.length) continue; const ph = lw.slice(k, k + n).join(" "); if (AD_TIMEW.test(ph)) { TW.push([k, n]); k += n - 1; break; } }
       if (TW.length === 1 && toks.length <= 14) { const [k, n] = TW[0], ph = A.slice(toks[k].i, toks[k + n - 1].i + toks[k + n - 1].w.length), rest = (A.slice(0, toks[k].i) + A.slice(toks[k + n - 1].i + toks[k + n - 1].w.length)).replace(/\s+/g, " ").replace(/\s+([.,;!?])/g, "$1").trim(), body = rest.replace(/[.!?]+$/, ""), end = (rest.match(/[.!?]+$/) || [""])[0];
@@ -449,10 +464,10 @@
     // is more usual), one that doesn't fit this context is a real mistake with the reason
     const usage = []; issues.forEach((x) => { if ((x.type !== "syn" && x.type !== "word" && x.type !== "verb") || !window.__us) return; const lem = (w) => { try { return [...new Set((adReadings(w) || []).map((r) => r.v))]; } catch (e) { return []; } };
       const lL = lem(x.l), lA = lem(x.a); if (x.type === "verb" && (!lL.length || !lA.length || lL.some((v) => lA.includes(v)))) return; // a wrong form of the right verb stays a form mistake
-      const r = window.__us.word(x.l, x.a, it.q || "", lL, lA); if (!r) return; if (x.type === "verb" && r.v !== "no" && !r.note) return; if (r.v === "no") { x.type = "usage"; x.note = r.note; } else { x.type = "syn"; if (r.note) usage.push(r.note); } });
+      const r = window.__us.word(x.l, x.a, it.q || (it.dir === "en-es" ? it.src : "") || "", lL, lA); if (!r) return; if (x.type === "verb" && r.v !== "no" && !r.note) return; if (r.v === "no") { x.type = "usage"; x.note = r.note; } else { x.type = "syn"; if (r.note) usage.push(r.note); } });
     /* v397 (Tab S9 FE: «…pero al final lluvia» for «…llovió» was accepted as a synonym): a «synonym» of another part of speech — a noun for
        a verb — is a mistake */
-    { const pos = (w) => { w = String(w || "").toLowerCase(); let p = ""; try { p = (TG[w] || [])[1] || ""; } catch (e) {} if (!p) { try { if (adReadings(w).some((r) => r.t !== "inf")) p = "verb"; } catch (e) {} } return p; };
+    { const pos = (w) => { w = String(w || "").toLowerCase(); let p = ""; try { if (adReadings(w).length) return "verb"; } catch (e) {} try { p = (TG[w] || [])[1] || ""; } catch (e) {} /* v416: an infinitive is a verb even when the dictionary also lists it as a noun («beber», «tomar») */ if (!p) { try { if (adReadings(w).some((r) => r.t !== "inf")) p = "verb"; } catch (e) {} } return p; };
       issues.forEach((x) => { if (x.type === "syn" && x.l && x.a) { const a = pos(x.l), b = pos(x.a); if (a && b && a !== b && (a === "verb" || b === "verb")) x.type = "word"; } }); }
     // synonyms the dictionary agrees on are accepted; one other word in a sentence with a single model answer is accepted if nothing else is wrong
     const real = issues.filter((x) => x.type !== "syn");
@@ -467,8 +482,13 @@
     if (ok && /(^|\s)espero que\s/i.test(said) && /ojal/i.test(A0[0])) usage.length = 0, usage.push("Yes — «espero que» says the same as «ojalá (que)», and both take the subjunctive.");
     if (ok && MA.some((x) => adRegW(adMaybe(adNumW(x))) === best.ans) && /(^|\s)(tienes que|debes)\s/i.test(said) && !/\bshould\b/i.test(String(it.src || ""))) usage.length = 0, usage.push("Yes — «tienes que» works for «you have to»; «" + A0[0] + "» says it as general advice (anyone has to).");
     if (ok && /dentro de/i.test(A0[0]) && !/dentro de/i.test(said) && /(^|\s)en\s+\S+\s+(años?|meses|semanas?|d[ií]as?|horas?|minutos?)/i.test(said)) usage.push("Yes — «en cinco años» works; «dentro de» is the most usual way to say 'in … from now'.");
+    /* v416: notes for the new alternatives — always a true statement about why the learner's version works */
+    if (ok && /\bwill\b|'ll\b/i.test(String(it.src || "")) && !adToks(said).some((w) => adReadings(w).some((r) => r.t === "fut")) && adToks(A0[0]).some((w) => adReadings(w).some((r) => r.t === "fut"))) usage.splice(0, usage.length, ...usage.filter((u) => !/that means the same/.test(u))), usage.push("Yes — the present works for something already planned; «" + String(A0[0]).replace(/[.!?]+$/, "") + "» uses the future, which matches 'will' exactly.");
+    if (ok && /(^|\s)(lo|la)\s/i.test(said) && /(^|\s)te\s/i.test(A0[0]) && /[a-z] you\b/i.test(String(it.src || ""))) usage.splice(0, usage.length, ...usage.filter((u) => !/that means the same/.test(u))), usage.push("Yes — «" + (said.match(/(^|\s)(lo|la)\s/i) || [])[2] + "» is the polite «usted» way to say it to one person; with «tú» it's «" + String(A0[0]).replace(/[.!?]+$/, "") + "».");
+    if (ok && /\b(are|is|am)\s+\w+ing\b/i.test(String(it.src || "")) && /(^|\s)(est[aá]n|est[aá]s|est[aá]|estoy|estamos)\s/i.test(A0[0]) && !/(^|\s)(est[aá]n|est[aá]s|est[aá]|estoy|estamos)\s/i.test(said)) usage.splice(0, usage.length, ...usage.filter((u) => !/that means the same/.test(u))), usage.push("Yes — the simple present works too; «" + String(A0[0]).replace(/[.!?]+$/, "") + "» (estar + -ndo) stresses that it is happening right now.");
+    if (ok && /en el centro/i.test(said) && /del centro/i.test(A0[0])) usage.splice(0, usage.length, ...usage.filter((u) => !/that means the same/.test(u))), usage.push("Yes — «en el centro» works; «un hotel del centro» says the same, 'a downtown hotel'.");
     if (ok && PA.some((x) => adRegW(adMaybe(adNumW(x))) === best.ans)) usage.push("In Latin America the preterite is the usual way to say this; in Spain you'd hear the perfect, «" + it.ans[0] + "».");
-    return { ok, alt, issues: real, accents, best, fx, usage };
+    return { ok, alt, issues: real, accents, best, fx, usage, synOk: issues.filter((x) => x.type === "syn").map((x) => [adAcc(String(x.l || "").toLowerCase()), adAcc(String(x.a || "").toLowerCase())]) }; /* v416: swaps the usage knowledge accepted, so the breakdown never calls them wrong */
   }
   const adPers = (pi) => (typeof pi === "number" ? ["yo", "tú", "él/ella/usted", "nosotros", "vosotros", "ellos/ustedes"][pi] : { tu: "tú", ud: "usted", uds: "ustedes", vosotros: "vosotros", nos: "nosotros", vos: "vos" }[pi] || pi);
   function adWhy(x, level) { // level 1: what and where; 2: + a clue
