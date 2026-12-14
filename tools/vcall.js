@@ -2084,7 +2084,7 @@
     if (a === "vc-tsend") { ev.preventDefault(); vcTypeSend(); return; }
     if (a === "vc-report") { const txt = (window.__pvDiagText ? window.__pvDiagText() : (window.__vcLipDiag ? window.__vcLipDiag() : "")); const done = () => vcToast("Call report copied. Paste it into the chat with Claude.");
       try { navigator.clipboard.writeText(txt).then(done, () => { prompt("Copy this report:", txt); }); } catch (x) { try { prompt("Copy this report:", txt); } catch (y) {} } return; }
-    if (a === "vc-credit") { try { window.open("https://console.anthropic.com/settings/billing", "_blank", "noopener"); } catch (x) {} return; }
+    if (a === "vc-credit") { try { window.open(window.__aiBillUrl ? window.__aiBillUrl() : "https://console.anthropic.com/settings/billing", "_blank", "noopener"); } catch (x) {} return; }
     if (a === "vc-free") { TS.engine = "auto"; tsave(); const b = document.querySelector("#vcall .vc-banner"); if (b) b.hidden = true; vcToast("Using Gemma, the free AI on your phone"); vcSet(VC.st); return; }
     if (a === "vc-bclose") { const b = document.querySelector("#vcall .vc-banner"); if (b) b.hidden = true; return; }
     if (a === "vc-set") { const s = document.getElementById("vc-sheet"); if (!s) return; s.hidden = !s.hidden; if (!s.hidden) s.innerHTML = vcSheet(); const r = document.getElementById("vcall"); if (r) r.classList.toggle("vc-sheet-on", !s.hidden);

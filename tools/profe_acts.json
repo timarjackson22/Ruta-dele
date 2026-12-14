@@ -151,6 +151,22 @@
   "voice": "unsuitable",
   "why": "listen to one cue (tap target)"
  },
+ "cx-bi": {
+  "voice": "complete",
+  "why": "corrections card: Spanish + English voices explain («no entiendo» by voice)"
+ },
+ "cx-hear": {
+  "voice": "complete",
+  "why": "corrections card: hear the explanation («repite» by voice)"
+ },
+ "cx-next": {
+  "voice": "complete",
+  "why": "corrections card: next correction («siguiente» by voice)"
+ },
+ "cx-prev": {
+  "voice": "complete",
+  "why": "corrections card: previous correction (the call walks corrections one by one by voice)"
+ },
  "dk-addrow": {
   "voice": "unsuitable",
   "why": "deck editor: creating, renaming and deleting decks needs typing and careful confirmation"
@@ -538,6 +554,26 @@
   "voice": "pending",
   "why": "mock test reset: will need voice confirmation like exam reset"
  },
+ "mp-ai": {
+  "voice": "unsuitable",
+  "why": "asks the AI for a detailed mock review"
+ },
+ "mp-go": {
+  "voice": "unsuitable",
+  "why": "mock test pages: back / next / overview"
+ },
+ "mp-k": {
+  "voice": "unsuitable",
+  "why": "mock test knowledge answer buttons"
+ },
+ "mp-reset": {
+  "voice": "unsuitable",
+  "why": "mock test: start again"
+ },
+ "mp-say": {
+  "voice": "unsuitable",
+  "why": "replays Profe's mock review"
+ },
  "mx-go": {
   "voice": "pending",
   "why": "My mistakes: «Try again» replays the saved questions as they were first asked"
@@ -585,6 +621,18 @@
  "my-trsel": {
   "voice": "unsuitable",
   "why": "your own texts: importing, cleaning, renaming and deleting need typing or files"
+ },
+ "nb-add": {
+  "voice": "unsuitable",
+  "why": "Profe panel buttons: Profe is driven by talking to it directly"
+ },
+ "nb-del": {
+  "voice": "unsuitable",
+  "why": "Profe panel buttons: Profe is driven by talking to it directly"
+ },
+ "nb-forget": {
+  "voice": "unsuitable",
+  "why": "Profe panel buttons: Profe is driven by talking to it directly"
  },
  "pa-note": {
   "voice": "unsuitable",
@@ -713,10 +761,6 @@
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
  },
- "pr-resume": {
-  "voice": "complete",
-  "why": "Opening Profe by voice lands on the practice icons; the parked exercise is one tap (v413)"
- },
  "pr-exit": {
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
@@ -740,6 +784,10 @@
  "pr-report": {
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
+ },
+ "pr-resume": {
+  "voice": "complete",
+  "why": "Opening Profe by voice lands on the practice icons; the parked exercise is one tap (v413)"
  },
  "pr-rp": {
   "voice": "complete",
@@ -788,6 +836,10 @@
  "pv-diag-copy": {
   "voice": "unsuitable",
   "why": "copy the mic diagnostics log"
+ },
+ "pv-lrnforget": {
+  "voice": "unsuitable",
+  "why": "erases what Profe remembers: a deliberate tap, not a voice command"
  },
  "pv-model-dl": {
   "voice": "pending",
@@ -971,6 +1023,22 @@
   "voice": "unsuitable",
   "why": "skill drills: remove a tile"
  },
+ "sp-grade": {
+  "voice": "complete",
+  "why": "DELE oral task steps; the task itself listens for spoken answers"
+ },
+ "sp-mono": {
+  "voice": "complete",
+  "why": "DELE oral task steps; the task itself listens for spoken answers"
+ },
+ "sp-nextq": {
+  "voice": "complete",
+  "why": "DELE oral task steps; the task itself listens for spoken answers"
+ },
+ "sp-ready": {
+  "voice": "complete",
+  "why": "DELE oral task steps; the task itself listens for spoken answers"
+ },
  "sr-30": {
   "voice": "pending",
   "why": "flashcard grading by voice (again/hard/good/easy) is planned"
@@ -1063,6 +1131,10 @@
   "voice": "pending",
   "why": "Synonyms list reader: stop"
  },
+ "t-aitest": {
+  "voice": "unsuitable",
+  "why": "tests a saved AI key (settings)"
+ },
  "t-ask": "profe.explain",
  "t-chatmic": {
   "voice": "unsuitable",
@@ -1093,7 +1165,15 @@
   "voice": "unsuitable",
   "why": "Profe panel buttons: Profe is driven by talking to it directly"
  },
+ "t-forgetgkey": {
+  "voice": "unsuitable",
+  "why": "removes the saved API key (settings)"
+ },
  "t-forgetkey": {
+  "voice": "unsuitable",
+  "why": "removes the saved API key (settings)"
+ },
+ "t-forgetokey": {
   "voice": "unsuitable",
   "why": "removes the saved API key (settings)"
  },
@@ -1135,6 +1215,10 @@
   "voice": "unsuitable",
   "why": "Profe panel buttons: Profe is driven by talking to it directly"
  },
+ "t-savegkey": {
+  "voice": "unsuitable",
+  "why": "API key entry needs typing"
+ },
  "t-savekey": {
   "voice": "unsuitable",
   "why": "API key entry needs typing"
@@ -1142,6 +1226,10 @@
  "t-savemem": {
   "voice": "unsuitable",
   "why": "Profe panel buttons: Profe is driven by talking to it directly"
+ },
+ "t-saveokey": {
+  "voice": "unsuitable",
+  "why": "API key entry needs typing"
  },
  "t-say": {
   "voice": "unsuitable",
@@ -1401,6 +1489,10 @@
   "voice": "pending",
   "why": "video page controls: pause/resume covered; captions and words by touch"
  },
+ "vc-kb": {
+  "voice": "complete",
+  "why": "call: type instead of speaking (the alternative to the voice itself)"
+ },
  "vc-mute": {
   "voice": "unsuitable",
   "why": "muting is a deliberate tap: a muted mic can't hear a voice command to unmute"
@@ -1417,6 +1509,10 @@
   "voice": "complete",
   "why": "in a call: «speak slower» / «más despacio» / «faster»"
  },
+ "vc-rclose": {
+  "voice": "complete",
+  "why": "end-of-call card: close it (the card only appears after the call; nothing to say)"
+ },
  "vc-report": {
   "voice": "unsuitable",
   "why": "copies the call report to the clipboard"
@@ -1429,6 +1525,10 @@
   "voice": "pending",
   "why": "video page controls: pause/resume covered; captions and words by touch"
  },
+ "vc-rhear": {
+  "voice": "complete",
+  "why": "end-of-call card: hear the summary («review my call» by voice)"
+ },
  "vc-seek": {
   "voice": "unsuitable",
   "why": "tap a caption line to jump"
@@ -1440,6 +1540,10 @@
  "vc-tap": {
   "voice": "complete",
   "why": "in a call: «stop» / «wait» / «espera» (and speaking, with interrupt by voice on)"
+ },
+ "vc-tsend": {
+  "voice": "complete",
+  "why": "call: send what was typed (speaking does the same)"
  },
  "vc-w": {
   "voice": "pending",
@@ -1672,89 +1776,5 @@
  "wod-save": {
   "voice": "unsuitable",
   "why": "save the word of the day (a tap target on Home)"
- },
- "sp-ready": {
-  "voice": "complete",
-  "why": "DELE oral task steps; the task itself listens for spoken answers"
- },
- "sp-mono": {
-  "voice": "complete",
-  "why": "DELE oral task steps; the task itself listens for spoken answers"
- },
- "sp-nextq": {
-  "voice": "complete",
-  "why": "DELE oral task steps; the task itself listens for spoken answers"
- },
- "sp-grade": {
-  "voice": "complete",
-  "why": "DELE oral task steps; the task itself listens for spoken answers"
- },
- "mp-go": {
-  "voice": "unsuitable",
-  "why": "mock test pages: back / next / overview"
- },
- "mp-k": {
-  "voice": "unsuitable",
-  "why": "mock test knowledge answer buttons"
- },
- "mp-reset": {
-  "voice": "unsuitable",
-  "why": "mock test: start again"
- },
- "mp-say": {
-  "voice": "unsuitable",
-  "why": "replays Profe's mock review"
- },
- "mp-ai": {
-  "voice": "unsuitable",
-  "why": "asks the AI for a detailed mock review"
- },
- "cx-bi": {
-  "voice": "complete",
-  "why": "corrections card: Spanish + English voices explain («no entiendo» by voice)"
- },
- "cx-hear": {
-  "voice": "complete",
-  "why": "corrections card: hear the explanation («repite» by voice)"
- },
- "cx-next": {
-  "voice": "complete",
-  "why": "corrections card: next correction («siguiente» by voice)"
- },
- "cx-prev": {
-  "voice": "complete",
-  "why": "corrections card: previous correction (the call walks corrections one by one by voice)"
- },
- "vc-rhear": {
-  "voice": "complete",
-  "why": "end-of-call card: hear the summary («review my call» by voice)"
- },
- "vc-rclose": {
-  "voice": "complete",
-  "why": "end-of-call card: close it (the card only appears after the call; nothing to say)"
- },
- "vc-kb": {
-  "voice": "complete",
-  "why": "call: type instead of speaking (the alternative to the voice itself)"
- },
- "vc-tsend": {
-  "voice": "complete",
-  "why": "call: send what was typed (speaking does the same)"
- },
- "pv-lrnforget": {
-  "voice": "unsuitable",
-  "why": "erases what Profe remembers: a deliberate tap, not a voice command"
- },
- "nb-del": {
-  "voice": "unsuitable",
-  "why": "Profe panel buttons: Profe is driven by talking to it directly"
- },
- "nb-add": {
-  "voice": "unsuitable",
-  "why": "Profe panel buttons: Profe is driven by talking to it directly"
- },
- "nb-forget": {
-  "voice": "unsuitable",
-  "why": "Profe panel buttons: Profe is driven by talking to it directly"
  }
 }
