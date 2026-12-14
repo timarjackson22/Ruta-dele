@@ -152,7 +152,23 @@
     return "Veo que " + coName(k) + (/^(los|las) /.test(coName(k)) ? " te están costando" : " te está costando") + (n >= 2 ? " (" + n + " veces hoy)" : "") + ". ¿Quieres que lo repasemos un momento? Te lo explico con ejemplos y practicamos unas frases. ¿Sí, o seguimos?";
   }
   // the learner restarts and the phone hears every try: the last complete try counts; the phone's other hearings count too
+  /* v420 (S24 13 Dec 21:24–21:28: «vivía en chiche / teacher / teatro / Chile» for «vivía en Chitré» — four tries, three breakdowns):
+     a place or person's name in the answer that the phone wrote as another word is the learner's name, when it sits where the name
+     sits (after the same word, or at the end) and sounds like it. Only capitalised names of the answer, never ordinary words. */
+  const coSk = (w) => String(w || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ]/g, "").replace(/ch/g, "C").replace(/qu/g, "k").replace(/c([ei])/g, "s$1").replace(/c/g, "k").replace(/z/g, "s").replace(/v/g, "b").replace(/h/g, "").replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
+  const coLcs = (a, b) => { const d = Array(b.length + 1).fill(0); for (let i = 1; i <= a.length; i++) { let pr = 0; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = a[i - 1] === b[j - 1] ? pr + 1 : Math.max(d[j], d[j - 1]); pr = t; } } return d[b.length]; };
+  function coNameFix(text, it) { try { const out = []; let W = String(text).split(/\s+/).filter(Boolean); const acc = (w) => String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ0-9]/g, "");
+      (it.ans || []).forEach((a) => { const T = String(a).split(/\s+/); T.forEach((t, i) => { const n = t.replace(/[^\p{L}]/gu, ""); if (i === 0 || n.length < 3 || n.charAt(0) !== n.charAt(0).toUpperCase() || n.charAt(0) === n.charAt(0).toLowerCase()) return;
+          const prev = i > 0 ? acc(T[i - 1]) : "", last = i === T.length - 1, kn = coSk(n);
+          if (W.some((w) => acc(w) === acc(n))) return;
+          for (let k = 0; k < W.length; k++) { const w = W[k], aw = acc(w); if (!aw || aw.length < 2) continue; if (T.some((x) => acc(x) === aw)) continue; const pos = (prev && k > 0 && acc(W[k - 1]) === prev) || (last && k === W.length - 1 && !prev); if (!pos) continue;
+            const kw = coSk(w), sim = kw && kn ? coLcs(kw, kn) / Math.max(kw.length, kn.length) : 0; if (!(kw.charAt(0) === kn.charAt(0) || sim >= 0.5)) continue;
+            out.push([w, n]); W[k] = n; break; } }); });
+      return out.length ? { text: W.join(" "), fix: out } : null; } catch (e) { return null; } }
   function coBest(text, it) {
+    const nf = coNameFix(text, it); if (nf) { try { window.__vlog("call", "heard a name: " + nf.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} text = nf.text; }
+    const r0 = coBest0(text, it); if (r0 && nf) { r0.nameFix = nf.fix; if (!r0.heardAs) r0.heardAs = text; } return r0; }
+  function coBest0(text, it) {
     let best = adCheckEs(text, it); if (best && best.ok) return best;
     const M = adToks(String(it.ans[0])).length, W = String(text).split(/\s+/).filter(Boolean), cands = [];
     for (let i = 1; i < W.length; i++) { const n = W.length - i; if (n >= Math.max(1, Math.floor(M * 0.6)) && n <= Math.ceil(M * 1.6) + 1) cands.push(W.slice(i).join(" ")); }
@@ -281,7 +297,7 @@
     if (!sp) { return EN ? trdMark("I don't have '" + hit + "' on its own in my dictionary. Ask me another word, or try the sentence and I'll help you with each part.") : "No tengo «" + hit + "» sola en mi diccionario. Pregúntame otra palabra, o di la frase y te ayudo por partes."; }
     return EN ? trdMark("'" + hit + "' is «" + sp + "». Now say the whole sentence.") : "«" + hit + "» se dice «" + sp + "». Ahora di la frase entera.";
   }
-  window.__coach = { offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
+  window.__coach = { sk: coSk, lcs: coLcs, nameFix: coNameFix, offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
     trd: () => (typeof tCur !== "undefined" && tCur ? tCur.trd : null), // tests: the exercise state; set(item) puts a known sentence on
     set: (it) => { const D = tCur && tCur.trd; if (!D) return false; D.it = Object.assign({ id: "test-" + Math.random(), dir: "en-es", tags: [], len: 6 }, it); D.tries = 0; D.retry = 0; return true; } };
   /* ==/COACH== */

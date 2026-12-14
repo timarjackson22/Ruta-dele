@@ -39,7 +39,7 @@
        spelling changes) when the verb list knows it; the conjugation below confirms it */
     if (!lem.size && w.length >= 3 && !(() => { try { return TG[w]; } catch (e) { return null; } })()) { try { if (VI && !adReadings.vs) adReadings.vs = new Set(VI.map((x) => x[0])); const VS = adReadings.vs;
         if (VS) for (let k = 1; k <= Math.min(6, w.length - 1) && lem.size < 3; k++) { const b = w.slice(0, -k); const bs = new Set([b, b.replace(/ue([^aeiouáéíóú]*)$/, "o$1"), b.replace(/ie([^aeiouáéíóú]*)$/, "e$1"), b.replace(/u([^aeiouáéíóú]*)$/, "o$1"), b.replace(/i([^aeiouáéíóú]*)$/, "e$1"), b.replace(/qu$/, "c"), b.replace(/gu$/, "g"), b.replace(/c$/, "z"), b.replace(/j$/, "g"), b.replace(/zc$/, "c"), b.replace(/g$/, "")]);
-          const verbal = /(amos|emos|imos|áis|éis|aron|ieron|ásemos|ábamos|íamos|aban|ían|aría|ería|iría|arán|erán|irán|ando|iendo|an|en|aste|iste|ó|ió|aba|ará|erá|irá|aré|eré|iré|ado|ido)$/.test(w); /* v416: «alojan» (-an/-en are verb endings; plural nouns end in -s) */ /* a noun the dictionary lacks («recreo») must not turn into a verb */
+          const verbal = /(amos|emos|imos|áis|éis|aron|ieron|ásemos|ábamos|íamos|aban|ían|ías|abas|aría|ería|iría|arías|erías|irías|arán|erán|irán|arás|erás|irás|ando|iendo|an|en|aste|iste|ó|ió|aba|ará|erá|irá|aré|eré|iré|ado|ido)$/.test(w); /* v420: «tenías», «hacías», «estudiabas» (S24 13 Dec: «tenías doesn't fit here») */ /* v416: «alojan» (-an/-en are verb endings; plural nouns end in -s) */ /* a noun the dictionary lacks («recreo») must not turn into a verb */
           bs.forEach((x) => { if (x === b && !verbal) return; ["ar", "er", "ir"].forEach((e) => { if (VS.has(x + e)) lem.add(x + e); }); }); } } catch (e) {} }
     /* v416: a gerund, infinitive or command with pronouns on the end («alojándose», «quedándoles», «dímelo») reads as its verb */
     if (!lem.size && !adReadings.cl) { const m = /^(.+?(?:ndo|ar|er|ir|ír))(me|te|se|nos|os|le|les|lo|la|los|las)(lo|la|los|las|le|les)?$/.exec(w); if (m) { const base = m[1].normalize("NFD").replace(/([aeiou])\u0301(?=[a-zñ]*(?:ndo|r)$)/, "$1").normalize("NFC"); adReadings.cl = 1; let R = []; try { R = adReadings(base); } finally { adReadings.cl = 0; } if (R.length) return (adRdCache[w] = R.map((r) => Object.assign({}, r, { cl: m[2] }))); } }
@@ -402,6 +402,11 @@
             else { const r = adReadings(w).find((x) => x.pi === P && /^(pres|pret|impf|fut|cond|subj|subjRa)$/.test(x.t)); if (r) { const C = adConj(r.v), f = C && C[r.t] && C[r.t][T]; if (f) rep = f; } }
             if (rep && rep !== w) { B += A.slice(last, t.i) + (t.w[0] === t.w[0].toUpperCase() ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep); last = t.i + t.w.length; changed++; } });
           if (changed) push(B + A.slice(last)); }); }
+      /* v420 (S24 21:26: «De pequeño, vivía en Chitré» was told «de pequeño isn't in this sentence»): «when I was a child / little»
+         = «cuando era niño/a / pequeño/a» = «de niño/a» = «de pequeño/a» */
+      { const m = /\bcuando (?:yo )?era (niñ|pequeñ)([oa])\b/i.exec(A); if (m) ["de niñ" + m[2], "de pequeñ" + m[2], "cuando era " + (m[1].toLowerCase() === "niñ" ? "pequeñ" : "niñ") + m[2]].forEach((x) => push(A.slice(0, m.index) + x + A.slice(m.index + m[0].length)));
+        const m3 = /^cuando (?:yo )?era (niñ|pequeñ)([oa]),?\s+(.+?)([.!?]*)$/i.exec(A); if (m3) ["niñ", "pequeñ"].forEach((k) => push(m3[3] + " de " + k + m3[2] + m3[4])); /* «Vivía en Chitré de pequeño» */
+        const m2 = /\bde (niñ|pequeñ)([oa])\b/i.exec(A); if (m2) push(A.slice(0, m2.index) + "cuando era " + m2[1].toLowerCase() + m2[2] + A.slice(m2.index + m2[0].length)); }
       // sugerir / recomendar / aconsejar + que + subjunctive = + infinitive
       A.replace(/(^|[^a-záéíóúñü])((?:le|les|te|os|nos|me)\s+)?(sugiero|recomiendo|aconsejo|sugerimos|recomendamos|aconsejamos)\s+que\s+([a-záéíóúñ]+)/i, (m, pre, cl, v, sub) => { const r = adReadings(sub.toLowerCase()).find((x) => x.t === "subj"); if (r) push(A.replace(m, pre + (cl || "") + v + " " + r.v)); return m; });
       // «should» = deber conditional or present

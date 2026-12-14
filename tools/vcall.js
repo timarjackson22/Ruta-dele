@@ -1180,6 +1180,11 @@
   }
   function vcCapYou(fin, im) { const y = document.getElementById("vc-you"); if (!y) return; if (!fin && !im) { y.textContent = ""; return; }
     y.innerHTML = esc(fin) /* v389: the «TÚ» label already says who */ + (im ? ' <span class="vc-prov" title="still listening">' + esc(im) + "</span>" : ""); vcSpk(); }
+  /* v420: the learner's line shows the words that were graded; the phone's own spelling of a word is marked (tap-free, a dotted line,
+     «the phone wrote …» as its title) so the screen never shows one thing while Profe marks another */
+  window.__vcYouShow = (shown, pairs) => { const y = document.getElementById("vc-you"); if (!y) return; let h = esc(String(shown || ""));
+    (pairs || []).forEach(([w, m]) => { const em = esc(m); h = h.replace(new RegExp("(^|\\s)" + em.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?=\\s|$)"), "$1<span class=\"vc-fixw\" title=\"the phone wrote «" + esc(w) + "»\">" + em + "</span>"); });
+    y.innerHTML = h; y.dataset.fixed = "1"; vcSpk(); };
   function vcCap(you, pro) { if (you != null) { const y = document.getElementById("vc-you"); if (y) y.textContent = you || ""; } if (pro != null) { CAP.gen = VC.gen; CAP.text = vcPlain(pro); CAP.n = avWords(CAP.text).length; capPaint(); } vcSpk(); }
   function vcOnSpeak(u) {
     if (!VC.on || (u && u.__filler)) return; /* v403: a thinking filler: still thinking */ vcHoldStop(); vcSet("speaking");
@@ -1315,6 +1320,9 @@
       { const nz = (s) => String(s).toLowerCase().replace(/[^a-záéíóúüñ0-9 ]/gi, "").replace(/\s+/g, " ").trim(); const keep = []; fins.forEach((x) => { const k = nz(x), p = keep.length ? nz(keep[keep.length - 1]) : ""; if (!k) return; if (k === p || (p && p.endsWith(k))) return; if (p && k.startsWith(p)) { keep[keep.length - 1] = x; return; } keep.push(x); }); f = keep.join(" ") + (keep.length ? " " : ""); } // v260: «quiero practicar quiero practicar»
       fin = seed ? vcMergeSeed(seed, f) : f.trim(); live = (fin + " " + im).trim(); vcCapYou(fin, im.trim()); VC.lastHeard = Date.now();
       { const nw = (live.match(/\S+/g) || []).length; if (nw > (VC.lwN || 0)) { VC.lwAt = performance.now(); VC.nodW = (VC.nodW || 0) + (nw - (VC.lwN || 0)); VC.segW = (VC.segW || 0) + (nw - (VC.lwN || 0)); } VC.lwN = nw; } // v392: nods come in the pauses (avListenNod)
+      /* v420 (S24 13 Dec 21:17:01–08, 21:17:32–38, 21:26:03, 21:27:12: the turn ended 6.5–8 s after the last words — the phone kept sending
+         results with nothing new while it decoded background sound, and each one restarted the countdown): only new words restart it */
+      const sig = live + "|" + (im.trim() ? 1 : 0); if (sig === r.__sig && VC.qT) return; r.__sig = sig;
       clearTimeout(VC.sT); clearTimeout(VC.qT); VC.qT = setTimeout(fT, wait(live, !im.trim())); };
     r.onerror = (e) => { if (r._vcDead) return; r._err = e && e.error; };
     r.onend = () => { if (r._vcDead || done) return; const er = r._err;

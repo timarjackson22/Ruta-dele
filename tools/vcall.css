@@ -290,4 +290,6 @@ button.vc-hint:active { transform: scale(.96) }
 #vcall .vc-hint:active { opacity: 1 }
 @media (max-height: 700px) and (orientation: portrait) { #vcall .vc-stage { --d: min(44vw, 24vh) } #vcall .vc-who b { font-size: 1.15rem } }
 @media (orientation: landscape), (min-width: 900px) { #vcall .vc-top .vc-pill { max-width: 30vw } }
+/* v420: a word the phone spelled differently, shown as graded */
+#vcall .vc-fixw { text-decoration: underline dotted rgba(120, 220, 200, .9); text-underline-offset: 3px; }
 /* ==/VCALL-CSS== */
