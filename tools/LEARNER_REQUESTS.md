@@ -104,3 +104,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 13 Dec 23:47 (S24 call log, v421): right answers marked wrong (debes heard as «the best», el doctor, hacer una cita, empezarás, el nuevo trabajo) — accept valid answers and what the phone mishears (v422).
 
 - 14 Dec 05:04 — «There are a lot more distortions like these… develop a prompt and execute it that fully rids the app of these issues.» → v423: tools/GRADING_AUDIT.md + sAUDIT (valid alternatives, phone spellings, wrong answers with truth checks, routing) must pass 100 %.
+- 14 Dec 05:18 — «Overlaps like the one seen on this page look tacky. Apple-like quality and UX needed — review all pages.» → v424: top bar one row (CSS collision fixed), no handle on the pager, Profe as a tab / top-bar avatar instead of floating over content; sHDR + pxAudit at 130 % text.

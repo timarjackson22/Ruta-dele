@@ -75,7 +75,7 @@ async function open(o = {}) {
   const p = await c.newPage(); const errs = []; p.on("pageerror", (x) => errs.push(x.message + (process.env.STACK ? " @ " + String(x.stack).split("\n").slice(1, 4).join(" < ") : "")));
   await p.goto("http://localhost:" + PORT + "/" + (o.hash || "#curso")); await p.waitForTimeout(1400);
   await p.evaluate(([l, w]) => { window.__T.lat = l; window.__T.wps = w; }, [+(process.env.LAT || 120), +(process.env.WPS || 5)]);
-  if (!o.noOpen) { await p.evaluate(() => document.body.classList.add("tabs-peek")); /* lessons hide Profe's button while reading (lf-quiet); it comes back with the bottom menu */ await p.click('[data-act="t-open"]'); await p.waitForTimeout(400);
+  if (!o.noOpen) { await p.evaluate(() => document.body.classList.add("tabs-peek")); /* lessons hide Profe's button while reading (lf-quiet); it comes back with the bottom menu */ await p.click('[data-act="t-open"]:visible'); /* v424: Profe may be a tab or in the top bar */ await p.waitForTimeout(400);
     // v221: Profe opens on the practice icons; these tests drive the chat, so open it from the chat bar (o.home keeps the icons)
     if (!o.home) { await p.evaluate(() => { const b = document.querySelector("#tutor .pchat-in"); if (b) b.click(); }); await p.waitForTimeout(150); } }
   const H = {

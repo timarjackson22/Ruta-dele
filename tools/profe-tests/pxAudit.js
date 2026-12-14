@@ -1,7 +1,7 @@
 const { chromium } = require("playwright"); const fs = require("fs");
 const CHECK = fs.readFileSync(__dirname + "/pxCheck.js", "utf8");
 (async () => { const routes = JSON.parse(fs.readFileSync(process.argv[2], "utf8")); const outF = process.argv[3]; const paged = process.argv[4] !== "flow";
- const b = await chromium.launch(); const c = await b.newContext({viewport:{width:+(process.env.VW||412),height:+(process.env.VH||915)},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:"block"}); await c.addInitScript(CHECK);
+ const b = await chromium.launch(); const c = await b.newContext({viewport:{width:+(process.env.VW||412),height:+(process.env.VH||915)},deviceScaleFactor:1,isMobile:true,hasTouch:true,serviceWorkers:"block"}); await c.addInitScript(CHECK); if (+process.env.TZ_PCT) await c.addInitScript((tz) => { document.addEventListener("DOMContentLoaded", () => { const s = document.createElement("style"); s.textContent = "html{-webkit-text-size-adjust:" + tz + "% !important}"; document.head.appendChild(s); }); }, +process.env.TZ_PCT); /* v424: the phone's larger text setting */
  const p = await c.newPage(); const errs=[]; p.on("pageerror",e=>errs.push(e.message.slice(0,120)));
  await p.goto("http://localhost:8766/#inicio"); await p.waitForTimeout(1500);
  const all=[];

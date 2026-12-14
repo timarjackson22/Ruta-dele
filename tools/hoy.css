@@ -471,7 +471,7 @@ body.read-page #app .note2 .nl { font-size: 15px }
 #tutor [data-act="pr-exit"]::after, #tutor .prback::after { content: ""; width: 15px; height: 15px; margin-left: 2px; background: currentColor; opacity: .75; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='6' rx='1.6'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1.6'/%3E%3Crect x='1' y='9' width='6' height='6' rx='1.6'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.6'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='6' height='6' rx='1.6'/%3E%3Crect x='9' y='1' width='6' height='6' rx='1.6'/%3E%3Crect x='1' y='9' width='6' height='6' rx='1.6'/%3E%3Crect x='9' y='9' width='6' height='6' rx='1.6'/%3E%3C/svg%3E") center / contain no-repeat }
 #tutor .tscroll > [data-act="pr-exit"], #tutor .tscroll > :has(> [data-act="pr-exit"]), #tutor .tscroll > :has(> .prback) { position: sticky; top: -14px; z-index: 5; margin-top: -14px; padding-top: 14px; padding-bottom: 6px; background: linear-gradient(to bottom, var(--bg, #f4f2ee) 70%, transparent) }
 /* v415 — Profe's notebook (Profe › Settings › What Profe remembers) */
-.nb { display: flex; flex-direction: column; gap: 12px; }
+#nb-box .nb { display: flex; flex-direction: column; gap: 12px; } /* v424: a bare «.nb» also matched the top bar (.wrap.nb) and stacked it into three rows */
 .nb-bars { display: flex; flex-direction: column; gap: 12px; padding: 12px; border-radius: 14px; background: color-mix(in srgb, var(--accent, #2563eb) 6%, transparent); }
 .nb-bh { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; }
 .nb-bh b { font-weight: 600; }
@@ -500,3 +500,21 @@ body.read-page #app .note2 .nl { font-size: 15px }
 .nb-add input { flex: 1 1 160px; min-width: 0; }
 .nb-old { white-space: normal; }
 @media (prefers-color-scheme: dark) { .nb-track { filter: brightness(.75); } .nb-seg { color: rgba(255,255,255,.7); } .nb-det { border-color: rgba(255,255,255,.12); } }
+/* v424 — Profe as a tab on phones (no floating button over the page where the tab bar shows) */
+@media (max-width: 820px) {
+  .tabbar { grid-template-columns: repeat(6, 1fr) !important }
+  body.tb-profe-on .tutor-fab { display: none !important }
+  .tabbar .tb-profe { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; color: inherit; min-width: 0 }
+  .tabbar .tb-profe .tbp-av { width: 26px; height: 26px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--saffron); color: #1b1300; font-weight: 700; font-size: 13px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--cobalt) 70%, transparent) }
+  .tabbar .tb-profe .tbp-av.photo { background: transparent }
+  .tabbar .tb-profe .tbp-av img, .tabbar .tb-profe .tbp-av svg { width: 100%; height: 100%; object-fit: cover; display: block }
+  body.tutor-open .tabbar .tb-profe .tbp-av { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px var(--cobalt) }
+}
+@media (min-width: 821px) { .tabbar .tb-profe { display: none } }
+.nb-profe { display: none }
+@media (max-width: 820px) {
+  body.hd-profe-on .tutor-fab { display: none !important }
+  body.hd-profe-on .top .wrap.nb .nb-profe { display: grid; place-items: center; position: absolute; right: max(12px, env(safe-area-inset-right, 0px)); top: 50%; transform: translateY(-50%); width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer }
+  .nb-profe .tbp-av { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--saffron); color: #1b1300; font-weight: 700; font-size: 14px; box-shadow: 0 0 0 2px var(--surface), 0 0 0 3.5px color-mix(in srgb, var(--cobalt) 70%, transparent) }
+  .nb-profe .tbp-av.photo { background: transparent } .nb-profe .tbp-av img, .nb-profe .tbp-av svg { width: 100%; height: 100%; object-fit: cover; display: block }
+}

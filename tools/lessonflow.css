@@ -32,7 +32,7 @@ body.paged .tabbar { display: none !important } body.paged.tabs-peek .tabbar { d
 body.paged #lf-cont, .lf-cont { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom, 0px)); z-index: 12; margin: 0; max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   font-size: .78rem; color: var(--muted); background: color-mix(in srgb, var(--surface) 85%, transparent); padding: 3px 12px; border-radius: 99px }
 body:not(.paged) #lf-cont, body.mastery-on #lf-cont, body.tabs-peek #lf-cont { display: none }
-body.paged #tabpeek { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; height: 22px !important }
+body.paged #tabpeek { display: none !important } /* v424: it sat on the pager's edge (S24 screenshot 14 Dec); page view has its own controls */
 /* v261: Read aloud in the top bar — restored (v241 dropped these rules, so the button showed a bare, oversized icon). Same height as the other top buttons, solid colour so it stands out. */
 .nb-ra { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 34px; min-width: 34px; padding: 0 12px 0 9px; border-radius: 999px; border: 0; background: linear-gradient(180deg, #2f6bff, #1d4fe0); color: #fff; font: inherit; font-weight: 700; font-size: .8rem; line-height: 1; cursor: pointer; flex: none; white-space: nowrap; box-shadow: 0 2px 8px rgba(29, 79, 224, .35) }
 .nb-ra svg { width: 17px; height: 17px; flex: none } .nb-ra:active { transform: scale(.95) }
