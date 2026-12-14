@@ -191,6 +191,7 @@ public class SttBridge {
     public void start(final String lang, final boolean interim, final boolean continuous) {
         main.post(() -> {
             this.lang = lang == null || lang.isEmpty() ? "es-US" : lang;
+            if (!this.lang.equals(langChecked) && rec != null && this.ended) { langChecked = this.lang; warm(); } // v418: report what the service offers for these languages
             this.interim = interim;
             this.continuous = continuous;
             wasOpen = !this.ended; // a session still open: cancel it and give the service a moment before the next one
@@ -243,11 +244,15 @@ public class SttBridge {
         try {
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH); i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang.split("\\|")[0]);
             rec.checkRecognitionSupport(i, act.getMainExecutor(), new android.speech.RecognitionSupportCallback() {
-                @Override public void onSupportResult(android.speech.RecognitionSupport r) { }
+                @Override public void onSupportResult(android.speech.RecognitionSupport r) { supportNote(r); }
                 @Override public void onError(int e) { }
             });
         } catch (Throwable ignored) { }
     }
+    String lastDet = "", lastSup = "", langChecked = "";
+    /** v418: what the speech service can do for each language the page asks for (on the phone, online, not downloaded) — for Session vitals */
+    void supportNote(android.speech.RecognitionSupport r) { try { StringBuilder b = new StringBuilder(); for (String l : lang.split("\\|")) { String st = Recog.has(r.getInstalledOnDeviceLanguages(), l) ? "on the phone" : Recog.has(r.getPendingOnDeviceLanguages(), l) ? "downloading" : Recog.has(r.getOnlineLanguages(), l) ? "online only" : Recog.has(r.getSupportedOnDeviceLanguages(), l) ? "not downloaded" : "not offered"; b.append(b.length() > 0 ? " · " : "").append(l).append(": ").append(st); }
+        String t = b.toString(); if (!t.equals(lastSup)) { lastSup = t; js("note", "recogniser languages — " + t); } } catch (Throwable ignored) { } }
     void rebuild() { if (rec != null) { try { rec.cancel(); rec.destroy(); } catch (Exception ignored) { } rec = null; } }
     boolean segmented = false, gotSegment = false, wasOpen = false;
 
@@ -267,6 +272,9 @@ public class SttBridge {
             @Override public void onBufferReceived(byte[] b) { }
             @Override public void onEndOfSpeech() { if (mine() && evidence && !recovering) js("speech", "end"); }
             @Override public void onEvent(int t, Bundle b) { }
+            // v418: which language the recogniser thinks it heard (Android 14+, when two languages are allowed) — for Session vitals
+            @Override public void onLanguageDetection(Bundle b) { if (!mine() || b == null) return; try { String l = b.getString(SpeechRecognizer.DETECTED_LANGUAGE); int c = b.getInt(SpeechRecognizer.LANGUAGE_DETECTION_CONFIDENCE_LEVEL, -1);
+                if (l != null && !l.equals(lastDet)) { lastDet = l; js("note", "language heard: " + l + " (confidence level " + c + ")"); } } catch (Throwable ignored) { } }
             @Override public void onPartialResults(Bundle b) {
                 if (!mine()) return;
                 ArrayList<String> r = b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
