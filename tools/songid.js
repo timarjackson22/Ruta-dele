@@ -22,25 +22,28 @@
   function sgDraw() {
     const el = sgSheet(); document.body.classList.add("sg-on"); const t = SG.tr, K = sgKeys();
     let b = "";
-    if (SG.st === "keys") b = '<h2>Song identification settings</h2><p class="sgs-sub">Two free accounts make this work. Your keys stay on this phone only (not in backups) and are sent only to ACRCloud and Google.</p>' +
-      '<details class="sgs-help"' + (sgHasKeys() ? "" : " open") + '><summary>How to get the keys</summary><ol>' +
-      "<li><b>ACRCloud</b> (recognises the song): sign up at <a href=\"https://console.acrcloud.com/signup\" target=\"_blank\" rel=\"noopener\">console.acrcloud.com</a> (14-day free trial, no card; after that ACRCloud charges per song). Create an <i>Audio &amp; Video Recognition</i> project with the <i>ACRCloud Music</i> bucket and turn on 3rd-party IDs (YouTube). Copy its <i>Host</i>, <i>Access Key</i> and <i>Access Secret</i>.</li>" +
-      "<li><b>YouTube Data API</b> (finds the official video): in <a href=\"https://console.cloud.google.com/apis/library/youtube.googleapis.com\" target=\"_blank\" rel=\"noopener\">Google Cloud</a> create a project, enable <i>YouTube Data API v3</i>, then <i>Credentials › Create credentials › API key</i>. Free: 100 searches a day.</li></ol></details>" +
-      '<label class="sgs-f">ACRCloud host<input id="sg-host" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="identify-eu-west-1.acrcloud.com" value="' + esc(K.host || "") + '"></label>' +
+    const typeForm = (lbl) => '<form class="sg-paste" id="sg-typed"><label class="sgs-f">' + (lbl || "Or type a line you heard") + '<input id="sg-line" autocapitalize="off" spellcheck="false" placeholder="te quiero más que a mi vida…" value="' + esc(SG.typed || "") + '"></label><button class="btn" type="submit">Find the song</button></form>';
+    if (SG.st === "keys") b = '<h2>Song identification settings</h2><p class="sgs-sub"><b>Free by default:</b> the app listens to the words being sung with your phone\'s own speech recogniser and looks them up in LRCLIB, a free lyrics library. Nothing to sign up for.</p>' +
+      '<details class="sgs-help"><summary>Optional extras</summary><ol>' +
+      "<li><b>YouTube Data API key</b> (free, no card): lets the app find the official video itself. In <a href=\"https://console.cloud.google.com/apis/library/youtube.googleapis.com\" target=\"_blank\" rel=\"noopener\">Google Cloud</a> create a project, enable <i>YouTube Data API v3</i>, then <i>Credentials › Create credentials › API key</i>. Free: 100 searches a day. Without it, the app opens a YouTube search and you paste the link.</li>" +
+      "<li><b>ACRCloud</b> (recognises the music itself, even with no singing): <b>only a 14-day free trial — after that it charges per song.</b> Leave these empty to stay free. If you add them, sign up at <a href=\"https://console.acrcloud.com/signup\" target=\"_blank\" rel=\"noopener\">console.acrcloud.com</a>, create an <i>Audio &amp; Video Recognition</i> project (bucket <i>ACRCloud Music</i>, 3rd-party IDs on) and copy its Host, Access Key and Access Secret. Android app only.</li></ol></details>" +
+      '<label class="sgs-f">YouTube Data API key <span class="muted">(optional, free)</span><input id="sg-yt" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(K.yt || "") + '"></label>' +
+      '<label class="sgs-f">ACRCloud host <span class="muted">(optional, paid after the trial)</span><input id="sg-host" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="identify-eu-west-1.acrcloud.com" value="' + esc(K.host || "") + '"></label>' +
       '<label class="sgs-f">ACRCloud access key<input id="sg-key" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(K.key || "") + '"></label>' +
       '<label class="sgs-f">ACRCloud access secret<input id="sg-sec" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(K.secret || "") + '"></label>' +
-      '<label class="sgs-f">YouTube Data API key <span class="muted">(optional)</span><input id="sg-yt" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(K.yt || "") + '"></label>' +
-      '<p class="sgs-note">Without a YouTube key the app uses the video ACRCloud links to the song, when there is one.</p>' +
+      '<p class="sgs-note">Keys stay on this phone only (not in backups) and are sent only to Google and ACRCloud.</p>' +
       '<div class="sgs-btns"><button class="btn primary" data-act="sg-savekeys">Save</button>' + (sgHasKeys() || K.yt ? '<button class="btn" data-act="sg-forget">Forget keys</button>' : "") + "</div>" + (SG.msg ? '<p class="sgs-msg" role="status">' + esc(SG.msg) + "</p>" : "");
-    else if (SG.st === "listen") { const lv = Math.max(0.12, SG.lvl / 99); b = '<div class="sg-listen" role="status" aria-live="polite"><div class="sg-ring" style="--lv:' + lv.toFixed(2) + '"><span class="sg-count">' + Math.ceil(SG.left) + '</span></div><h2>Listening…</h2><p class="sgs-sub">Hold the phone near the music.</p></div><div class="sgs-btns"><button class="btn" data-act="sg-cancel">Cancel</button></div>'; }
-    else if (SG.st === "send") b = '<div class="sg-listen" role="status" aria-live="polite"><div class="sg-spin" aria-hidden="true"></div><h2>Identifying song…</h2></div><div class="sgs-btns"><button class="btn" data-act="sg-cancel">Cancel</button></div>';
-    else if (SG.st === "fail") b = '<div class="sg-fail" role="alert"><h2>' + esc(SG.msg.h) + '</h2><p class="sgs-sub">' + esc(SG.msg.p) + "</p></div>" + '<div class="sgs-btns">' + (SG.msg.mic ? '<button class="btn primary" data-act="sg-askmic">Allow microphone</button>' : SG.msg.keys ? '<button class="btn primary" data-act="sg-keys">Open settings</button>' : '<button class="btn primary" data-act="sg-go">Try again</button>') + '<button class="btn" data-act="sg-close">Close</button></div>';
+    else if (SG.st === "type") b = '<h2>Which song is it?</h2><p class="sgs-sub">Type a line you heard and the app will look it up in a free lyrics library.</p>' + typeForm("A line from the song");
+    else if (SG.st === "listen") { const lv = Math.max(0.12, SG.lvl / 99); b = '<div class="sg-listen" role="status" aria-live="polite"><div class="sg-ring" style="--lv:' + lv.toFixed(2) + '"><span class="sg-count">' + Math.ceil(SG.left) + '</span></div><h2>Listening…</h2><p class="sgs-sub">' + (SG.mode === "words" ? "Hold the phone near the singing." : "Hold the phone near the music.") + '</p>' + (SG.mode === "words" ? '<p class="sg-heard" aria-live="polite">' + (SG.heard ? "«" + esc(SG.heard) + "»" : "…") + "</p>" : "") + '</div><div class="sgs-btns"><button class="btn" data-act="sg-cancel">Cancel</button></div>'; }
+    else if (SG.st === "send") b = '<div class="sg-listen" role="status" aria-live="polite"><div class="sg-spin" aria-hidden="true"></div><h2>' + (SG.mode === "acr" ? "Identifying song…" : "Finding the song…") + '</h2>' + (SG.heard && SG.mode !== "acr" ? '<p class="sg-heard">«' + esc(SG.heard) + '»</p>' : "") + '</div><div class="sgs-btns"><button class="btn" data-act="sg-cancel">Cancel</button></div>';
+    else if (SG.st === "fail") b = '<div class="sg-fail" role="alert"><h2>' + esc(SG.msg.h) + '</h2><p class="sgs-sub">' + esc(SG.msg.p) + "</p></div>" + '<div class="sgs-btns">' + (SG.msg.mic ? '<button class="btn primary" data-act="sg-askmic">Allow microphone</button>' : SG.msg.keys ? '<button class="btn primary" data-act="sg-keys">Open settings</button>' : '<button class="btn primary" data-act="sg-go">Try again</button>') + '<button class="btn" data-act="sg-close">Close</button></div>' + (SG.msg.type || SG.msg.mic ? typeForm() : "");
+    else if (SG.st === "unsure" && SG.mode !== "acr" && SG.opts && SG.opts.length) b = '<h2>Is it one of these?</h2>' + (SG.heard ? '<p class="sg-heard">«' + esc(SG.heard) + '»</p>' : "") + SG.opts.map((o, i) => '<button class="sg-opt" data-act="sg-pick" data-i="' + i + '">' + sgSongCard(o) + "</button>").join("") + '<div class="sgs-btns"><button class="btn" data-act="sg-go">Try again</button></div>' + typeForm();
     else if (SG.st === "unsure") b = '<h2>Is it this song?</h2>' + sgSongCard(t) + '<p class="sgs-sub">I\'m not sure of the match.</p><div class="sgs-btns"><button class="btn primary" data-act="sg-yes">Yes, find the video</button><button class="btn" data-act="sg-go">Try again</button></div>';
     else if (SG.st === "search") b = sgSongCard(t) + '<div class="sg-listen" role="status"><div class="sg-spin" aria-hidden="true"></div><p class="sgs-sub">Finding the official video…</p></div>';
     else if (SG.st === "result") {
       const best = SG.cands[0], other = SG.cands.slice(1, 3);
       b = sgSongCard(t) + (best ? sgCandCard(best, true) + (other.length ? '<details class="sgs-more"><summary>Other official versions</summary>' + other.map((c) => sgCandCard(c, false)).join("") + "</details>" : "") :
-        '<p class="sgs-note sg-none">' + esc(SG.none || "I couldn't find an official video of this song that plays in the app.") + "</p>") +
+        '<p class="sgs-note sg-none">' + esc(SG.none || "I couldn't find an official video of this song that plays in the app.") + "</p>" + (t ? '<p class="sgs-btns"><a class="btn" data-act="sg-ytsearch" href="https://www.youtube.com/results?search_query=' + encodeURIComponent((t.artist1 || t.artist) + " " + t.title + " official") + '" target="_blank" rel="noopener">Search YouTube</a></p><p class="sgs-note">Find the official video there, copy its link (Share › Copy link) and paste it below.</p>' : "")) +
         '<form class="sg-paste" id="sg-paste"><label class="sgs-f">' + (best ? "Or paste another YouTube link" : "Paste a YouTube link for this song") + '<input id="sg-link" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://youtu.be/…"></label><button class="btn" type="submit">Preview</button></form>' +
         '<div class="sgs-btns"><button class="btn" data-act="sg-go">Identify another song</button></div>';
     }
@@ -56,8 +59,80 @@
   }
 
   /* ---------- listening and identifying ---------- */
+  /* v427 (learner, 14 Dec: «remember the philosophy of this project: no or minimised payments»): the default is FREE — the phone's
+     own speech recogniser listens for the sung words and LRCLIB's free lyric search names the song; a line can also be typed.
+     ACRCloud (14-day trial, then paid) is used only when the learner has added its keys. */
+  const sgSR = () => window.__SRG || null;
   function sgStart() {
-    SG.tr = null; SG.cands = []; SG.none = "";
+    SG.tr = null; SG.cands = []; SG.none = ""; SG.heard = "";
+    if (sgHasKeys() && sgCan()) return sgStartAcr();
+    return sgWords();
+  }
+  function sgWords() {
+    const R = sgSR(); SG.mode = "words";
+    if (!R) { SG.st = "type"; SG.msg = ""; sgDraw(); return; }
+    try { speechSynthesis.cancel(); } catch (e) {} try { window.__sfxStop && window.__sfxStop(); } catch (e) {} try { if (VP.p && VP.p.pauseVideo) VP.p.pauseVideo(); } catch (e) {}
+    const gen = ++SG.gen; let fin = "", part = "", done = false, t0 = Date.now(), r;
+    SG.st = "listen"; SG.left = 12; SG.lvl = 0; SG.heard = ""; sgDraw(); sgLog("listening for the words (free)");
+    const words = () => (fin + " " + part).trim();
+    const show = () => { SG.heard = words(); const h = document.querySelector("#sgs .sg-heard"); if (h) h.textContent = SG.heard ? "«" + SG.heard + "»" : "…"; };
+    const stop = (why) => { if (done) return; done = true; clearInterval(SG.tick); try { r && r.stop(); } catch (e) {} if (gen !== SG.gen) return;
+      const w = words(); sgLog("heard «" + w + "» (" + why + ")"); if (sgNorm(w).split(" ").filter((x) => x.length > 1).length < 3) { SG.st = "fail"; SG.msg = { type: 1, h: "I couldn't make out the words", p: "Hold the phone near the singing and wait for a part with clear words, or type a line you heard." }; sgDraw(); return; }
+      sgLyricSearch(w); };
+    try { r = new R(); r.lang = (typeof regLang === "function" ? regLang() : "es-US"); r.continuous = true; r.interimResults = true; r.maxAlternatives = 1;
+      r.onresult = (e) => { part = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) fin += " " + x; else part += " " + x; } SG.lvl = 70; show(); if (sgNorm(fin).split(" ").length >= 10) stop("enough words"); };
+      r.onerror = (e) => { const er = e && e.error; if (er === "not-allowed" || er === "service-not-allowed") { done = true; clearInterval(SG.tick); SG.st = "fail"; SG.msg = { mic: 1, h: "Microphone not allowed", p: "Ruta DELE needs the microphone to hear the song. Allow it, then try again — or type a line you heard." }; sgDraw(); } };
+      r.onend = () => { if (!done && Date.now() - t0 < 11500 && gen === SG.gen) { try { r.start(); return; } catch (e) {} } stop("mic ended"); };
+      r.start(); } catch (e) { SG.st = "type"; sgDraw(); return; }
+    SG.tick = setInterval(() => { if (gen !== SG.gen) { clearInterval(SG.tick); return; } SG.left = Math.max(0, 12 - (Date.now() - t0) / 1000); const c = document.querySelector("#sgs .sg-count"); if (c) c.textContent = String(Math.ceil(SG.left)); if (SG.left <= 0) stop("time"); }, 250);
+    SG.stopWords = () => { done = true; clearInterval(SG.tick); try { r && r.abort(); } catch (e) {} };
+  }
+  /* LRCLIB (free, no key) indexes only titles, artists and albums — not the lyrics (checked in its source, server/src/search_index.rs).
+     So: (1) short runs of the words heard are searched as titles (a chorus usually holds the title); (2) if none is confirmed and the
+     learner has an AI brain (Gemini's free tier, Claude, the phone's own model), it suggests songs. EVERY candidate is checked against
+     its real lyrics from LRCLIB: it counts only if those lyrics hold the words heard, so nothing is guessed. */
+  const SG_STOP = new Set("de la el que y a en los las un una por con no se mi tu te me lo le es su al del para como mas pero yo ya si o oh ay eh uh na la la the a and you i to of in it is my me be on oh yeah baby".split(" "));
+  function sgVerify(x, hw) { const L = " " + sgNorm(x.plainLyrics || String(x.syncedLyrics || "").replace(/\[[^\]]*\]/g, " ")) + " "; if (L.trim().length < 20) return null; let hit = 0, run = 0, best = 0;
+    hw.forEach((h, i) => { if (L.includes(" " + h + " ")) hit++; if (i && L.includes(" " + hw[i - 1] + " " + h + " ")) { run++; best = Math.max(best, run); } else run = 0; });
+    const sc = hit / hw.length + best / Math.max(4, hw.length); return hit >= 3 || best >= 2 ? { x, hit, best, sc } : null; }
+  function sgWindows(hw) { const isC = (w) => !SG_STOP.has(w) && w.length > 2, rep = {}; hw.forEach((w) => { rep[w] = (rep[w] || 0) + 1; });
+    const grams = (n) => { const o = [], seen = new Set(); for (let i = 0; i + n <= hw.length; i++) { const ws = hw.slice(i, i + n), k = ws.join(" "); if (seen.has(k) || !ws.some(isC) || !isC(ws[0]) && !isC(ws[n - 1]) && n > 1) continue; seen.add(k); o.push({ q: k, s: ws.filter(isC).length * 3 + ws.reduce((a, x) => a + (rep[x] > 1 ? 2 : 0), 0) }); } return o.sort((a, b) => b.s - a.s).map((x) => x.q); };
+    // single content words (a title is often one or two words: «Corre», «Bonito», «Mi vida»), then 2- and 3-word runs, interleaved; ≤ 12 free requests
+    const one = [...new Set(hw.filter(isC))].sort((a, b) => (rep[b] - rep[a]) || (b.length - a.length)), two = grams(2), three = grams(3), out = [];
+    for (let i = 0; out.length < 12 && i < 12; i++) [two[i], one[i], three[i]].forEach((q) => { if (q && out.length < 12 && !out.includes(q)) out.push(q); });
+    return out; }
+  async function sgLyricSearch(w) {
+    const gen = ++SG.gen; SG.st = "send"; sgDraw();
+    const hw = sgNorm(w).split(" ").filter((x) => x.length > 1);
+    let found = [], net = 0, ai = "";
+    const add = (list) => (list || []).forEach((x) => { const v = sgVerify(x, hw); if (v && !found.some((y) => y.x.id === x.id)) found.push(v); });
+    const good = () => found.some((o) => o.sc >= 0.75);
+    try { for (const q of sgWindows(hw)) { const j = await sgJson("https://lrclib.net/api/search?" + new URLSearchParams({ q }), 9000); if (gen !== SG.gen) return; add(j); if (good()) break; } }
+    catch (e) { net = 1; }
+    if (gen !== SG.gen) return;
+    if (!good() && window.__aiSong) { // the learner's own AI brain suggests; LRCLIB's lyrics confirm
+      try { SG.st = "send"; const out = await Promise.race([window.__aiSong("You identify songs from a few words of their lyrics, heard by a phone's speech recogniser (some words may be misheard). Answer ONLY one line of JSON: {\"songs\": [{\"title\": \"...\", \"artist\": \"...\"}]} with up to 3 real songs whose lyrics contain these words, most likely first. If you don't know, answer {\"songs\": []}.", "Words heard: «" + w + "»"), new Promise((r) => setTimeout(() => r(""), 25000))]);
+        if (gen !== SG.gen) return; const m = /\{[\s\S]*\}/.exec(String(out || "")); const sug = m ? (JSON.parse(m[0]).songs || []).slice(0, 3) : []; ai = sug.length ? "asked" : "none";
+        sgLog("AI suggests: " + sug.map((x) => x.title + " · " + x.artist).join(" | "));
+        for (const g of sug) { if (!g || !g.title) continue; const j = await sgJson("https://lrclib.net/api/search?" + new URLSearchParams({ track_name: g.title, artist_name: g.artist || "" }), 9000).catch(() => null); if (gen !== SG.gen) return; add(j); }
+      } catch (e) { sgLog("AI suggestion failed: " + (e && (e.message || e.code) || e)); }
+    }
+    found.sort((a, b) => b.sc - a.sc);
+    sgLog("lyrics checked: " + found.slice(0, 3).map((o) => o.x.trackName + " · " + o.x.artistName + " " + o.sc.toFixed(2)).join(" | "));
+    const uniq = []; found.forEach((o) => { const k = sgNorm(o.x.trackName) + "|" + sgNorm(o.x.artistName); if (!uniq.some((u) => u.k === k)) uniq.push(Object.assign(o, { k })); });
+    if (!uniq.length) { SG.st = "fail";
+      SG.msg = net && !ai ? { type: 1, h: "No connection", p: "The phone couldn't reach the free lyrics library (LRCLIB). Check your internet connection and try again." }
+        : { type: 1, h: "No match", p: "No song's lyrics held the words I heard." + (window.__TB && /^(api|claude|native|local)$/.test(String(window.__TB() || "")) ? " Try a part where the singing is clear, or type a line you heard." : " Try the chorus, or type a line you heard. Songs whose title isn't sung are easier with a free AI brain (Gemini) in Profe › Settings.") };
+      sgDraw(); return; }
+    SG.opts = uniq.slice(0, 3).map((o) => sgTr(o.x, Math.round(o.sc * 100)));
+    SG.tr = SG.opts[0];
+    const sure = uniq[0].sc >= 0.75 && (!uniq[1] || uniq[0].sc - uniq[1].sc >= 0.2);
+    if (!sure) { SG.st = "unsure"; sgDraw(); return; }
+    sgFind();
+  }
+  const sgTr = (x, score) => ({ title: x.trackName || "", artist: x.artistName || "", artist1: String(x.artistName || "").split(/,| feat\.| ft\.| & | y /i)[0].trim(), album: x.albumName || "", vid: "", isrc: "", dur: Math.round(+x.duration || 0), score, lrc: !!x.syncedLyrics });
+  function sgStartAcr() {
+    SG.mode = "acr";
     if (!sgCan()) { SG.st = "fail"; SG.msg = { h: "Needs the Android app", p: "Identifying a song records a few seconds from the microphone and sends them to ACRCloud, which only works in the Ruta DELE app for Android. Here you can paste a YouTube link instead." }; sgDraw(); return; }
     if (!sgHasKeys()) { SG.st = "keys"; SG.msg = "Add your ACRCloud keys first."; sgDraw(); return; }
     try { if (window.AndroidSong.hasMic && !window.AndroidSong.hasMic()) { SG.st = "fail"; SG.msg = { mic: 1, h: "Microphone not allowed", p: "Ruta DELE needs the microphone to listen to the song. Allow it, then try again." }; sgDraw(); return; } } catch (e) {}
@@ -65,7 +140,7 @@
     const K = sgKeys(); SG.rid = "s" + Date.now().toString(36); SG.st = "listen"; SG.left = 10; SG.lvl = 0; SG.gen++; sgDraw(); sgLog("listening 10 s");
     try { window.AndroidSong.identify(SG.rid, K.host, K.key, K.secret, 10); } catch (e) { sgFail("error", String(e)); }
   }
-  function sgCancel(quiet) { SG.gen++; try { window.AndroidSong && window.AndroidSong.cancel(); } catch (e) {} sgLog("cancelled"); if (!quiet) sgClose(); }
+  function sgCancel(quiet) { SG.gen++; try { SG.stopWords && SG.stopWords(); } catch (e) {} clearInterval(SG.tick); try { window.AndroidSong && window.AndroidSong.cancel(); } catch (e) {} sgLog("cancelled"); if (!quiet) sgClose(); }
   window.__asong = window.__asong || {};
   window.__asong.ev = (rid, kind, data) => {
     if (kind === "mic") { if (data === "1") sgStart(); else { SG.st = "fail"; SG.msg = { mic: 1, h: "Microphone not allowed", p: "Without the microphone the app can't hear the song. You can allow it in Android Settings › Apps › Ruta DELE › Permissions." }; sgDraw(); } return; }
@@ -163,7 +238,7 @@
     // prefer: the music video with captions the app can load, then a lyric video / audio that has them, then anything official
     const rank = (c) => ({ app: 3, lyrics: 3, player: 1, none: 0 }[c.cap] || 0) * 100 + (c.capK === "manual" ? 20 : 0) + c.s;
     cands.sort((a, b) => rank(b) - rank(a));
-    SG.cands = cands; SG.none = cands.length ? "" : (ytErr ? ytErr + " " : "") + "I couldn't find an official video of «" + tr.title + "» by " + tr.artist + " that plays in the app" + (K.yt ? "." : ". Add a YouTube Data API key in Settings to search YouTube, or paste a link.");
+    SG.cands = cands; SG.none = cands.length ? "" : (ytErr ? ytErr + " " : "") + "I couldn't find an official video of «" + tr.title + "» by " + tr.artist + " that plays in the app" + (K.yt ? "." : " without a YouTube key (free — see Settings).");
     sgLog("videos: " + cands.map((c) => c.id + " " + c.kind + " " + c.cap + " " + c.s).join(" | ") || "none");
     SG.st = "result"; sgDraw();
   }
@@ -211,13 +286,16 @@
     else if (a === "sg-forget") { try { localStorage.removeItem("songkeys"); } catch (x) {} SG.msg = "Keys removed from this phone."; sgDraw(); }
     else if (a === "sg-askmic") { try { window.AndroidSong.askMic(); } catch (x) {} }
     else if (a === "sg-yes") sgFind();
+    else if (a === "sg-pick") { SG.tr = SG.opts[+t.dataset.i] || SG.tr; sgLog("picked «" + SG.tr.title + "»"); sgFind(); }
+    else if (a === "sg-ytsearch") { window.open(t.getAttribute("href"), "_blank", "noopener"); }
     else if (a === "sg-pv") { const c = SG.cands.find((x) => x.id === t.dataset.id) || {}; sgPreview(t.dataset.id, SG.tr && SG.tr.title ? SG.tr.title + " — " + SG.tr.artist : c.title, c.ch); }
     else if (a === "sg-openex") { sgClose(); location.hash = "#video-" + t.dataset.id; }
     else if (a === "sg-keep") sgKeep();
     else if (a === "sg-discard") sgDiscard();
     else if (a === "sg-pvclose") sgDecide("close");
   });
+  document.addEventListener("submit", (e) => { if (e.target.id !== "sg-typed") return; e.preventDefault(); const v = ((document.getElementById("sg-line") || {}).value || "").trim(); SG.typed = v; if (sgNorm(v).split(" ").filter((x) => x.length > 1).length < 3) { const f = document.getElementById("sg-line"); if (f) { f.setCustomValidity("Type at least three words of the song."); f.reportValidity(); setTimeout(() => f.setCustomValidity(""), 2500); } return; } SG.mode = "words"; SG.heard = v; sgLog("typed «" + v + "»"); sgLyricSearch(v); });
   document.addEventListener("submit", (e) => { if (e.target.id !== "sg-paste") return; e.preventDefault(); const id = ytId((document.getElementById("sg-link") || {}).value); if (!id) { const f = document.getElementById("sg-link"); if (f) { f.setCustomValidity("That doesn't look like a YouTube link."); f.reportValidity(); setTimeout(() => f.setCustomValidity(""), 2500); } return; } const tr = SG.tr || {}; sgPreview(id, tr.title ? tr.title + " — " + tr.artist : "", tr.artist); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && document.getElementById("sgs")) sgClose(); });
-  window.__sg = { st: () => SG, draw: sgDraw, start: sgStart, result: sgResult, find: sgFind, score: sgScore, preview: sgPreview, keep: sgKeep, discard: sgDiscard, decide: sgDecide, keys: sgKeys };
+  window.__sg = { words: sgWords, lyrics: sgLyricSearch, st: () => SG, draw: sgDraw, start: sgStart, result: sgResult, find: sgFind, score: sgScore, preview: sgPreview, keep: sgKeep, discard: sgDiscard, decide: sgDecide, keys: sgKeys };
   /* ==/SONGID== */

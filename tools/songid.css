@@ -50,4 +50,9 @@ body.sg-on { overflow: hidden }
 .sg-pvbar .btn { min-height: 36px }
 .sg-pvx { width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(120, 120, 140, .16); color: inherit; cursor: pointer }
 html[data-theme="dark"] .sgs-warn, body.dark .sgs-warn { background: #3a2a0b; color: #ffd89a }
+/* v427: the free path — the words heard, song options */
+#sgs .sg-heard { margin: 10px 0 0; font-style: italic; color: var(--ink2, #555); font-size: 15px; line-height: 1.4; max-height: 4.2em; overflow: hidden; text-align: center; }
+#sgs .sg-opt { display: block; width: 100%; padding: 0; margin: 8px 0; border: 1px solid rgba(0,0,0,.08); border-radius: 14px; background: var(--card, #fff); text-align: left; cursor: pointer; }
+#sgs .sg-opt .sg-song { margin: 0; }
+#sgs .sg-opt:active { transform: scale(.99); }
 /* ==/SONGID-CSS== */

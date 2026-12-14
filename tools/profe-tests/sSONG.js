@@ -17,6 +17,14 @@ const CASES = {
   3: { acr: { title: "Corazón Partío", artists: [{ name: "Alejandro Sanz" }], album: { name: "Más" }, score: 92, duration_ms: 330000, external_metadata: {} },
        vids: [sn("MV3aaaaaaaa", "Alejandro Sanz - Corazón Partío (Videoclip Oficial)", "Alejandro Sanz", { contentDetails: { duration: "PT5M30S", caption: "true" } })],
        cap: {}, lrc: false, want: { id: "MV3aaaaaaaa", cap: "player" } },
+  5: { acr: null, words: "te quiero más que a mi vida y no puedo dejar de pensar en ti",
+       lyr: [{ id: 51, trackName: "Mi Vida Entera", artistName: "Luna Clara", albumName: "Luz", duration: 210, plainLyrics: "Despierto y pienso en ti\nte quiero más que a mi vida y no puedo dejar de pensar en ti\ncada día", syncedLyrics: "[00:01.00] a\n[00:02.00] b\n[00:03.00] c\n[00:04.00] d\n[00:05.00] e\n[00:06.00] f" },
+             { id: 52, trackName: "Otra Canción", artistName: "Otro", plainLyrics: "la vida es bella y el mar también" }],
+       vids: [sn("MV5aaaaaaaa", "Luna Clara - Mi Vida Entera (Video Oficial)", "Luna Clara"), sn("CV5aaaaaaaa", "Mi Vida Entera cover", "Fan Channel")], cap: { MV5aaaaaaaa: "manual" }, lrc: true },
+  6: { acr: null, words: "quiero que te vayas pero no te puedo olvidar nunca jamás",
+       lyr: [{ id: 61, trackName: "Corre", artistName: "Jesse & Joy", albumName: "¿Con quién se queda el perro?", duration: 240, plainLyrics: "y ahora quiero que te vayas pero no te puedo olvidar nunca jamás corre", syncedLyrics: "[00:01.00] a\n[00:02.00] b\n[00:03.00] c\n[00:04.00] d\n[00:05.00] e\n[00:06.00] f" },
+             { id: 62, trackName: "Falsa", artistName: "Nadie", plainLyrics: "otra cosa completamente distinta sin nada que ver" }],
+       vids: [sn("MV6aaaaaaaa", "Jesse & Joy - Corre (Video Oficial)", "Jesse & Joy")], cap: { MV6aaaaaaaa: "manual" }, lrc: true },
   4: { acr: { title: "Canción del Mar", artists: [{ name: "Artista Pequeño" }], album: { name: "" }, score: 88, duration_ms: 180000, external_metadata: {} },
        vids: [sn("CV4aaaaaaaa", "Canción del Mar - cover", "Mi Canal"), sn("RX4aaaaaaaa", "Canción del Mar (Remix) Artista Pequeño", "DJ Fiesta"), sn("RE4aaaaaaaa", "Reacción a Canción del Mar", "Reacciones")],
        cap: {}, lrc: false, want: null },
@@ -24,15 +32,23 @@ const CASES = {
 (async () => {
   const out = []; const rec = (n, ok, d) => { out.push([n, ok]); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + (d || ""))); };
   const b = await chromium.launch(); const c = await b.newContext({ viewport: { width: 412, height: 915 }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
-  let CUR = 1;
+  let CUR = 1; const LQ = [];
   await c.route("**/www.googleapis.com/youtube/v3/search**", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: CASES[CUR].vids.map((v) => ({ id: { videoId: v.id } })) }) }));
   await c.route("**/www.googleapis.com/youtube/v3/videos**", (r) => { const ids = new URL(r.request().url()).searchParams.get("id").split(","); r.fulfill({ contentType: "application/json", body: JSON.stringify({ items: CASES[CUR].vids.filter((v) => ids.includes(v.id)) }) }); });
-  await c.route("**/lrclib.net/**", (r) => r.fulfill({ contentType: "application/json", body: CASES[CUR].lrc ? JSON.stringify([{ syncedLyrics: "[00:01.00] a\n[00:02.00] b\n[00:03.00] c\n[00:04.00] d\n[00:05.00] e\n[00:06.00] f" }]) : "[]" }));
+  await c.route("**/lrclib.net/**", (r) => { const u = new URL(r.request().url()); const nz = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); const L = CASES[CUR].lyr || [];
+      if (u.searchParams.get("q")) { const q = u.searchParams.get("q"); LQ.push(q); /* like the real LRCLIB: every term must be in the title, artist or album — never the lyrics */
+        return r.fulfill({ contentType: "application/json", body: JSON.stringify(L.filter((x) => nz(q).split(" ").every((t) => nz(x.trackName + " " + x.artistName + " " + (x.albumName || "")).split(/\W+/).includes(t)))) }); }
+      if (u.searchParams.get("track_name") && L.length) { const tn = nz(u.searchParams.get("track_name")); return r.fulfill({ contentType: "application/json", body: JSON.stringify(L.filter((x) => nz(x.trackName) === tn)) }); } return r.fulfill({ contentType: "application/json", body: CASES[CUR].lrc ? JSON.stringify([{ syncedLyrics: "[00:01.00] a\n[00:02.00] b\n[00:03.00] c\n[00:04.00] d\n[00:05.00] e\n[00:06.00] f" }]) : "[]" }); });
   await c.route("**/www.youtube.com/oembed**", (r) => r.fulfill({ contentType: "application/json", body: JSON.stringify({ title: "Video", author_name: "Channel" }) }));
   await c.route("**/www.youtube.com/iframe_api**", (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
   await c.route("**/i.ytimg.com/**", (r) => r.fulfill({ status: 404, body: "" }));
   await c.addInitScript(() => {
-    window.__SG = { mic: true, mode: "ok", acr: null, cap: {}, calls: 0 };
+    window.__SG = { mic: true, mode: "ok", acr: null, cap: {}, calls: 0, words: "", srN: 0 };
+    class FakeSR { constructor() { this.lang = ""; } start() { const S = window.__SG, me = this, n = ++S.srN; setTimeout(() => { me.onstart && me.onstart({}); me.onaudiostart && me.onaudiostart({}); }, 20);
+        if (S.words && !S.said) { S.said = 1; setTimeout(() => { const res = [Object.assign([{ transcript: S.words, confidence: 0.9 }], { isFinal: true })]; me.onresult && me.onresult({ resultIndex: 0, results: res }); }, 150); }
+        setTimeout(() => { me.onend && me.onend({}); }, 400); }
+      stop() { setTimeout(() => this.onend && this.onend({}), 10); } abort() { setTimeout(() => this.onend && this.onend({}), 5); } }
+    window.SpeechRecognition = FakeSR; window.webkitSpeechRecognition = FakeSR;
     window.AndroidSong = { available: () => true, hasMic: () => window.__SG.mic, askMic() { setTimeout(() => window.__asong.ev("", "mic", "1"), 50); window.__SG.mic = true; }, cancel() { window.__SG.cancel = 1; },
       identify(rid) { window.__SG.calls++; window.__SG.cancel = 0; let t = 10, k = 0; const tick = () => { if (window.__SG.cancel) { window.__asong.ev(rid, "cancelled", ""); return; } if (k++ < 3) { window.__asong.ev(rid, "level", (t -= 3.3).toFixed(1) + "|" + (40 + k * 10)); setTimeout(tick, window.__SG.slow ? 500 : 60); return; }
           window.__asong.ev(rid, "sending", ""); setTimeout(() => { const S = window.__SG; if (S.mode === "net") return window.__asong.ev(rid, "error", "network: UnknownHostException"); if (S.mode === "nomatch") return window.__asong.ev(rid, "done", JSON.stringify({ status: { code: 1001, msg: "No result" } }));
@@ -118,12 +134,57 @@ const CASES = {
   await p.evaluate(() => { window.__SG.acr = Object.assign({}, window.__SG.acr, { score: 40 }); }); r = await run();
   rec("An uncertain match asks «Is it this song?» with Try again", r.st === "unsure" && /Is it this song/.test(r.text) && /Try again/.test(r.text), r.text);
   await p.tap('#sgs [data-act="sg-close"]');
+  // ===== the FREE path (no ACRCloud keys): the phone's speech recogniser hears the words, LRCLIB's free search names the song =====
+  await p.evaluate(() => { localStorage.setItem("songkeys", JSON.stringify({ yt: "y" })); }); CUR = 5;
+  await p.evaluate((C) => { window.__SG.words = C.words; window.__SG.said = 0; window.__SG.cap = C.cap; window.__SG.calls = 0; }, CASES[5]);
+  await p.evaluate(() => { location.hash = "#videos"; }); await p.waitForTimeout(800); await p.tap('[data-act="sg-open"]'); await p.waitForTimeout(80);
+  const fl = await p.evaluate(() => ({ st: window.__sg.st().st, mode: window.__sg.st().mode, t: (document.querySelector("#sgs") || {}).innerText || "" }));
+  rec("No ACRCloud keys: it listens for the words with the phone's own recogniser (free)", fl.st === "listen" && fl.mode === "words" && /near the singing/.test(fl.t), JSON.stringify(fl));
+  await p.waitForFunction(() => ["result", "fail", "unsure"].includes(window.__sg.st().st), null, { timeout: 15000 }).catch(() => {});
+  r = await p.evaluate(() => ({ st: window.__sg.st().st, tr: window.__sg.st().tr, cands: window.__sg.st().cands.map((x) => ({ id: x.id, cap: x.cap })), acr: window.__SG.calls, t: (document.querySelector("#sgs") || {}).innerText || "" }));
+  rec("…the lyrics search names the song (Mi Vida Entera · Luna Clara) and ACRCloud is never called", r.st === "result" && r.tr && r.tr.title === "Mi Vida Entera" && r.acr === 0 && LQ.length >= 1, JSON.stringify({ st: r.st, tr: r.tr && r.tr.title, acr: r.acr, LQ }));
+  rec("…and the official video with app captions is found (cover dropped)", (r.cands[0] || {}).id === "MV5aaaaaaaa" && !r.cands.some((x) => /CV5/.test(x.id)), JSON.stringify(r.cands));
+  await p.tap('#sgs [data-act="sg-close"]');
+  // no YouTube key: a free YouTube search link + paste
+  await p.evaluate(() => { localStorage.removeItem("songkeys"); window.__SG.said = 0; });
+  await p.evaluate(() => { location.hash = "#videos"; }); await p.waitForTimeout(800); await p.tap('[data-act="sg-open"]');
+  await p.waitForFunction(() => ["result", "fail", "unsure"].includes(window.__sg.st().st), null, { timeout: 15000 }).catch(() => {});
+  r = await p.evaluate(() => ({ st: window.__sg.st().st, href: (document.querySelector('#sgs [data-act="sg-ytsearch"]') || {}).href || "", paste: !!document.getElementById("sg-link"), t: (document.querySelector("#sgs") || {}).innerText || "" }));
+  rec("No keys at all: title and artist, a free «Search YouTube» link and a paste box — nothing paid", r.st === "result" && /Mi Vida Entera/.test(r.t) && /youtube\.com\/results\?search_query=/.test(r.href) && r.paste && !/ACRCloud/.test(r.t), JSON.stringify({ st: r.st, href: r.href }));
+  await p.tap('#sgs [data-act="sg-close"]');
+  // typed line
+  await p.evaluate(() => { window.__SG.words = ""; window.__SG.said = 0; });
+  await p.evaluate(() => { window.__sg.st().st = "type"; window.__sg.draw(); }); await p.fill("#sg-line", "te quiero más que a mi vida"); await p.tap('#sg-typed button[type="submit"]');
+  await p.waitForFunction(() => ["result", "fail", "unsure"].includes(window.__sg.st().st), null, { timeout: 15000 }).catch(() => {});
+  r = await p.evaluate(() => ({ st: window.__sg.st().st, tr: window.__sg.st().tr, opts: (window.__sg.st().opts || []).length }));
+  rec("A typed line finds the song too (or offers the matches to pick)", (r.st === "result" || r.st === "unsure") && r.tr && r.tr.title === "Mi Vida Entera", JSON.stringify(r));
+  if (r.st === "unsure") { await p.tap('#sgs [data-act="sg-pick"][data-i="0"]'); await p.waitForFunction(() => window.__sg.st().st === "result", null, { timeout: 15000 }).catch(() => {}); }
+  await p.tap('#sgs [data-act="sg-close"]');
+  // a song whose title isn't in the words: the learner's own AI brain suggests, LRCLIB's lyrics confirm (an invented suggestion is dropped)
+  CUR = 6; await p.evaluate(() => { localStorage.setItem("songkeys", JSON.stringify({ yt: "y" })); window.__AIQ = []; window.__aiSong = async (sys, user) => { window.__AIQ.push(user); return '{"songs":[{"title":"Falsa","artist":"Nadie"},{"title":"Corre","artist":"Jesse & Joy"}]}'; }; });
+  await p.evaluate((C) => { window.__SG.words = C.words; window.__SG.said = 0; window.__SG.cap = C.cap; }, CASES[6]);
+  await p.tap('[data-act="sg-open"]'); await p.waitForFunction(() => ["result", "fail", "unsure"].includes(window.__sg.st().st), null, { timeout: 20000 }).catch(() => {});
+  r = await p.evaluate(() => ({ st: window.__sg.st().st, tr: window.__sg.st().tr && window.__sg.st().tr.title, opts: (window.__sg.st().opts || []).map((o) => o.title), ai: window.__AIQ.length, c0: (window.__sg.st().cands[0] || {}).id }));
+  rec("Title not in the words: the AI brain is asked, «Corre» is confirmed by its lyrics and the invented «Falsa» is dropped", r.ai === 1 && r.tr === "Corre" && !r.opts.includes("Falsa") && r.c0 === "MV6aaaaaaaa", JSON.stringify(r));
+  await p.tap('#sgs [data-act="sg-close"]');
+  await p.evaluate(() => { window.__aiSong = async () => ""; window.__SG.said = 0; });
+  await p.tap('[data-act="sg-open"]'); await p.waitForFunction(() => window.__sg.st().st === "fail", null, { timeout: 20000 }).catch(() => {});
+  const na = await p.evaluate(() => (document.querySelector("#sgs") || {}).innerText || "");
+  rec("…with no AI brain: «No match», a box to type a line and the free Gemini tip", /No match/.test(na) && !!(await p.$("#sg-line")) && /Gemini/.test(na), na.slice(0, 300));
+  await p.tap('#sgs [data-act="sg-close"]'); CUR = 5;
+  // words not heard → clear message and a box to type a line
+  await p.evaluate(() => { window.__SG.words = ""; window.__SG.said = 0; });
+  await p.tap('[data-act="sg-open"]'); await p.waitForFunction(() => window.__sg.st().st === "fail", null, { timeout: 16000 }).catch(() => {});
+  const nf = await p.evaluate(() => (document.querySelector("#sgs") || {}).innerText || "");
+  rec("Nothing heard → «I couldn't make out the words» with a box to type a line", /couldn't make out the words/.test(nf) && !!(await p.$("#sg-line")), nf.slice(0, 200));
+  await p.tap('#sgs [data-act="sg-close"]');
+  await p.evaluate(() => localStorage.setItem("songkeys", JSON.stringify({ host: "identify-eu-west-1.acrcloud.com", key: "k", secret: "s", yt: "y" }))); CUR = 1;
   // keys stay out of backups; no keys → settings
   const bk = await p.evaluate(async () => { const keys = Object.keys(localStorage); return keys.includes("songkeys") && !/^(ruta|ra-|rd-)/.test("songkeys"); });
   rec("Song keys are stored outside the backed-up keys", bk, "");
-  await p.evaluate(() => localStorage.removeItem("songkeys")); await p.tap('[data-act="sg-open"]'); await p.waitForTimeout(300);
+  await p.tap('[data-act="sg-keys"]'); await p.waitForTimeout(300);
   const ks = await p.evaluate(() => (document.querySelector("#sgs") || {}).innerText || "");
-  rec("No keys → the settings with the sign-up steps", /ACRCloud host/.test(ks) && /How to get the keys/.test(ks), ks.slice(0, 200));
+  rec("Settings: free by default; ACRCloud marked optional and paid after the trial", /Free by default/.test(ks) && /paid after the trial/.test(ks) && /optional, free/.test(ks), ks.slice(0, 300));
   // layout at 412 px: the sheet fits and nothing sits under the bottom edge
   const lay = await p.evaluate(() => { const c = document.querySelector("#sgs .sgs-card").getBoundingClientRect(); return { w: c.width, b: c.bottom, h: innerHeight, l: c.left }; });
   rec("The sheet fits the phone screen", lay.l >= 0 && lay.b <= lay.h + 1 && lay.w <= 412, JSON.stringify(lay));

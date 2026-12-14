@@ -1100,20 +1100,20 @@
   {
    "id": "songid",
    "name": "Identifying a song and finding its official video (Videos › Identify a song)",
-   "today": "Android app only. A 10-second clip is recorded on the phone, kept in memory and sent to ACRCloud's music recognition with the learner's OWN project keys (entered in Videos › Settings, stored only on the phone); the clip is discarded at once. The official video is found with ACRCloud's YouTube id or the YouTube Data API (the learner's own free key: 100 searches a day). No server, no keys in the app.",
-   "gap": "ACRCloud has no free plan: a 14-day free trial, then pay per recognition (price shown only in its console). Learners must create two accounts. Web and iPhone can't record and send the clip (ACRCloud doesn't accept browser requests).",
+   "today": "FREE by default (v427): the phone's own speech recogniser hears the sung words; LRCLIB (free, no key) is searched with those words as possible titles, and the learner's own AI brain (e.g. Gemini's free tier) suggests songs when the title isn't sung — every candidate is confirmed against its real lyrics from LRCLIB. A line can also be typed (works on web and iPhone too). The official video: the learner's own free YouTube Data API key (100 searches a day), or a YouTube search link + paste. ACRCloud (recognises the music itself) is an opt-in extra with the learner's own keys, Android only.",
+   "gap": "The free path needs clear singing (or a typed line) and works best when the title is sung or an AI brain is on; instrumentals and very noisy rooms need ACRCloud, which is free only for a 14-day trial, then paid per recognition. LRCLIB indexes titles, artists and albums, not lyrics.",
    "driver": "per song identified",
    "tiers": [
     {
      "t": "cheap",
-     "name": "Learner's own ACRCloud trial + own YouTube Data API key (today)",
-     "unit": "free for 14 days (ACRCloud trial), YouTube 100 searches/day free",
-     "src": "https://acrcloud.com/music-recognition/",
+     "name": "Free: phone speech recogniser + LRCLIB lyrics check + the learner's own free AI brain / YouTube key (today)",
+     "unit": "free (LRCLIB, Android recogniser, Gemini free tier, YouTube 100 searches/day)",
+     "src": "https://lrclib.net/",
      "impact": {
-      "teach": 3,
+      "teach": 4,
       "voice": 0,
-      "rel": 6,
-      "scale": 3,
+      "rel": 5,
+      "scale": 7,
       "legal": 8
      },
      "from": false,
@@ -1129,25 +1129,25 @@
     },
     {
      "t": "modest",
-     "name": "App-wide ACRCloud project behind a small server (keys off the phone)",
-     "unit": "pay per recognition after the trial (quote in the ACRCloud console); server ≈ free tier",
-     "src": "https://docs.acrcloud.com/tutorials/recognize-music",
+     "name": "Opt-in: the learner's own ACRCloud trial (music recognised without singing)",
+     "unit": "free for 14 days, then pay per recognition (learner's own account)",
+     "src": "https://acrcloud.com/music-recognition/",
      "impact": {
       "teach": 4,
       "voice": 0,
       "rel": 8,
-      "scale": 8,
+      "scale": 4,
       "legal": 8
      },
      "from": false,
-     "quote": true,
+     "quote": false,
      "once": false,
      "year": {
-      "test": null,
-      "soft": null,
-      "launch": null,
-      "growth": null,
-      "mature": null
+      "test": 0,
+      "soft": 0,
+      "launch": 0,
+      "growth": 0,
+      "mature": 0
      }
     },
     {
@@ -1207,27 +1207,27 @@
   "modest": {
    "test": {
     "sum": 7643.29,
-    "quotes": 2,
+    "quotes": 1,
     "per_mau": 363.97
    },
    "soft": {
     "sum": 50717.37,
-    "quotes": 2,
+    "quotes": 1,
     "per_mau": 101.43
    },
    "launch": {
     "sum": 210634.55,
-    "quotes": 2,
+    "quotes": 1,
     "per_mau": 46.81
    },
    "growth": {
     "sum": 752073.64,
-    "quotes": 2,
+    "quotes": 1,
     "per_mau": 37.6
    },
    "mature": {
     "sum": 1371179.56,
-    "quotes": 2,
+    "quotes": 1,
     "per_mau": 34.28
    }
   },

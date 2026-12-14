@@ -987,6 +987,10 @@
   "voice": "pending",
   "why": "Videos › Identify a song: openex"
  },
+ "sg-pick": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: pick"
+ },
  "sg-pv": {
   "voice": "pending",
   "why": "Videos › Identify a song: pv"
@@ -1002,6 +1006,10 @@
  "sg-yes": {
   "voice": "pending",
   "why": "Videos › Identify a song: yes"
+ },
+ "sg-ytsearch": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: ytsearch"
  },
  "show-ans": {
   "voice": "unsuitable",
