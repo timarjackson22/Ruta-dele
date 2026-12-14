@@ -165,9 +165,23 @@
             const kw = coSk(w), sim = kw && kn ? coLcs(kw, kn) / Math.max(kw.length, kn.length) : 0; if (!(kw.charAt(0) === kn.charAt(0) || sim >= 0.5)) continue;
             out.push([w, n]); W[k] = n; break; } }); });
       return out.length ? { text: W.join(" "), fix: out } : null; } catch (e) { return null; } }
+  /* v422 (S24 13 Dec 23:44–23:46: «the best hacer una cita», «the best pedir cita» for «Debes…» — the phone wrote «debes» as the English
+     «the best» four times; one try went to the AI as an English question): English words that SOUND like a word of the answer (one or
+     two words joined; t ≈ d; a final t after s is dropped) become that word. Only English words that aren't Spanish, only answer words
+     of 4+ letters that weren't heard as such. */
+  const coEnK = (w) => coSk(w).replace(/t/g, "d").replace(/sd$/, "s");
+  function coEnFix(text, it) { try { const L = window.__raLex && window.__raLex(); if (!L || !L.en || !L.en.has) return null; const acc = (w) => String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ]/g, "");
+      const isEn = (w) => { const a = String(w).toLowerCase().replace(/[^a-z']/g, ""); return !!a && L.en.has(a) && !(L.es && L.es.has && L.es.has(a)) && !(typeof TG !== "undefined" && TG[a]); };
+      const A = []; (it.ans || []).forEach((a) => String(a).split(/\s+/).forEach((t) => { const n = t.replace(/[^\p{L}]/gu, ""); if (n.length >= 4 && !A.some((x) => acc(x) === acc(n))) A.push(n); }));
+      let W = String(text).split(/\s+/).filter(Boolean); const out = [];
+      for (let k = 0; k < W.length; k++) { for (const span of [2, 1]) { if (k + span > W.length) continue; const ws = W.slice(k, k + span); if (!ws.every(isEn)) continue; const key = coEnK(ws.join(""));
+          if (key.length < 2) continue; const hit = A.find((n) => !W.some((w) => acc(w) === acc(n)) && coEnK(n) === key); if (!hit) continue;
+          out.push([ws.join(" "), hit]); W.splice(k, span, hit); break; } }
+      return out.length ? { text: W.join(" "), fix: out } : null; } catch (e) { return null; } }
   function coBest(text, it) {
+    const ef = coEnFix(text, it); if (ef) { try { window.__vlog("call", "heard English for Spanish: " + ef.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} text = ef.text; }
     const nf = coNameFix(text, it); if (nf) { try { window.__vlog("call", "heard a name: " + nf.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} text = nf.text; }
-    const r0 = coBest0(text, it); if (r0 && nf) { r0.nameFix = nf.fix; if (!r0.heardAs) r0.heardAs = text; } return r0; }
+    const r0 = coBest0(text, it); if (r0 && nf) { r0.nameFix = nf.fix; if (!r0.heardAs) r0.heardAs = text; } if (r0 && ef) { r0.nameFix = (r0.nameFix || []).concat(ef.fix); if (!r0.heardAs) r0.heardAs = text; } return r0; }
   function coBest0(text, it) {
     let best = adCheckEs(text, it); if (best && best.ok) return best;
     const M = adToks(String(it.ans[0])).length, W = String(text).split(/\s+/).filter(Boolean), cands = [];
@@ -297,7 +311,7 @@
     if (!sp) { return EN ? trdMark("I don't have '" + hit + "' on its own in my dictionary. Ask me another word, or try the sentence and I'll help you with each part.") : "No tengo «" + hit + "» sola en mi diccionario. Pregúntame otra palabra, o di la frase y te ayudo por partes."; }
     return EN ? trdMark("'" + hit + "' is «" + sp + "». Now say the whole sentence.") : "«" + hit + "» se dice «" + sp + "». Ahora di la frase entera.";
   }
-  window.__coach = { sk: coSk, lcs: coLcs, nameFix: coNameFix, offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
+  window.__coach = { enFix: coEnFix, sk: coSk, lcs: coLcs, nameFix: coNameFix, offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
     trd: () => (typeof tCur !== "undefined" && tCur ? tCur.trd : null), // tests: the exercise state; set(item) puts a known sentence on
     set: (it) => { const D = tCur && tCur.trd; if (!D) return false; D.it = Object.assign({ id: "test-" + Math.random(), dir: "en-es", tags: [], len: 6 }, it); D.tries = 0; D.retry = 0; return true; } };
   /* ==/COACH== */

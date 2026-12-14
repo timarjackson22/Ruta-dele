@@ -534,6 +534,13 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## «The best» is «debes»; valid answers accepted; truer lines — v422 (S24 call log 13 Dec 23:29–23:47, build v421, translation practice)
+- English heard for Spanish (tools/coach.js `coEnFix`, run first in `coBest`; `window.__coach.enFix`): one or two English words (not Spanish) whose joined sound key (`coEnK`: `coSk` with t ≈ d, a final t after s dropped) equals a word of the answer (4+ letters, not heard as such) become that word — «the best» → «debes» (four tries in that log). Logged «heard English for Spanish»; the pairs go to `nameFix`, so the caption marks them (v420). `trdAnswer` no longer sends such a turn to the AI as an English question.
+- Same meaning (tools/adaptive.js): `adRegW` el/la doctor(a) = el/la médico/a; hacer / sacar / agendar / pedir (una) cita = pedir cita. `adMoreAlts`: «When do you start / leave / arrive…?» also takes the future (`adConj` fut); «empezar el trabajo» needs no «en»; nuevo / viejo / pequeño / bonito / grande before or after the noun («el nuevo trabajo» = «el trabajo nuevo»).
+- Breakdown (TRD-BREAK): a usted / ustedes present subjunctive in an English command is «the usted command: 'take'» (`tbNatVerb`), never «(that) I take»; a demonstrative or possessive of the other gender / number says the noun's gender (««jarabe» is masculine, so it's «este jarabe»»), never «also means 'this', but here we need another form».
+- `trdFollow`: «¿cómo se dice X?» / «how do you say X» is a word request (coSay), never a follow-up about the correction («tome esta estación cómo se dice syrup» got «Dijiste: Tome esta estación»).
+- `node tools/profe-tests/sCALL51.js` (7) must pass.
+
 ## Names are never corrected — v421 (S24 call log 13 Dec 22:50–22:54, build v420)
 - The AI check «corrected» the learner's name three times («Se dice: me llamo amar», «Mi nombre es tu nombre o di tu nombre», «Me llamo tu nombre real»). `cxNames(text)` (index.html before `cxItems`; `window.__cxNames`) = the session name, the names heard in this call (`window.__vcNameSeen()`), and the word after «me llamo / mi nombre (real) es / soy / my name is / llámame»; `cxItems` drops any item that changes one of them (logged «not a mistake: … is the learner's name»), and the AI prompt says names are never mistakes.
 - `aiNote()` tells the AI the learner's name every turn (it asked «¿Y tú, cómo te llamas?» after the name was set mid-call; the phone AI's session was built before).

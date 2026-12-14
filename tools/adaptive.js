@@ -266,6 +266,10 @@
   /* v382 (Tab S9 FE log 16:24: «tranque» — Panama for a traffic jam — and «Mi jefe…» for «My boss…» were marked wrong):
      regional words for the same thing count, and a person noun may be either gender when the English doesn't say which */
   const adRegW = (t) => String(t).replace(/(^|[^a-záéíóúñü])(cv|c\.v\.|curr[ií]culum vitae|curr[ií]culo|hoja de vida)(?![a-záéíóúñü])/gi, (m, a) => a + "currículum").replace(/(^|[^a-záéíóúñü])(tranque|tranc[oó]n|atasco|embotellamiento|congesti[oó]n)(?![a-záéíóúñü])/gi, (m, a) => a + "tráfico").replace(/(^|[^a-záéíóúñü])chicos(?![a-záéíóúñü])/gi, (m, a) => a + "niños").replace(/(^|[^a-záéíóúñü])(mam[aá]|mami)(?![a-záéíóúñü])/gi, (m, a) => a + "madre").replace(/(^|[^a-záéíóúñü])(pap[aá]|papi)(?![a-záéíóúñü])/gi, (m, a) => a + "padre") /* v415: «mi mamá quiere…» for «my mother» */
+    /* v422 (S24 23:45: «…hacer una cita con el doctor» was told «add the word for doctor: médico» and «hacer means to do»): el doctor = el
+       médico; hacer / sacar / agendar / pedir (una) cita = pedir cita (Latin America says «hacer una cita» too) */
+    .replace(/(^|[^a-záéíóúñü])(el|la|al|del) doctor(a)?(?![a-záéíóúñü])/gi, (m, a, d, f) => a + d + (f ? " médica" : " médico"))
+    .replace(/(^|[^a-záéíóúñü])(hacer|haces|hace|haga|hagas|sacar|sacas|saca|saque|agendar|agendas|agenda|pedir|pides|pide|pida|pidas)( una)? cita(?![a-záéíóúñü])/gi, (m, a, v) => a + ({ haces: "pides", hace: "pide", haga: "pida", hagas: "pidas", sacas: "pides", saca: "pide", saque: "pida", agendas: "pides", agenda: "pide" }[v.toLowerCase()] || (/^(hacer|sacar|agendar|pedir)$/i.test(v) ? "pedir" : v.toLowerCase())) + " cita")
     /* v401 (S24 11:59: «ya escribieron el correo electrónico» — «electrónico isn't in this sentence»; «en 5 años tendré…» — «we need dentro»):
        the email / el correo (electrónico) / el mail are one word here, and «en» or «dentro de» + an amount of time from now say the same */
     .replace(/(^|[^a-záéíóúñü])(correo electr[oó]nico|e-?mail|mail|imeil|meil)(?![a-záéíóúñü])/gi, (m, a) => a + "correo")
@@ -402,6 +406,17 @@
             else { const r = adReadings(w).find((x) => x.pi === P && /^(pres|pret|impf|fut|cond|subj|subjRa)$/.test(x.t)); if (r) { const C = adConj(r.v), f = C && C[r.t] && C[r.t][T]; if (f) rep = f; } }
             if (rep && rep !== w) { B += A.slice(last, t.i) + (t.w[0] === t.w[0].toUpperCase() ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep); last = t.i + t.w.length; changed++; } });
           if (changed) push(B + A.slice(last)); }); }
+      /* v422 (S24 13 Dec 23:36: «¿Cuándo empezarás el nuevo trabajo?» for «When do you start the new job?» was told «empezarás is the
+         future; here we need the present» and «add en»): an English present about a planned event takes the future too, and «empezar
+         el trabajo» needs no «en» */
+      if (/^\s*when (do|does) .*\b(start|begin|leave|arrive|finish|come back|return|get back|open|close)\b/i.test(E)) { let B = "", last = 0, ch = 0;
+        toks.forEach((t) => { if (ch) return; const r = adReadings(t.w.toLowerCase()).find((x) => x.t === "pres" && x.pi != null); if (!r) return; const C = adConj(r.v), f = C && C.fut && C.fut[r.pi]; if (!f) return; B += A.slice(last, t.i) + f; last = t.i + t.w.length; ch = 1; });
+        if (ch) { const F = B + A.slice(last); push(F); push(F.replace(/\b((?:empez|comienz|empiez)[a-záéíóú]*) en (el|la) /i, "$1 $2 ")); } }
+      /* v422: «el nuevo trabajo» = «el trabajo nuevo» (nuevo, viejo, pequeño, grande, bonito, buen(o), mal(o) can go before the noun) */
+      { const AJ = "nuev[oa]s?|viej[oa]s?|peque[ñn][oa]s?|bonit[oa]s?|grandes?"; const D0 = "el|la|los|las|un|una|unos|unas|mi|tu|su|mis|tus|sus|este|esta|ese|esa|nuestro|nuestra";
+        push(A.replace(new RegExp("\\b(" + D0 + ") ([a-záéíóúñ]{3,}) (" + AJ + ")\\b", "i"), (m, d, n, a) => /^(es|son|está|están|muy|más)$/i.test(n) ? m : d + " " + a + " " + n));
+        push(A.replace(new RegExp("\\b(" + D0 + ") (" + AJ + ") ([a-záéíóúñ]{3,})\\b", "i"), (m, d, a, n) => d + " " + n + " " + a)); }
+      if (/\b(empiez|empez|comienz)[a-záéíóú]* en (el|la) (nuevo |nueva )?(trabajo|empleo|puesto|curso|escuela|universidad)/i.test(A)) push(A.replace(/\b((?:empiez|empez|comienz)[a-záéíóú]*) en (el|la) /i, "$1 $2 "));
       /* v420 (S24 21:26: «De pequeño, vivía en Chitré» was told «de pequeño isn't in this sentence»): «when I was a child / little»
          = «cuando era niño/a / pequeño/a» = «de niño/a» = «de pequeño/a» */
       { const m = /\bcuando (?:yo )?era (niñ|pequeñ)([oa])\b/i.exec(A); if (m) ["de niñ" + m[2], "de pequeñ" + m[2], "cuando era " + (m[1].toLowerCase() === "niñ" ? "pequeñ" : "niñ") + m[2]].forEach((x) => push(A.slice(0, m.index) + x + A.slice(m.index + m[0].length)));
