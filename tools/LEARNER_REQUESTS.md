@@ -100,3 +100,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 2026-12-13 v418: «It needs to be able to deal with follow up questions» — questions about Profe's correction answered about that correction, then the same sentence; English speech model checked and downloadable; APK logs the language heard.
 - 2026-12-13 v419: Gemini (free tier) and one OpenAI-compatible service (OpenRouter, DeepSeek, Groq, Mistral, any address) as Profe's brain beside Claude; Test button per key.
 - 2026-12-13 v420: what is shown is what was graded (phone's spelling marked, Profe says it); names heard as other words count; truer breakdowns (person vs tense, había = there were, years, pasado = last); no 6-s waits from repeated phone results.
+- 13 Dec 22:55 (S24 call log, v420): Profe «corrected» my name and kept asking it — names are never mistakes; a misheard name is checked, never taken (v421).

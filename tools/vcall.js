@@ -1276,7 +1276,7 @@
         /* v384 (Tab S9 FE log 21:30:43, 21:31:57: a short «sí» to «¿Te llamas Timar?» / «¿Dijiste…?» came back as «no match» twice and the
            name took four extra turns): a short reply lost right after a yes-or-no check of what Profe heard is taken as «sí» — said out
            loud, so a «no» can still correct it */
-        if (dur <= 1800 && (VC.askName === "confirm" || (VC.hc && VC.hc.text))) { try { window.__vlog("call", "short reply lost after a yes/no check: taken as «sí»"); } catch (e) {} VC.lostN = 0; setTimeout(() => { if (VC.on && g === VC.gen) vcTurn("sí"); }, 50); return; }
+        if (dur <= 1800 && ((VC.askName === "confirm" && !vcNameEn(VC.nameGuess)) || (VC.hc && VC.hc.text))) { try { window.__vlog("call", "short reply lost after a yes/no check: taken as «sí»"); } catch (e) {} VC.lostN = 0; setTimeout(() => { if (VC.on && g === VC.gen) vcTurn("sí"); }, 50); return; }
         /* v385 (Tab S9 FE log 22:25:30–50: the name was lost three times and Profe said the same line twice; the call was ended):
            while asking the name, the keyboard comes at once with «me llamo…» (a longer phrase is heard better), and after two losses
            Profe carries on without the name */
@@ -1472,6 +1472,11 @@
     const L = Math.min(a.length, b.length); return d[a.length][b.length] <= (strict ? Math.max(1, Math.floor(L / 3)) : Math.max(1, Math.min(2, Math.floor(L / 2)))); }
   window.__vcNameNear = vcNameNear;
   window.__vcNameFrom = vcNameFrom;
+  window.__vcNameSeen = () => (VC.nameSeen || []).slice();
+  /* v421 (S24 22:51:02: «¿Te llamas Timer?», the answer lost, taken as «sí» → «¡Mucho gusto, Timer!»): a guess that is an English
+     word (timer ← time) is never confirmed by a lost answer */
+  function vcNameEn(x) { try { const L = window.__raLex && window.__raLex(), lx = String(x || "").toLowerCase(); if (/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy|mark|marc|john|james|paul|tom|sam|max|leo|ivan|iván)$/i.test(lx)) return false; return !!lx && (!!(L && L.en && L.en.has && (L.en.has(lx) || (/er$/.test(lx) && (L.en.has(lx.slice(0, -1)) || L.en.has(lx.slice(0, -2)))))) || /(er|or|ore|ing|th|w)$/i.test(lx) && !/^(peter|walter|oscar|victor|héctor|hector|nestor|néstor|roy|andy)$/i.test(lx)); } catch (e) { return false; } }
+  window.__vcNameEn = vcNameEn;
   /* v384 (Tab S9 FE log 21:31:46: «quiero practicar tradiciendo oraciones» → a «¿Dijiste…?» check, a lost «sí», then «practicar siguiendo»
      sent to the AI): a word the app doesn't know that is one or two letters from a practice word is that word */
   const VC_KW = ["traduciendo", "traducir", "traduce", "oraciones", "conjugando", "conjugar", "conjugaciones", "vocabulario", "practicar", "repetir", "siguiente", "subjuntivo", "pretérito", "imperfecto", "condicional"]; /* v399: «congregaciones», «búscamelario» (Tab S9 FE 10 Dec) */
@@ -1641,7 +1646,7 @@
        «no entiendo» (the Spanish and English voices tag team), «siguiente», or a new sentence (the corrections stop) */
     if (!resumed && cmd !== "end" && window.__cx && window.__cx.on()) { let r = null; try { r = window.__cx.reply(t); } catch (e) {}
       if (r && !r.pass) { if (r.off) VC.cxOff = true; VC.lastPro = r.parts.map((x) => x[0]).join(" ");
-        if (r.done) { const back = r.back; vcSay(r.parts, () => { if (!VC.on || g !== VC.gen) return; VC.cxBack = back; vcTurn(back); }); return; }
+        if (r.done) { const back = r.back; vcSay(r.parts, () => { if (!VC.on || g !== VC.gen) return; if (!back) return vcListen(); VC.cxBack = back; vcTurn(back); }); return; }
         vcSay(r.parts, () => vcListen()); return; } }
     if (VC.hc && !resumed && cmd !== "end") { const H = VC.hc; VC.hc = null; // v380: the answer to «¿Dijiste: «…»?»
       if (H.text && VC_YES.test(low) && nW <= 4) { try { window.__vlog("call", "they confirmed what Profe heard"); } catch (e) {} VC.hcN = 0; return vcTurn2(H.text, false); }
@@ -1661,8 +1666,18 @@
       VC.askName = 2; vcSay([["Perdona. ¿Cómo te llamas? Dime «me llamo…» y tu nombre.", true], ["Say «me llamo» and your name.", false]], () => vcListen()); return;
     }
     if (window.__notMyName && window.__notMyName(t) && !(vcNameFrom(t) && vcNameFrom.sure && !/no me llamo/i.test(low))) { TS.lname = ""; tsave(); VC.askName = 2; vcSay([["¡Perdona! ¿Cómo te llamas? Dime «me llamo…» y tu nombre.", true]], () => vcListen()); return; }
+    /* v421 (S24 22:52:04: Profe asked «¿Y tú, cómo te llamas?» though he knew it; «me llamo timar» went to the corrections and
+       came back «Se dice: me llamo amar»): the name they already gave, said again, is just acknowledged */
+    if (!VC.askName && TS.lname && cmd !== "end" && vcNameLast(low).split(/\s+/).length <= 7 && /(?:me llamo|mi nombre|my (?:real )?name|(?:^|\s)soy\s)/i.test(low)) { const nm6 = vcNameFrom(t);
+      if (nm6 && vcNameFrom.ex && nm6.toLowerCase() === String(TS.lname).toLowerCase()) { try { window.__vlog("call", "they said their name again («" + TS.lname + "»): acknowledged"); } catch (e) {} const fem6 = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
+        const asked = /llamas/i.test(String(VC.lastPro || "")); VC.lastPro = asked ? "¡Mucho gusto, " + TS.lname + "! ¿De qué quieres hablar hoy?" : "Sí, " + TS.lname + ", ya lo tengo. Sigamos.";
+        vcSay(asked ? [["¡Mucho gusto, " + TS.lname + "! " + (fem6 ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]] : [[VC.lastPro, true]], () => vcListen()); return; } }
     /* v357: «Mi nombre es Timar» after Profe said «Timer»: a correction — fix the name, say sorry, ask his last question again */
     if (!VC.askName && TS.lname && cmd !== "end" && (low.match(/\S+/g) || []).length && vcNameLast(low).split(/\s+/).length <= 6) { const nm5 = vcNameFrom(t); if (nm5 && vcNameFrom.ex && nm5.toLowerCase() !== String(TS.lname).toLowerCase()) {
+      /* v421 (S24 22:51:16: «profe My name is tomore» → «¡Perdona, Tomore!»): a new name the phone isn't sure of, or one heard in an
+         English sentence or looking like an English word, is checked first */
+      let enT = false; try { enT = !!(window.__isEnTurn && window.__isEnTurn(t)); } catch (e) {}
+      if (!vcNameFrom.sure || enT || vcNameEn(nm5)) { VC.askName = "confirm"; VC.nameGuess = nm5; try { window.__vlog("call", "a new name «" + nm5 + "» the phone may have misheard: Profe checks it"); } catch (e) {} vcSay([["Perdona. ¿Te llamas " + nm5 + "?", true]], () => vcListen()); return; }
       TS.lname = nm5; tsave(); try { window.__vlog("call", "name corrected to «" + nm5 + "»"); } catch (e) {}
       const lq = (String(VC.lastPro || "").match(/¿[^?]*\?/g) || []).pop();
       vcSay([["¡Perdona, " + nm5 + "! Ya lo tengo.", true]].concat(lq && !/llamas/i.test(lq) ? [[lq, true]] : []), () => vcListen()); return; } }
