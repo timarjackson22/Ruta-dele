@@ -39,19 +39,30 @@
        spelling changes) when the verb list knows it; the conjugation below confirms it */
     if (!lem.size && w.length >= 3 && !(() => { try { return TG[w]; } catch (e) { return null; } })()) { try { if (VI && !adReadings.vs) adReadings.vs = new Set(VI.map((x) => x[0])); const VS = adReadings.vs;
         if (VS) for (let k = 1; k <= Math.min(6, w.length - 1) && lem.size < 3; k++) { const b = w.slice(0, -k); const bs = new Set([b, b.replace(/ue([^aeiouáéíóú]*)$/, "o$1"), b.replace(/ie([^aeiouáéíóú]*)$/, "e$1"), b.replace(/u([^aeiouáéíóú]*)$/, "o$1"), b.replace(/i([^aeiouáéíóú]*)$/, "e$1"), b.replace(/qu$/, "c"), b.replace(/gu$/, "g"), b.replace(/c$/, "z"), b.replace(/j$/, "g"), b.replace(/zc$/, "c"), b.replace(/g$/, "")]);
-          const verbal = /(amos|emos|imos|áis|éis|aron|ieron|ásemos|ábamos|íamos|aban|ían|ías|abas|aría|ería|iría|arías|erías|irías|arán|erán|irán|arás|erás|irás|ando|iendo|an|en|aste|iste|ó|ió|aba|ará|erá|irá|aré|eré|iré|ado|ido)$/.test(w); /* v420: «tenías», «hacías», «estudiabas» (S24 13 Dec: «tenías doesn't fit here») */ /* v416: «alojan» (-an/-en are verb endings; plural nouns end in -s) */ /* a noun the dictionary lacks («recreo») must not turn into a verb */
+          const verbal = /(é|as|es|amos|emos|imos|áis|éis|aron|ieron|ásemos|ábamos|íamos|aban|ían|ías|abas|aría|ería|iría|arías|erías|irías|arán|erán|irán|arás|erás|irás|ando|iendo|an|en|aste|iste|ó|ió|aba|ará|erá|irá|aré|eré|iré|ado|ido)$/.test(w); /* v420: «tenías», «hacías», «estudiabas» (S24 13 Dec: «tenías doesn't fit here») */ /* v416: «alojan» (-an/-en are verb endings; plural nouns end in -s) */ /* a noun the dictionary lacks («recreo») must not turn into a verb */
           bs.forEach((x) => { if (x === b && !verbal) return; ["ar", "er", "ir"].forEach((e) => { if (VS.has(x + e)) lem.add(x + e); }); }); } } catch (e) {} }
     /* v416: a gerund, infinitive or command with pronouns on the end («alojándose», «quedándoles», «dímelo») reads as its verb */
     if (!lem.size && !adReadings.cl) { const m = /^(.+?(?:ndo|ar|er|ir|ír))(me|te|se|nos|os|le|les|lo|la|los|las)(lo|la|los|las|le|les)?$/.exec(w); if (m) { const base = m[1].normalize("NFD").replace(/([aeiou])\u0301(?=[a-zñ]*(?:ndo|r)$)/, "$1").normalize("NFC"); adReadings.cl = 1; let R = []; try { R = adReadings(base); } finally { adReadings.cl = 0; } if (R.length) return (adRdCache[w] = R.map((r) => Object.assign({}, r, { cl: m[2] }))); } }
+    /* v423 (grading audit: «hago», «doy», «sigo», «seguí», «pedí» had no reading, so «hago» for «hace» was explained as another word): the
+       irregular forms the dictionary doesn't list come from a reverse index of the common verbs, built once */
+    const revAdd = () => { if ((() => { try { const g = TG[w]; return g && g[1] && g[1] !== "verb"; } catch (e) { return false; } })()) return; /* a dictionary noun («casa») is not read as a verb form */ if (w.length >= 2 && /[aeiouéíóá]$|[aeiou]s$|[aeiou]n$|mos$|y$/.test(w)) { try { if (!adReadings.rev && VI && VI.length) { const rv = {}; const n = Math.min(VI.length, 2500);
+          for (let k = 0; k < n; k++) { const v = VI[k][0]; if (!/(ar|er|ir|ír)$/.test(v)) continue; let C; try { C = adConj(v); } catch (e) { continue; } ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa"].forEach((t) => (C[t] || []).forEach((f) => { if (f) { const x = String(f).toLowerCase(); (rv[x] = rv[x] || new Set()).add(v); } })); }
+          adReadings.rev = rv; } const hit = adReadings.rev && adReadings.rev[w]; if (hit) hit.forEach((v) => lem.add(v)); } catch (e) {} } };
+    if (!lem.size) revAdd();
     const out = [];
-    lem.forEach((v) => { if (!/(ar|er|ir|ír)$/.test(v)) return; let R; try { R = adConj(v); } catch (e) { return; }
+    const conjAll = () => lem.forEach((v) => { if (!/(ar|er|ir|ír)$/.test(v)) return; let R; try { R = adConj(v); } catch (e) { return; }
       ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa", "subjSe", "subjFut"].forEach((t) => (R[t] || []).forEach((f, pi) => { if (f && f.toLowerCase() === w) out.push({ v, t: t === "subjSe" ? "subjRa" : t, pi }); }));
       if (R.part && R.part.toLowerCase() === w) out.push({ v, t: "part", pi: -1 });
       if (R.ger && R.ger.toLowerCase() === w) out.push({ v, t: "ger", pi: -1 });
       if (R.inf === w) out.push({ v, t: "inf", pi: -1 });
       if (R.imp) Object.keys(R.imp).forEach((p) => { if (String(R.imp[p]).toLowerCase() === w) out.push({ v, t: "imp", pi: p }); });
     });
-    return (adRdCache[w] = out);
+    conjAll(); if (!out.length) { lem.clear(); revAdd(); conjAll(); } /* v423: «sigo» was guessed as «segar», which has no «sigo» */
+    /* v423: «piensas» read as «piensar» too — keep only verbs the verb list knows when one of them fits */
+    let out2 = out; try { if (VI && !adReadings.vs) adReadings.vs = new Set(VI.map((x) => x[0])); const VS = adReadings.vs; if (VS && out.some((r) => VS.has(r.v))) out2 = out.filter((r) => VS.has(r.v)); const tv = (v) => { try { const g = TG[v]; return g && g[1] === "verb"; } catch (e) { return false; } }; if (new Set(out2.map((r) => r.v)).size > 1 && out2.some((r) => tv(r.v))) out2 = out2.filter((r) => tv(r.v)); } catch (e) {}
+    /* v423: an empty answer before the verb list has loaded is not kept («sigo» stayed unread for the whole session) */
+    if (!out2.length && !(VI && adReadings.rev)) return out2;
+    return (adRdCache[w] = out2);
   }
   function adFormOf(v, w) { let R; try { R = adConj(v); } catch (e) { return null; } w = String(w).toLowerCase();
     for (const t of ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa", "subjFut"]) { const k = (R[t] || []).findIndex((f) => f && f.toLowerCase() === w); if (k >= 0) return { v, t, pi: k }; }
@@ -274,6 +285,66 @@
        the email / el correo (electrónico) / el mail are one word here, and «en» or «dentro de» + an amount of time from now say the same */
     .replace(/(^|[^a-záéíóúñü])(correo electr[oó]nico|e-?mail|mail|imeil|meil)(?![a-záéíóúñü])/gi, (m, a) => a + "correo")
     .replace(/(^|[^a-záéíóúñü])dentro de\s+((?:[a-záéíóúñü0-9]+\s+){1,2}?)(a[ñn]os?|meses|mes|semanas?|d[ií]as?|horas?|minutos?|ratos?)(?![a-záéíóúñü])/gi, (m, a, n, u) => a + "en " + n + u);
+  /* v423 (grading audit, tools/GRADING_AUDIT.md): everyday phrasings that mean the same, mapped to one form on both sides so either is right.
+     Each group was a real valid answer marked wrong by the audit corpus. «en» = the English sentence (some groups depend on it). */
+  const B = "(^|[^a-záéíóúñü])", E_ = "(?![a-záéíóúñü])";
+  const AD_PHR = [
+    [/qued(a|an|o|as|amos)(?= (el|la|los|las|mi|tu|su|nuestr[oa]s?) )/, (m, x) => ({ a: "está", an: "están", o: "estoy", as: "estás", amos: "estamos" }[x])], // ¿dónde queda el hotel? = ¿dónde está…?
+    [/cada d[ií]a/, "todos los días"], [/(estaci[oó]n|parada) del (metro|tren|autob[uú]s|bus)/, "$1 de $2"], [/(parada) de bus/, "$1 de autobús"],
+    [/(?:me gustar[ií]a|quisiera|quer[ií]a|quiero)(?= (un|una|unos|unas|el|la|dos|tres|algo|agua|caf[eé]|t[eé])\b)/, "quiero"],
+    [/(?:me (?:puede|podr[ií]a)|(?:puede|podr[ií]a) usted)\s+(traer|dar|pasar|decir|ayudar|devolver)|(?:puede|podr[ií]a) (traer|dar|pasar|decir|ayudar|devolver)me/, (m, v, w) => "me " + { traer: "trae", dar: "da", pasar: "pasa", decir: "dice", ayudar: "ayuda", devolver: "devuelve" }[(v || w).toLowerCase()]],
+    [/me (?:puedes|podr[ií]as)\s+(traer|dar|pasar|decir|ayudar|devolver)|(?:puedes|podr[ií]as) (traer|dar|pasar|decir|ayudar|devolver)me/, (m, v, w) => "me " + { traer: "traes", dar: "das", pasar: "pasas", decir: "dices", ayudar: "ayudas", devolver: "devuelves" }[(v || w).toLowerCase()]],
+    [/[aá]lbum(es)?/, (m, p) => (p ? "discos" : "disco")], [/encantad[oa]|un placer|es un placer|el gusto es m[ií]o/, "mucho gusto"],
+    [/buenos d[ií]as/, "buen día"], [/(hasta|nos vemos)(?= el (lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|fin))/, "nos vemos"],
+    [/en la (ma[ñn]ana|tarde|noche)/, "por la $1"], [/al mediod[ií]a/, "a mediodía"],
+    [/lind(o|a|os|as)/, "bonit$1"], [/maestr(o|a|os|as)/, (m, e) => "profesor" + { o: "", a: "a", os: "es", as: "as" }[e.toLowerCase()]], [/a qu[eé] te dedicas/, "qué haces"], [/a qu[eé] se dedica/, "qué hace"], [/un buen (libro|amigo|trabajo|d[ií]a|restaurante|hotel|lugar|profesor|precio)/, "un $1 bueno"],
+    [/(?:cu[aá]ntas lenguas|cu[aá]ntos idiomas)/, "cuántos idiomas"], [/lenguas/, "idiomas"], [/frutas/, "fruta"], [/verduras/, "verdura"], [/pap[aá]s/, "padres"],
+    [/junto (a|al|a la)(?= )/, (m, x) => ({ a: "al lado de", al: "al lado del", "a la": "al lado de la" }[x])], [/(?:justo )?(?:frente|enfrente) (al|a la|de la|del|a)(?= )/, (m, x) => ({ al: "enfrente del", del: "enfrente del", "a la": "enfrente de la", "de la": "enfrente de la", a: "enfrente de" }[x])],
+    [/(?<=(?:est[aá]n?|pon|ponte|puse|pusiste|dej[eéa]|dejaste|hay) (?:[a-záéíóúñ]+ ){0,3})(?:encima de|sobre)(?= (el|la|los|las|mi|tu|su) )/, () => "en"], [/(?:alg[uú]n|alguna)(?= [a-záéíóúñ]+ (por|cerca))/, "un"], [/cerca de aqu[ií]|cerca(?= ?$)/, "por aquí"],
+    [/siga (?:todo )?(?:recto|derecho)/, "siga recto"], [/dobl(e|a|en)(?= a la)/, "gir$1"],
+    [/(?:me voy|voy) a la cama/, "me acuesto"], [/(?:te vas|vas) a la cama/, "te acuestas"], [/ir(me|te)? a la cama/, (m, c) => "acostar" + (c || "me")],
+    [/por lo general|usualmente|generalmente|normalmente/, "normalmente"],
+    [/(lleg|regres)(o|as|a|amos|an)(?= a casa)/, (m, v, e) => ({ o: "vuelvo", as: "vuelves", a: "vuelve", amos: "volvemos", an: "vuelven" }[e])],
+    [/(?:cu[aá]nto es)(?= (un|una|el|la|los|las))/, "cuánto cuesta"], [/me gusta (?:mucho )?el marisco|me gustan (?:mucho )?los mariscos/, (m) => m.replace(/gusta el marisco|gustan los mariscos/, "gustan los mariscos")],
+    [/el pollo con arroz/, "el arroz con pollo"], [/(voy|vas|va|vamos|van) a ir a (la|el|al|los|las|casa|mi|tu)/, "$1 a $2"], [/entonces(?= vamos| voy| va )/, "así que"],
+    [/(?:perd[oó]n|disculpa|disculpe)(?=,? no (puedo|podemos))/, "lo siento"], [/nos vemos\??$/, "quedamos"],
+    [/de pronto/, "de repente"], [/pase(aba|aban|ando|o|ó)(?= por)/, "camin$1"], [/cuando(?= [a-záéíóúñ]+(aba|ía)\b)/, "mientras"], [/(iba|iban|íbamos) caminando/, (m, x) => ({ iba: "caminaba", iban: "caminaban", "íbamos": "caminábamos" }[x.toLowerCase()])],
+    [/(?:en cuanto|apenas|tan pronto como) llegu[eé]/, "nada más llegar"], [/me (?:duch[eé]|ba[ñn][eé])/, "me di una ducha"],
+    [/escuch(é|aste|ó|amos|aron|o|as|a|an)(?= (un|una|el|unos|ruido))/, (m, e) => ({ "é": "oí", aste: "oíste", "ó": "oyó", amos: "oímos", aron: "oyeron", o: "oigo", as: "oyes", a: "oye", an: "oyen" }[e.toLowerCase()])],
+    [/fotograf[ií]a(s)?/, "foto$1"], [/reservaci[oó]n(es)?/, (m, p) => (p ? "reservas" : "reserva")], [/protector solar|bloqueador(?: solar)?/, "crema solar"], [/de incapacidad/, "de baja"],
+    [/result(e|a|en|an)(?= [a-záéíóúñ]+)/, (m, e) => ({ e: "sea", a: "es", en: "sean", an: "son" }[e.toLowerCase()])],
+    [/hace falta que/, "es necesario que"], [/la pas(as|es|e|é|o|amos|aron|ó|en|an)(?= bien)/, "lo pas$1"], [/qu[eé] te parece/, "qué piensas de"], [/qu[eé] le parece/, "qué piensa de"],
+    [/tendr(ía|ías|íamos|ían) que/, (m, e) => "deber" + e], [/echar(me|te|le|nos)? una mano|dar(me|te|le|nos) una mano/, (m, a, b) => "ayudar" + (a || b || "")],
+    [/prefer(iría|irías|iríamos|irían)/, (m, e) => ({ "iría": "prefiero", "irías": "prefieres", "iríamos": "preferimos", "irían": "prefieren" }[e.toLowerCase()])], [/(discut[a-zí]+ (?:contigo |con [a-zé]+ )?)por esto/, "$1sobre esto"],
+    [/utiliz(ar|o|as|a|amos|an|ando|ado|é|ó)/, "us$1"], [/trabaj(amos|an|o|as|a) juntos/, "colabor$1"],
+    [/solicit(ar|aría|arías|o|é|ó|amos|an|a)(?= )/, (m, e) => ({ ar: "pedir", "aría": "pediría", "arías": "pedirías", o: "pido", "é": "pedí", "ó": "pidió", amos: "pedimos", an: "piden", a: "pide" }[e.toLowerCase()])],
+    [/(?:me gustar[ií]a|quisiera)(?= [a-záéíóúñ]+(ar|er|ir)\b)/, "quisiera"], [/m[aá]s seguido/, "más a menudo"],
+    [/verific(ar|a|o|as|ó|é|amos|an)(?= )/, (m, e) => ({ ar: "comprobar", a: "comprueba", o: "compruebo", as: "compruebas", "ó": "comprobó", "é": "comprobé", amos: "comprobamos", an: "comprueban" }[e.toLowerCase()])],
+    [/existiera(?: (?:la|el|los|las))?/, "hubiera"], [/(mentiras?|algo|nada|rumores?) de (ti|m[ií]|[eé]l|ella|usted|nosotros)/, "$1 sobre $2"],
+    [/habr(ía|ías|íamos|ían)(?= [a-záéíóúñ]+(ado|ido|to|cho|so)\b)/, (m, e) => "hubier" + { "ía": "a", "ías": "as", "íamos": "amos", "ían": "an" }[e.toLowerCase()]],
+    [/([a-záéíóúñ]+)i(ese|eses|ésemos|esen)/, (m, b, e) => b + "i" + { ese: "era", eses: "eras", "ésemos": "éramos", esen: "eran" }[e.toLowerCase()]],
+    [/por mucho que/, "por más que"], [/(no )?consig(o|ues|ue|uen|uió)(?= [a-záéíóúñ]+(ar|er|ir)\b)/, (m, n, e) => (n || "") + ({ o: "logro", ues: "logras", ue: "logra", uen: "logran", "uió": "logró" }[e.toLowerCase()])],
+    [/(en|a) (el|la|los|las) que(?= [a-záéíóúñ]+(é|í|ó|aste|iste|amos|imos|aron|ieron|o|as|es|a|e|an|en)(?![a-záéíóúñ]))/, "donde"],
+    [/debido a(l)?/, (m, l) => "por" + (l ? " el" : "")], [/(?<=[a-záéíóúñ,] )(?:ya que|puesto que|dado que)/, () => "porque"], [/(?<=^|[¿¡] ?)(?:ya que|puesto que|dado que)/, () => "como"],
+    [/siempre y cuando/, "siempre que"], [/algo (?:diferente|distinto)/, "otra cosa"], [/(?:est[aá] chupado|es pan comido|es facil[ií]simo|es muy f[aá]cil)/, "es pan comido"],
+    [/realiz(ó|aron|a|an|ar)(?= )/, (m, e) => ({ "ó": "hizo", aron: "hicieron", a: "hace", an: "hacen", ar: "hacer" }[e.toLowerCase()])], [/(?:cabe|conviene) (?:destacar|se[ñn]alar|mencionar|resaltar)/, "cabe señalar"],
+    [/enfad([a-záéíóú]*)/, "enoj$1"], [/aplaz(a|an|ar|ó|aron)/, (m, e) => ({ a: "pospone", an: "posponen", ar: "posponer", "ó": "pospuso", aron: "pospusieron" }[e.toLowerCase()])],
+    [/piens(o|as|a|an) que/, (m, e) => "cre" + { o: "o", as: "es", a: "e", an: "en" }[e.toLowerCase()] + " que"], [/pensamos que/, "creemos que"],
+    [/sig(a|an|ue|uen)(?= (el|la|los|las|[a-záéíóúñ]+ndo)(?![a-záéíóúñ]))/, (m, e) => ({ a: "continúe", an: "continúen", ue: "continúa", uen: "continúan" }[e.toLowerCase()])],
+    [/finde/, "fin de semana"], [/motocicleta(s)?/, "moto$1"], [/bajit(o|a|os|as)/, "baj$1"], [/me fui (a|al|directo|directamente)(?= )/, "fui $1"], [/directo(?= (a|al) )/, "directamente"], [/desde casa/, "en casa"],
+    [/(habl[a-zé]+) de (las|los|la|el|mi|tu|su)(?= )/, "$1 sobre $2"], [/le (habl[a-zé]+) a (mi|tu|su|el|la)(?= )/, "$1 con $2"],
+    [/(fiesta|concierto|cena|viaje|pel[ií]cula|partido|boda|comida|clase|reuni[oó]n) estuvo/, "$1 fue"],
+    [/le (ten[ií]a[s]?|tengo|tienes|tiene) miedo a (la|el|los|las)/, "$1 miedo de $2"], [/me acuerdo de que/, "recuerdo que"], [/muy grande(?= ?[.?!]?$)/, "enorme"],
+    [/cuando era (ni[ñn]|peque[ñn])(o|a)/, "de niño"], [/de (ni[ñn]|peque[ñn])(o|a|os|as)/, "de niño"],
+    [/(las|unas|tus|mis|sus|estas|esas) entradas/, (m, d) => ({ las: "los", unas: "unos", estas: "estos", esas: "esos" }[d.toLowerCase()] || d) + " boletos"], [/entradas/, "boletos"], [/(habl[a-zé]+ con (?:mi|tu|su|el|la) [a-záéíóúñ]+) de (las|los|la|el)/, "$1 sobre $2"], [/(?:has|ha|he|hemos|han) ido (?:alguna vez )?a(?= )/, (m) => m.replace(/ido/, "estado").replace(/ a$/, " en")],
+    [/igual de ([a-záéíóúñ]+) que/, "tan $1 como"], [/ofertas/, "rebajas"], [/a rayas/, "de rayas"],
+    [/(deb)(o|es|e|emos|en)(?= [a-záéíóúñ]+(ar|er|ir)\b)/, (m, d, e) => ({ o: "tengo que", es: "tienes que", e: "tiene que", emos: "tenemos que", en: "tienen que" }[e])],
+    [/el (?:pr[oó]ximo (a[ñn]o|mes)|(a[ñn]o|mes) (?:que viene|pr[oó]ximo))/, (m, a, b) => "el próximo " + (a || b)], [/la (?:pr[oó]xima semana|semana (?:que viene|pr[oó]xima))/, "la próxima semana"],
+    [/(me|te|se|lo|la|los|las|le|les|nos) ((?:pued|pud|pod|quier|quis|quer|deb|sol|suel|necesit)[a-záéíóúñ]*|(?:voy|vas|va|vamos|van|iba|ibas|íbamos|iban|fui|fue) a|(?:tengo|tienes|tiene|tenemos|tienen|tenía|tenías|tuve) que) ([a-záéíóúñ]+(?:ar|er|ir))/, (m, c, v, i) => v + " " + i + c],
+    [/([a-záéíóúñ]+?)(qu|gu|c)?[ií]sim(o|a|os|as)/, (m, b, x, e) => (b.length < 2 ? m : "muy " + b + ({ qu: "c", gu: "g", c: "z" }[x] || "") + e)],
+  ].map(([r, to]) => [new RegExp(B + "(?:" + r.source + ")" + E_, "gi"), new RegExp("^(?:" + r.source.replace(/\(\?=[^()]*(\([^()]*\)[^()]*)*\)$/, "") + ")$", "i"), to]);
+  function adPhr(t) { let s = String(t); AD_PHR.forEach(([re, inner, to]) => { s = s.replace(re, (m, a, ...g) => { const w = m.slice(a.length); return a + (typeof to === "function" ? to(w, ...g) : w.replace(inner, to)); }); }); return s; }
+  window.__adPhr = adPhr;
   const AD_GEN_EN = /\b(he|she|him|her|his|hers|himself|herself|man|woman|men|women|boy|girl|boys|girls|son|daughter|sons|daughters|father|mother|dad|mum|mom|brother|sister|husband|wife|boyfriend|girlfriend|uncle|aunt|grandfather|grandmother|grandma|grandpa|mr|mrs|ms|sir|madam|lady|gentleman)\b/i;
   const AD_PN = { jefe: "jefa", amigo: "amiga", vecino: "vecina", profesor: "profesora", maestro: "maestra", "médico": "médica", doctor: "doctora", "niño": "niña", hijo: "hija", hermano: "hermana", "compañero": "compañera", director: "directora", abogado: "abogada", enfermero: "enfermera", cliente: "clienta", camarero: "camarera", cocinero: "cocinera", novio: "novia", primo: "prima", chico: "chica", "dueño": "dueña", empleado: "empleada", alumno: "alumna", presidente: "presidenta" };
   const AD_PN2 = (() => { const m = {}; Object.entries(AD_PN).forEach(([a, b]) => { m[a] = b; m[b] = a; const pa = /[aeiouáéíóú]$/.test(a) ? a + "s" : a + "es", pb = b + "s"; m[pa] = pb; m[pb] = pa; }); return m; })();
@@ -281,6 +352,14 @@
   function adGenderAlts(ans) {
     const w = String(ans).split(/(\s+)/), out = []; w.forEach((tok, i) => { const bare = tok.toLowerCase().replace(/[^a-záéíóúñü]/g, ""), sw = AD_PN2[bare]; if (!sw) return;
       const v = w.slice(); v[i] = tok.replace(new RegExp(bare, "i"), (m) => (m[0] === m[0].toUpperCase() ? sw[0].toUpperCase() + sw.slice(1) : sw));
+      /* v423: an adjective after «ser / estar» that describes this person changes with them («mis amigas son inglesas» → «amigos… ingleses») */
+      for (let j = i + 2; j < Math.min(w.length, i + 10); j += 2) { const b = v[j].toLowerCase().replace(/[^a-záéíóúñü]/g, ""), pb = (v[j - 2] || "").toLowerCase().replace(/[^a-záéíóúñü]/g, "");
+        if (!/^(es|son|está|están|era|eran|fue|fueron|muy|y|tan|más)$/.test(pb)) { if (j > i + 2) break; continue; }
+        let r = null; const sing = /[^s]$/.test(sw);
+        if (/esas$/.test(b)) r = b.replace(/esas$/, "eses"); else if (/eses$/.test(b)) r = b.replace(/eses$/, "esas"); else if (/esa$/.test(b)) r = b.replace(/esa$/, "és"); else if (/és$/.test(b)) r = b.replace(/és$/, "esa");
+        else if (/as$/.test(b) && b.length > 4) r = b.replace(/as$/, "os"); else if (/os$/.test(b) && b.length > 4) r = b.replace(/os$/, "as"); else if (/[^s]a$/.test(b) && b.length > 3) r = b.replace(/a$/, "o"); else if (/[^s]o$/.test(b) && b.length > 3) r = b.replace(/o$/, "a");
+        if (r && sing === !/s$/.test(b)) { try { if (adReadings(b).length) r = null; } catch (e) {} } else r = null;
+        if (r) v[j] = v[j].replace(new RegExp(b, "i"), r); }
       for (let j = i - 2, n = 0; j >= 0 && n < 2; j -= 2, n++) { const b = v[j].toLowerCase().replace(/[^a-záéíóúñü]/g, ""), d = AD_DETS[b]; if (!d) break; v[j] = v[j].replace(new RegExp(b, "i"), (m) => (m[0] === m[0].toUpperCase() ? d[0].toUpperCase() + d.slice(1) : d)); }
       out.push(v.join("")); }); return out; }
   window.__adGen = adGen; window.__adGenForm = adGenForm; window.__adGenTrans = adGenTrans; window.__adGenderAlts = adGenderAlts;
@@ -328,7 +407,7 @@
      a lo mejor / quizá(s) / tal vez are the same «maybe» (RAE: indicative fine after each when they come first) */
   const adMaybe = (t) => String(t).replace(/(^|[^a-záéíóúñü])(a lo mejor|tal vez|quiz[aá]s?)(?![a-záéíóúñü])/gi, (m, a) => a + "quizá")
     /* v383 (S24 log 8 Dec 19:54: «Yo pienso que…» for «I think…» got «Pista: empieza con Creo que»): «(yo) pienso que» = «(yo) creo que» */
-    .replace(/(^|[^a-záéíóúñü])(?:yo )?(pienso|creo) que(?![a-záéíóúñü])/gi, (m, a) => a + "creo que")
+    .replace(/(^|[^a-záéíóúñü])yo (pienso|creo) que(?![a-záéíóúñü])/gi, (m, a, v) => a + v + " que")
     /* v390 (07:14: «para mantenerme saludable» for «to stay fit»): the same idea in other words */
     .replace(/(^|[^a-záéíóúñü])(?:estar|mantenerme|mantenerse|seguir|quedarme|ponerme)\s+(?:saludable|san[oa]|en forma|en buena forma)(?![a-záéíóúñü])/gi, (m, a) => a + "estar en forma")
     /* v389 (05:42: «Es posible que salga tarde» for «…leave late»): «con retraso» = «tarde» */
@@ -358,7 +437,7 @@
   function adMeanAlts(a, en) { const out = []; try { const A = String(a), E = String(en || "").toLowerCase(), push = (x) => { if (x && x !== A && !out.includes(x)) out.push(x); };
       const habit = /\bused to\b|\bwould (always|often|usually|sometimes)\b|\b(always|usually|often|every|each)\b/.test(E) || /(^|[^a-záéíóúñ])(sol[ií]a\w*|acostumbr\w*)(?![a-záéíóúñ])/i.test(A);
       const prog = /\b(was|were)\s+[a-z]+ing\b/.test(E);
-      const fut = /\bwill\b|'ll\b|\bgoing to\b|\bgonna\b|\bshall\b/.test(E);
+      const fut = /\bwill\b|'ll\b|\bwon[’']t\b|\bgoing to\b|\bgonna\b|\bshall\b/.test(E);
       const toks = []; A.replace(/[a-záéíóúñü]+/gi, (m, i) => { toks.push({ w: m, i }); return m; });
       const at = (k, rep, n) => { const t = toks[k], e = n ? toks[k + n - 1] : t; return A.slice(0, t.i) + rep + A.slice(e.i + e.w.length); };
       toks.forEach((t, k) => { const w = t.w.toLowerCase(), R = adReadings(w), nx = toks[k + 1] && toks[k + 1].w.toLowerCase(), nx2 = toks[k + 2] && toks[k + 2].w.toLowerCase();
@@ -397,12 +476,55 @@
   function adMoreAlts(a, en) { const out = []; try { const A = String(a), E = String(en || ""), El = E.toLowerCase(), push = (x) => { x = String(x).replace(/\s+/g, " ").replace(/^\s+/, ""); if (x && x !== A && !out.includes(x)) out.push(x.charAt(0).toUpperCase() + x.slice(1)); };
       const toks = []; A.replace(/[a-záéíóúñü]+/gi, (m, i) => { toks.push({ w: m, i }); return m; });
       const lw = toks.map((t) => t.w.toLowerCase());
+      /* v423 (audit): «Who are you travelling with in December?» — an English «-ing» for a plan can be «ir a» + infinitive, and «usually» can be
+         «soler» + infinitive */
+      { const tk = A.split(/(\s+)/), CL = /^(me|te|se|nos|os)$/i;
+        const ing = /\b(are|is|am|'re|'s|'m) (\w+ )?\w+ing\b/.test(El) && !/going to|\bwill\b/.test(El), plan = ing && /\b(tomorrow|tonight|next|this (weekend|week|summer|year|evening)|in (january|february|march|april|may|june|july|august|september|october|november|december)|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday)|later|soon)\b/.test(El), usu = /\b(usually|normally|generally)\b/.test(El);
+        if (ing) for (let i = 0; i < tk.length; i += 2) { const w = tk[i].toLowerCase().replace(/[^a-záéíóúñü]/g, ""); const r = w && adReadings(w).find((x) => x.t === "pres" && typeof x.pi === "number" && !/^(estar|ser|haber|tener|ir|venir|poder|querer|saber|gustar)$/.test(x.v)); if (!r) continue; /* «estamos yendo» is not the natural «vamos» (v417) */
+          const E2 = adConj("estar"), C = adConj(r.v); if (E2 && C && C.ger) { const t2 = tk.slice(); t2[i] = tk[i].replace(new RegExp(w, "i"), (m) => { const f = E2.pres[r.pi] + " " + C.ger; return m[0] === m[0].toUpperCase() ? f[0].toUpperCase() + f.slice(1) : f; }); push(t2.join("")); } break; }
+        if (/\bwill\b|'ll\b|\bwon[’']t\b|\bgoing to\b/.test(El)) { const I = adConj("ir"); let n = 0; const t2 = tk.map((x, i) => { if (i % 2) return x; const w = x.toLowerCase().replace(/[^a-záéíóúñü]/g, ""); const r = w && adReadings(w).find((y) => y.t === "fut" && typeof y.pi === "number" && y.pi >= 0); if (!r || !I) return x; n++; const f = I.pres[r.pi] + " a " + r.v; return x.replace(new RegExp(w, "i"), (m) => (m[0] === m[0].toUpperCase() ? f[0].toUpperCase() + f.slice(1) : f)); }); if (n > 1) push(t2.join("")); }
+        if (plan || usu) for (let i = 0; i < tk.length; i += 2) { const w = tk[i].toLowerCase().replace(/[^a-záéíóúñü]/g, ""); if (!w) continue;
+          const r = adReadings(w).find((x) => x.t === "pres" && x.pi != null); if (!r) continue;
+          const cl = i >= 2 && CL.test(tk[i - 2].replace(/[^a-záéíóúñü]/gi, "")) ? tk[i - 2].toLowerCase().replace(/[^a-záéíóúñü]/g, "") : "";
+          const keep = (rep) => { const t2 = tk.slice(); t2[i] = tk[i].replace(new RegExp(w, "i"), rep); if (cl) { t2[i - 2] = ""; t2[i - 1] = ""; } return t2.join("").replace(/\s+/g, " ").replace(/(^|[¿¡]) /, "$1"); };
+          const inf = r.v + (cl ? cl.replace(/^se$/, "se") : "");
+          if (plan) { const f = adConj("ir"); if (f && f.pres && f.pres[r.pi]) push(keep(f.pres[r.pi] + " a " + inf)); }
+          if (usu) { const f = adConj("soler"), S = { 0: "suelo", 1: "sueles", 2: "suele", 3: "solemos", 4: "soléis", 5: "suelen" }; push(keep((f && f.pres && f.pres[r.pi]) || S[r.pi]).replace(new RegExp("(^|\\s)(normalmente|usualmente|generalmente|por lo general)(?=[\\s.?!,]|$)", "i"), "") .replace(new RegExp((f && f.pres && f.pres[r.pi]) || S[r.pi], "i"), (m) => m + " " + inf).replace(/\s+([?.!])/g, "$1")); }
+          break; } }
+      /* v423 (audit): «What are you doing?» = «¿Qué haces?» (estar + gerund → the simple present), and a past with no time word
+         («Did you like the concert?») can be the present perfect («¿Te ha gustado…?», usual in Spain) */
+      { const tk = A.split(/(\s+)/);
+        for (let i = 0; i + 2 < tk.length; i += 2) { const w = tk[i].toLowerCase().replace(/[^a-záéíóúñü]/g, ""), g = tk[i + 2].toLowerCase().replace(/[^a-záéíóúñü]/g, "");
+          const e = adReadings(w).find((x) => x.v === "estar" && x.t === "pres"), gr = e && adReadings(g).find((x) => x.t === "ger");
+          if (gr) { const C = adConj(gr.v), f = C && C.pres && C.pres[e.pi]; if (f) { const t2 = tk.slice(); t2[i] = tk[i].replace(new RegExp(w, "i"), (m) => (m[0] === m[0].toUpperCase() ? f[0].toUpperCase() + f.slice(1) : f)); t2[i + 1] = ""; t2[i + 2] = tk[i + 2].replace(new RegExp(g, "i"), ""); push(t2.join("").replace(/\s+/g, " ").replace(/ ([?.!])/g, "$1")); } break; } }
+        if (!/\b(yesterday|last|ago|in (19|20)\d\d|when|then|on (monday|tuesday|wednesday|thursday|friday|saturday|sunday))\b/.test(El)) for (let i = 0; i < tk.length; i += 2) { const w = tk[i].toLowerCase().replace(/[^a-záéíóúñü]/g, ""); if (!w) continue;
+          const r = adReadings(w).find((x) => x.t === "pret" && typeof x.pi === "number" && x.pi >= 0); if (!r) continue; const H = adConj("haber"), C = adConj(r.v); if (!H || !C || !C.part) break;
+          const t2 = tk.slice(); t2[i] = tk[i].replace(new RegExp(w, "i"), (m) => { const f = H.pres[r.pi] + " " + C.part; return m[0] === m[0].toUpperCase() ? f[0].toUpperCase() + f.slice(1) : f; }); push(t2.join("")); break; } }
+      /* v423 (audit): the imperfect = «estaba + gerund» («mientras dormía» = «mientras estaba durmiendo»), and the conditional for a future in
+         the past = «iba a» + infinitive («dijeron que llegarían» = «…que iban a llegar») */
+      { const tk = A.split(/(\s+)/);
+        for (let i = 0; i < tk.length; i += 2) { const w = tk[i].toLowerCase().replace(/[^a-záéíóúñü]/g, ""); if (!w || w === "había" || w === "era") continue;
+          const r = adReadings(w).find((x) => (x.t === "impf" || x.t === "cond") && typeof x.pi === "number" && x.pi >= 0 && x.v !== "estar" && x.v !== "ir" && !(x.t === "impf" && x.v === "ser") && x.v !== "haber"); if (!r) continue;
+          const rep = (f) => { const t2 = tk.slice(); t2[i] = tk[i].replace(new RegExp(w, "i"), (m) => (m[0] === m[0].toUpperCase() ? f[0].toUpperCase() + f.slice(1) : f)); push(t2.join("")); };
+          const C = adConj(r.v); if (r.t === "impf") { const E2 = adConj("estar"); if (E2 && C && C.ger) rep(E2.impf[r.pi] + " " + C.ger); }
+          else { const I = adConj("ir"); if (I && I.impf) rep(I.impf[r.pi] + " a " + r.v); } } }
+      /* v423 (audit): «llevo tres años haciendo…» = «hace tres años que hago…» */
+      { const m = /(^|\s)(llev(?:o|as|a|amos|an))\s+((?:[a-záéíóúñ0-9]+\s+)?(?:a[ñn]os?|meses|semanas|d[ií]as|horas|mucho tiempo|tiempo))\s+([a-záéíóúñ]+(?:ando|iendo|yendo))/i.exec(A);
+        if (m) { const pi = { llevo: 0, llevas: 1, lleva: 2, llevamos: 3, llevan: 5 }[m[2].toLowerCase()], g = adReadings(m[4].toLowerCase()).find((x) => x.t === "ger"); const C = g && adConj(g.v);
+          if (C && C.pres && C.pres[pi]) push(A.replace(m[0], m[1] + "hace " + m[3] + " que " + C.pres[pi])); } }
+      /* v423: «de niño» = «cuando era / eras… niño», in the person of the sentence's verb */
+      { const m = /(^|\s)de (niñ|pequeñ)(o|a|os|as)(?=[\s,.?!]|$)/i.exec(A); if (m) { const tk = A.match(/[a-záéíóúñ]+/gi) || []; let pi = null; for (const t of tk) { const r = adReadings(t.toLowerCase()).find((x) => typeof x.pi === "number" && x.pi >= 0 && /^(pres|pret|impf|fut|cond)$/.test(x.t)); if (r) { pi = r.pi; break; } }
+          const S = adConj("ser"); if (pi != null && S && S.impf && S.impf[pi]) push(A.replace(m[0], m[1] + "cuando " + S.impf[pi] + " " + m[2] + m[3])); } }
+      /* v423: «A year has 365 days» — a generic «a» can stay «un / una» */
+      if (/^an? /.test(El) && /^(El|La) /.test(A)) push(A.replace(/^El /, "Un ").replace(/^La /, "Una "));
       // «you»: swap the addressee
-      if (/\byou(r|rs|rself|rselves)?\b/.test(El) && !/\((t[uú]|usted|ustedes|vos|vosotros)\b/i.test(E)) { let P = null;
+      if (/\byou(r|rs|rself|rselves)?\b/.test(El) && !/\((t[uú]|usted|ustedes|vos|vosotros)(?![a-záéíóúñ])/i.test(E)) { /* v423: «\b» after «ú» never matched, so «(tú)» items took usted forms */ let P = null;
         if (lw.includes("ustedes") || (lw.includes("les") && !/\bthem\b/.test(El))) P = 5; else if (lw.includes("usted")) P = 2; else if (lw.includes("tú") || lw.includes("te") || lw.some((w) => adReadings(w).some((r) => r.pi === 1 && !/^(part|ger|inf)$/.test(r.t)))) P = 1;
         if (P != null) [1, 2, 5].filter((T) => T !== P).forEach((T) => { let B = "", last = 0, changed = 0;
-          toks.forEach((t) => { const w = t.w.toLowerCase(); let rep = null;
-            if (w === AD_ADDR[P].cl && w !== "le") rep = AD_ADDR[T].cl; else if (w === AD_ADDR[P].pr) rep = AD_ADDR[T].pr; else if (P === 1 && (w === "tu" || w === "tus")) rep = AD_ADDR[T].po[w === "tus" ? 1 : 0];
+          toks.forEach((t, ti) => { const w = t.w.toLowerCase(); let rep = null;
+            /* v423: a reflexive «te» before the tú verb is «se» for usted / ustedes («¿A qué hora se acuesta?»), not «le» */
+            const nx = toks[ti + 1] ? toks[ti + 1].w.toLowerCase() : "", refl = P === 1 && w === "te" && adReadings(nx).some((r) => r.pi === 1 && r.t !== "imp");
+            if (w === AD_ADDR[P].cl && w !== "le") rep = refl ? "se" : AD_ADDR[T].cl; else if (w === AD_ADDR[P].pr) rep = AD_ADDR[T].pr; else if (P === 1 && (w === "tu" || w === "tus")) rep = AD_ADDR[T].po[w === "tus" ? 1 : 0];
             else { const r = adReadings(w).find((x) => x.pi === P && /^(pres|pret|impf|fut|cond|subj|subjRa)$/.test(x.t)); if (r) { const C = adConj(r.v), f = C && C[r.t] && C[r.t][T]; if (f) rep = f; } }
             if (rep && rep !== w) { B += A.slice(last, t.i) + (t.w[0] === t.w[0].toUpperCase() ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep); last = t.i + t.w.length; changed++; } });
           if (changed) push(B + A.slice(last)); }); }
@@ -453,18 +575,30 @@
       // time words can move
       const TW = []; for (let k = 0; k < toks.length; k++) for (const n of [4, 3, 2, 1]) { if (k + n > toks.length) continue; const ph = lw.slice(k, k + n).join(" "); if (AD_TIMEW.test(ph)) { TW.push([k, n]); k += n - 1; break; } }
       if (TW.length === 1 && toks.length <= 14) { const [k, n] = TW[0], ph = A.slice(toks[k].i, toks[k + n - 1].i + toks[k + n - 1].w.length), rest = (A.slice(0, toks[k].i) + A.slice(toks[k + n - 1].i + toks[k + n - 1].w.length)).replace(/\s+/g, " ").replace(/\s+([.,;!?])/g, "$1").trim(), body = rest.replace(/[.!?]+$/, ""), end = (rest.match(/[.!?]+$/) || [""])[0];
-        const rt = []; body.replace(/[a-záéíóúñü]+/gi, (m, i) => { rt.push(i + m.length); return m; });
-        rt.forEach((pos, q) => { if (q === rt.length - 1) return; push(body.slice(0, pos) + " " + ph + body.slice(pos) + end); });
+        const rt = []; body.replace(/[a-záéíóúñü]+/gi, (m, i) => { rt.push([i + m.length, m]); return m; });
+        /* v423 (audit): only right after a verb — «Estás en Hoy las nubes» was accepted */
+        rt.forEach(([pos, w], q) => { if (q === rt.length - 1) return; if (!adReadings(w.toLowerCase()).some((r) => !/^(part|ger)$/.test(r.t))) return; push(body.slice(0, pos) + " " + ph + body.slice(pos) + end); });
         push(body + " " + ph.toLowerCase() + end); push(ph + " " + body.charAt(0).toLowerCase() + body.slice(1) + end); }
     } catch (e) {} return out; }
   window.__adMoreAlts = adMoreAlts;
-  window.__adMeanAlts = adMeanAlts; window.__adReadings = (w) => adReadings(w); window.__adGer = adGer;
-  function adCheckEs(said, it) {
+  window.__adMeanAlts = adMeanAlts; window.__adReadings = (w) => adReadings(w); window.__adGer = adGer; window.__adConjX = (v) => adConj(v);
+  /* v423: one block moved to another place (a phrase that starts with a preposition, an article + time word, or a time word), or a subject
+     pronoun swapped with its verb */
+  const AD_MV0 = new Set(["un", "una", "sin", "durante", "alguna", "algún", "en", "por", "de", "a", "al", "con", "desde", "hasta", "los", "las", "el", "este", "esta", "mañana", "hoy", "ayer", "aquí", "allí", "también", "siempre", "nunca", "todos", "cada", "normalmente"]);
+  function adMoveOk(L, M) { if (L.join(" ") === M.join(" ")) return true; const n = M.length;
+    for (let i = 0; i < n; i++) for (let k = 1; k <= Math.min(5, n - i); k++) { const blk = M.slice(i, i + k), rest = M.slice(0, i).concat(M.slice(i + k));
+      if (!(AD_MV0.has(blk[0]) || AD_MV0.has(adAcc(blk[0])) || [...AD_MV0].some((x) => adAcc(x) === blk[0]) || (k === 1 && /^(usted|ustedes|el|ella|ellos|ellas|tu|yo|nosotros)$/.test(blk[0])))) continue;
+      for (let j = 0; j <= rest.length; j++) { if (j === i) continue; const c = rest.slice(0, j).concat(blk, rest.slice(j)); if (c.join(" ") === L.join(" ")) return true; } }
+    return false; }
+  /* v423 (audit): the phrasings table is used only when it turns a wrong-looking answer into a right one; otherwise the learner's own words
+     are kept for the breakdown (it said «You got these words right: «buen», «día»» for «buenos días») */
+  function adCheckEs(said, it) { const r1 = adCheckEs0(said, it, false); if (r1.ok) return r1; const r2 = adCheckEs0(said, it, true); return r2.ok ? r2 : r1; }
+  function adCheckEs0(said, it, PH) { const adPhr2 = PH ? adPhr : (t) => t;
     let A0 = it.ans; if (it.dir === "en-es" && !AD_GEN_EN.test(String(it.src || ""))) { const ex = []; A0.forEach((a) => adGenderAlts(a).forEach((g) => { if (!A0.includes(g) && !ex.includes(g)) ex.push(g); })); A0 = A0.concat(ex); }
     const PA = []; if (it.dir === "en-es") A0.forEach((a) => adPretAlts(a).forEach((g) => { if (!A0.includes(g) && !PA.includes(g)) PA.push(g); })); A0 = A0.concat(PA);
     const MA = []; if (it.dir === "en-es") A0.forEach((a) => adMeanAlts(a, it.src).forEach((g) => { if (!A0.includes(g) && !MA.includes(g)) MA.push(g); })); A0 = A0.concat(MA);
     if (it.dir === "en-es") { const add = (g) => { if (!A0.includes(g) && !MA.includes(g) && MA.length < 260) MA.push(g); }; const base = A0.slice(); base.forEach((a) => adMoreAlts(a, it.src).forEach(add)); MA.slice().forEach((a) => adMoreAlts(a, it.src).forEach(add)); MA.slice().forEach((a) => adMoreAlts(a, it.src).forEach(add)); A0 = A0.concat(MA.filter((g) => !A0.includes(g))); }
-    said = adRegW(adMaybe(adNumW(said))); it = Object.assign({}, it, { ans: A0.map((a) => adRegW(adMaybe(adNumW(a)))) });
+    said = adPhr2(adRegW(adMaybe(adNumW(said)))); it = Object.assign({}, it, { ans: A0.map((a) => adPhr2(adRegW(adMaybe(adNumW(a))))) });
     try { said = spokenAs(said, it.ans[0]); } catch (e) {}
     const L0 = adToks(said); let best = null;
     const dropSubj = (t) => (t.length > 1 && AD_SUBJ.has(t[0]) ? t.slice(1) : t);
@@ -476,7 +610,12 @@
         const am = /(^|\s)(el|la|los|las)\s+([a-záéíóúñ]+)\s+(más|menos)\s+([a-záéíóúñ]+)/i.exec(A1); if (am && adAcc(am[3].toLowerCase()).slice(0, 4) === adAcc(n).slice(0, 4)) issues.push({ type: "suporder", l: sm[2] + " " + sm[3] + " " + adj + " " + n, a: am[2] + " " + am[3] + " " + am[4] + " " + am[5] }); } } catch (e) {}
     best.ops.forEach((o) => { if (o.op === "eq" && o.l !== o.a) accents.push(o); });
     // the same words in another order
-    const same = best.d > 0 && best.L.map(adAcc).sort().join(" ") === best.M.map(adAcc).sort().join(" ");
+    let same = best.d > 0 && best.L.map(adAcc).sort().join(" ") === best.M.map(adAcc).sort().join(" ");
+    /* v423 (audit): the same words in another order that Spanish allows — a time or place phrase moved («por la noche estudio inglés»),
+       a subject after its verb in a question («¿es usted el profesor?»), a dropped subject pronoun with a moved phrase — are right */
+    let moved = false; if (best.d > 0) { const L1 = dropSubj(L0).map(adAcc); for (const ans of it.ans) { const M1 = dropSubj(adToks(ans)).map(adAcc);
+      if (L1.slice().sort().join(" ") === M1.slice().sort().join(" ") && adMoveOk(L1, M1)) { moved = true; best = Object.assign({}, best, { L: L0, M: adToks(ans), ans }); break; } } }
+    if (moved) { same = false; best = Object.assign({}, best, { d: 0, ops: best.ops.filter((o) => o.op === "eq") }); }
     if (same) issues.push({ type: "order" });
     else best.ops.forEach((o, k) => {
       if (o.op === "sub") issues.push(adClassify(o));
@@ -486,24 +625,29 @@
     // v296: Profe's usage knowledge on each swapped word: a synonym that fits is accepted (with a note on where it is said or what
     // is more usual), one that doesn't fit this context is a real mistake with the reason
     const usage = []; issues.forEach((x) => { if ((x.type !== "syn" && x.type !== "word" && x.type !== "verb") || !window.__us) return; const lem = (w) => { try { return [...new Set((adReadings(w) || []).map((r) => r.v))]; } catch (e) { return []; } };
-      const lL = lem(x.l), lA = lem(x.a); if (x.type === "verb" && (!lL.length || !lA.length || lL.some((v) => lA.includes(v)))) return; // a wrong form of the right verb stays a form mistake
+      const lL = lem(x.l), lA = lem(x.a); if (lL.some((v) => lA.includes(v))) return; if (x.type === "verb" && (!lL.length || !lA.length)) return; // a wrong form of the right verb stays a form mistake
       const r = window.__us.word(x.l, x.a, it.q || (it.dir === "en-es" ? it.src : "") || "", lL, lA); if (!r) return; if (x.type === "verb" && r.v !== "no" && !r.note) return; if (r.v === "no") { x.type = "usage"; x.note = r.note; } else { x.type = "syn"; if (r.note) usage.push(r.note); } });
     /* v397 (Tab S9 FE: «…pero al final lluvia» for «…llovió» was accepted as a synonym): a «synonym» of another part of speech — a noun for
        a verb — is a mistake */
     { const pos = (w) => { w = String(w || "").toLowerCase(); let p = ""; try { if (adReadings(w).length) return "verb"; } catch (e) {} try { p = (TG[w] || [])[1] || ""; } catch (e) {} /* v416: an infinitive is a verb even when the dictionary also lists it as a noun («beber», «tomar») */ if (!p) { try { if (adReadings(w).some((r) => r.t !== "inf")) p = "verb"; } catch (e) {} } return p; };
       issues.forEach((x) => { if (x.type === "syn" && x.l && x.a) { const a = pos(x.l), b = pos(x.a); if (a && b && a !== b && (a === "verb" || b === "verb")) x.type = "word"; } }); }
+    /* v423 (grading audit: «pedí works too: it means the same as «pidieron»»): two forms of one verb are never synonyms */
+    issues.forEach((x) => { if ((x.type === "syn" || x.type === "word") && x.l && x.a) { const rl = adReadings(String(x.l).toLowerCase()), ra = adReadings(String(x.a).toLowerCase()); const v = rl.find((r) => ra.some((q) => q.v === r.v));
+        if (v) { const w = ra.find((q) => q.v === v.v); x.type = "verb"; x.v = v.v; x.got = v; x.want = w; } } });
     // synonyms the dictionary agrees on are accepted; one other word in a sentence with a single model answer is accepted if nothing else is wrong
     const real = issues.filter((x) => x.type !== "syn");
     let fx = []; try { fx = quickFixes(said) || []; } catch (e) {}
     let ok = real.length === 0, alt = issues.length > 0 && ok;
     /* v397 (Tab S9 FE: «…pero al final lluvia» for «…llovió» was praised): the one-word leniency never covers a verb — its form carries the tense */
-    if (!ok && it.single && real.length === 1 && /^(word|missing|extra)$/.test(real[0].type) && !fx.length && best.M.length >= 5 && !((real[0].a && adReadings(String(real[0].a).toLowerCase()).some((r) => r.t !== "inf")))) { ok = true; alt = true; }
-    if (ok && MA.some((x) => adRegW(adMaybe(adNumW(x))) === best.ans)) { const mm = MA.find((x) => adRegW(adMaybe(adNumW(x))) === best.ans); usage.push(/sol[ií]a|acostumbr/i.test(said) ? "Yes — «soler» + infinitive says the same as the imperfect for a past habit; «" + it.ans[0] + "» works too." : /sol[ií]a|acostumbr/i.test(it.ans[0]) ? "Yes — the imperfect says the same as «soler» + infinitive for a past habit; «" + it.ans[0] + "» works too." : /(^|\s)(voy|vas|va|vamos|van) a /i.test(said) ? "Yes — «ir a» + infinitive is a natural way to talk about the future; «" + it.ans[0] + "» works too." : "Yes, that means the same; «" + A0[0] + "» works too."); void mm; }
+    /* v423 (audit): never for a verb on either side, nor two forms of one word («oí» / «oyó») */
+    if (!ok && it.single && real.length === 1 && /^(word|missing|extra)$/.test(real[0].type) && !fx.length && best.M.length >= 5 && !((real[0].a && adReadings(String(real[0].a).toLowerCase()).some((r) => r.t !== "inf"))) && !(real[0].l && real[0].a && (() => { const a = new Set(adReadings(String(real[0].a).toLowerCase()).map((r) => r.v)); if (adReadings(String(real[0].l).toLowerCase()).some((r) => a.has(r.v))) return true;
+        const x = adAcc(String(real[0].l).toLowerCase()), y = adAcc(String(real[0].a).toLowerCase()); let k = 0; while (k < x.length && x[k] === y[k]) k++; const VE = /(o|a|e|as|es|an|en|amos|emos|imos|é|aste|iste|ó|ió|aron|ieron|aba|ía|ías|ían|ará|erá|irá|ré|rás|rá)$/; return k >= 3 && k >= Math.min(x.length, y.length) - 4 && VE.test(x) && VE.test(y); })())) { ok = true; alt = true; }
+    if (ok && MA.some((x) => adPhr2(adRegW(adMaybe(adNumW(x)))) === best.ans)) { const mm = MA.find((x) => adPhr2(adRegW(adMaybe(adNumW(x)))) === best.ans); usage.push(/sol[ií]a|acostumbr/i.test(said) ? "Yes — «soler» + infinitive says the same as the imperfect for a past habit; «" + it.ans[0] + "» works too." : /sol[ií]a|acostumbr/i.test(it.ans[0]) ? "Yes — the imperfect says the same as «soler» + infinitive for a past habit; «" + it.ans[0] + "» works too." : /(^|\s)(voy|vas|va|vamos|van) a /i.test(said) ? "Yes — «ir a» + infinitive is a natural way to talk about the future; «" + it.ans[0] + "» works too." : "Yes, that means the same; «" + A0[0] + "» works too."); void mm; }
     if (ok && /\bshould\b/i.test(String(it.src || "")) && /(^|\s)(debes|debe|deben)\s/i.test(said) && !/(^|\s)(debes|debe|deben)\s/i.test(A0[0])) usage.length = 0, usage.push("Yes — «debes» works; «" + A0[0] + "» with the conditional is a little softer, more like advice.");
     if (ok && /(^|\s)(un descanso|un d[ií]a libre)(\s|[.!?]|$)/i.test(said) && /vacaciones/i.test(A0[0])) usage.length = 0, usage.push("That works; for «a holiday» Spanish usually says «unas vacaciones» («un día libre» is a day off).");
     if (ok && /\byou\b/i.test(String(it.src || "")) && (!usage.length || (usage.length === 1 && /that means the same/.test(usage[0])))) { const ad = (t) => (String(t).toLowerCase().match(/(^|[^a-záéíóúñ])(te|les|tú|usted|ustedes|tu|tus)(?![a-záéíóúñ])/) || [])[2] || ""; const a1 = ad(said), a2 = ad(A0[0]); if (a1 && a2 && a1 !== a2) usage.length = 0, usage.push("Yes — English «you» can be «tú», «usted» or «ustedes»; «" + A0[0] + "» is " + (/^(les|ustedes)$/.test(a2) ? "the plural" : /^(usted)$/.test(a2) ? "the polite form" : "the «tú» form") + "."); }
     if (ok && /(^|\s)espero que\s/i.test(said) && /ojal/i.test(A0[0])) usage.length = 0, usage.push("Yes — «espero que» says the same as «ojalá (que)», and both take the subjunctive.");
-    if (ok && MA.some((x) => adRegW(adMaybe(adNumW(x))) === best.ans) && /(^|\s)(tienes que|debes)\s/i.test(said) && !/\bshould\b/i.test(String(it.src || ""))) usage.length = 0, usage.push("Yes — «tienes que» works for «you have to»; «" + A0[0] + "» says it as general advice (anyone has to).");
+    if (ok && MA.some((x) => adPhr2(adRegW(adMaybe(adNumW(x)))) === best.ans) && /(^|\s)(tienes que|debes)\s/i.test(said) && !/\bshould\b/i.test(String(it.src || ""))) usage.length = 0, usage.push("Yes — «tienes que» works for «you have to»; «" + A0[0] + "» says it as general advice (anyone has to).");
     if (ok && /dentro de/i.test(A0[0]) && !/dentro de/i.test(said) && /(^|\s)en\s+\S+\s+(años?|meses|semanas?|d[ií]as?|horas?|minutos?)/i.test(said)) usage.push("Yes — «en cinco años» works; «dentro de» is the most usual way to say 'in … from now'.");
     /* v416: notes for the new alternatives — always a true statement about why the learner's version works */
     if (ok && /\bwill\b|'ll\b/i.test(String(it.src || "")) && !adToks(said).some((w) => adReadings(w).some((r) => r.t === "fut")) && adToks(A0[0]).some((w) => adReadings(w).some((r) => r.t === "fut"))) usage.splice(0, usage.length, ...usage.filter((u) => !/that means the same/.test(u))), usage.push("Yes — the present works for something already planned; «" + String(A0[0]).replace(/[.!?]+$/, "") + "» uses the future, which matches 'will' exactly.");

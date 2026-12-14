@@ -1,0 +1,1650 @@
+[
+{
+"id": "a1-tr-0-1",
+"say": "sí es de España"
+},
+{
+"id": "a1-tr-0-2",
+"say": "aquí está tu libro"
+},
+{
+"id": "a1-tr-0-3",
+"say": "dónde queda el hotel"
+},
+{
+"id": "a1-tr-0-4",
+"say": "qué es esto"
+},
+{
+"id": "a1-er-0-2",
+"say": "hoy hablo con Ana y ayer Pedro habló con ella"
+},
+{
+"id": "a1-er-0-4",
+"say": "compra el periódico todos los días"
+},
+{
+"id": "a1-er-0-4",
+"say": "él compra el periódico cada día"
+},
+{
+"id": "a1-er-0-6",
+"say": "dónde está la estación del metro"
+},
+{
+"id": "a1-er-0-8",
+"say": "la gente del gimnasio es muy joven"
+},
+{
+"id": "a1-er-0-10",
+"say": "quisiera un queso pequeño por favor"
+},
+{
+"id": "a1-er-0-10",
+"say": "me gustaría un queso pequeño por favor"
+},
+{
+"id": "a1-er-0-12",
+"say": "la canción es muy bonita y las canciones de este álbum también"
+},
+{
+"id": "a1-er-0-12",
+"say": "la canción es muy linda las canciones de este disco también"
+},
+{
+"id": "a1-er-0-14",
+"say": "mi amigo toca la guitarra en un restaurante"
+},
+{
+"id": "a1-tr-1-0",
+"say": "me llamo Ana y soy de Colombia"
+},
+{
+"id": "a1-tr-1-1",
+"say": "cuántos años tienes"
+},
+{
+"id": "a1-tr-1-4",
+"say": "ella es doctora y él es abogado"
+},
+{
+"id": "a1-tr-1-5",
+"say": "son ingleses y tienen 20 años"
+},
+{
+"id": "a1-tr-1-7",
+"say": "buenos días cómo está"
+},
+{
+"id": "a1-tr-1-8",
+"say": "hasta mañana"
+},
+{
+"id": "a1-er-1-0",
+"say": "buenos días señora cómo está"
+},
+{
+"id": "a1-er-1-2",
+"say": "se llama Akiko es japonesa"
+},
+{
+"id": "a1-er-1-4",
+"say": "mis amigos son ingleses de Londres"
+},
+{
+"id": "a1-er-1-6",
+"say": "cuántos años tiene don Roberto"
+},
+{
+"id": "a1-er-1-8",
+"say": "qué haces"
+},
+{
+"id": "a1-er-1-8",
+"say": "a qué te dedicas"
+},
+{
+"id": "a1-er-1-10",
+"say": "somos canadienses pero vivimos en Panamá"
+},
+{
+"id": "a1-er-1-12",
+"say": "encantado"
+},
+{
+"id": "a1-er-1-12",
+"say": "un placer"
+},
+{
+"id": "a1-er-1-14",
+"say": "disculpe usted es el profesor de inglés"
+},
+{
+"id": "a1-er-1-14",
+"say": "perdón es usted el profesor de inglés"
+},
+{
+"id": "a1-er-1-16",
+"say": "mucho gusto señor Pérez"
+},
+{
+"id": "a1-er-1-18",
+"say": "buenos días cómo le va"
+},
+{
+"id": "a1-er-1-20",
+"say": "hasta mañana profesor"
+},
+{
+"id": "a1-er-1-22",
+"say": "adiós nos vemos el lunes"
+},
+{
+"id": "a1-er-1-22",
+"say": "chao hasta el lunes"
+},
+{
+"id": "a1-tr-2-0",
+"say": "son las cuatro y diez"
+},
+{
+"id": "a1-tr-2-1",
+"say": "a qué hora es la reunión"
+},
+{
+"id": "a1-tr-2-2",
+"say": "hoy es viernes 5 de marzo"
+},
+{
+"id": "a1-tr-2-3",
+"say": "tengo 21 años"
+},
+{
+"id": "a1-tr-2-4",
+"say": "los sábados trabajo de 8 a 2"
+},
+{
+"id": "a1-tr-2-5",
+"say": "son las doce y cuarenta y cinco"
+},
+{
+"id": "a1-tr-2-5",
+"say": "es un cuarto para la una"
+},
+{
+"id": "a1-er-2-0",
+"say": "qué hora es"
+},
+{
+"id": "a1-er-2-2",
+"say": "la tienda abre de lunes a sábado de nueve a seis"
+},
+{
+"id": "a1-er-2-2",
+"say": "la tienda está abierta de lunes a sábado de 9 a 6"
+},
+{
+"id": "a1-er-2-4",
+"say": "en Panamá también se dice son diez para las siete"
+},
+{
+"id": "a1-er-2-6",
+"say": "mi cumpleaños es el 21 de junio"
+},
+{
+"id": "a1-er-2-8",
+"say": "el libro cuesta quince dólares con cincuenta"
+},
+{
+"id": "a1-er-2-10",
+"say": "los sábados trabajo en la mañana"
+},
+{
+"id": "a1-er-2-12",
+"say": "un año tiene trescientos sesenta y cinco días"
+},
+{
+"id": "a1-er-2-12",
+"say": "el año tiene 365 días"
+},
+{
+"id": "a1-er-2-14",
+"say": "la película es al mediodía a las doce en punto"
+},
+{
+"id": "a1-tr-3-1",
+"say": "tengo un carro nuevo"
+},
+{
+"id": "a1-tr-3-1",
+"say": "tengo un coche nuevo"
+},
+{
+"id": "a1-tr-3-3",
+"say": "algunos lápices son azules"
+},
+{
+"id": "a1-tr-3-4",
+"say": "las fotos son muy lindas"
+},
+{
+"id": "a1-tr-3-4",
+"say": "las fotografías son muy bonitas"
+},
+{
+"id": "a1-tr-3-5",
+"say": "es el libro del maestro"
+},
+{
+"id": "a1-er-3-0",
+"say": "tengo un coche rojo y una moto negra"
+},
+{
+"id": "a1-er-3-0",
+"say": "tengo un carro rojo y una motocicleta negra"
+},
+{
+"id": "a1-er-3-4",
+"say": "me gusta el agua fría"
+},
+{
+"id": "a1-er-3-6",
+"say": "los lápices azules son baratos"
+},
+{
+"id": "a1-er-3-8",
+"say": "es un libro bueno pero es caro"
+},
+{
+"id": "a1-er-3-10",
+"say": "Juan y María son jóvenes y simpáticos"
+},
+{
+"id": "a1-er-3-10",
+"say": "Juan y María son jóvenes y amables"
+},
+{
+"id": "a1-er-3-12",
+"say": "las canciones de Rubén Blades son famosas"
+},
+{
+"id": "a1-er-3-14",
+"say": "el mapa es viejo pero la foto es nueva"
+},
+{
+"id": "a1-er-3-14",
+"say": "el mapa es antiguo pero la foto es nueva"
+},
+{
+"id": "a1-tr-4-0",
+"say": "hablas inglés"
+},
+{
+"id": "a1-tr-4-1",
+"say": "vivimos en Panamá y trabajamos en un hotel"
+},
+{
+"id": "a1-tr-4-2",
+"say": "dónde vive usted"
+},
+{
+"id": "a1-tr-4-3",
+"say": "mi mamá no toma café"
+},
+{
+"id": "a1-tr-4-4",
+"say": "por qué estudias español"
+},
+{
+"id": "a1-tr-4-5",
+"say": "qué leen"
+},
+{
+"id": "a1-er-4-0",
+"say": "trabajo en un banco y estudio inglés en la noche"
+},
+{
+"id": "a1-er-4-0",
+"say": "trabajo en un banco y por la noche estudio inglés"
+},
+{
+"id": "a1-er-4-2",
+"say": "mis padres viven en Chitré y venden fruta en el mercado"
+},
+{
+"id": "a1-er-4-4",
+"say": "dónde vives"
+},
+{
+"id": "a1-er-4-6",
+"say": "cuántas lenguas hablas"
+},
+{
+"id": "a1-er-4-6",
+"say": "cuántos idiomas habla usted"
+},
+{
+"id": "a1-er-4-8",
+"say": "Ana no toma café toma té"
+},
+{
+"id": "a1-er-4-8",
+"say": "Ana no bebe café bebe té"
+},
+{
+"id": "a1-er-4-10",
+"say": "quién cocina en tu casa"
+},
+{
+"id": "a1-er-4-14",
+"say": "con quién viajas en diciembre"
+},
+{
+"id": "a1-er-4-14",
+"say": "con quién vas a viajar en diciembre"
+},
+{
+"id": "a1-tr-5-0",
+"say": "mi hermano es alto y moreno"
+},
+{
+"id": "a1-tr-5-1",
+"say": "estoy cansado hoy"
+},
+{
+"id": "a1-tr-5-1",
+"say": "hoy estoy cansada"
+},
+{
+"id": "a1-tr-5-2",
+"say": "dónde están tus papás"
+},
+{
+"id": "a1-tr-5-3",
+"say": "nuestra hija tiene el pelo largo"
+},
+{
+"id": "a1-tr-5-3",
+"say": "nuestra hija tiene el cabello largo"
+},
+{
+"id": "a1-tr-5-4",
+"say": "mi abuela usa lentes"
+},
+{
+"id": "a1-tr-5-4",
+"say": "mi abuela usa anteojos"
+},
+{
+"id": "a1-tr-5-5",
+"say": "somos de Panamá pero estamos en Madrid"
+},
+{
+"id": "a1-er-5-0",
+"say": "mi papá es panameño y mi mamá es colombiana"
+},
+{
+"id": "a1-er-5-2",
+"say": "mi hermana es enfermera y trabaja en un hospital"
+},
+{
+"id": "a1-er-5-4",
+"say": "cómo estás"
+},
+{
+"id": "a1-er-5-4",
+"say": "cómo está usted"
+},
+{
+"id": "a1-er-5-6",
+"say": "mi abuelo es bajo y usa lentes"
+},
+{
+"id": "a1-er-5-6",
+"say": "mi abuelo es bajito y lleva gafas"
+},
+{
+"id": "a1-er-5-8",
+"say": "nuestra casa está cerca del Casco Viejo"
+},
+{
+"id": "a1-er-5-10",
+"say": "la sopa está fría"
+},
+{
+"id": "a1-er-5-12",
+"say": "mi esposa es de Panamá y yo soy de México"
+},
+{
+"id": "a1-er-5-14",
+"say": "es el carro de mi hermano"
+},
+{
+"id": "a1-tr-6-0",
+"say": "hay una farmacia cerca de mi casa"
+},
+{
+"id": "a1-tr-6-1",
+"say": "el banco está junto al parque"
+},
+{
+"id": "a1-tr-6-2",
+"say": "hay un supermercado por aquí"
+},
+{
+"id": "a1-tr-6-2",
+"say": "hay algún supermercado cerca de aquí"
+},
+{
+"id": "a1-tr-6-3",
+"say": "mi apartamento tiene dos habitaciones y una terraza"
+},
+{
+"id": "a1-tr-6-3",
+"say": "mi departamento tiene dos recámaras y una terraza"
+},
+{
+"id": "a1-tr-6-4",
+"say": "los libros están en la mesa"
+},
+{
+"id": "a1-tr-6-5",
+"say": "siga derecho y gire a la izquierda"
+},
+{
+"id": "a1-tr-6-5",
+"say": "siga recto y doble a la izquierda"
+},
+{
+"id": "a1-er-6-0",
+"say": "en mi barrio hay un supermercado y dos farmacias"
+},
+{
+"id": "a1-er-6-2",
+"say": "hay una parada de bus por aquí"
+},
+{
+"id": "a1-er-6-2",
+"say": "hay una parada de autobús cerca"
+},
+{
+"id": "a1-er-6-4",
+"say": "mi casa tiene tres habitaciones una cocina y dos baños"
+},
+{
+"id": "a1-er-6-4",
+"say": "mi casa tiene tres cuartos una cocina y dos baños"
+},
+{
+"id": "a1-er-6-6",
+"say": "las llaves están en la mesa"
+},
+{
+"id": "a1-er-6-6",
+"say": "las llaves están sobre la mesa"
+},
+{
+"id": "a1-er-6-8",
+"say": "la biblioteca está frente al parque"
+},
+{
+"id": "a1-er-6-10",
+"say": "en mi barrio no hay cine pero hay un centro comercial muy grande"
+},
+{
+"id": "a1-er-6-12",
+"say": "vivo en un apartamento cerca del Casco Viejo"
+},
+{
+"id": "a1-er-6-12",
+"say": "vivo en un departamento cerca del Casco Viejo"
+},
+{
+"id": "a1-er-6-14",
+"say": "hay muchos parques en la ciudad"
+},
+{
+"id": "a1-tr-7-0",
+"say": "me levanto a las 7"
+},
+{
+"id": "a1-tr-7-1",
+"say": "a qué hora te acuestas"
+},
+{
+"id": "a1-tr-7-1",
+"say": "a qué hora te vas a la cama"
+},
+{
+"id": "a1-tr-7-2",
+"say": "nunca desayunamos en casa"
+},
+{
+"id": "a1-tr-7-3",
+"say": "mi papá llega a casa a las seis"
+},
+{
+"id": "a1-tr-7-3",
+"say": "mi padre vuelve a casa a las 6"
+},
+{
+"id": "a1-tr-7-4",
+"say": "primero me ducho y después me visto"
+},
+{
+"id": "a1-tr-7-4",
+"say": "primero me baño y luego me visto"
+},
+{
+"id": "a1-tr-7-5",
+"say": "no pueden venir hoy"
+},
+{
+"id": "a1-er-7-0",
+"say": "me despierto a las seis y me levanto a las seis y cuarto"
+},
+{
+"id": "a1-er-7-2",
+"say": "a qué hora te acuestas normalmente"
+},
+{
+"id": "a1-er-7-2",
+"say": "a qué hora te acuestas por lo general"
+},
+{
+"id": "a1-er-7-2",
+"say": "a qué hora sueles acostarte"
+},
+{
+"id": "a1-er-7-4",
+"say": "los domingos nos levantamos tarde"
+},
+{
+"id": "a1-er-7-6",
+"say": "nunca desayuno en casa tomo un café en el trabajo"
+},
+{
+"id": "a1-er-7-8",
+"say": "mis padres vuelven a casa a las seis de la tarde"
+},
+{
+"id": "a1-er-7-8",
+"say": "mis papás llegan a casa a las 6 de la tarde"
+},
+{
+"id": "a1-er-7-10",
+"say": "mi hija duerme nueve horas"
+},
+{
+"id": "a1-er-7-12",
+"say": "empiezo a trabajar a las ocho y termino a las cinco"
+},
+{
+"id": "a1-er-7-12",
+"say": "comienzo a trabajar a las 8 y termino a las 5"
+},
+{
+"id": "a1-er-7-14",
+"say": "quiero acostarme temprano porque mañana tengo un examen"
+},
+{
+"id": "a1-er-7-14",
+"say": "quiero ir a la cama temprano porque tengo un examen mañana"
+},
+{
+"id": "a1-tr-8-0",
+"say": "me gusta el pollo"
+},
+{
+"id": "a1-tr-8-1",
+"say": "te gustan las verduras"
+},
+{
+"id": "a1-tr-8-2",
+"say": "a mi mamá le encanta el pescado"
+},
+{
+"id": "a1-tr-8-3",
+"say": "cuánto cuesta un kilo de arroz"
+},
+{
+"id": "a1-tr-8-3",
+"say": "cuánto es un kilo de arroz"
+},
+{
+"id": "a1-tr-8-4",
+"say": "no nos gusta la leche"
+},
+{
+"id": "a1-tr-8-5",
+"say": "puedo pagar en efectivo"
+},
+{
+"id": "a1-er-8-0",
+"say": "me gusta mucho el pescado pero no me gusta el marisco"
+},
+{
+"id": "a1-er-8-0",
+"say": "me gusta mucho el pescado pero no me gustan los mariscos"
+},
+{
+"id": "a1-er-8-2",
+"say": "a mi hija le gusta el pollo con arroz"
+},
+{
+"id": "a1-er-8-4",
+"say": "nos gusta cocinar los domingos"
+},
+{
+"id": "a1-er-8-6",
+"say": "me encanta el jugo de maracuyá"
+},
+{
+"id": "a1-er-8-6",
+"say": "me encanta el zumo de maracuyá"
+},
+{
+"id": "a1-er-8-8",
+"say": "quisiera una botella de agua por favor"
+},
+{
+"id": "a1-er-8-8",
+"say": "quiero una botella de agua por favor"
+},
+{
+"id": "a1-er-8-10",
+"say": "de primero una ensalada y de segundo pescado con arroz"
+},
+{
+"id": "a1-er-8-12",
+"say": "me trae la cuenta por favor"
+},
+{
+"id": "a1-er-8-12",
+"say": "me puede traer la cuenta por favor"
+},
+{
+"id": "a1-er-8-12",
+"say": "me podría traer la cuenta por favor"
+},
+{
+"id": "a1-er-8-14",
+"say": "le gusta el café con leche verdad"
+},
+{
+"id": "a1-tr-9-0",
+"say": "voy a leer un libro esta noche"
+},
+{
+"id": "a1-tr-9-1",
+"say": "hace mucho calor hoy"
+},
+{
+"id": "a1-tr-9-2",
+"say": "qué vas a hacer el sábado"
+},
+{
+"id": "a1-tr-9-3",
+"say": "mi hermana toca la guitarra"
+},
+{
+"id": "a1-tr-9-4",
+"say": "va a llover mañana"
+},
+{
+"id": "a1-tr-9-5",
+"say": "vamos a jugar fútbol con nuestros amigos"
+},
+{
+"id": "a1-er-9-0",
+"say": "este fin de semana voy a ir a la playa con mis primos"
+},
+{
+"id": "a1-er-9-0",
+"say": "este fin de semana voy a la playa con mis primos"
+},
+{
+"id": "a1-er-9-2",
+"say": "mañana va a llover así que vamos a ir al cine"
+},
+{
+"id": "a1-er-9-2",
+"say": "va a llover mañana entonces vamos a ir al cine"
+},
+{
+"id": "a1-er-9-4",
+"say": "hoy está nublado y hace un poco de frío"
+},
+{
+"id": "a1-er-9-6",
+"say": "los sábados jugamos fútbol en el parque"
+},
+{
+"id": "a1-er-9-8",
+"say": "lo siento no puedo tengo que trabajar"
+},
+{
+"id": "a1-er-9-8",
+"say": "perdón no puedo tengo que trabajar"
+},
+{
+"id": "a1-er-9-10",
+"say": "a qué hora nos vemos"
+},
+{
+"id": "a1-er-9-10",
+"say": "a qué hora quedamos"
+},
+{
+"id": "a1-er-9-12",
+"say": "me encanta leer y escuchar música en la noche"
+},
+{
+"id": "a1-er-9-14",
+"say": "los domingos voy de compras con mi mamá"
+},
+{
+"id": "a2-tr-0-0",
+"say": "ayer me fui a la playa"
+},
+{
+"id": "a2-tr-0-2",
+"say": "qué hiciste el finde pasado"
+},
+{
+"id": "a2-tr-0-4",
+"say": "pagué y me fui"
+},
+{
+"id": "a2-er-0-0",
+"say": "ayer hablé con mi jefe de las vacaciones"
+},
+{
+"id": "a2-er-0-0",
+"say": "ayer le hablé a mi jefe sobre las vacaciones"
+},
+{
+"id": "a2-er-0-4",
+"say": "llegué a las ocho busqué un taxi y me fui directo al hotel"
+},
+{
+"id": "a2-er-0-8",
+"say": "la fiesta estuvo increíble pero al final llovió"
+},
+{
+"id": "a2-er-0-12",
+"say": "pedí un café pero el camarero me trajo un té"
+},
+{
+"id": "a2-er-0-12",
+"say": "pedí un café pero el mesero me trajo té"
+},
+{
+"id": "a2-er-0-16",
+"say": "trabajo desde casa pero el lunes trabajé en la oficina"
+},
+{
+"id": "a2-er-0-20",
+"say": "mi abuelo nació en Chitré y trabajó en el campo toda su vida"
+},
+{
+"id": "a2-er-0-24",
+"say": "te ha gustado el concierto"
+},
+{
+"id": "a2-tr-1-1",
+"say": "todos los veranos solíamos ir a la playa"
+},
+{
+"id": "a2-tr-1-3",
+"say": "eran las diez y estaba lloviendo"
+},
+{
+"id": "a2-tr-1-5",
+"say": "le tenías miedo a la oscuridad de niño"
+},
+{
+"id": "a2-er-1-6",
+"say": "le tenías miedo a la oscuridad"
+},
+{
+"id": "a2-er-1-10",
+"say": "me acuerdo de que mi casa tenía un patio enorme"
+},
+{
+"id": "a2-er-1-10",
+"say": "recuerdo que mi casa tenía un patio muy grande"
+},
+{
+"id": "a2-er-1-14",
+"say": "antes trabajaba en un banco pero ahora soy maestra"
+},
+{
+"id": "a2-er-1-18",
+"say": "en mi escuela había un patio muy grande con árboles"
+},
+{
+"id": "a2-er-1-22",
+"say": "qué querías ser cuando eras niño"
+},
+{
+"id": "a2-er-1-22",
+"say": "qué querías ser de pequeño"
+},
+{
+"id": "a2-tr-2-0",
+"say": "no he estado nunca en México"
+},
+{
+"id": "a2-tr-2-2",
+"say": "aún no hemos terminado"
+},
+{
+"id": "a2-tr-2-4",
+"say": "ella perdió su maleta"
+},
+{
+"id": "a2-er-2-0",
+"say": "hoy trabajé diez horas"
+},
+{
+"id": "a2-er-2-4",
+"say": "ya compramos los boletos para el concierto"
+},
+{
+"id": "a2-er-2-4",
+"say": "ya hemos comprado las entradas para el concierto"
+},
+{
+"id": "a2-er-2-8",
+"say": "qué te dijo el médico"
+},
+{
+"id": "a2-er-2-8",
+"say": "qué te ha dicho el doctor"
+},
+{
+"id": "a2-er-2-12",
+"say": "alguien rompió la ventana de la cocina"
+},
+{
+"id": "a2-er-2-16",
+"say": "alguna vez has estado en Bocas del Toro"
+},
+{
+"id": "a2-er-2-16",
+"say": "has ido alguna vez a Bocas del Toro"
+},
+{
+"id": "a2-er-2-20",
+"say": "mis padres no han viajado nunca a Europa"
+},
+{
+"id": "a2-er-2-20",
+"say": "mis papás nunca han viajado a Europa"
+},
+{
+"id": "a2-tr-3-1",
+"say": "mi hermano es igual de alto que mi padre"
+},
+{
+"id": "a2-tr-3-5",
+"say": "yo no tengo tantas camisetas como tú"
+},
+{
+"id": "a2-er-3-2",
+"say": "mi hermana es igual de alta que yo"
+},
+{
+"id": "a2-er-3-6",
+"say": "mi abuelo es más viejo que mi abuela"
+},
+{
+"id": "a2-er-3-12",
+"say": "me gustan estas camisetas de algodón las voy a comprar"
+},
+{
+"id": "a2-er-3-16",
+"say": "en las rebajas me compré una camisa de rayas"
+},
+{
+"id": "a2-er-3-16",
+"say": "en las ofertas compré una camisa a rayas"
+},
+{
+"id": "a2-er-3-20",
+"say": "mi hermana es la más alta de su familia"
+},
+{
+"id": "a2-er-3-24",
+"say": "este vestido es muy caro"
+},
+{
+"id": "a2-er-3-24",
+"say": "este vestido es carísimo"
+},
+{
+"id": "a2-tr-4-1",
+"say": "te duelen los pies"
+},
+{
+"id": "a2-tr-4-5",
+"say": "tengo fiebre y me siento mal"
+},
+{
+"id": "a2-er-4-2",
+"say": "te duele la garganta"
+},
+{
+"id": "a2-er-4-6",
+"say": "vaya a la farmacia con esta receta"
+},
+{
+"id": "a2-er-4-10",
+"say": "tienes que dormir más"
+},
+{
+"id": "a2-er-4-10",
+"say": "debes dormir más"
+},
+{
+"id": "a2-er-4-14",
+"say": "con este calor ponte protector solar y usa sombrero"
+},
+{
+"id": "a2-er-4-18",
+"say": "tienes que descansar y tomar mucha agua"
+},
+{
+"id": "a2-er-4-22",
+"say": "me duelen los pies"
+},
+{
+"id": "a2-tr-5-0",
+"say": "espero el tren"
+},
+{
+"id": "a2-tr-5-2",
+"say": "este boleto es para ti"
+},
+{
+"id": "a2-tr-5-4",
+"say": "el vuelo se retrasó a causa de la lluvia"
+},
+{
+"id": "a2-er-5-0",
+"say": "estoy esperando el bus a David"
+},
+{
+"id": "a2-er-5-6",
+"say": "este boleto de ida y vuelta es para mi mamá"
+},
+{
+"id": "a2-er-5-10",
+"say": "necesito la reservación para el viernes"
+},
+{
+"id": "a2-er-5-14",
+"say": "para mí viajar en tren es más cómodo que viajar en avión"
+},
+{
+"id": "a2-er-5-18",
+"say": "el tren sale del andén cuatro en diez minutos"
+},
+{
+"id": "a2-er-5-22",
+"say": "qué haces"
+},
+{
+"id": "a2-tr-6-0",
+"say": "mañana te llamo"
+},
+{
+"id": "a2-tr-6-0",
+"say": "te voy a llamar mañana"
+},
+{
+"id": "a2-tr-6-2",
+"say": "vamos a tener que trabajar el sábado"
+},
+{
+"id": "a2-tr-6-4",
+"say": "si consigo el trabajo voy a ganar más"
+},
+{
+"id": "a2-er-6-0",
+"say": "el próximo año buscaré trabajo en una empresa internacional"
+},
+{
+"id": "a2-er-6-4",
+"say": "la empresa va a contratar a veinte personas en Colón"
+},
+{
+"id": "a2-er-6-8",
+"say": "en el futuro va a haber más trabajos a tiempo parcial"
+},
+{
+"id": "a2-er-6-12",
+"say": "mi compañero no va a venir hoy porque está enfermo"
+},
+{
+"id": "a2-er-6-16",
+"say": "con este curso vas a tener más oportunidades"
+},
+{
+"id": "a2-er-6-20",
+"say": "qué vas a hacer cuando termines la universidad"
+},
+{
+"id": "a2-er-6-24",
+"say": "cuándo empiezas el trabajo nuevo"
+},
+{
+"id": "a2-er-6-24",
+"say": "cuándo empiezas en el nuevo trabajo"
+},
+{
+"id": "b1-tr-0-0",
+"say": "cuando llegué la película ya había comenzado"
+},
+{
+"id": "b1-tr-0-2",
+"say": "ayer fui al banco y pagué las cuentas"
+},
+{
+"id": "b1-tr-0-4",
+"say": "de pronto sonó el teléfono mientras estaba durmiendo"
+},
+{
+"id": "b1-er-0-0",
+"say": "un día mientras paseaba por la Cinta Costera vi a un viejo amigo"
+},
+{
+"id": "b1-er-0-4",
+"say": "de pequeña mi abuela vivía en Boquete y caminaba a la escuela todos los días"
+},
+{
+"id": "b1-er-0-4",
+"say": "cuando era niña mi abuela vivía en Boquete e iba caminando a la escuela todos los días"
+},
+{
+"id": "b1-er-0-8",
+"say": "en cuanto llegué a casa me duché"
+},
+{
+"id": "b1-er-0-8",
+"say": "nada más llegar a casa me bañé"
+},
+{
+"id": "b1-er-0-12",
+"say": "mientras tanto los niños estaban jugando en el patio"
+},
+{
+"id": "b1-er-0-16",
+"say": "escuchamos un ruido y salimos a la calle"
+},
+{
+"id": "b1-er-0-20",
+"say": "cómo se conocieron tus papás"
+},
+{
+"id": "b1-tr-1-1",
+"say": "mi mamá quiere que la llame todos los días"
+},
+{
+"id": "b1-tr-1-1",
+"say": "mi madre quiere que la llame cada día"
+},
+{
+"id": "b1-tr-1-3",
+"say": "ojalá que haya asientos en el avión"
+},
+{
+"id": "b1-tr-1-3",
+"say": "espero que haya asientos en el avión"
+},
+{
+"id": "b1-tr-1-5",
+"say": "quiero descansar y quiero que descanses también"
+},
+{
+"id": "b1-er-1-2",
+"say": "mi jefa quiere que llegue a las 8"
+},
+{
+"id": "b1-er-1-6",
+"say": "hace falta que todos reciclen en casa"
+},
+{
+"id": "b1-er-1-10",
+"say": "que la pases bien en el carnaval"
+},
+{
+"id": "b1-er-1-14",
+"say": "que tengas buena suerte en el examen DELE"
+},
+{
+"id": "b1-er-1-18",
+"say": "espero que siga el buen tiempo este fin de semana"
+},
+{
+"id": "b1-er-1-18",
+"say": "ojalá siga el buen tiempo este fin de semana"
+},
+{
+"id": "b1-tr-2-0",
+"say": "no creo que sea cierto"
+},
+{
+"id": "b1-tr-2-2",
+"say": "quizás están en casa"
+},
+{
+"id": "b1-tr-2-4",
+"say": "estoy segura de que tiene razón"
+},
+{
+"id": "b1-er-2-0",
+"say": "creo que el transporte público en Panamá ha mejorado bastante"
+},
+{
+"id": "b1-er-2-4",
+"say": "me sorprende que hoy no haya tráfico en la Vía España"
+},
+{
+"id": "b1-er-2-8",
+"say": "a lo mejor vamos a la playa el sábado depende del clima"
+},
+{
+"id": "b1-er-2-12",
+"say": "no es cierto que los panameños siempre lleguen tarde"
+},
+{
+"id": "b1-er-2-16",
+"say": "qué piensas de tu nuevo trabajo"
+},
+{
+"id": "b1-er-2-16",
+"say": "qué te parece tu nuevo trabajo"
+},
+{
+"id": "b1-tr-3-1",
+"say": "no le digas nada"
+},
+{
+"id": "b1-tr-3-5",
+"say": "no te preocupes no es culpa tuya"
+},
+{
+"id": "b1-er-3-2",
+"say": "llene el formulario y fírmelo al final"
+},
+{
+"id": "b1-er-3-6",
+"say": "por favor no borren los archivos del servidor"
+},
+{
+"id": "b1-er-3-10",
+"say": "descarga la app y guarda tus datos"
+},
+{
+"id": "b1-er-3-14",
+"say": "pon las llaves sobre la mesa y no las pierdas"
+},
+{
+"id": "b1-er-3-18",
+"say": "ponte la chaqueta que hace frío"
+},
+{
+"id": "b1-er-3-18",
+"say": "ponte la chamarra que hace frío"
+},
+{
+"id": "b1-tr-4-0",
+"say": "tendrías que hablar con ella"
+},
+{
+"id": "b1-tr-4-2",
+"say": "quisiera reservar una mesa para dos"
+},
+{
+"id": "b1-tr-4-4",
+"say": "qué harías con un millón de dólares"
+},
+{
+"id": "b1-tr-4-6",
+"say": "me podría devolver el dinero por favor"
+},
+{
+"id": "b1-er-4-2",
+"say": "me podría decir dónde está la estación del metro"
+},
+{
+"id": "b1-er-4-6",
+"say": "te importaría darme una mano con la mudanza"
+},
+{
+"id": "b1-er-4-6",
+"say": "te importaría ayudarme con la mudanza"
+},
+{
+"id": "b1-er-4-10",
+"say": "serías capaz de vivir una semana sin internet"
+},
+{
+"id": "b1-er-4-14",
+"say": "prefiero no discutir contigo sobre esto"
+},
+{
+"id": "b1-er-4-18",
+"say": "dijeron que iban a llegar a las nueve"
+},
+{
+"id": "b1-tr-5-0",
+"say": "como estaba lloviendo nos quedamos en casa"
+},
+{
+"id": "b1-tr-5-2",
+"say": "desperdiciamos mucha agua por eso hay sequías"
+},
+{
+"id": "b1-tr-5-4",
+"say": "a pesar del tráfico tomo el transporte público"
+},
+{
+"id": "b1-er-5-4",
+"say": "aunque mucha gente sabe que el plástico es un problema sigue utilizando bolsas de un solo uso"
+},
+{
+"id": "b1-er-5-12",
+"say": "en resumen un estilo de vida sostenible es posible si todos trabajamos juntos"
+},
+{
+"id": "b1-er-5-16",
+"say": "reciclamos porque queremos un planeta más limpio"
+},
+{
+"id": "b1-er-5-20",
+"say": "vas a comprar un coche eléctrico"
+},
+{
+"id": "b1-tr-6-3",
+"say": "esta es la ciudad en la que nací"
+},
+{
+"id": "b1-tr-6-3",
+"say": "esta es la ciudad donde yo nací"
+},
+{
+"id": "b1-tr-6-5",
+"say": "me prometieron que me ayudarían"
+},
+{
+"id": "b1-er-6-2",
+"say": "la profesora nos explicó que el examen iba a ser el sábado"
+},
+{
+"id": "b1-er-6-6",
+"say": "el doctor dice que descanses y tomes mucha agua"
+},
+{
+"id": "b1-er-6-10",
+"say": "lo que más me gusta de Panamá es la gente"
+},
+{
+"id": "b1-er-6-14",
+"say": "te recuerdo que la reunión es mañana a las 9"
+},
+{
+"id": "b1-er-6-18",
+"say": "quería saber si había lugares libres"
+},
+{
+"id": "b1-er-2-0",
+"say": "pienso que el transporte público en Panamá ha mejorado mucho"
+},
+{
+"id": "b2-tr-0-0",
+"say": "yo que tú pediría un aumento"
+},
+{
+"id": "b2-tr-0-0",
+"say": "si fuera tú pediría un aumento de sueldo"
+},
+{
+"id": "b2-tr-0-3",
+"say": "nos pidieron que fuéramos a la reunión"
+},
+{
+"id": "b2-er-0-0",
+"say": "si tuviera un contrato fijo pediría una hipoteca"
+},
+{
+"id": "b2-er-0-0",
+"say": "si tuviera un contrato indefinido solicitaría una hipoteca"
+},
+{
+"id": "b2-er-0-6",
+"say": "me gustaría hablar con el responsable de recursos humanos"
+},
+{
+"id": "b2-er-0-12",
+"say": "el médico le recomendó que se tomara una semana de incapacidad"
+},
+{
+"id": "b2-er-0-18",
+"say": "ojalá pudiéramos vernos más seguido"
+},
+{
+"id": "b2-er-0-18",
+"say": "ojalá nos pudiéramos ver más a menudo"
+},
+{
+"id": "b2-tr-1-0",
+"say": "si ves una noticia falsa no la compartas"
+},
+{
+"id": "b2-tr-1-3",
+"say": "si hubiera estudiado periodismo ahora sería reportero"
+},
+{
+"id": "b2-tr-1-3",
+"say": "si hubiese estudiado periodismo ahora sería periodista"
+},
+{
+"id": "b2-er-1-0",
+"say": "si ves un titular sospechoso verifica la fuente antes de compartirlo"
+},
+{
+"id": "b2-er-1-6",
+"say": "si no existiera la libertad de prensa no sabríamos nada de la corrupción"
+},
+{
+"id": "b2-er-1-12",
+"say": "qué harías si un medio publicara una mentira de ti"
+},
+{
+"id": "b2-er-1-18",
+"say": "si me lo hubieras dicho antes te hubiera ayudado"
+},
+{
+"id": "b2-tr-2-0",
+"say": "llámame cuando llegues a casa"
+},
+{
+"id": "b2-tr-2-3",
+"say": "aunque llueva voy a salir a correr"
+},
+{
+"id": "b2-tr-2-3",
+"say": "aunque llueva iré a correr"
+},
+{
+"id": "b2-er-2-0",
+"say": "cuando termines el tratamiento vas a notar la diferencia"
+},
+{
+"id": "b2-er-2-6",
+"say": "camino todos los días para mantenerme en forma"
+},
+{
+"id": "b2-er-2-6",
+"say": "camino cada día para estar en forma"
+},
+{
+"id": "b2-er-2-12",
+"say": "por mucho que lo intento no consigo dormir más de cinco horas"
+},
+{
+"id": "b2-er-2-18",
+"say": "todavía no sé si voy a poder ir pero lo voy a intentar"
+},
+{
+"id": "b2-tr-3-0",
+"say": "busco un apartamento luminoso que tenga ascensor"
+},
+{
+"id": "b2-tr-3-3",
+"say": "lo que necesito es un alquiler más económico"
+},
+{
+"id": "b2-er-3-6",
+"say": "esa es la vecina cuyo hijo toca el piano a la medianoche"
+},
+{
+"id": "b2-er-3-12",
+"say": "los inquilinos que llevaban allí diez años se negaron a irse"
+},
+{
+"id": "b2-er-3-18",
+"say": "la ciudad en la que nací está junto al mar"
+},
+{
+"id": "b2-er-3-18",
+"say": "la ciudad donde nací está al lado del mar"
+},
+{
+"id": "b2-tr-4-0",
+"say": "aquí se arreglan celulares usados"
+},
+{
+"id": "b2-tr-4-0",
+"say": "aquí se reparan móviles usados"
+},
+{
+"id": "b2-tr-4-3",
+"say": "me dieron una computadora portátil nueva en el trabajo"
+},
+{
+"id": "b2-er-4-0",
+"say": "la app fue creada por dos estudiantes panameños"
+},
+{
+"id": "b2-er-4-12",
+"say": "en algunas zonas rurales de Panamá todavía se navega muy lento"
+},
+{
+"id": "b2-er-4-18",
+"say": "se dice comúnmente que el clima ha cambiado rápido"
+},
+{
+"id": "b2-tr-5-0",
+"say": "hace cinco años que vivo en Panamá"
+},
+{
+"id": "b2-tr-5-0",
+"say": "vivo en Panamá desde hace cinco años"
+},
+{
+"id": "b2-tr-5-3",
+"say": "tenemos que seguir luchando contra la desigualdad"
+},
+{
+"id": "b2-er-5-0",
+"say": "hace tres años que hago voluntariado en una ONG de Colón"
+},
+{
+"id": "b2-er-5-6",
+"say": "el pueblo lleva años perdiendo habitantes debido a la despoblación rural"
+},
+{
+"id": "b2-er-5-12",
+"say": "muchos jóvenes emigran a la ciudad porque en el campo no hay empleo de ahí que los pueblos se estén quedando vacíos"
+},
+{
+"id": "b2-er-5-18",
+"say": "es lógico que la propuesta sea polémica"
+},
+{
+"id": "b2-tr-6-0",
+"say": "dijo que estaba cansada"
+},
+{
+"id": "b2-tr-6-3",
+"say": "mi jefe me pidió que le mandara el informe"
+},
+{
+"id": "b2-er-6-0",
+"say": "el presidente afirmó que la economía crecía"
+},
+{
+"id": "b2-er-6-6",
+"say": "el acusado negó que hubiese robado el dinero"
+},
+{
+"id": "b2-er-6-12",
+"say": "lamentó que no pudiéramos ir a su boda"
+},
+{
+"id": "b2-er-6-18",
+"say": "me explicó que había perdido el tren y que iba a llegar tarde"
+},
+{
+"id": "c1-tr-0-0",
+"say": "pase lo que pase vamos a llevar a cabo el proyecto"
+},
+{
+"id": "c1-tr-0-0",
+"say": "pase lo que pase realizaremos el proyecto"
+},
+{
+"id": "c1-tr-0-3",
+"say": "como no te apures vamos a perder el vuelo"
+},
+{
+"id": "c1-er-0-0",
+"say": "pase lo que pase entrego el informe mañana"
+},
+{
+"id": "c1-er-0-6",
+"say": "no es que no tenga en cuenta tu opinión es que los datos dicen algo diferente"
+},
+{
+"id": "c1-er-0-12",
+"say": "que yo sepa aún no se han sacado conclusiones del estudio"
+},
+{
+"id": "c1-er-0-18",
+"say": "por qué han subido tanto los alquileres"
+},
+{
+"id": "c1-er-0-18",
+"say": "por qué subieron tanto los alquileres"
+},
+{
+"id": "c1-tr-1-2",
+"say": "como no hay consenso se aplaza la votación"
+},
+{
+"id": "c1-tr-1-2",
+"say": "ya que no hay consenso se pospone la votación"
+},
+{
+"id": "c1-tr-1-5",
+"say": "recortaron el presupuesto para reducir el déficit"
+},
+{
+"id": "c1-er-1-2",
+"say": "la oposición apoyará la reforma siempre que se escuche a los sindicatos"
+},
+{
+"id": "c1-er-1-8",
+"say": "aunque la medida sea impopular la vamos a aplicar"
+},
+{
+"id": "c1-er-1-14",
+"say": "no se trata de subir los impuestos sino de gastar mejor"
+},
+{
+"id": "c1-tr-2-0",
+"say": "metí la pata en la reunión"
+},
+{
+"id": "c1-tr-2-3",
+"say": "los vuelos cuestan un ojo de la cara"
+},
+{
+"id": "c1-er-2-0",
+"say": "metí la pata le pregunté por su mujer y resulta que se habían divorciado"
+},
+{
+"id": "c1-er-2-6",
+"say": "para ella cocinar un sancocho está chupado"
+},
+{
+"id": "c1-er-2-12",
+"say": "hoy estás en las nubes en qué estás pensando"
+},
+{
+"id": "c1-er-2-18",
+"say": "le subieron el sueldo a todo el equipo menos a él"
+},
+{
+"id": "c1-er-2-18",
+"say": "subieron el sueldo a todo el equipo excepto a él"
+},
+{
+"id": "c1-tr-3-2",
+"say": "cabe destacar que la encuesta se realizó en marzo"
+},
+{
+"id": "c1-tr-3-2",
+"say": "cabe señalar que la encuesta se hizo en marzo"
+},
+{
+"id": "c1-tr-3-5",
+"say": "le ruego que disculpe las molestias"
+},
+{
+"id": "c1-er-3-4",
+"say": "cabe señalar que el plazo de inscripción termina el 30 de junio"
+},
+{
+"id": "c1-er-3-10",
+"say": "cabe destacar que se encuestó a quinientas personas"
+},
+{
+"id": "c1-er-3-16",
+"say": "cómo comienzo la carta"
+},
+{
+"id": "c1-tr-4-2",
+"say": "sueña con ser actriz"
+},
+{
+"id": "c1-tr-4-5",
+"say": "recuerdo que el estreno fue en mayo"
+},
+{
+"id": "c1-er-4-4",
+"say": "siempre he soñado con actuar en el Teatro Nacional"
+},
+{
+"id": "c1-er-4-10",
+"say": "creo que el mecenazgo es fundamental para la cultura"
+},
+{
+"id": "c1-er-4-10",
+"say": "pienso que el mecenazgo es esencial para la cultura"
+},
+{
+"id": "c1-er-4-16",
+"say": "ya te has acostumbrado al calor"
+},
+{
+"id": "c1-tr-5-1",
+"say": "se hizo médico a los 26"
+},
+{
+"id": "c1-tr-5-4",
+"say": "con los años se ha vuelto muy egoísta"
+},
+{
+"id": "c1-er-5-2",
+"say": "con tanto trabajo el profesor se volvió muy impaciente"
+},
+{
+"id": "c1-er-5-14",
+"say": "se enfadó mucho cuando le negaron la beca"
+}
+]

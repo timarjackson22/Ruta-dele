@@ -171,7 +171,7 @@
      of 4+ letters that weren't heard as such. */
   const coEnK = (w) => coSk(w).replace(/t/g, "d").replace(/sd$/, "s");
   function coEnFix(text, it) { try { const L = window.__raLex && window.__raLex(); if (!L || !L.en || !L.en.has) return null; const acc = (w) => String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ]/g, "");
-      const isEn = (w) => { const a = String(w).toLowerCase().replace(/[^a-z']/g, ""); return !!a && L.en.has(a) && !(L.es && L.es.has && L.es.has(a)) && !(typeof TG !== "undefined" && TG[a]); };
+      const isEn = (w) => { if (/[áéíóúñü]/i.test(w)) return false; /* v423 (audit): «admití» lost its «í» and read as English «admit» */ const a = String(w).toLowerCase().replace(/[^a-z']/g, ""); return !!a && L.en.has(a) && !(L.es && L.es.has && L.es.has(a)) && !(typeof TG !== "undefined" && TG[a]); };
       const A = []; (it.ans || []).forEach((a) => String(a).split(/\s+/).forEach((t) => { const n = t.replace(/[^\p{L}]/gu, ""); if (n.length >= 4 && !A.some((x) => acc(x) === acc(n))) A.push(n); }));
       let W = String(text).split(/\s+/).filter(Boolean); const out = [];
       for (let k = 0; k < W.length; k++) { for (const span of [2, 1]) { if (k + span > W.length) continue; const ws = W.slice(k, k + span); if (!ws.every(isEn)) continue; const key = coEnK(ws.join(""));
@@ -221,9 +221,15 @@
       /* v406 (Tab S9 FE 22:02:18: «alguien rompí / rompe la ventana» for «rompió» was taken as the phone's slip → «All correct»): two forms
          of the same verb (same stem, different verb ending) are a real tense or person mistake, never a slip */
       if (hs.length === 1 && ms.length === 1) { const na = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), A = na(hs[0]), B = na(ms[0]), VE = /(o|a|e|i|as|es|an|en|amos|emos|imos|aste|iste|aron|ieron|io|aba|ia|ado|ido|ara|iera|are|era|ira)$/;
-        if (A !== B && A.length >= 4 && B.length >= 4 && A.slice(0, 4) === B.slice(0, 4) && VE.test(A) && VE.test(B) && /(o|io|aron|ieron|aste|iste|e|i)$/.test(B)) return false; }
+        if (A !== B && A.length >= 4 && B.length >= 4 && A.slice(0, 4) === B.slice(0, 4) && VE.test(A) && VE.test(B) && /(o|io|aron|ieron|aste|iste|e|i)$/.test(B)) return false;
+        /* v423 (grading audit: «toco», «perderé», «querías», «escuché» for the él / ella form were excused as the phone's spelling): any two
+           different forms of the same verb are the learner's choice of person or tense */
+        if (A !== B) { try { const orig = (txt, x) => (String(txt).toLowerCase().match(/[a-záéíóúñü]+/g) || []).find((t) => na(t) === x) || x;
+            const R = (w) => new Set((window.__adReadings(w) || []).map((r) => r.v)); const ra = R(orig(said, A)), rb = R(orig(model, B)); if ([...ra].some((v) => rb.has(v))) return false; } catch (e) {} } }
       if (hs.length === 1 && ms.length === 1) { const a = coSnd(hs[0]), b = coSnd(ms[0]); if (a.length >= 3 && b.length - a.length >= 1 && b.length - a.length <= 2 && b.endsWith(a)) { slips++; continue; } }
       const odd = hs.some((w) => coEs(w) === false) || hs0.some((w) => CO_LET[String(w).toLowerCase()]); if (!odd && hs.length === ms.length) return false;
+      /* v423 (audit: «a el espera» for «a la espera» was excused): a different article is the learner's, never the phone's */
+      { const AR = /^(el|la|los|las|un|una|unos|unas|lo)$/; const ha = hs.filter((w) => AR.test(w)), ma = ms.filter((w) => AR.test(w)); if (ha.length && ha.join(" ") !== ma.join(" ")) return false; }
       const mk = coSnd(ms.join("")), d = Math.min(coLev(coSnd(hs.join("")), mk), coLev(coSnd(hc.join("")), mk)); if (d > Math.max(1, Math.floor(mk.length / 5))) return false; slips++; }
     return slips > 0 && slips <= Math.max(2, Math.ceil(M.length / 4));
   }

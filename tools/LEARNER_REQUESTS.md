@@ -102,3 +102,5 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 2026-12-13 v420: what is shown is what was graded (phone's spelling marked, Profe says it); names heard as other words count; truer breakdowns (person vs tense, había = there were, years, pasado = last); no 6-s waits from repeated phone results.
 - 13 Dec 22:55 (S24 call log, v420): Profe «corrected» my name and kept asking it — names are never mistakes; a misheard name is checked, never taken (v421).
 - 13 Dec 23:47 (S24 call log, v421): right answers marked wrong (debes heard as «the best», el doctor, hacer una cita, empezarás, el nuevo trabajo) — accept valid answers and what the phone mishears (v422).
+
+- 14 Dec 05:04 — «There are a lot more distortions like these… develop a prompt and execute it that fully rids the app of these issues.» → v423: tools/GRADING_AUDIT.md + sAUDIT (valid alternatives, phone spellings, wrong answers with truth checks, routing) must pass 100 %.

@@ -1,0 +1,114 @@
+[
+ {
+  "say": "fui a la playa ayer",
+  "route": "attempt"
+ },
+ {
+  "say": "ayer fui a la plaza",
+  "route": "attempt"
+ },
+ {
+  "say": "yo fue a la playa ayer",
+  "route": "attempt"
+ },
+ {
+  "say": "ayer yo voy a la playa",
+  "route": "attempt"
+ },
+ {
+  "say": "fui a playa",
+  "route": "attempt"
+ },
+ {
+  "say": "ayer fui",
+  "route": "attempt"
+ },
+ {
+  "say": "este fui a la playa ayer",
+  "route": "attempt"
+ },
+ {
+  "say": "fui fui a la playa ayer",
+  "route": "attempt"
+ },
+ {
+  "say": "puedes repetir",
+  "route": "repeat"
+ },
+ {
+  "say": "repite por favor",
+  "route": "repeat"
+ },
+ {
+  "say": "can you repeat that",
+  "route": "repeat"
+ },
+ {
+  "say": "otra vez",
+  "route": "repeat"
+ },
+ {
+  "say": "qué",
+  "route": "repeat"
+ },
+ {
+  "say": "siguiente",
+  "route": "next"
+ },
+ {
+  "say": "dame otra oración",
+  "route": "next"
+ },
+ {
+  "say": "next one please",
+  "route": "next"
+ },
+ {
+  "say": "terminamos",
+  "route": "stop"
+ },
+ {
+  "say": "ya no quiero practicar más",
+  "route": "stop"
+ },
+ {
+  "say": "volvamos a la conversación",
+  "route": "stop"
+ },
+ {
+  "say": "cómo se dice beach",
+  "route": "notattempt"
+ },
+ {
+  "say": "how do you say yesterday",
+  "route": "notattempt"
+ },
+ {
+  "say": "no sé",
+  "route": "notattempt"
+ },
+ {
+  "say": "dame una pista",
+  "route": "notattempt"
+ },
+ {
+  "say": "por qué se usa fui y no iba",
+  "route": "notattempt"
+ },
+ {
+  "say": "what does fui mean",
+  "route": "notattempt"
+ },
+ {
+  "say": "es muy difícil para mí",
+  "route": "next"
+ },
+ {
+  "say": "I went to the beach yesterday",
+  "route": "notattempt"
+ },
+ {
+  "say": "gracias profe",
+  "route": "repeat"
+ }
+]
