@@ -947,10 +947,6 @@
   "voice": "unsuitable",
   "why": "listen buttons next to words (tap targets)"
  },
- "sg-askmic": {
-  "voice": "pending",
-  "why": "Videos › Identify a song: askmic"
- },
  "sg-cancel": {
   "voice": "pending",
   "why": "Videos › Identify a song: cancel"
