@@ -1,0 +1,53 @@
+/* ==SONGID-CSS== Videos › Identify a song (v425) */
+.sg-row { display: flex; gap: 8px; align-items: center; margin: 10px 0 4px }
+.sg-row .sg-open { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 14px; font-weight: 650; background: linear-gradient(135deg, #6d4aff, #c2468f); color: #fff; border: 0; box-shadow: 0 4px 14px rgba(109, 74, 255, .25) }
+.sg-row .sg-set { min-height: 46px; border-radius: 14px }
+body.sg-on { overflow: hidden }
+.sgs { position: fixed; inset: 0; z-index: 80; display: flex; align-items: flex-end; justify-content: center }
+.sgs-back { position: absolute; inset: 0; background: rgba(10, 14, 30, .42); backdrop-filter: blur(2px) }
+.sgs-card { position: relative; width: min(560px, 100%); max-height: 88vh; overflow: auto; background: var(--surface, #fff); color: var(--ink, #111); border-radius: 22px 22px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -10px 40px rgba(0, 0, 0, .18); animation: sgUp .28s cubic-bezier(.2, .8, .2, 1) }
+@keyframes sgUp { from { transform: translateY(24px); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .sgs-card { animation: none } }
+.sgs-card h2 { margin: 0 36px 6px 0; font-size: 1.2rem; line-height: 1.25 }
+.sgs-x { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(120, 120, 140, .14); color: inherit; font-size: 15px; cursor: pointer }
+.sgs-sub { margin: 4px 0 12px; color: var(--muted, #667) }
+.sgs-note { font-size: .9rem; color: var(--muted, #667); margin: 8px 0 }
+.sgs-msg { margin: 10px 0 0; font-weight: 600 }
+.sgs-warn { margin: 8px 0; padding: 10px 12px; border-radius: 12px; background: #fff4e0; color: #6b4300; font-size: .92rem; line-height: 1.4 }
+.sgs-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px }
+.sgs-btns .btn { flex: 1 1 140px; min-height: 46px; border-radius: 14px }
+.sgs-f { display: block; font-size: .9rem; font-weight: 600; margin: 10px 0 0 }
+.sgs-f input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; min-height: 44px; border-radius: 12px; border: 1px solid rgba(120, 120, 140, .35); padding: 0 12px; font: inherit; background: var(--surface, #fff); color: inherit }
+.sgs-help { margin: 6px 0 4px; font-size: .92rem }
+.sgs-help summary { cursor: pointer; font-weight: 650 }
+.sgs-help ol { padding-left: 20px; line-height: 1.45 }
+.sg-listen { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 }
+.sg-listen h2 { margin: 14px 0 2px }
+.sg-ring { --lv: .2; width: 124px; height: 124px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #8b6cff 0 46%, transparent 47%); position: relative }
+.sg-ring::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: rgba(139, 108, 255, .22); transform: scale(calc(.72 + var(--lv) * .5)); transition: transform .18s ease-out }
+.sg-count { position: relative; color: #fff; font-size: 2.1rem; font-weight: 700; font-variant-numeric: tabular-nums }
+.sg-spin { width: 54px; height: 54px; border-radius: 50%; border: 4px solid rgba(139, 108, 255, .25); border-top-color: #8b6cff; animation: sgSpin .9s linear infinite; margin: 10px auto }
+@keyframes sgSpin { to { transform: rotate(360deg) } }
+@media (prefers-reduced-motion: reduce) { .sg-spin { animation-duration: 2.4s } }
+.sg-song { display: flex; gap: 12px; align-items: center; margin: 4px 0 12px }
+.sg-song b { display: block; font-size: 1.08rem; line-height: 1.3 }
+.sg-song span { display: block; color: var(--muted, #667); font-size: .92rem }
+.sg-note { width: 46px; height: 46px; flex: none; border-radius: 12px; display: grid; place-items: center; font-size: 22px; color: #fff; background: linear-gradient(135deg, #6d4aff, #c2468f) }
+.sg-th { width: 80px; border-radius: 10px; flex: none }
+.sg-cand { display: flex; gap: 12px; align-items: flex-start; margin-top: 6px }
+.sg-cand img { width: 120px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; flex: none; background: #ddd }
+.sg-ct { min-width: 0 }
+.sg-ct b { display: block; line-height: 1.3; font-size: .98rem; overflow-wrap: anywhere }
+.sg-ct span { display: block; font-size: .85rem; color: var(--muted, #667); margin-top: 2px }
+.sg-ct .sg-cap { font-weight: 650 }
+.sg-cap-app, .sg-cap-lyrics { color: #18794e !important }
+.sg-cap-player { color: #9a5b00 !important }
+.sgs-more { margin-top: 12px } .sgs-more summary { cursor: pointer; font-weight: 650 }
+.sg-paste { margin-top: 14px; display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap }
+.sg-paste .sgs-f { flex: 1 1 220px; margin: 0 } .sg-paste .btn { min-height: 44px; border-radius: 12px }
+.sg-pvbar { position: sticky; top: var(--hdrH, 56px); z-index: 6; display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin: 0 0 8px; border-radius: 14px; background: linear-gradient(135deg, rgba(109, 74, 255, .12), rgba(194, 70, 143, .12)); backdrop-filter: blur(8px) }
+.sg-pvt { flex: 1; font-size: .92rem; min-width: 0 }
+.sg-pvbar .btn { min-height: 36px }
+.sg-pvx { width: 32px; height: 32px; border-radius: 50%; border: 0; background: rgba(120, 120, 140, .16); color: inherit; cursor: pointer }
+html[data-theme="dark"] .sgs-warn, body.dark .sgs-warn { background: #3a2a0b; color: #ffd89a }
+/* ==/SONGID-CSS== */

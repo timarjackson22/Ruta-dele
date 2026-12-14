@@ -42,6 +42,7 @@ public class MainActivity extends Activity {
     AudioCapBridge aud;
     WakeBridge wake;
     ExamRecBridge erec;
+    SongBridge song;
 
     WebView web;
     TtsBridge tts;
@@ -81,6 +82,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(trb, "AndroidTR");
         web.addJavascriptInterface(new AppBridge(this), "AndroidApp");
         web.addJavascriptInterface(new CaptionBridge(web), "AndroidCap"); // Practice › Videos caption window
+        song = new SongBridge(this, web);
+        web.addJavascriptInterface(song, "AndroidSong"); // Videos › Identify a song (v425)
         aud = new AudioCapBridge(this, web);
         web.addJavascriptInterface(aud, "AndroidAud"); // Practice › Videos: captions from the audio
         wake = new WakeBridge(this, web);
@@ -243,6 +246,7 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         if (code == REQ_MIC) { boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED; stt.onPermission(ok); if (wake != null) wake.onPermission(ok); }
+        if (code == SongBridge.REQ_SONG && song != null) song.onMic(res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED);
         if (code == AudioCapBridge.REQ_MIC2 && aud != null) aud.onMic(res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED);
         if (code == REQ_SHOT && camShotPending) { camShotPending = false; boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED; if (!(ok && openCamera()) && fileCb != null) { fileCb.onReceiveValue(null); fileCb = null; } }
         if (code == REQ_CAM && camReq != null) { PermissionRequest r = camReq; camReq = null; if (res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED) r.grant(r.getResources()); else r.deny(); }

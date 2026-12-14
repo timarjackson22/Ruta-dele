@@ -70,8 +70,8 @@
   ].forEach(([yt, cat, lvl, t, ch, note]) => { const v = { yt, cat, lvl, t: t || "Video", pend: !t, ch, note, q: [], clip: cat === "dele" || cat === "elegidos" ? null : [0, VCLIP] }; VID_ALL.push(v); if (cat === "musica" || VID_KEEP.has(yt)) VID_START.push(v); });
   const ytId = (s) => { const m = /(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/.exec(String(s || "")) || /^([\w-]{11})$/.exec(String(s || "").trim()); return m ? m[1] : null; };
   const vMine = () => (S.myv = S.myv || []);
-  const vData = (id) => { S.vid = S.vid || {}; return (S.vid[id] = S.vid[id] || { c: [] }); };
-  const vFind = (id) => VID_ALL.find((v) => v.yt === id) || vMine().find((v) => v.yt === id) || null;
+  const vData = (id) => { if (window.__songPv && window.__songPv.yt === id) return (window.__songPv.d = window.__songPv.d || { c: [] }); S.vid = S.vid || {}; return (S.vid[id] = S.vid[id] || { c: [] }); };
+  const vFind = (id) => (window.__songPv && window.__songPv.yt === id ? window.__songPv : null) || VID_ALL.find((v) => v.yt === id) || vMine().find((v) => v.yt === id) || null;
   const vThumb = (id) => "https://i.ytimg.com/vi/" + id + "/mqdefault.jpg";
   async function vTitle(id) { try { const r = await fetch("https://www.youtube.com/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id)); if (!r.ok) return null; const j = await r.json(); return { t: j.title, ch: j.author_name }; } catch (e) { return null; } }
   // v392: library entries added without a title get it (and the channel) from YouTube, once, kept in S.vtit
@@ -110,7 +110,7 @@
     const nh = VID_START.filter((v) => hid[v.yt]).length;
     app.innerHTML = '<div class="ui-page">' + uiTitle("Videos", "Short clips of real Spanish: conversations, interviews, news, weather, sport, music and podcasts. Watch, then practise.", '<button class="btn small" data-act="v-edit" aria-pressed="' + ed + '">' + (ed ? "Done" : "Edit") + "</button>", "Ver y practicar") +
       '<form class="vadd" id="vadd"><label class="sr" for="vlink">YouTube link</label><input id="vlink" type="text" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="Paste a YouTube link" autocomplete="off"><button class="btn primary" type="submit">Add</button></form>' +
-      '<p class="gfoot" style="margin-top:6px">' + (/Android/i.test(navigator.userAgent) ? "Tip: in the YouTube app, tap Share › Ruta DELE to add a video here." : "Tip: in YouTube, tap Share › Copy link, then paste it here.") + ' <span id="vadd-msg" role="status"></span></p>' +
+      '<p class="gfoot" style="margin-top:6px">' + (/Android/i.test(navigator.userAgent) ? "Tip: in the YouTube app, tap Share › Ruta DELE to add a video here." : "Tip: in YouTube, tap Share › Copy link, then paste it here.") + ' <span id="vadd-msg" role="status"></span></p>' + (window.__songBtn ? window.__songBtn() : "") +
       '<div class="vchips" role="group" aria-label="Type">' + chip("c", "", "All") + (mine.length ? chip("c", "mine", "Mine") : "") + VCATS.map(([c, en]) => chip("c", c, en)).join("") + "</div>" +
       '<div class="vchips" role="group" aria-label="Level">' + chip("l", "", "All levels") + ["A1", "A2", "B1", "B2", "C1"].map((l) => chip("l", l, l)).join("") + "</div>" +
       (ed ? '<p class="small muted vedit-note">Tap Remove to take a video off your list. Your own videos are deleted; library videos can be brought back.</p>' : "") + list +
@@ -163,6 +163,7 @@
     const vlive = () => { if (VP.ready) return; VP.ready = true; if (vBad()[id]) { delete vBad()[id]; save(); } clearTimeout(tmo); const sl = document.getElementById("vslow"); if (sl) sl.hidden = true; };
     // slow or silent player: keep it visible (it may still play) and offer YouTube underneath
     const tmo = setTimeout(() => { if (VP.id !== id || VP.ready) return; if (!window.YT || !window.YT.Player) vfail(0); else { const sl = document.getElementById("vslow"); if (sl) sl.hidden = false; } }, 10000);
+    try { window.__songPage && window.__songPage(id); } catch (e) {}
     vcLoad(id);
     ytApi().then((YT) => {
       if (VP.id !== id || !document.getElementById("vplayer")) return;

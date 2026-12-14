@@ -947,6 +947,62 @@
   "voice": "unsuitable",
   "why": "listen buttons next to words (tap targets)"
  },
+ "sg-askmic": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: askmic"
+ },
+ "sg-cancel": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: cancel"
+ },
+ "sg-close": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: close"
+ },
+ "sg-discard": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: discard"
+ },
+ "sg-forget": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: forget"
+ },
+ "sg-go": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: go"
+ },
+ "sg-keep": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: keep"
+ },
+ "sg-keys": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: keys"
+ },
+ "sg-open": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: open"
+ },
+ "sg-openex": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: openex"
+ },
+ "sg-pv": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: pv"
+ },
+ "sg-pvclose": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: pvclose"
+ },
+ "sg-savekeys": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: savekeys"
+ },
+ "sg-yes": {
+  "voice": "pending",
+  "why": "Videos › Identify a song: yes"
+ },
  "show-ans": {
   "voice": "unsuitable",
   "why": "reveal answer in older widgets"

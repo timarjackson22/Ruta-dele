@@ -54,7 +54,9 @@
   "call_min_note": "Video-call minutes per active learner per active day (calls are optional; most practice is taps and short turns).",
   "ocr_pages_per_month": 4,
   "ocr_pages_note": "Photos of pages or scanned PDF pages read per active learner per month (Read & Listen › Add your own; v262). Optional; most learners use the built-in texts.",
-  "ai_turns_note": "AI replies per active learner per active day. v296 adds about two «second look» checks a day in practice (only when the built-in checker rejects or accepts an alternative answer, and only with an AI brain)."
+  "ai_turns_note": "AI replies per active learner per active day. v296 adds about two «second look» checks a day in practice (only when the built-in checker rejects or accepts an alternative answer, and only with an AI brain).",
+  "songs_per_month": 3,
+  "songs_note": "Songs identified per active learner per month (Videos › Identify a song, v425; Android app only, optional, with the learner's own ACRCloud and YouTube keys)."
  },
  "metrics": [
   [
@@ -912,6 +914,66 @@
       "rel": 9,
       "scale": 9,
       "legal": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "songid",
+   "name": "Identifying a song and finding its official video (Videos › Identify a song)",
+   "today": "Android app only. A 10-second clip is recorded on the phone, kept in memory and sent to ACRCloud's music recognition with the learner's OWN project keys (entered in Videos › Settings, stored only on the phone); the clip is discarded at once. The official video is found with ACRCloud's YouTube id or the YouTube Data API (the learner's own free key: 100 searches a day). No server, no keys in the app.",
+   "gap": "ACRCloud has no free plan: a 14-day free trial, then pay per recognition (price shown only in its console). Learners must create two accounts. Web and iPhone can't record and send the clip (ACRCloud doesn't accept browser requests).",
+   "driver": "per song identified",
+   "tiers": [
+    {
+     "t": "cheap",
+     "name": "Learner's own ACRCloud trial + own YouTube Data API key (today)",
+     "unit": "free for 14 days (ACRCloud trial), YouTube 100 searches/day free",
+     "calc": {
+      "type": "fixed",
+      "year": 0
+     },
+     "src": "https://acrcloud.com/music-recognition/",
+     "impact": {
+      "teach": 3,
+      "voice": 0,
+      "rel": 6,
+      "scale": 3,
+      "legal": 8
+     }
+    },
+    {
+     "t": "modest",
+     "name": "App-wide ACRCloud project behind a small server (keys off the phone)",
+     "unit": "pay per recognition after the trial (quote in the ACRCloud console); server ≈ free tier",
+     "calc": {
+      "type": "quote"
+     },
+     "src": "https://docs.acrcloud.com/tutorials/recognize-music",
+     "impact": {
+      "teach": 4,
+      "voice": 0,
+      "rel": 8,
+      "scale": 8,
+      "legal": 8
+     }
+    },
+    {
+     "t": "best",
+     "name": "AudD music recognition as an alternative ($5 per 1,000 requests)",
+     "unit": "$5 / 1,000 requests",
+     "calc": {
+      "type": "per",
+      "qty": "songs",
+      "per": 0.005
+     },
+     "src": "https://audd.io/",
+     "impact": {
+      "teach": 4,
+      "voice": 0,
+      "rel": 8,
+      "scale": 9,
+      "legal": 8
      }
     }
    ]
