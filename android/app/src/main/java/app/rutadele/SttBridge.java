@@ -137,7 +137,7 @@ public class SttBridge {
        microphone is now kept from the moment Profe is quiet (prime): the page calls prime() as soon as his voice ends, recording
        starts (memory only) once the phone has stopped speaking, and the next session reads from that point — so what the learner
        says before the recogniser is ready reaches it. Nothing is kept if no session starts within 9 s. */
-    long primeFrom = -1, primeAt = 0; int primeGen = 0;
+    long primeFrom = -1, primeAt = 0; int primeGen = 0; boolean capSent = false;
     @JavascriptInterface
     public void prime() { main.post(this::primeNow); }
     void primeNow() {
@@ -218,6 +218,7 @@ public class SttBridge {
             this.continuous = continuous;
             wasOpen = !this.ended; // a session still open: cancel it and give the service a moment before the next one
             primeGen++; // v431: a waiting prime never starts the recording after this session began
+            capSent = false;
             sid++; ready = false; retried = false; tries = 0; offline = System.currentTimeMillis() < offlineUntil;
             this.ended = false;
             if (!SpeechRecognizer.isRecognitionAvailable(act)) { js("error", "service-not-allowed"); end(); return; }
@@ -448,6 +449,9 @@ public class SttBridge {
                 try { feed = keep.feed(from, -1, 0); keep.mark(feed.from); } catch (Throwable t) { feed = null; }
             }
             if (feed != null && feed.read != null) {
+                /* v431: the app's own recording already holds what the learner says from here, so the page may show «speak now»
+                   before the recogniser itself reports it is ready (once per session) */
+                if (live && !ready && !capSent) { capSent = true; js("note", "capturing"); }
                 i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE, feed.read);
                 i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_CHANNEL_COUNT, 1);
                 i.putExtra(RecognizerIntent.EXTRA_AUDIO_SOURCE_ENCODING, android.media.AudioFormat.ENCODING_PCM_16BIT);
