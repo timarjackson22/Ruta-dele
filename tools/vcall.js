@@ -1196,7 +1196,12 @@
   function vcStopMic() { vcHoldStop(); const r = VC.rec; VC.rec = null; if (r) { try { r._vcDead = 1; r.abort(); } catch (e) {} } clearTimeout(VC.qT); clearTimeout(VC.sT); }
   function vcQuietThen(fn) { // wait until Profe has finished speaking (all queued parts), then go on
     const g = VC.gen; let quiet = 0; clearInterval(VC.qi);
-    VC.qi = setInterval(() => { if (!VC.on || g !== VC.gen) return clearInterval(VC.qi); let sp = false; try { sp = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {} if (AV.speaking || AV.q > 0 || sp || (typeof tBusy !== "undefined" && tBusy) || (window.__spkBusy && window.__spkBusy()) || (AV.pendQ && AV.pendQ.length)) quiet = 0; else quiet++; const andr = !!(window.AndroidTTS || window.AndroidSTT); if (quiet >= (andr ? 8 : 3) && (!andr || Date.now() - (AV.lastEnd || 0) > 1000)) { /* v261: Android starts the next sentence 0.5–0.9 s after the last ended; a 0.45 s check opened the mic in that gap and cut him off */ clearInterval(VC.qi); fn(); } }, 150);
+    VC.qi = setInterval(() => { if (!VC.on || g !== VC.gen) return clearInterval(VC.qi); let sp = false; try { sp = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {} if (AV.speaking || AV.q > 0 || sp || (typeof tBusy !== "undefined" && tBusy) || (window.__spkBusy && window.__spkBusy()) || (AV.pendQ && AV.pendQ.length)) quiet = 0; else quiet++; const andr = !!(window.AndroidTTS || window.AndroidSTT); if (quiet === 1) { try { window.AndroidSTT && AndroidSTT.prime && AndroidSTT.prime(); } catch (e) {} } /* v431: the phone starts keeping the microphone's audio as soon as Profe is quiet */
+      /* v431 (learner 15 Dec: «the time it takes for my mic to open after Profe speaks is too long; my first words get truncated»; Tab S9 FE
+         log: 1.2–1.5 s from Profe's last word to the mic). v261 waited 1.2 s of quiet + 1 s after the last sentence because Android left
+         gaps between streamed sentences; since v392 the streaming speaker counts every piece it handed to the phone (`__spkBusy` stays
+         true until the last one has ended and the reply is finished), so a gap is no longer «quiet». 0.3 s is enough now. */
+      if (quiet >= 2 && (!andr || Date.now() - (AV.lastEnd || 0) > 300)) { clearInterval(VC.qi); fn(); } }, 150);
   }
   function vcLang() { const es = typeof sttLang === "function" ? sttLang() : "es-US";
     /* v398: after «Which word? Say just the English word» the next turn is heard in ENGLISH (Spanish as the second language when the phone can do both) */

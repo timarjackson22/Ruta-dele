@@ -132,6 +132,28 @@ public class SttBridge {
     /** for Session vitals: on / off and why */
     @JavascriptInterface
     public String ownState() { return !own ? "off" : !ownOk ? "off for this run" : useOwn ? "on" : "ready"; }
+    /* v431 (learner 15 Dec: «my first words get truncated — the mic takes too long to open after Profe speaks»): the recogniser
+       needs 0.3–1 s to open after start(), and the page waits for Profe's voice to end before asking. With app-owned audio the
+       microphone is now kept from the moment Profe is quiet (prime): the page calls prime() as soon as his voice ends, recording
+       starts (memory only) once the phone has stopped speaking, and the next session reads from that point — so what the learner
+       says before the recogniser is ready reaches it. Nothing is kept if no session starts within 9 s. */
+    long primeFrom = -1, primeAt = 0; int primeGen = 0;
+    @JavascriptInterface
+    public void prime() { main.post(this::primeNow); }
+    void primeNow() {
+        if (!ended || !own || !ownOk || android.os.Build.VERSION.SDK_INT < 33) return;
+        try { if (!act.hasMic()) return; } catch (Throwable t) { return; }
+        if (primeFrom >= 0 && System.currentTimeMillis() - primeAt < 6000) return;
+        final int my = ++primeGen; primeWait(my, System.currentTimeMillis());
+    }
+    void primeWait(final int my, final long t0) {
+        if (my != primeGen || !ended) return;
+        if (ttsBusy() && System.currentTimeMillis() - t0 < 6000) { main.postDelayed(() -> primeWait(my, t0), 60); return; }
+        if (!keep.running() && !keep.start()) return;
+        // the position is taken 200 ms after the voice stopped, so its last echo is not handed to the recogniser
+        main.postDelayed(() -> { if (my != primeGen || !ended || !keep.running()) return; primeFrom = keep.pos(); primeAt = System.currentTimeMillis(); }, 200);
+        main.postDelayed(() -> { if (my == primeGen && ended && keep.running()) { primeFrom = -1; keep.stop(); } }, 9000);
+    }
     void feedClose() { if (feed != null) { try { feed.close(); } catch (Throwable ignored) { } feed = null; } }
     void keepStop() { feedClose(); recovering = false; recovId++; nextFrom = -1; if (keep.running()) keep.stop(); useOwn = false; }
     void ownOff(String why) { ownOk = false; js("note", "own audio off for this run: " + why); keepStop(); }
@@ -195,6 +217,7 @@ public class SttBridge {
             this.interim = interim;
             this.continuous = continuous;
             wasOpen = !this.ended; // a session still open: cancel it and give the service a moment before the next one
+            primeGen++; // v431: a waiting prime never starts the recording after this session began
             sid++; ready = false; retried = false; tries = 0; offline = System.currentTimeMillis() < offlineUntil;
             this.ended = false;
             if (!SpeechRecognizer.isRecognitionAvailable(act)) { js("error", "service-not-allowed"); end(); return; }
@@ -419,7 +442,9 @@ public class SttBridge {
         if (useOwn && android.os.Build.VERSION.SDK_INT >= 33) {
             if (live) { // read on from where the last session stopped (a restart), else from a moment before now
                 feedClose();
-                long p = keep.pos(), from = nextFrom >= 0 ? nextFrom : Math.max(0, p - MicKeep.bytes(ready ? 250 : 0)); nextFrom = -1;
+                long p = keep.pos(), from = nextFrom >= 0 ? nextFrom : (primeFrom >= 0 && primeFrom <= p && System.currentTimeMillis() - primeAt < 9000) ? Math.max(primeFrom, p - MicKeep.bytes(3000)) : Math.max(0, p - MicKeep.bytes(ready ? 250 : 0));
+                if (nextFrom < 0 && primeFrom >= 0 && from == Math.max(primeFrom, p - MicKeep.bytes(3000))) js("note", "kept " + MicKeep.ms(p - from) + " ms of audio from before the mic opened");
+                nextFrom = -1; primeFrom = -1;
                 try { feed = keep.feed(from, -1, 0); keep.mark(feed.from); } catch (Throwable t) { feed = null; }
             }
             if (feed != null && feed.read != null) {
