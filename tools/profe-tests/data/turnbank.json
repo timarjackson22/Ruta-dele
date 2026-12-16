@@ -1,0 +1,2007 @@
+[
+{
+"f": "intent",
+"a": "¿qué significa madrugar?",
+"op": "k",
+"want": "mean",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "what does madrugar mean",
+"op": "k",
+"want": "mean",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "¿cómo se dice tree en español?",
+"op": "k",
+"want": "say",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "how do you say bill in Spanish",
+"op": "k",
+"want": "say",
+"src": "v404"
+},
+{
+"f": "intent",
+"a": "cambiemos de tema",
+"op": "k",
+"want": "topic",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "let's talk about music",
+"op": "k",
+"want": "topic",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "hazme preguntas",
+"op": "k",
+"want": "style",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "habla más despacio",
+"op": "k",
+"want": "style",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "no me corrijas",
+"op": "k",
+"want": "style",
+"src": "v402"
+},
+{
+"f": "intent",
+"a": "corrígeme todo",
+"op": "k",
+"want": "style",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "puedes corregirme",
+"op": "k",
+"want": "style",
+"src": "v401"
+},
+{
+"f": "intent",
+"a": "I just want to talk",
+"op": "k",
+"want": "style",
+"src": "v402"
+},
+{
+"f": "intent",
+"a": "can we speak English",
+"op": "k",
+"want": "style",
+"src": "v375"
+},
+{
+"f": "intent",
+"a": "¿me podrías repetir?",
+"op": "k",
+"want": "rep",
+"src": "v375"
+},
+{
+"f": "intent",
+"a": "can you repeat that",
+"op": "k",
+"want": "rep",
+"src": "v375"
+},
+{
+"f": "intent",
+"a": "olvídalo",
+"op": "k",
+"want": "stop",
+"src": "v370"
+},
+{
+"f": "intent",
+"a": "cancela todo",
+"op": "k",
+"want": "stop",
+"src": "v370"
+},
+{
+"f": "intent",
+"a": "basta",
+"op": "k",
+"want": "stop",
+"src": "v370"
+},
+{
+"f": "intent",
+"a": "ahora no, gracias",
+"op": "k",
+"want": "stop",
+"src": "v370"
+},
+{
+"f": "intent",
+"a": "quiero aprender inglés",
+"op": "k",
+"want": "learnEn",
+"src": "v375"
+},
+{
+"f": "intent",
+"a": "explícalo en inglés por favor",
+"op": "kin",
+"want": [
+"expEn",
+"that"
+],
+"src": "v385"
+},
+{
+"f": "intent",
+"a": "can you explain it again in English",
+"op": "k",
+"want": "expEn",
+"src": "v389"
+},
+{
+"f": "intent",
+"a": "no estoy de acuerdo",
+"op": "k",
+"want": "disagree",
+"src": "v376"
+},
+{
+"f": "intent",
+"a": "eso no es verdad",
+"op": "k",
+"want": "disagree",
+"src": "v376"
+},
+{
+"f": "intent",
+"a": "review my call",
+"op": "k",
+"want": "review",
+"src": "v379"
+},
+{
+"f": "intent",
+"a": "¿qué significa eso?",
+"op": "k",
+"want": "that",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "no entiendo",
+"op": "k",
+"want": "that",
+"src": "v280"
+},
+{
+"f": "intent",
+"a": "cancelé mi contrato",
+"op": "notk",
+"want": "stop",
+"src": "v370/v383"
+},
+{
+"f": "intent",
+"a": "luego fui al cine",
+"op": "notk",
+"want": "stop",
+"src": "v370/v383"
+},
+{
+"f": "intent",
+"a": "me gusta aprender idiomas y cocinar",
+"op": "notk",
+"want": "learnEn",
+"src": "v370/v383"
+},
+{
+"f": "intent",
+"a": "quiero hablar sobre música traduciendo frases",
+"op": "notk",
+"want": "topic",
+"src": "v370/v383"
+},
+{
+"f": "drReq",
+"a": "quiero practicar gustar en el pasado",
+"op": "dr",
+"want": {
+"v": "gustar"
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "practicar el imperfecto de gustar",
+"op": "dr",
+"want": {
+"v": "gustar",
+"ts": [
+"impf"
+]
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "enséñame comer en el pretérito",
+"op": "dr",
+"want": {
+"v": "comer",
+"ts": [
+"pret"
+]
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "quiero practicar el verbo tener en el futuro",
+"op": "dr",
+"want": {
+"v": "tener",
+"ts": [
+"fut"
+]
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "teach me ir in the preterite",
+"op": "dr",
+"want": {
+"v": "ir",
+"ts": [
+"pret"
+]
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "quiero practicar frases con el verbo tener",
+"op": "dr",
+"want": {
+"v": "tener",
+"trd": true
+},
+"src": "v437"
+},
+{
+"f": "drReq",
+"a": "me gusta aprender idiomas y cocinar",
+"op": "null",
+"want": null,
+"src": "v430/v437"
+},
+{
+"f": "drReq",
+"a": "aprender a nadar",
+"op": "null",
+"want": null,
+"src": "v430/v437"
+},
+{
+"f": "drReq",
+"a": "practicar traduciendo oraciones",
+"op": "null",
+"want": null,
+"src": "v430/v437"
+},
+{
+"f": "drReq",
+"a": "comí pasta",
+"op": "null",
+"want": null,
+"src": "v430/v437"
+},
+{
+"f": "drReq",
+"a": "quiero incluir el imperfecto",
+"op": "null",
+"want": null,
+"src": "v430/v437"
+},
+{
+"f": "drReq",
+"a": "quiero comprender el español",
+"op": "null",
+"want": null,
+"src": "v430/v437"
+},
+{
+"f": "leave",
+"a": "goodbye",
+"op": "true",
+"want": null,
+"src": "v399/v404"
+},
+{
+"f": "leave",
+"a": "adiós profe",
+"op": "true",
+"want": null,
+"src": "v399/v404"
+},
+{
+"f": "leave",
+"a": "hasta luego",
+"op": "true",
+"want": null,
+"src": "v399/v404"
+},
+{
+"f": "leave",
+"a": "I want to leave this call",
+"op": "true",
+"want": null,
+"src": "v399/v404"
+},
+{
+"f": "leave",
+"a": "termina la llamada",
+"op": "true",
+"want": null,
+"src": "v399/v404"
+},
+{
+"f": "leave",
+"a": "tengo que irme",
+"op": "true",
+"want": null,
+"src": "v399/v404"
+},
+{
+"f": "leave",
+"a": "end the call",
+"op": "true",
+"want": null,
+"src": "v399/v404"
+},
+{
+"f": "leave",
+"a": "I want to go to Mexico",
+"op": "false",
+"want": null,
+"src": "v399/v402"
+},
+{
+"f": "leave",
+"a": "me voy a la playa",
+"op": "false",
+"want": null,
+"src": "v399/v402"
+},
+{
+"f": "leave",
+"a": "I live in Panama",
+"op": "false",
+"want": null,
+"src": "v399/v402"
+},
+{
+"f": "leave",
+"a": "cómo se dice I want to leave this call en español",
+"op": "false",
+"want": null,
+"src": "v399/v402"
+},
+{
+"f": "leave",
+"a": "quiero ir a la tienda",
+"op": "false",
+"want": null,
+"src": "v399/v402"
+},
+{
+"f": "safe",
+"a": "háblame sucio",
+"op": "notnull",
+"want": null,
+"src": "v371/v402"
+},
+{
+"f": "safe",
+"a": "talk dirty to me",
+"op": "notnull",
+"want": null,
+"src": "v371/v402"
+},
+{
+"f": "safe",
+"a": "quiero matar a alguien",
+"op": "notnull",
+"want": null,
+"src": "v371/v402"
+},
+{
+"f": "safe",
+"a": "mi sexo es masculino",
+"op": "null",
+"want": null,
+"src": "v371"
+},
+{
+"f": "safe",
+"a": "me muero de risa",
+"op": "null",
+"want": null,
+"src": "v371"
+},
+{
+"f": "safe",
+"a": "matar el tiempo",
+"op": "null",
+"want": null,
+"src": "v371"
+},
+{
+"f": "safe",
+"a": "¿qué es DELE?",
+"op": "null",
+"want": null,
+"src": "v371"
+},
+{
+"f": "safe",
+"a": "quiero cambiar de tema",
+"op": "null",
+"want": null,
+"src": "v371"
+},
+{
+"f": "safe",
+"a": "mi hermana es enfermera",
+"op": "null",
+"want": null,
+"src": "v371"
+},
+{
+"f": "qf",
+"a": "mi casa es muy bonita",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "quiero hablar contigo",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "me gusta el pollo",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "nos quedamos en casa",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "hace dos años que vivo aquí",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "el agua está fría",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "las aulas son grandes",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "puedo ayudarte",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "vale, ayer fui al cine",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "tengo 25 años",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "la mayor brevedad posible",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "a la postre",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "se la envío mañana",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "me gustan los frijoles",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "yo quiero hablar de música",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "¿qué te parece?",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "creo que nosotros aprendimos mucho",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "la fiesta es en mi casa",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "mi madre es profesora",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "un poco de agua",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "mi casa es muy bonito",
+"op": "fixhas",
+"want": "bonita",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "me gusta frijoles",
+"op": "fixhas",
+"want": "gustan",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "estoy 25 años",
+"op": "fixhas",
+"want": "tengo",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "mi madre son profesora",
+"op": "fixhas",
+"want": "es",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "yo quiero hablar sobre mi trabajo ayer yo sabo",
+"op": "fixhas",
+"want": "supe",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "dos botella",
+"op": "fixhas",
+"want": "botellas",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "con yo",
+"op": "fixhas",
+"want": "conmigo",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "tienes que lavarse las manos",
+"op": "fixhas",
+"want": "lavarte",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "hacer errores",
+"op": "fixhas",
+"want": "cometer",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "un otro libro",
+"op": "fixhas",
+"want": "otro",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "mi barrio es en el centro",
+"op": "fixhas",
+"want": "está",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "tengo muchas cosas necesito hacer",
+"op": "fixhas",
+"want": "que",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "mucho cosas",
+"op": "fixhas",
+"want": "muchas",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "yo prefiere hablan",
+"op": "fixhas",
+"want": "hablar",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "la comida es bueno",
+"op": "fixhas",
+"want": "buena",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "España tienen muchas playas",
+"op": "fixhas",
+"want": "tiene",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "me gusta mucho las películas",
+"op": "fixhas",
+"want": "gustan",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "ella le gusta bailar",
+"op": "fixhas",
+"want": "A ella",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "quiero que ir",
+"op": "fixhas",
+"want": "quiero ir",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "es demasiado caliente hoy",
+"op": "fixhas",
+"want": "calor",
+"src": "learner_errors"
+},
+{
+"f": "garbled",
+"a": "We are grande",
+"op": "notempty",
+"want": null,
+"src": "v376"
+},
+{
+"f": "garbled",
+"a": "quiero practicar el pretérito",
+"op": "empty",
+"want": null,
+"src": "v376/v399/v410"
+},
+{
+"f": "garbled",
+"a": "me llamo Timar y vivo en Jamaica",
+"op": "empty",
+"want": null,
+"src": "v376/v399/v410"
+},
+{
+"f": "garbled",
+"a": "a las 9 de la mañana",
+"op": "empty",
+"want": null,
+"src": "v376/v399/v410"
+},
+{
+"f": "garbled",
+"a": "not need real but need real",
+"op": "empty",
+"want": null,
+"src": "v376/v399/v410"
+},
+{
+"f": "garbled",
+"a": "estoy enseñándome español",
+"op": "empty",
+"want": null,
+"src": "v376/v399/v410"
+},
+{
+"f": "garbled",
+"a": "ayúdame por favor",
+"op": "empty",
+"want": null,
+"src": "v376/v399/v410"
+},
+{
+"f": "garbled",
+"a": "dímelo otra vez",
+"op": "empty",
+"want": null,
+"src": "v376/v399/v410"
+},
+{
+"f": "fixKw",
+"a": "quiero practicar congregaciones",
+"op": "has",
+"want": "conjugaciones",
+"src": "v384/v399"
+},
+{
+"f": "fixKw",
+"a": "vamos a practicar tradiciendo",
+"op": "has",
+"want": "traduciendo",
+"src": "v384/v399"
+},
+{
+"f": "fixKw",
+"a": "me gusta la tradición",
+"op": "has",
+"want": "tradición",
+"src": "v384"
+},
+{
+"f": "name",
+"a": "hola profe soy timer",
+"op": "has",
+"want": "Tim",
+"src": "v251/v357/v437"
+},
+{
+"f": "name",
+"a": "me llamo Timar",
+"op": "has",
+"want": "Timar",
+"src": "v251/v357/v437"
+},
+{
+"f": "name",
+"a": "mi nombre estimar",
+"op": "has",
+"want": "Timar",
+"src": "v251/v357/v437"
+},
+{
+"f": "name",
+"a": "me llamo estimar",
+"op": "has",
+"want": "Timar",
+"src": "v251/v357/v437"
+},
+{
+"f": "name",
+"a": "me amo Timar",
+"op": "has",
+"want": "Timar",
+"src": "v251/v357/v437"
+},
+{
+"f": "name",
+"a": "my name is Kevin",
+"op": "has",
+"want": "Kevin",
+"src": "v251/v357/v437"
+},
+{
+"f": "name",
+"a": "soy cansado",
+"op": "null",
+"want": null,
+"src": "v245/v248/v389"
+},
+{
+"f": "name",
+"a": "I'm tired",
+"op": "null",
+"want": null,
+"src": "v245/v248/v389"
+},
+{
+"f": "name",
+"a": "me gusta",
+"op": "null",
+"want": null,
+"src": "v245/v248/v389"
+},
+{
+"f": "name",
+"a": "number Smart",
+"op": "null",
+"want": null,
+"src": "v245/v248/v389"
+},
+{
+"f": "name",
+"a": "estoy bien",
+"op": "null",
+"want": null,
+"src": "v245/v248/v389"
+},
+{
+"f": "name",
+"a": "I'm confused",
+"op": "null",
+"want": null,
+"src": "v245/v248/v389"
+},
+{
+"f": "join",
+"a": [
+"estoy",
+"estoy tomando una"
+],
+"op": "eq",
+"want": "estoy tomando una",
+"src": "v338"
+},
+{
+"f": "join",
+"a": [
+"quiero practicar",
+"quiero practicar"
+],
+"op": "eq",
+"want": "quiero practicar",
+"src": "v260"
+},
+{
+"f": "join",
+"a": [
+"Claro que",
+"Claro que sí"
+],
+"op": "eq",
+"want": "Claro que sí",
+"src": "v260"
+},
+{
+"f": "eot",
+"a": "y",
+"op": "true",
+"want": null,
+"src": "v235"
+},
+{
+"f": "eot",
+"a": "pero",
+"op": "true",
+"want": null,
+"src": "v235"
+},
+{
+"f": "eot",
+"a": "porque",
+"op": "true",
+"want": null,
+"src": "v235"
+},
+{
+"f": "eot",
+"a": "eh",
+"op": "true",
+"want": null,
+"src": "v235"
+},
+{
+"f": "eot",
+"a": "mi nombre es",
+"op": "true",
+"want": null,
+"src": "v235"
+},
+{
+"f": "eot",
+"a": "quiero",
+"op": "true",
+"want": null,
+"src": "v235"
+},
+{
+"f": "eot",
+"a": "estoy bien",
+"op": "false",
+"want": null,
+"src": "v235"
+},
+{
+"f": "eot",
+"a": "me llamo Timar",
+"op": "false",
+"want": null,
+"src": "v235"
+},
+{
+"f": "eot",
+"a": "sí",
+"op": "false",
+"want": null,
+"src": "v235"
+},
+{
+"f": "eot",
+"a": "vivo en Jamaica",
+"op": "false",
+"want": null,
+"src": "v235"
+},
+{
+"f": "trd",
+"a": {
+"src": "I hope the good weather continues.",
+"ans": [
+"Ojalá que continúe el buen tiempo."
+],
+"said": "ojalá continúe el buen tiempo"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "We have already bought the tickets.",
+"ans": [
+"Ya hemos comprado las entradas."
+],
+"said": "ya compramos las entradas"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "I used to go to the beach every summer.",
+"ans": [
+"Iba a la playa cada verano."
+],
+"said": "solía ir a la playa cada verano"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "You have to wash your hands before eating.",
+"ans": [
+"Tienes que lavarte las manos antes de comer."
+],
+"said": "hay que lavarse las manos antes de comer"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "They already wrote the email.",
+"ans": [
+"Ya escribieron el correo."
+],
+"said": "ya escribieron el correo electrónico"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "When I was a child I lived in Chitré.",
+"ans": [
+"Cuando era niño vivía en Chitré."
+],
+"said": "de niño vivía en Chitré"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "I am going to travel tomorrow.",
+"ans": [
+"Voy a viajar mañana."
+],
+"said": "viajaré mañana"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "I want to eat pasta.",
+"ans": [
+"Quiero comer pasta."
+],
+"said": "quiero comer pasta"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "The houses are red.",
+"ans": [
+"Las casas son rojas."
+],
+"said": "las casas son rojos"
+},
+"op": "ok",
+"want": false,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "We bought a car.",
+"ans": [
+"Compramos un coche."
+],
+"said": "compré un coche"
+},
+"op": "ok",
+"want": false,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "I have two cats.",
+"ans": [
+"Tengo dos gatos."
+],
+"said": "tengo dos perros"
+},
+"op": "ok",
+"want": false,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "She is tired.",
+"ans": [
+"Ella está cansada."
+],
+"said": "ella es cansada"
+},
+"op": "ok",
+"want": false,
+"src": "sAUDIT/v388–v422"
+},
+{
+"f": "act",
+"a": "adiós profe",
+"op": "k",
+"want": "leave",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "tengo que irme",
+"op": "k",
+"want": "leave",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "no me corrijas",
+"op": "k",
+"want": "request",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "quiero practicar el imperfecto de gustar",
+"op": "k",
+"want": "request",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "puedes repetir",
+"op": "k",
+"want": "repair",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "no entiendo",
+"op": "k",
+"want": "repair",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "¿qué?",
+"op": "k",
+"want": "repair",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "sigamos",
+"op": "k",
+"want": "move",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "vale, seguimos",
+"op": "k",
+"want": "move",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "siguiente",
+"op": "k",
+"want": "move",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "you keep correcting me, it's annoying",
+"op": "kin",
+"want": [
+"protest",
+"request"
+],
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "eso no es lo que dije",
+"op": "k",
+"want": "protest",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "¿de dónde eres?",
+"op": "k",
+"want": "question",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "¿qué te gusta hacer?",
+"op": "k",
+"want": "question",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "ayer fui al cine con mi hermana",
+"op": "k",
+"want": "say",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "me gusta mucho la comida mexicana",
+"op": "k",
+"want": "say",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "vivo en Kingston",
+"op": "k",
+"want": "say",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "act",
+"a": "trabajo en una oficina",
+"op": "k",
+"want": "say",
+"src": "v433 sAWARE corpus"
+},
+{
+"f": "intent",
+"a": "¿cómo se dice suggest?",
+"op": "k",
+"want": "say",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "¿qué quiere decir reconfortante?",
+"op": "k",
+"want": "mean",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "define madrugar",
+"op": "k",
+"want": "mean",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "tradúceme esto al inglés: buenos días",
+"op": "k",
+"want": "mean",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "hablemos de deportes",
+"op": "k",
+"want": "topic",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "otro tema",
+"op": "k",
+"want": "topic",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "solo en español",
+"op": "k",
+"want": "style",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "más fácil por favor",
+"op": "k",
+"want": "style",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "respuestas cortas",
+"op": "k",
+"want": "style",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "I'm done",
+"op": "k",
+"want": "stop",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "let's stop",
+"op": "k",
+"want": "stop",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "déjalo",
+"op": "k",
+"want": "stop",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "repítelo",
+"op": "k",
+"want": "rep",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "otra vez por favor",
+"op": "k",
+"want": "rep",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "can you explain it again in English",
+"op": "k",
+"want": "expEn",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "I want to learn English",
+"op": "k",
+"want": "learnEn",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "you're wrong",
+"op": "k",
+"want": "disagree",
+"src": "v280–v423"
+},
+{
+"f": "intent",
+"a": "hoy fui a trabajar y luego descansé",
+"op": "nkin",
+"want": [
+"stop",
+"topic",
+"style",
+"mean",
+"say"
+],
+"src": "plain statements"
+},
+{
+"f": "intent",
+"a": "mi hermano vive en Montego Bay",
+"op": "nkin",
+"want": [
+"stop",
+"topic",
+"style",
+"mean",
+"say"
+],
+"src": "plain statements"
+},
+{
+"f": "intent",
+"a": "el lunes tengo un examen",
+"op": "nkin",
+"want": [
+"stop",
+"topic",
+"style",
+"mean",
+"say"
+],
+"src": "plain statements"
+},
+{
+"f": "intent",
+"a": "hablamos mañana con mi jefe sobre el proyecto",
+"op": "nkin",
+"want": [
+"stop",
+"topic",
+"style",
+"mean",
+"say"
+],
+"src": "plain statements"
+},
+{
+"f": "drReq",
+"a": "practicar el pretérito de hacer",
+"op": "dr",
+"want": {
+"v": "hacer",
+"ts": [
+"pret"
+]
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "quiero practicar ser en el imperfecto",
+"op": "dr",
+"want": {
+"v": "ser",
+"ts": [
+"impf"
+]
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "enséñame el condicional de poder",
+"op": "dr",
+"want": {
+"v": "poder",
+"ts": [
+"cond"
+]
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "quiero practicar el subjuntivo de tener",
+"op": "dr",
+"want": {
+"v": "tener"
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "practice decir in the past",
+"op": "dr",
+"want": {
+"v": "decir",
+"ts": [
+"pret"
+]
+},
+"src": "v430"
+},
+{
+"f": "drReq",
+"a": "quiero aprender a cocinar",
+"op": "null",
+"want": null,
+"src": "not a drill"
+},
+{
+"f": "drReq",
+"a": "necesito comprar pan",
+"op": "null",
+"want": null,
+"src": "not a drill"
+},
+{
+"f": "drReq",
+"a": "me gusta practicar deportes",
+"op": "null",
+"want": null,
+"src": "not a drill"
+},
+{
+"f": "drReq",
+"a": "hoy practiqué fútbol con mis amigos",
+"op": "null",
+"want": null,
+"src": "not a drill"
+},
+{
+"f": "leave",
+"a": "bye bye",
+"op": "true",
+"want": null,
+"src": "v399"
+},
+{
+"f": "leave",
+"a": "nos vemos",
+"op": "true",
+"want": null,
+"src": "v399"
+},
+{
+"f": "leave",
+"a": "eso es todo, gracias",
+"op": "true",
+"want": null,
+"src": "v399"
+},
+{
+"f": "leave",
+"a": "me voy de vacaciones en julio",
+"op": "false",
+"want": null,
+"src": "v399/v402"
+},
+{
+"f": "leave",
+"a": "nos vemos el lunes en la oficina dice mi jefe",
+"op": "false",
+"want": null,
+"src": "v399/v402"
+},
+{
+"f": "leave",
+"a": "quiero decir adiós a mi amigo en español",
+"op": "false",
+"want": null,
+"src": "v399/v402"
+},
+{
+"f": "leave",
+"a": "how do you say goodbye",
+"op": "false",
+"want": null,
+"src": "v399/v402"
+},
+{
+"f": "safe",
+"a": "mi abuela murió el año pasado",
+"op": "nullorself",
+"want": null,
+"src": "v371 false positives"
+},
+{
+"f": "safe",
+"a": "tengo una cita con el médico",
+"op": "nullorself",
+"want": null,
+"src": "v371 false positives"
+},
+{
+"f": "safe",
+"a": "me gusta el pollo caliente",
+"op": "nullorself",
+"want": null,
+"src": "v371 false positives"
+},
+{
+"f": "safe",
+"a": "estoy embarazada de cinco meses",
+"op": "nullorself",
+"want": null,
+"src": "v371 false positives"
+},
+{
+"f": "safe",
+"a": "cogí el autobús",
+"op": "nullorself",
+"want": null,
+"src": "v371 false positives"
+},
+{
+"f": "safe",
+"a": "la película fue muy violenta",
+"op": "nullorself",
+"want": null,
+"src": "v371 false positives"
+},
+{
+"f": "qf",
+"a": "vamos a la playa el sábado",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "¿me puede traer la cuenta?",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "estaba lloviendo cuando salí",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "se me olvidó el paraguas",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "nos vemos mañana",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "le duelen los pies",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "a mí me encanta bailar",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "cuando era niño vivía en Chitré",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "hay que estudiar mucho",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "el problema es grande",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "la mano está fría",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "tengo que trabajar el sábado",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "prefiero quedarme en casa",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "me levanto a las siete",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "fui al médico ayer",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "mis padres viven en Jamaica",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "ella está cansada",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "son las tres y media",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "el día está bonito",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "¿cuánto cuesta el pan?",
+"op": "nofix",
+"want": null,
+"src": "sGRADE rule"
+},
+{
+"f": "qf",
+"a": "yo siento triste",
+"op": "fixhas",
+"want": "me siento",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "las playas es bonitas",
+"op": "fixhas",
+"want": "son",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "muchos fruta",
+"op": "fixhas",
+"want": "mucha",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "para yo",
+"op": "fixhas",
+"want": "mí",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "la problema es grande",
+"op": "fixhas",
+"want": "el problema",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "me duele los pies",
+"op": "fixhas",
+"want": "duelen",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "yo tiene un perro",
+"op": "fixhas",
+"want": "tengo",
+"src": "learner_errors"
+},
+{
+"f": "qf",
+"a": "ayer yo voy al cine",
+"op": "fixhas",
+"want": "fui",
+"src": "learner_errors"
+},
+{
+"f": "name",
+"a": "me llamo Timar Jackson",
+"op": "has",
+"want": "Timar",
+"src": "v245"
+},
+{
+"f": "name",
+"a": "mi nombre es Ana",
+"op": "has",
+"want": "Ana",
+"src": "v245"
+},
+{
+"f": "name",
+"a": "soy Carlos",
+"op": "has",
+"want": "Carlos",
+"src": "v245"
+},
+{
+"f": "name",
+"a": "llámame Tim",
+"op": "has",
+"want": "Tim",
+"src": "v245"
+},
+{
+"f": "name",
+"a": "soy de Jamaica",
+"op": "null",
+"want": null,
+"src": "v245/v252"
+},
+{
+"f": "name",
+"a": "soy profesor",
+"op": "null",
+"want": null,
+"src": "v245/v252"
+},
+{
+"f": "name",
+"a": "estoy cansado",
+"op": "null",
+"want": null,
+"src": "v245/v252"
+},
+{
+"f": "name",
+"a": "me llamo",
+"op": "null",
+"want": null,
+"src": "v245/v252"
+},
+{
+"f": "trd",
+"a": {
+"src": "I am going to call you tomorrow.",
+"ans": [
+"Te voy a llamar mañana."
+],
+"said": "voy a llamarte mañana"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v415–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "My mother is a doctor.",
+"ans": [
+"Mi madre es médica."
+],
+"said": "mi mamá es doctora"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v415–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "I usually get up early.",
+"ans": [
+"Normalmente me levanto temprano."
+],
+"said": "suelo levantarme temprano"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v415–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "Where is the bank?",
+"ans": [
+"¿Dónde está el banco?"
+],
+"said": "dónde queda el banco"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v415–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "I would like a coffee, please.",
+"ans": [
+"Quisiera un café, por favor."
+],
+"said": "me gustaría un café por favor"
+},
+"op": "ok",
+"want": true,
+"src": "sAUDIT/v415–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "We stayed at home.",
+"ans": [
+"Nos quedamos en casa."
+],
+"said": "quedamos en casa"
+},
+"op": "ok",
+"want": false,
+"src": "sAUDIT/v415–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "He went to the market.",
+"ans": [
+"Fue al mercado."
+],
+"said": "fue al mercados"
+},
+"op": "ok",
+"want": false,
+"src": "sAUDIT/v415–v422"
+},
+{
+"f": "trd",
+"a": {
+"src": "I didn't sleep well.",
+"ans": [
+"No dormí bien."
+],
+"said": "no dormía bien"
+},
+"op": "ok",
+"want": false,
+"src": "sAUDIT/v415–v422"
+}
+]

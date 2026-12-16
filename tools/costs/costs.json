@@ -57,7 +57,9 @@
   "ocr_pages_note": "Photos of pages or scanned PDF pages read per active learner per month (Read & Listen › Add your own; v262). Optional; most learners use the built-in texts.",
   "ai_turns_note": "AI replies per active learner per active day. v296 adds about two «second look» checks a day in practice (only when the built-in checker rejects or accepts an alternative answer, and only with an AI brain).",
   "songs_per_month": 3,
-  "songs_note": "Songs identified per active learner per month (Videos › Identify a song, v425; Android app only, optional, with the learner's own ACRCloud and YouTube keys)."
+  "songs_note": "Songs identified per active learner per month (Videos › Identify a song, v425; Android app only, optional, with the learner's own ACRCloud and YouTube keys).",
+  "second_listen_clips_per_day": 3,
+  "second_listen_note": "v438: unsure or lost stretches of speech (≤ 15 s of 16 kHz audio) sent to Gemini with the learner's own key, about 3 per active day; free on Gemini's free tier, off in Call settings › Second listen. No cost to the app."
  },
  "metrics": [
   [

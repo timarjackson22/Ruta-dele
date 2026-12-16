@@ -125,6 +125,14 @@ public class SttBridge {
     boolean own = false, ownOk = true, useOwn = false, recovering = false, ownPend = false, heard = false;
     int ownBefore = 0, ownFail = 0, recovId = 0; long nextFrom = -1, recovEnd = -1;
     final MicKeep keep = new MicKeep(); MicKeep.Feed feed;
+    /** v438: the last maxMs of the learner's audio as a base64 WAV (16 kHz mono), once; "" when there is none. Memory only. */
+    @JavascriptInterface
+    public String clip(int maxMs) {
+        try { byte[] pcm = keep.last(maxMs); if (pcm == null || pcm.length < MicKeep.bytes(300)) return "";
+            return android.util.Base64.encodeToString(MicKeep.wav(pcm), android.util.Base64.NO_WRAP); } catch (Throwable t) { return ""; }
+    }
+    @JavascriptInterface
+    public boolean clips() { return true; }
     @JavascriptInterface
     public boolean ownAudio() { return android.os.Build.VERSION.SDK_INT >= 33; }
     @JavascriptInterface

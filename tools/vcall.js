@@ -1071,6 +1071,7 @@
       "<p class=\"vc-l\">Language</p>" + opt("lang", VC_LANG, "bilingual") +
       (window.PV_PHOTO ? '<p class="vc-l">Profe’s look</p>' + opt("look", { photo: ["Real person · photo"], drawn: ["Drawn"] }, "photo") : "") + /* v381 */
       '<p class="vc-l">Check what I said</p>' + opt("hear", { unsure: ["When Profe isn’t sure he heard you"], always: ["Always repeat it back"], off: ["Never"] }, "unsure") + /* v380 */
+      '<p class="vc-l">Second listen (Gemini)</p>' + opt("second", { on: ["When the phone is unsure or loses words, Gemini listens again (your free key; short clips go to Google)"], off: ["Off — keep my voice on the phone"] }, "on") + /* v438 */
       "<p class=\"vc-l\">Corrections</p>" + opt("corr", VC_CORR, "every") +
       '<p class="vc-l">How Profe explains your answers</p>' + opt("expl", { en: ["In English · word by word"], es: ["In Spanish"] }, "en") + /* v397 */
       (/^(every|now)$/.test(vcP("corr", "every")) ? '<p class="vc-l">How many corrections</p>' + opt("cxn", { all: ["Every mistake, one by one"], one: ["One now, the rest at the end"] }, "all") +
@@ -1295,7 +1296,8 @@
            phrase instead of a lone word, the 3rd asks to type, never the same line twice */
         if (VC.lostN >= 3) { try { vcTypeShow(false); } catch (e) {} vcSay([["Sigo sin oírte bien. Dilo otra vez en una frase, despacio, por favor.", true]], () => vcListen()); }
         else if (VC.lostN >= 2) { try { vcTypeShow(false); } catch (e) {} vcSay([["Tu teléfono no me deja oírte bien. A tu teléfono le cuestan las palabras sueltas: dilo en una frase corta.", true]], () => vcListen()); }
-        else vcSay([["Perdona, no te he oído. ¿Puedes repetirlo?", true]], () => vcListen());
+        else { if (vcSecondOk() && dur >= 500) { const g1 = g; try { vcSet("thinking"); } catch (e) {} vcSecond(dur + 900, "", "the phone returned no words").then((t2) => { if (!VC.on || g1 !== VC.gen) return; if (t2) { VC.lostN = 0; vcTurn(t2); } else vcSay([["Perdona, no te he oído. ¿Puedes repetirlo?", true]], () => vcListen()); }); return; } /* v438 */
+          vcSay([["Perdona, no te he oído. ¿Puedes repetirlo?", true]], () => vcListen()); }
         return; }
       /* v384 (21:33:55: «que continúe el buen» lost between «Ojalá» and «tiempo este fin de semana», then the retry was marked wrong):
          speech lost while the turn already has words, or the phone restarting just as speech began, marks the turn as cut */
@@ -1322,6 +1324,7 @@
       if (dur >= 1800 && !fin && !live && !VC.askedRep) { clearTimeout(VC.nhT); VC.nhT = setTimeout(() => { if (done || r._vcDead || r.__spOn || fin || live || !VC.on || g !== VC.gen) return;
         VC.askedRep = true; done = true; clearTimeout(VC.qT); clearTimeout(VC.sT); if (VC.rec === r) VC.rec = null; try { r._vcDead = 1; r.abort(); } catch (e) {}
         try { window.__vlog("call", "the phone heard " + (dur / 1000).toFixed(1) + " s of speech but no words: Profe asks again"); } catch (e) {}
+        if (vcSecondOk()) { const g1 = g; try { vcSet("thinking"); } catch (e) {} vcSecond(dur + 4400, "", "speech but no words").then((t2) => { if (!VC.on || g1 !== VC.gen) return; if (t2) vcTurn(t2); else vcSay([["Perdona, no te he oído bien. ¿Puedes repetirlo?", true]], () => vcListen()); }); return; } /* v438 */
         vcSay([["Perdona, no te he oído bien. ¿Puedes repetirlo?", true]], () => vcListen()); }, 3500); } };
     r.onresult = (e) => { if (r._vcDead) return; if (!VC.heardAt) VC.heardAt = (r.__spAt && r.__spAt > (r.__resAt || 0)) ? r.__spAt : Date.now(); r.__resAt = Date.now(); /* v377: the start of the speech these words came from, even when the phone has already said the speech ended (S24 21:11:37: Profe's own question, heard while he spoke, arrived after «speech end» and was answered) */ /* v374: when the phone began hearing it (a final can arrive seconds later, e.g. after a network error) */ VC.langFails = 0; let f = "", im = ""; const fins = [], evs = []; for (let i = skip; i < e.results.length; i++) { const x = e.results[i][0].transcript; if (e.results[i].isFinal) { fins.push(x); try { evs.push(window.__sttEvOf && window.__sttEvOf(e.results[i])); } catch (y) {} } else im += x + " "; }
       r.__evs = evs; if (fins.length > (r.__nf || 0)) { r.__nf = fins.length; r.__spOn = false; }
@@ -1590,7 +1593,7 @@
     return out; }
   window.__vcDoubt = (t) => [...vcDoubt(t)];
   const AW_REQ = /(?:^|\s)(?:quiero|quisiera|prefiero|preferir[ií]a|me gustar[ií]a|podemos|vamos a|puedes|podr[ií]as|necesito|let'?s|i want(?: to)?|i'?d like to|can you|can we)\s+(?:\S+\s+){0,3}?(?:practic\w*|aprend\w*|repas\w*|ense[ñn]\w*|explic\w*|comprend\w*|entend\w*|traduc\w*|conjug\w*|estudi\w*|hablar de|hablar sobre|cambiar|learn\w*|teach\w*|explain\w*|practi[cs]e\w*|review\w*|translat\w*|understand)|(?:^|\s)(?:ens[eé][nñ]ame|expl[ií]ca(?:me|lo)|teach me|explain)(?![a-záéíóúñ])|^\W*(?:dame|give me|quiero|otra|another)\s+(?:otra|otro|another|una nueva|un nuevo)?\s*(?:oraci[oó]n|frase|pregunta|ejercicio|ronda|sentence|question|one)(?![a-záéíóúñ])/i;
-  const AW_MOVE = /^\W*(?:no[,.]?\s+)?(?:(?:yo\s+)?(?:quiero|podemos|vamos a|prefiero)\s+(?:seguir|continuar|avanzar)|sigamos|seguimos|sigue|continuemos|contin[uú]a|siguiente|next|let'?s (?:move on|continue|go on)|move on)(?:\s+(?:profe|por favor|please|ya|adelante))*\W*$/i;
+  const AW_MOVE = /^\W*(?:(?:no|vale|ok|okay|bueno|claro|perfecto)[,.]?\s+)?(?:(?:yo\s+)?(?:quiero|podemos|vamos a|prefiero)\s+(?:seguir|continuar|avanzar)|sigamos|seguimos|sigue|continuemos|contin[uú]a|siguiente|next|let'?s (?:move on|continue|go on)|move on)(?:\s+(?:profe|por favor|please|ya|adelante))*\W*$/i;
   const AW_PROT = /^\W*(?:no[,.!]?\s+no(?:[,.!]?\s+no)*|para(?:[,.!]?\s+profe)?|espera(?:[,.!]?\s+profe)?|(?:pero\s+)?(?:eso\s+)?no\s+es\s+(?:lo\s+que\s+(?:dije|quiero)|eso)|no\s+(?:dije|quise\s+decir)\s+eso|that'?s\s+not\s+what\s+i\s+(?:said|meant)|no\s+profe|stop)(?![a-záéíóúñ])/i;
   const AW_FRUS = /(?:no\s+(?:me\s+)?entiendes|no\s+me\s+escuchas|(?:esto|eso)\s+es\s+(?:frustrante|molesto)|you'?re\s+not\s+(?:listening|understanding)|this\s+is\s+(?:frustrating|annoying))/i;
   // one act per turn (spec §2); priority: leave > request > repair > move on > protest > question > say
@@ -1629,6 +1632,27 @@
     const ss = s.match(/[^.!?…]+[.!?…]+/g) || [s]; let out = ss.slice(-2).join(" ").trim(); const w = out.split(/\s+/); if (w.length > 25) out = ss.slice(-1)[0].trim(); return out; }
   window.__vcShortRepeat = vcShortRepeat;
   /* ==/AWARE== */
+  /* ==SECOND LISTEN (v438)== learner 16 Dec: «solve all the missed or misheard word issues» + «yes, use Gemini for unsure audio».
+     The phone's recogniser decodes one language per stretch and drops words from a non-native speaker (error 7 «no match», lost
+     stretches, English heard as Spanish). When a turn is unsure, partly lost or lost altogether, the app hands the last stretch of the
+     learner's own audio (AndroidSTT.clip, memory only, the APK's app-owned mic ring) to Gemini with the learner's free key and Profe's
+     last line as context — never the expected answer (v348: hints of the answer pull mistakes into the right sentence). Gemini writes
+     what was really said, mistakes and English included; that text becomes the turn. Off in Call settings › «Second listen». */
+  function vcSecondOk() { try { return vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas() && window.AndroidSTT && typeof AndroidSTT.clip === "function"; } catch (e) { return false; } }
+  async function vcSecond(ms, phone, why, ctx0) {
+    if (!vcSecondOk()) return null; let b64 = ""; try { b64 = AndroidSTT.clip(Math.max(800, Math.min(15000, Math.round(ms)))) || ""; } catch (e) {}
+    if (!b64 || b64.length < 8000) { try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen: no audio kept (" + why + ")"); } catch (e) {} return null; }
+    const ctx = String(ctx0 != null ? ctx0 : VC.lastPro || "").slice(-300), t0 = Date.now();
+    const prompt = "You are the second listener in a Spanish lesson. The audio is a learner of Spanish (a native English speaker) answering their teacher; they may make grammar mistakes and mix in English words. Write EXACTLY what they said, word for word, in the language(s) they used — keep their mistakes, do not correct or complete anything, do not add words they did not say. If a stretch is silent or unclear, leave it out. The teacher had just said: «" + ctx + "». The phone's own recogniser heard: «" + String(phone || "").slice(0, 200) + "». Answer only JSON: {\"text\": \"…\", \"sure\": 0 to 1}.";
+    try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen: asking Gemini about " + Math.round(ms / 100) / 10 + " s of audio (" + why + ")"); } catch (e) {}
+    let j = null; try { const raw = await Promise.race([window.__gemAudio(b64, "audio/wav", prompt), new Promise((_, no) => setTimeout(() => no({ message: "no answer in 9 s" }), window.__secondMs || 9000))]);
+      j = JSON.parse(String(raw || "").replace(/^```(?:json)?|```$/g, "").trim()); } catch (e) { try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen failed: " + String((e && (e.message || e.status)) || e).slice(0, 80)); } catch (x) {} return null; }
+    const txt = String((j && j.text) || "").replace(/\s+/g, " ").trim(), sure = +((j && j.sure) || 0);
+    try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen (" + (Date.now() - t0) + " ms): «" + txt.slice(0, 80) + "» sure " + sure.toFixed(2) + " · phone «" + String(phone || "").slice(0, 60) + "»"); } catch (e) {}
+    if (!txt || sure < 0.5) return null; try { if (window.__sttLast) { window.__sttLast.second = txt; window.__sttLast.unsure = []; window.__sttLast.conf = Math.max(window.__sttLast.conf || 0, sure); } } catch (e) {}
+    if (window.__vcOn && VC.tm) VC.tm.sl = (VC.tm.sl || 0) + 1; return txt; }
+  window.__vcSecond = vcSecond; window.__vcSecondOk = vcSecondOk;
+  /* ==/SECOND LISTEN== */
   async function vcTurn(text) {
     try { vcFb(null); } catch (e) {} window.__vcEnOnce = 0; /* v398: the English mic is for one turn */
     /* v402: an off-policy line is judged as the learner said it — never «fixed» into something milder first («háblame sucio» became «hablamos sucio») */
@@ -1657,7 +1681,13 @@
        unsure (low confidence, uncertain words, masked words, words the app doesn't know), Profe repeats what he heard and asks. */
     { const rs = (window.__drillOn && window.__drillOn()) ? text : vcRestart(text); /* v392 (Tab S9 FE 9 Dec 09:08:59: «con un millones de dólares qué haría con un millones…» was cut to its last half; in an exercise the grader picks the try that matches the answer) */ if (rs !== text) { try { window.__vlog("call", "they started again: «" + text.slice(0, 50) + "» → «" + rs.slice(0, 50) + "»"); } catch (e) {} text = rs; } }
     if (leave0 || vcLeave(text)) { try { window.__vlog("call", "the learner is leaving: «" + String(text).slice(0, 60) + "» → end the call"); } catch (e) {} VC.leaveNow = 1; return vcTurn2(text, false); }
-    if (!cxOn && !VC.askName && !VC_CMD.some(([re]) => re.test(text.trim().toLowerCase()))) { const why = vcUnclear(text); if (why) { vcHeardAsk(text, why); return; } }
+    /* v438: a turn the phone was unsure of, or of which it lost a stretch, gets a second listen before Profe asks «¿Dijiste…?» */
+    if (!cxOn && !VC.askName && !VC_CMD.some(([re]) => re.test(text.trim().toLowerCase()))) { const why = vcUnclear(text), cut = VC.cut || VC.cutTail;
+      if ((why || cut) && vcSecondOk() && !VC.slBusy) { VC.slBusy = 1; const g0 = VC.gen; try { vcSet("thinking"); } catch (e) {}
+        const ms = Date.now() - (VC.listenAt || Date.now() - 8000) + 400; let t2 = null; try { t2 = await vcSecond(ms, text, why || "part of the answer lost"); } catch (e) {} VC.slBusy = 0;
+        if (!VC.on || g0 !== VC.gen) return;
+        if (t2) { VC.cut = 0; VC.cutTail = 0; VC.cutMs = 0; if (t2 !== text) { try { vcCap(t2, ""); } catch (e) {} } VC.hcN = 0; return vcTurn2(t2, false); } }
+      if (why) { vcHeardAsk(text, why); return; } }
     VC.hcN = 0;
     return vcTurn2(text, false);
   }

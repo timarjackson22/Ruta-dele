@@ -82,12 +82,36 @@ class MicKeep {
 
     void release() { try { if (ar != null) { try { ar.stop(); } catch (Throwable ignored) { } ar.release(); } } catch (Throwable ignored) { } ar = null; }
 
-    /** stop recording and forget the audio */
+    /* v438 (learner 16 Dec: «solve all the missed or misheard word issues», «yes, use Gemini for unsure audio»): the page can ask for the
+       last stretch of the learner's audio once, to have a second listener (Gemini, with the learner's own free key) check a turn the
+       phone was unsure of or lost. The ring is read while it still records; at stop() the last 15 s are kept for 12 s more (memory only),
+       then dropped. A clip is handed out once and forgotten. */
+    byte[] tail = null; long tailAt = 0;
+    byte[] last(int maxMs) {
+        synchronized (lock) {
+            long want = Math.min(bytes(Math.max(200, Math.min(15000, maxMs))), Math.min(head, CAP));
+            if (run && head > 0 && want > 0) { byte[] out = new byte[(int) want]; long from = head - want;
+                for (int k = 0; k < want; ) { int at = (int) ((from + k) % CAP), n = (int) Math.min(want - k, CAP - at); System.arraycopy(ring, at, out, k, n); k += n; }
+                return out; }
+            if (tail != null && System.currentTimeMillis() - tailAt < 12000) { int n = (int) Math.min(tail.length, bytes(maxMs)); byte[] out = new byte[n]; System.arraycopy(tail, tail.length - n, out, 0, n); tail = null; return out; }
+            return null;
+        }
+    }
+    /** stop recording and forget the audio (the last 15 s are kept for 12 s for one second-listener request) */
     void stop() {
         run = false; gen++;
         synchronized (lock) { lock.notifyAll(); }
         release();
-        synchronized (lock) { java.util.Arrays.fill(ring, (byte) 0); head = 0; voiceFrom = -1; voicedMs = 0; }
+        synchronized (lock) {
+            long keepB = Math.min(head, Math.min(CAP, bytes(15000)));
+            if (keepB > bytes(300)) { tail = new byte[(int) keepB]; long from = head - keepB; for (int k = 0; k < keepB; ) { int at = (int) ((from + k) % CAP), n = (int) Math.min(keepB - k, CAP - at); System.arraycopy(ring, at, tail, k, n); k += n; } tailAt = System.currentTimeMillis(); }
+            java.util.Arrays.fill(ring, (byte) 0); head = 0; voiceFrom = -1; voicedMs = 0; }
+    }
+    static byte[] wav(byte[] pcm) {
+        int n = pcm.length; byte[] h = new byte[44 + n]; java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(h).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        b.put("RIFF".getBytes()).putInt(36 + n).put("WAVE".getBytes()).put("fmt ".getBytes()).putInt(16).putShort((short) 1).putShort((short) 1)
+         .putInt(RATE).putInt(BPS).putShort((short) 2).putShort((short) 16).put("data".getBytes()).putInt(n).put(pcm);
+        return h;
     }
 
     /** One recognition session's audio: the ring from `from` on (live, to = -1) or a kept stretch from..to followed by silence. */

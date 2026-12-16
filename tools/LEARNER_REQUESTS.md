@@ -122,3 +122,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 
 - 16 Dec 06:38 (S24 call log, v436): practise gustar in the past IN SENTENCES; don't restart the drill when I ask again; tense names are not answers; never correct or replace my name → v437.
 - 16 Dec 06:46–06:47: «a more stabilized, fully functioning, aware and adaptive teacher… do the research and more extensive training of the profe model… production ready… solving all the missed or misheard word issues» → scoping (next).
+- 16 Dec 06:46–06:47 (v438): a stable, aware, adaptive teacher, production ready; solve missed and misheard words → Gemini second listen on the app's own audio (opt-out, learner's free key) + the teaching-behaviour turn bank as a release gate (sBANK).
