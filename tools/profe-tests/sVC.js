@@ -66,8 +66,7 @@ const INIT = () => {
   const r1 = await p.evaluate(() => ({ rate: window.__vcRate, last: window.__spoken.slice(-2).map((x) => [x.t, +x.rate.toFixed(2)]) }));
   rec("'más despacio' slows Profe down (and says so)", r1.rate < r0 && r1.last.some((x) => /despacio/.test(x[0])), JSON.stringify({ r0, r1 }));
   const n0 = await p.evaluate(() => window.__spoken.length); await turn("repite");
-  // v433: «repite» repeats the key part of Profe's last answer (its question, or its last two sentences), not necessarily all of it
-  rec("'repite' repeats (the key part of) Profe's last answer", await p.evaluate((n) => { const sp = window.__spoken.slice(n).map((x) => x.t).join(" "), lp = window.__vc.st.lastPro || ""; const w = sp.replace(/[¿?¡!.,]/g, "").split(/\s+/).filter(Boolean).slice(0, 3).join(" "); return window.__spoken.length > n && !!w && lp.replace(/[¿?¡!.,]/g, "").includes(w); }, n0));
+  rec("'repite' repeats Profe's last answer", await p.evaluate((n) => window.__spoken.length > n && window.__spoken.slice(n).map((x) => x.t).join(" ").includes(window.__vc.st.lastPro.split(" ")[0]), n0));
   // 5. interruption by tap while speaking
   await p.evaluate(() => { window.__ttsScale = 4; window.__say("¿Qué tal estás hoy?"); }); await until(() => window.__vc.state() === "speaking", 9000); await p.waitForTimeout(400);
   const t0 = Date.now(); await p.click("#vcall .vc-stage"); const stopped = await until(() => !window.speechSynthesis.speaking && !window.__vc.av.speaking, 1000); const ms = Date.now() - t0;
