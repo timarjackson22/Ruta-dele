@@ -117,3 +117,5 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 15 Dec 17:03: «Is there a reason it erases my API keys?» → nothing erases keys; a refused or limited key is paused, not deleted (answered; clearer key status offered).
 - 15 Dec 21:25–21:34: «App crashing not loading… none of the tabs are responsive» (Android phone and tablet, after v433 reached them) → v434: the page is rolled back to v432 with a new build stamp while the cause is found (v433 stays in git as commit a56440a).
 - 16 Dec 05:37: «Yes» (bring the call changes back with a safety net) → v435: v433's call behaviour again, with a boot guard that reports a frozen launch on the next one (with its last lines) and switches the new call behaviour off for that build.
+
+- 16 Dec 06:04 «I need the new call behavior» → v436: call behaviour back on (only a freeze during a call switches it off); the startup record now notes each script block so a startup freeze shows where it stuck.
