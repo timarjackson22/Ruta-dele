@@ -71,6 +71,7 @@ async function open(o = {}) {
   const LP = process.env.LIVE_PROXY && (process.env.HTTPS_PROXY || process.env.https_proxy);
   const b = await chromium.launch(LP ? { proxy: { server: LP, bypass: "localhost,127.0.0.1" } } : {}); const c = await b.newContext({ ...devices["Pixel 7"], serviceWorkers: "block", ...(LP ? { ignoreHTTPSErrors: true } : {}) });
   await c.addInitScript(MOCKS); await c.addInitScript(BRIDGE);
+  if (process.env.AWARE_OFF) await c.addInitScript(() => { window.__vcAwareOff = 1; }); // v433: compare with the pre-aware behaviour
   if (o.wake) await c.addInitScript(WAKE);
   if (o.init) await c.addInitScript(o.init);
   const p = await c.newPage(); const errs = []; p.on("pageerror", (x) => errs.push(x.message + (process.env.STACK ? " @ " + String(x.stack).split("\n").slice(1, 4).join(" < ") : "")));
