@@ -119,3 +119,6 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 16 Dec 05:37: «Yes» (bring the call changes back with a safety net) → v435: v433's call behaviour again, with a boot guard that reports a frozen launch on the next one (with its last lines) and switches the new call behaviour off for that build.
 
 - 16 Dec 06:04 «I need the new call behavior» → v436: call behaviour back on (only a freeze during a call switches it off); the startup record now notes each script block so a startup freeze shows where it stuck.
+
+- 16 Dec 06:38 (S24 call log, v436): practise gustar in the past IN SENTENCES; don't restart the drill when I ask again; tense names are not answers; never correct or replace my name → v437.
+- 16 Dec 06:46–06:47: «a more stabilized, fully functioning, aware and adaptive teacher… do the research and more extensive training of the profe model… production ready… solving all the missed or misheard word issues» → scoping (next).

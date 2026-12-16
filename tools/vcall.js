@@ -74,7 +74,7 @@
      mistake from an earlier call that wasn't said right yet */
   function vcHistLine() { const P = [];
     try { const r = window.__tmRecs && window.__tmRecs(1)[0]; if (r) { const lb = (typeof tmLabel === "function" ? tmLabel(r.k) : r.k) || r.k; P.push("topic to work on: " + String(lb).slice(0, 50)); } } catch (e) {}
-    try { const R = (TS.vcRecaps || []).find((x) => x.fixes && x.fixes.some((f) => f.res !== "ok")); const f = R && R.fixes.find((y) => y.res !== "ok"); if (f) P.push("last call they said «" + String(f.w).slice(0, 40) + "» for «" + String(f.r).slice(0, 40) + "»"); } catch (e) {}
+    try { const R = (TS.vcRecaps || []).find((x) => x.fixes && x.fixes.some((f) => f.res !== "ok")); const f = R && R.fixes.find((y) => y.res !== "ok"); if (f && !(window.__cxNames && (() => { try { const N = window.__cxNames(String(f.w) + " " + String(f.r)); return N && [...N].some((n) => n && (String(f.w) + " " + String(f.r)).toLowerCase().includes(String(n).toLowerCase())); } catch (e) { return false; } })()) && !/(?:me llamo|mi nombre|soy)\s/i.test(String(f.w))) P.push("last call they said «" + String(f.w).slice(0, 40) + "» for «" + String(f.r).slice(0, 40) + "»"); } catch (e) {}
     let B = ""; try { B = window.__lrn ? window.__lrn.brief() : ""; } catch (e) {} // v403: the learner profile
     return (P.length ? P.join("; ") + "." : "") + (B ? (P.length ? " " : "") + B : ""); }
 
@@ -1437,7 +1437,7 @@
      themselves twice — the LAST name statement is the one that counts */
   function vcNameLast(t) { const s = String(t || ""), re = /\b(?:mi nombre|me llamo|my name)\b/gi; let m, at = -1, k = 0; while ((m = re.exec(s))) { at = m.index; k++; } return k >= 2 ? s.slice(at) : s; }
   window.__vcNameLast = vcNameLast;
-  function vcNameFrom(t) { t = vcNameLast(t);
+  function vcNameFrom(t) { t = String(t || "").replace(/(^|\s)me amo\s+(?!(?:mucho|muchísimo|a|como|tanto|mi|tu|yo|así)(?![a-záéíóúñ]))(?=[A-Za-zÁÉÍÓÚÑáéíóúñ]{2,20}[\s.!?]*$)/i, "$1me llamo "); /* v437 (S24 06:23:00: «la profe buenas tardes me amo timer» — the phone's «me amo» for «me llamo») */ t = vcNameLast(t);
     /* v353 (S24 call: «Hola profe soy timer» went to the AI, which said «Mucho gusto, timer»): a greeting and «profe» in front don't hide the name */
     const s = String(t || "").trim().replace(/[.!?¡¿,]/g, "").replace(/^(?:(?:hola|buenas(?: tardes| noches)?|buenos d[ií]as|hi|hello|hey|oye)\s+)?(?:profe(?:sor|sora)?\s+)?/i, ""); const STOP = /^(sorry|perd[oó]n|perdona|disculpa|disculpe|siento|pardon|excuse|what|qu[eé]|c[oó]mo|eh|um|uh|mm|ah|okey|profe|hola|hello|hi|bien|muy|yes|no|si|sí|gracias|thanks|okay|ok|vale|el|la|un|una|yo|me|my|name|is|soy|llamo|i|am|im|bueno|what|que|qué|como|cómo)$/i;
     const ADJ = /^(cansad[oa]s?|bien|mal|feliz|contento|contenta|nervios[oa]|de|del|estudiante|profesor|profesora|nuevo|nueva|tired|good|fine|ok|happy|sad|from|a|an|the|not|very|so|here|ready|listo|lista|confused|confundid[oa]|lost|perdid[oa]|sorry|sure|done|back|busy|ocupad[oa]|stuck|bored|aburrid[oa]|hungry|late|okay|thinking)$/i; /* v389: «I'm confused» is not a name */
@@ -1544,7 +1544,8 @@
     pk = [...P.keys()].filter((w) => isEs(w) && !(isEn(w) && !/[áéíóúñ]/.test(w) && !vcTopW().has(w))).map((w) => [w, VCK(w)]).filter((x) => x[1].length >= 1);
     /* a turn in English stays English (sCALL19: «Great» → «Try: …»): sound replacements only in a turn that is mostly Spanish */
     { const ww = (s.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,}/g) || []); let ne = 0, nn = 0; ww.forEach((w) => { const e1 = isEs(w), n1 = isEn(w); if (e1 && !n1) ne++; else if (n1 && !e1) nn++; else if (e1 && n1 && /^(me|te|se|le|lo|la|de|en|el|mi|tu|su|que|no|y|a|es|son)$/i.test(w)) ne++; }); /* v399: a word in both lists is neutral, Spanish function words count as Spanish (sCALL31 «not Google me gusta Hugo…») */ if (nn > 0 && ne < nn) { /* v412: a turn of unknown words only («dusa dulsa» for «dulce») is not English: it is exactly what this fixes */ if (s !== s0) { try { window.__vlog("call", "heard in context: «" + s0.slice(0, 60) + "» → «" + s.slice(0, 60) + "» (" + why + ")"); } catch (e) {} } return s; } }
-    const sw = []; s = s.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}/g, (w) => { const l = w.toLowerCase(); if (P.has(l)) return w;
+    const NMP = new Set(); s.replace(/(?:me llamo|me amo|mi nombre es|ll[aá]mame|my name is|(?:^|\s)soy|(?:^|\s)i'?m)\s+(?:(?:to|a|the|is|es|el|la|de)\s+)?([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{2,20})/gi, (m, n) => { NMP.add(n.toLowerCase()); return m; }); /* v437 (S24 06:23:12: «me llamo timer» → «me llamo decir»): a name is never replaced by Profe's word */
+    const sw = []; s = s.replace(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]{3,}/g, (w) => { const l = w.toLowerCase(); if (P.has(l) || NMP.has(l)) return w;
       /* suspicious: not Spanish, or an English word / name the phone wrote, or a rare Spanish word (outside the 3,000 most used:
          «yugo», yoke) with exactly Profe's word's sound */
       const es = isEs(w), rare = es && !vcTopW().has(l) && !(V && V.has && V.has(l)) && !/^(?:est|son|soy|era|fue|hay|ten|teng|qui|pued|hag|dig|voy|vas|van)/.test(l), sus = !es || (/^[A-Z]/.test(w) && isEn(w)) || rare; if (!sus) return w;
