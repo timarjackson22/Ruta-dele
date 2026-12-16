@@ -1,112 +1,120 @@
-# Profe Video: aware, flexible, humanlike — build brief
+# Profe Video: aware, flexible, humanlike — build brief (v2, 15 Dec 2026)
 
-Assessment and research behind this brief: «Profe Video — making the call humanlike and aware»
-(https://claude.ai/artifact/P2434mBf4FsExTLjKFbUV5), written from the 15 Dec 2026 call logs.
+Assessment, code check and research behind this brief: «Profe Video — making the call humanlike and aware»
+(https://claude.ai/artifact/P2434mBf4FsExTLjKFbUV5). Read it first: its timeline, its verified root causes
+(with code lines) and its research tables are the basis of every rule below.
 
-You are rebuilding how Profe runs a video call in Ruta DELE (repo /home/claude/ruta-dele;
-read CLAUDE.md first and follow all its rules). Act as a panel of five experts and
-write down each one's verdict at every review:
-1. an SLA researcher (corrective feedback, interaction, anxiety),
-2. an experienced Spanish teacher of adult English speakers,
-3. a conversation analyst (turn-taking, repair, preference organisation),
-4. a voice-UX designer (latency, barge-in, error handling, brevity),
-5. a speech engineer (on-device Android recognition, TTS, non-native speech).
+You are rebuilding how Profe runs a video call in Ruta DELE (repo /home/claude/ruta-dele). Read CLAUDE.md
+and follow all its rules (free first, release procedure, tests, docs). Work as a panel of five experts and
+write each one's verdict down at every review:
+1. SLA researcher (corrective feedback, interaction, anxiety);
+2. experienced teacher of Spanish to adult English speakers;
+3. conversation analyst (turn-taking, repair);
+4. voice-UX designer (latency, barge-in, error handling, brevity);
+5. speech engineer (Android recognition and TTS, non-native speech).
 
 ## Goal
-A call that feels like a warm, attentive human tutor: it understands what the learner
-is doing on every turn, follows the learner's goal, talks less than the learner,
-corrects little but well, never acts on words the phone invented, and repairs
-misunderstandings gracefully. Free first: no new paid service.
+A call that feels like a warm, attentive human tutor. It understands what the learner is doing on every
+turn, follows the learner's goal, lets the learner talk most, corrects the right things accurately and
+briefly at the right moment, never acts on words the phone invented, and repairs misunderstandings fast.
+Not fewer corrections: better ones. The learner wants to be corrected (tools/LEARNER_REQUESTS.md) and
+also asks for lighter correction at times; both must hold.
 
 ## Inputs (read all before designing)
-- The 15 Dec call logs (Session vitals, 18:16–18:42) and the assessment doc
-  «Profe Video — making the call humanlike and aware» (timeline, root causes, targets).
-- tools/VCALL_STANDARD.md, tools/CORRECTION_SPEC.md, tools/LEARNER_REQUESTS.md,
-  tools/LEARNER_MODEL_SPEC.md, tools/vcall.js, the CX / aiHandle / aiIntent code
-  in index.html, and every earlier call log saved in the repo's notes.
+- The assessment doc above, and the 15 Dec Session vitals (18:16–18:42).
+- tools/LEARNER_REQUESTS.md (every standing request stays true unless the spec says why it changes).
+- tools/VCALL_STANDARD.md, tools/CORRECTION_SPEC.md, tools/LEARNER_MODEL_SPEC.md, tools/SPEECH_SCRIPT.md.
+- Code: tools/vcall.js (vcTurn, vcTurn2, cxDecide, vcUnclear, vcLadder, vcListen, vcEot), index.html
+  (cxItems, cxAI, sttSure/sttUnsure, aiIntent, aiHandle, drReq, vcVoiceTag, speakMixed, streamSpeaker),
+  tools/coach.js, tools/learner.js.
+- Every call log quoted in CLAUDE.md since v247 and tools/LIVE_CLAUDE_*.md (the replay corpus, step 4).
 
-## Step 1 — Research (cite every source you use, open each page)
-Update the research table in the doc. At minimum: oral corrective feedback
-(Lyster & Ranta 1997; Lyster & Saito 2010; Li 2010), timing of feedback
-(immediate vs delayed), foreign-language anxiety (Horwitz), wait time (Rowe),
-negotiation of meaning (Long), conversation repair (Schegloff), voice turn-taking
-(semantic end of turn, barge-in, latency budgets), voice brevity (one-breath rule),
-ASR on non-native speech and confidence-aware feedback, Duolingo Video Call and at
-least two other AI speaking tutors, Google's learning principles, and listening
-behaviour of virtual humans (backchannels, gaze). Turn each finding into a rule
-with a number where the evidence gives one.
+## Step 1 — Research check
+The doc's research tables were built from opened sources. Before designing, re-open any source a rule
+depends on, and add sources where a rule has none. Keep the rule: no claim without an opened page.
 
-## Step 2 — Design: one turn pipeline
-Write tools/VCALL_TURN_SPEC.md before any code. Every learner turn goes through:
-1. HEAR — the words plus evidence: alternatives, confidence, unknown words,
-   English inside Spanish, lost-speech flags. Output: a hearing quality (clear /
-   partly unclear / unclear) and the words that may be invented.
-2. UNDERSTAND (awareness) — classify the turn into exactly one act: request
-   (activity, explanation, language, speed), question to Profe, practice answer,
-   conversational statement, repair (repite, no entiendo, más despacio, en inglés),
-   protest / disagreement, emotion (frustration, tiredness, sadness, pleasure),
-   small talk, leaving, unclear. Add the target of the act (what «eso», «repite»
-   or «en inglés» refers to). Rules first; the AI only for what rules can't settle,
-   with a strict JSON reply and a time limit. One decision, logged with its reasons.
-3. TRACK — update the call state: session goal and plan, current activity and
-   item, open question, learner mood, correction budget used, repair level,
-   talk-time balance.
-4. DECIDE — what to do: serve the request, answer, continue the activity, repair,
-   respond to emotion, or correct. Corrections only on practice answers and real
-   statements, only on words heard clearly, at most one per conversational turn,
-   prompts for the session's target form, recasts for the rest, everything else to
-   the summary. Never correct a request, a question, a repair, a protest or a name.
-5. SAY — one reply plan: ≤ 2 sentences or ~8 s, one question, the learner's
-   language needs respected, the item always spoken, language spans played back to
-   back (≤ 250 ms gaps), the cut-off reply kept as interrupted on barge-in.
-6. LISTEN — wait time after questions (≥ 3 s before ending a short answer), a
-   gentle check after 8 s of silence or mic trouble, after 60 s of mute a
-   question, never silence while the mic restarts.
-Replace the fixed correction script and the literal repeat. Keep every earlier
-learner request in LEARNER_REQUESTS.md unless the spec explains why it changes.
+## Step 2 — Design: tools/VCALL_TURN_SPEC.md (before any code)
+Every learner turn goes through six stages, in this order, with one logged decision per stage:
+
+1. HEAR — words plus evidence: the phone's alternatives and segments, confidence, unknown words
+   (garbled), English inside Spanish, lost stretches (error 7, cuts), time since Profe stopped (echo).
+   Output: clear / partly unclear / unclear, and the set of DOUBTFUL words (unknown, differing across
+   alternatives, next to a lost stretch, low confidence). Trouble words learners use («repite»,
+   «no entiendo», «más despacio», «qué») are searched for in every alternative, not only the top one.
+2. UNDERSTAND — exactly one act: request (activity, explanation, language, speed, topic), question to
+   Profe, practice answer, conversational statement, repair, protest or disagreement, emotion, small
+   talk, leaving, unclear. Plus its target (what «eso», «repite», «en inglés» refer to) and, for a request,
+   its parameters taken from the learner's own words (a verb named by the learner, the tenses; when two
+   readings are possible, a one-line check: «¿Quieres practicar gustar en el perfecto?»). Rules first; the
+   AI only where rules can't decide, strict JSON, 1.5 s limit. An open correction or exercise does NOT
+   capture a turn that is a request, repair, protest or emotion.
+3. TRACK — call state: session goal and plan, activity and current item, open question, learner mood
+   (frustration signals: repeated «no», «no entiendo» ×2, a tap, mute, flat 1–2-word replies), correction
+   budget and the learner's correction setting, repair level, talk-time share.
+4. DECIDE — serve the request, answer, continue the activity, repair, respond to emotion, or correct.
+   Corrections:
+   - only on practice answers and conversational statements;
+   - never on a doubtful word (applies to the app checker AND the AI's items);
+   - never on a name, a request, a repair, a protest, English, or a turn of emotion;
+   - practice: prompt self-correction on the target form first, then give the form (Lyster & Ranta;
+     Lyster & Saito);
+   - conversation: respond to the message first, then at most one correction of ≤ 1 sentence, or a
+     recast; the rest to the end-of-call summary (Duolingo, COERLL);
+   - the learner's setting (every / important / none) is honoured and stated when it changes.
+5. SAY — one reply plan: about 2 sentences, one question, language spans planned before speaking and
+   played back to back; any item the learner must answer is always spoken; corrections woven into the
+   reply, no fixed script; barge-in stops at once and the cut-off reply is kept as interrupted.
+   Repair: «repite» → the key line or the asked part, slower (never a long replay); «no entiendo» →
+   simpler Spanish → key words in English → a choice or English; hard stop after 3 tries → change
+   activity (Dingemanse 2015; Google error design).
+6. LISTEN — patient end of turn after Profe's questions (≥ 3 s for short answers, Rowe), semantic
+   completeness before silence; a gentle line after 8 s of mic trouble; a check after 60 s of mute;
+   never silent while the mic restarts.
 Get the five-expert review of the spec in writing, fix what they find, then build.
 
 ## Step 3 — Build
-Behind a flag (VC_AWARE, on by default, off = today's behaviour). Edit tools/
-sources, then embed (sSRC must pass). Both brains (cloud and on-device) must take
-the same decisions; the AI only writes words, the app owns the decisions.
+Behind a flag (VC_AWARE, on by default; off = today's behaviour). Edit tools/ sources, then embed (sSRC
+must pass). The app owns every decision; the AI only writes the words (Claude, Gemini, Gemma alike).
 
 ## Step 4 — Test harness
-- Replay: turn the 15 Dec log and every saved call log into scripted calls (the
-  words as the phone heard them, with its alternatives and timings) and run them
-  through the real page with the mock phone in tools/profe-tests/h.js.
-- Personas: at least 8 simulated learners (A1 nervous, A2 chatty, B1 goal-driven
-  like Timar, B2 who argues, C1, a learner who switches to English, a learner on a
-  bad mic that garbles 30 % of words, a learner who goes silent), each run for
-  20 turns against the real cloud brain if a key is given, else the stub.
-- New suite tools/profe-tests/sAWARE.js: every act type, every frustration signal,
-  every repair, misheard words, a request phrased with recogniser noise.
-- Run every existing call suite listed in CLAUDE.md; nothing that passed may fail.
+- Replay corpus: the 15 Dec call and every call log quoted in CLAUDE.md and tools/LIVE_CLAUDE_*.md,
+  turned into scripted calls (the words as the phone heard them, alternatives, timings, lost stretches),
+  run through the real page with the mock phone in tools/profe-tests/h.js. Each case lists the expected
+  act and decision.
+- Personas: at least 8 simulated learners (nervous A1, chatty A2, goal-driven B1 like Timar, B2 who
+  argues, C1, one who switches to English, one on a bad mic that garbles 30 % of words, one who goes
+  quiet), 20 turns each, against the real cloud brain when a key is supplied, else the stub.
+- tools/profe-tests/sAWARE.js: every act, every frustration signal, every repair step, doubtful words
+  in both checker and AI corrections, requests phrased with recogniser noise, an open correction followed
+  by a protest.
+- Every existing call suite listed in CLAUDE.md passes; nothing that passed may fail.
 
 ## Step 5 — Quality checks
-- Scorecard per call (Session vitals and the harness): learner word share, Profe
-  turn length, corrections per call and by kind, corrections on uncertain words,
-  corrections on non-practice turns, request-to-activity time, frustration
-  signals answered, repair success within 2 turns, silent gaps > 10 s, gaps in
-  bilingual speech, missing items, end-of-turn delay, first-sound latency.
-- Judge: an LLM judge with a written rubric (the five experts' criteria, 1–5
-  each) scores every replayed and persona call; check it on 10 transcripts you
-  rate yourself first and report the agreement.
-- Fresh eyes: a separate reviewer agent that has not seen the build reads 5
-  transcripts and the spec and lists what still feels robotic or unaware.
+- Scorecard per call (Session vitals and harness): learner share of words; Profe turn length; corrections
+  by kind and seconds; corrections on doubtful words; corrections on non-practice turns; request → activity
+  time and correctness; frustration signals answered; repairs resolved within 2 turns; silent gaps > 10 s;
+  gaps between spoken pieces; items not spoken; end-of-turn delay; first-sound latency.
+- Human-rated transcripts: rate 12 transcripts (replays and personas) yourself on a written rubric:
+  mistake identification, mistake location, not revealing what the learner should produce, guidance,
+  actionability, coherence, tone, human-likeness (Maurya et al. 2025), plus hearing safety, act
+  understood, talk share and repair. Then send the same transcripts to the learner for his rating.
+- An AI judge may pre-screen transcripts, but research found AI judges don't agree with experts on
+  teaching quality: report its agreement with your ratings and never gate a release on it.
+- Fresh eyes: a separate reviewer that hasn't seen the build reads 5 transcripts and the spec and lists
+  what still feels robotic or unaware.
 
 ## Step 6 — Release gates (all must pass)
-- 15 Dec replay: 0 corrections on requests / meta-talk, 0 on misheard words,
-  activity starts ≤ 30 s after the request, «no no no» answered, the translation
-  item spoken, mute answered.
-- Personas: learner word share ≥ 50 %, no Profe turn > 12 s, ≤ 3 corrections per
-  10 turns in conversation, every frustration signal answered within 1 turn,
-  repair success ≥ 80 %, judge average ≥ 4.2/5 and no expert below 3.5.
-- All existing suites pass; profe_check OK; sSRC OK.
-- No new cost (costs: no impact) and no paid service.
+- 15 Dec replay: 0 corrections on requests, repairs or protests; 0 on doubtful words; the gustar request
+  starts a gustar drill in the perfect and imperfect within 30 s; «no no no» re-plans; «no podemos
+  seguir» moves on; the translation item is spoken; mic trouble and mute get a line.
+- Corpus: every case gets its expected act and decision.
+- Personas: learner share ≥ 50 %; no Profe turn > 12 s; corrections ≤ 6 s each and ≤ 20 % of Profe's
+  talk in conversation; every frustration signal answered within 1 turn; repairs resolved ≥ 80 %.
+- Human rubric average ≥ 4.2 / 5, no dimension below 3.5.
+- All existing suites pass; profe_check OK; sSRC OK; no new cost and no paid service.
 
 ## Step 7 — Deploy and report
-Release per CLAUDE.md (version, sw.js, sync, commit, push, CLAUDE.md section,
-LEARNER_REQUESTS.md, design doc, this doc's targets with the new numbers). Tell
-the learner in plain words what changed, what was measured, what wasn't tested on
-a real phone, and ask for one real call log to compare against the 15 Dec call.
+Release per CLAUDE.md (version, sw.js, sync, commit, push, CLAUDE.md section, LEARNER_REQUESTS.md, design
+doc, this doc's targets with the new numbers). Give the learner a 15-minute test-call script for the
+phone (the gustar request, a «repite», a «no entiendo», a protest, a mute, a misheard word) and ask for
+its Session vitals. Say plainly what was measured in tests and what has not been tried on a phone.
