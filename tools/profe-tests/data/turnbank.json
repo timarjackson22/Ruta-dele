@@ -2003,5 +2003,259 @@
 "op": "ok",
 "want": false,
 "src": "sAUDIT/v415–v422"
+},
+{
+"f": "near",
+"a": [
+"tarta",
+"tarda",
+"tardar"
+],
+"op": "true",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"Tara",
+"tarda",
+"tardar"
+],
+"op": "true",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"tartas",
+"tardas",
+"tardar"
+],
+"op": "true",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"Bibi",
+"viví",
+"vivir"
+],
+"op": "true",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"comí",
+"comí",
+"comer"
+],
+"op": "true",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"tardamos",
+"tardamos",
+"tardar"
+],
+"op": "true",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"tardo",
+"tarda",
+"tardar"
+],
+"op": "false",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"tardan",
+"tarda",
+"tardar"
+],
+"op": "false",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"comen",
+"come",
+"comer"
+],
+"op": "false",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"hablo",
+"habla",
+"hablar"
+],
+"op": "false",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"tarde",
+"tarda",
+"tardar"
+],
+"op": "false",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"casa",
+"tarda",
+"tardar"
+],
+"op": "false",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "near",
+"a": [
+"oración",
+"tarda",
+"tardar"
+],
+"op": "false",
+"want": null,
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "intent",
+"a": "sí pero en inglés",
+"op": "k",
+"want": "expEn",
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "intent",
+"a": "pero puedes explicarme en inglés",
+"op": "k",
+"want": "expEn",
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "intent",
+"a": "en inglés por favor",
+"op": "kin",
+"want": [
+"expEn",
+"that"
+],
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "intent",
+"a": "pero comprender sobertara pero puedes explicarme en inglés",
+"op": "k",
+"want": "expEn",
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "intent",
+"a": "explícamelo en inglés",
+"op": "kin",
+"want": [
+"expEn",
+"that"
+],
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "intent",
+"a": "can you explain it in english",
+"op": "k",
+"want": "expEn",
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "intent",
+"a": "¿cómo se dice tree en inglés?",
+"op": "notk",
+"want": "expEn",
+"src": "mean stays mean"
+},
+{
+"f": "intent",
+"a": "¿qué significa madrugar en inglés?",
+"op": "notk",
+"want": "expEn",
+"src": "mean stays mean"
+},
+{
+"f": "intent",
+"a": "buenos días en inglés",
+"op": "notk",
+"want": "expEn",
+"src": "mean stays mean"
+},
+{
+"f": "drReq",
+"a": "puedes conjuguet el verbo tarda",
+"op": "drv",
+"want": "tardar",
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "drReq",
+"a": "quiero practicar el verbo tardar en el presente",
+"op": "drv",
+"want": "tardar",
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "drReq",
+"a": "no yo quiero practicar el verbo tardar el presente",
+"op": "drv",
+"want": "tardar",
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "verbIn",
+"a": "¿Quieres practicar cómo usar el verbo tarda en el presente?",
+"op": "eq",
+"want": "tardar",
+"src": "S24 16 Dec 22:1x (v438)"
+},
+{
+"f": "verbIn",
+"a": "¿Quieres practicar el verbo «comer»?",
+"op": "eq",
+"want": "comer",
+"src": "quoted"
+},
+{
+"f": "verbIn",
+"a": "¿Cómo quieres practicar haber?",
+"op": "eq",
+"want": "haber",
+"src": "v256"
 }
 ]

@@ -1526,12 +1526,18 @@
     const P = vcProWords(); if (!P.size) return s0; let pk = null;
     const hits = (x) => (String(x).toLowerCase().match(/[a-záéíóúüñ]{4,}/g) || []).filter((w) => P.has(w)).length;
     let s = s0, why = "";
+    /* v439 (S24 16 Dec 22:14: «explicarme el verbo tardar» → «… tarda», Profe's word, from the phone's other hearing): another hearing is
+       taken only when it replaces a word that is NOT real Spanish — a real word the learner said (above all a verb form) stays theirs */
+    const realW = (w) => { const l = String(w || "").toLowerCase(); try { const X = window.__raLex && window.__raLex(), VF = window.__verbForms && window.__verbForms();
+        return !!(X && X.es && X.es.has(l)) || !!(VF && VF.has && VF.has(l)) || !!(window.__verbLemma && window.__verbLemma(l)); } catch (e) { return false; } };
+    const okSwap = (from, to) => { const A = (String(from).toLowerCase().match(/[a-záéíóúüñ]+/g) || []), B = new Set(String(to).toLowerCase().match(/[a-záéíóúüñ]+/g) || []);
+      const gone = A.filter((w) => !B.has(w)); return gone.length > 0 && !gone.some((w) => w.length >= 3 && realW(w)); };
     try { const L = window.__sttLast; if (L && L.alts && L.alts.length > 1 && Date.now() - (L.at || 0) < 15000) { const h0 = hits(s); let best = null, bh = h0;
-        L.alts.forEach((a) => { const h = hits(a); const r = String(a).split(/\s+/).length / Math.max(1, s.split(/\s+/).length); if (h > bh && r > 0.6 && r < 1.6) { bh = h; best = a; } });
+        L.alts.forEach((a) => { const h = hits(a); const r = String(a).split(/\s+/).length / Math.max(1, s.split(/\s+/).length); if (h > bh && r > 0.6 && r < 1.6 && okSwap(L.heard || s, a)) { bh = h; best = a; } });
         if (best && vcEW(s).join(" ").indexOf(vcEW(L.heard || "").join(" ")) >= 0 && String(L.heard || "").trim().length) { s = s.replace(String(L.heard).trim(), best); if (s !== s0) why = "the phone's other hearing has Profe's word"; } } } catch (e) {}
     /* v412 (S24 12 Dec 08:12: «dusa dulsa», with «dulce» — Profe's word — among that piece's other hearings): each piece's alternatives count too */
     try { const L = window.__sttLast; if (L && Array.isArray(L.segs) && Date.now() - (L.at || 0) < 15000) L.segs.forEach((sg) => { if (!Array.isArray(sg) || sg.length < 2) return; const top = String(sg[0] || "").trim(); if (!top || s.indexOf(top) < 0) return;
-        let best = null, bh = hits(top); sg.slice(1).forEach((a) => { const h = hits(a); const r = String(a).split(/\s+/).length / Math.max(1, top.split(/\s+/).length); if (h > bh && r > 0.4 && r < 1.6) { bh = h; best = String(a).trim(); } });
+        let best = null, bh = hits(top); sg.slice(1).forEach((a) => { const h = hits(a); const r = String(a).split(/\s+/).length / Math.max(1, top.split(/\s+/).length); if (h > bh && r > 0.4 && r < 1.6 && okSwap(top, a)) { bh = h; best = String(a).trim(); } });
         if (best) { s = s.replace(top, best); why = (why ? why + "; " : "") + "another hearing of that piece has Profe's word"; } }); } catch (e) {}
     let LX = null; try { LX = window.__raLex && window.__raLex(); } catch (e) {} const V = (() => { try { return window.__verbForms && window.__verbForms(); } catch (e) { return null; } })();
     const isEs = (w) => { const l = w.toLowerCase(); try { return !!LX && (LX.es.has(l) || (LX.esN && LX.esN.has(l.normalize("NFD").replace(/[̀-ͯ]/g, "")))) || !!(V && V.has && V.has(l)); } catch (e) { return false; } };
@@ -1641,7 +1647,7 @@
   function vcSecondOk() { try { return vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas() && window.AndroidSTT && typeof AndroidSTT.clip === "function"; } catch (e) { return false; } }
   async function vcSecond(ms, phone, why, ctx0) {
     if (!vcSecondOk()) return null; let b64 = ""; try { b64 = AndroidSTT.clip(Math.max(800, Math.min(15000, Math.round(ms)))) || ""; } catch (e) {}
-    if (!b64 || b64.length < 8000) { try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen: no audio kept (" + why + ")"); } catch (e) {} return null; }
+    if (!b64 || b64.length < 8000) { try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen: no audio kept (" + why + ") · app-owned mic audio " + (window.__ownMicLive ? (AndroidSTT.ownState ? String(AndroidSTT.ownState()) : "on") : "off") + " · clip " + b64.length + " chars"); } catch (e) {} return null; }
     const ctx = String(ctx0 != null ? ctx0 : VC.lastPro || "").slice(-300), t0 = Date.now();
     const prompt = "You are the second listener in a Spanish lesson. The audio is a learner of Spanish (a native English speaker) answering their teacher; they may make grammar mistakes and mix in English words. Write EXACTLY what they said, word for word, in the language(s) they used — keep their mistakes, do not correct or complete anything, do not add words they did not say. If a stretch is silent or unclear, leave it out. The teacher had just said: «" + ctx + "». The phone's own recogniser heard: «" + String(phone || "").slice(0, 200) + "». Answer only JSON: {\"text\": \"…\", \"sure\": 0 to 1}.";
     try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen: asking Gemini about " + Math.round(ms / 100) / 10 + " s of audio (" + why + ")"); } catch (e) {}

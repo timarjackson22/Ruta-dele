@@ -92,6 +92,10 @@ class MicKeep {
             long want = Math.min(bytes(Math.max(200, Math.min(15000, maxMs))), Math.min(head, CAP));
             if (run && head > 0 && want > 0) { byte[] out = new byte[(int) want]; long from = head - want;
                 for (int k = 0; k < want; ) { int at = (int) ((from + k) % CAP), n = (int) Math.min(want - k, CAP - at); System.arraycopy(ring, at, out, k, n); k += n; }
+                /* v439: the recording restarted since (a new listening session): the stretch kept at stop() comes first */
+                long wantAll = bytes(Math.max(200, Math.min(15000, maxMs)));
+                if (want < wantAll && tail != null && System.currentTimeMillis() - tailAt < 12000) { int t = (int) Math.min(tail.length, wantAll - want); byte[] all = new byte[t + out.length];
+                    System.arraycopy(tail, tail.length - t, all, 0, t); System.arraycopy(out, 0, all, t, out.length); tail = null; return all; }
                 return out; }
             if (tail != null && System.currentTimeMillis() - tailAt < 12000) { int n = (int) Math.min(tail.length, bytes(maxMs)); byte[] out = new byte[n]; System.arraycopy(tail, tail.length - n, out, 0, n); tail = null; return out; }
             return null;

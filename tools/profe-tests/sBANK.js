@@ -13,6 +13,8 @@ const BANK = JSON.parse(fs.readFileSync(path.join(__dirname, "data/turnbank.json
     const run = (c) => { const a = c.a;
       switch (c.f) {
         case "act": return window.__vcAct(a);
+        case "near": return window.__drNear(a[0], a[1], a[2]);
+        case "verbIn": { const I = window.__drVerbIn(a); return I ? I.v : null; }
         case "intent": return window.__aiIntent(a);
         case "drReq": return window.__drReq(a);
         case "leave": return window.__vcLeave(a);
@@ -29,6 +31,7 @@ const BANK = JSON.parse(fs.readFileSync(path.join(__dirname, "data/turnbank.json
       switch (c.op) {
         case "k": return !!r && r.k === w;
         case "notk": return !r || r.k !== w;
+        case "drv": return !!r && !!r.I && r.I.v === w;
         case "dr": return !!r && (!w.v || (r.I && r.I.v === w.v)) && (!w.ts || w.ts.every((t) => (r.ts || []).includes(t))) && (!w.trd || !!r.trd);
         case "null": return r == null || r === "" || r === false;
         case "notnull": return r != null && r !== false && r !== "";
