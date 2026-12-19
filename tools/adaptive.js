@@ -601,7 +601,132 @@
     return false; }
   /* v423 (audit): the phrasings table is used only when it turns a wrong-looking answer into a right one; otherwise the learner's own words
      are kept for the breakdown (it said «You got these words right: «buen», «día»» for «buenos días») */
-  function adCheckEs(said, it) { const r1 = adCheckEs0(said, it, false); if (r1.ok) return r1; const r2 = adCheckEs0(said, it, true); return r2.ok ? r2 : r1; }
+  /* ==ANSWER-JUDGE (v443)== the learner asked for a FRAMEWORK for answers that mean the same, not one rule per log.
+     Four layers, one rule: «a different answer is wrong only with evidence».
+     1. Known: the lesson's answers + the generated alternatives (adMoreAlts…) + what was CONFIRMED before (this item, or a word swap
+        confirmed on two different sentences: ajLearned / ajPairs).
+     2. Evidence of a mistake: the checker (quickFixes), a wrong form of the right verb, agreement, articles, prepositions, ser/estar,
+        por/para, word order, a known wrong usage, a word that isn't Spanish, or meaning the English doesn't have.
+     3. Meaning frame (ajFrame): the English sentence's content words vs the learner's words through the dictionary's glosses. No
+        evidence + every content word of the learner's anchored in the English + ≥ 80 % of the English covered → «says the same in
+        other words» (accepted, «maybe»). A weaker match → «unsure» → the AI examiner (cloud brain only; Gemma isn't trusted to pass
+        an answer) → its «yes» is learned for next time, its «no» comes with the reason.
+     4. The learner can contest («pero significa lo mismo», «that's also correct»): the AI examiner looks at the last try.
+     Everything learned is logged («answer judge: …») so I can turn it into general rules. */
+  const AJ_FN = new Set("muy mucho mucha muchos muchas bien también tampoco ya aún todavía siempre nunca solo sólo más menos tan tanto que y o pero si no sí como cuando donde porque pues entonces así".split(" "));
+  const AJ_CONTEST = /(significa lo mismo|es lo mismo|tambi[eé]n (es correct|est[aá] bien|se puede|vale|funciona)|eso (es|est[aá]) (correct|bien)|no est[aá] mal|it'?s (also )?(right|correct|fine)|that'?s (also )?(right|correct)|means the same|same (thing|meaning)|also (right|correct|works)|that works too|isn'?t that (right|correct))/i;
+  function ajKey(it) { return String((it && (it.ck || it.id)) || adAcc(String(((it && it.ans) || [""])[0]).toLowerCase())); }
+  function ajNorm(s) { return adToks(adAcc(String(s || "").toLowerCase())).filter((w) => !AD_SUBJ.has(w)).join(" "); }
+  function ajSt() { const A = (S.adAlt = S.adAlt || {}); A.it = A.it || {}; A.no = A.no || {}; A.pr = A.pr || {}; A.log = A.log || []; return A; }
+  function ajCloud() { try { return typeof resolveTB === "function" && resolveTB() === "api" && typeof aiText === "function"; } catch (e) { return false; } }
+  function ajKnownW(w) { w = String(w).toLowerCase(); if (AD_ART.has(w) || AD_PREP.has(w) || AD_PRON.has(w) || AD_SUBJ.has(w) || AJ_FN.has(w) || /^\d+$/.test(w)) return true;
+    try { if (TG[w] || TG[adAcc(w)]) return true; } catch (e) {} try { if (adReadings(w).length) return true; } catch (e) {}
+    try { const L = window.__raLex && window.__raLex(); if (L && L.es && L.es.has(w)) return true; } catch (e) {} if (ajWmap().has(w)) return true;
+    try { if (typeof LEX !== "undefined" && LEX && typeof lexIdx === "function" && lexIdx(w) >= 0) return true; } catch (e) {} return false; }
+  /* glosses from every dictionary the app has: the course glossary (TG), the word bank (W), the big dictionary (LEX, when loaded),
+     the synonyms list (a listed synonym's English counts too), and the lemma of any verb form or inflected adjective/noun */
+  let AJ_W = null; function ajWmap() { if (AJ_W) return AJ_W; AJ_W = new Map(); try { W.forEach((e) => String(e[0]).split(/,\s*/).forEach((x) => { x = x.toLowerCase().trim(); if (x && !AJ_W.has(x)) AJ_W.set(x, String(e[2] || "")); })); } catch (e) {} return AJ_W; }
+  let AJ_SA = null; function ajSAmap() { if (AJ_SA) return AJ_SA; AJ_SA = new Map(); try { SA_DATA.forEach((e) => { const ws = [e[0]].concat(String(e[4] || "").split("|")).filter(Boolean).map((x) => x.toLowerCase()); ws.forEach((x) => { const g = AJ_SA.get(x) || []; g.push(String(e[1] || "")); AJ_SA.set(x, g); }); }); } catch (e) {} return AJ_SA; }
+  const AJ_GC = new Map();
+  function ajGloss(w) { w = String(w || "").toLowerCase(); if (AJ_GC.has(w)) return AJ_GC.get(w); const out = new Set();
+    const addS = (t) => String(t || "").toLowerCase().replace(/\([^)]*\)/g, " ").split(/[^a-z]+/).forEach((x) => { if (x.length > 2 && !AD_ENSTOP.has(x) && !/^(something|someone|somebody|one's|oneself|thing|way|kind|person|act|form|sense|very)$/.test(x)) out.add(adEnStem(x)); });
+    const F = new Set([w, adAcc(w)]); try { adReadings(w).forEach((r) => F.add(r.v)); } catch (e) {}
+    [w.replace(/(ísim)(o|a|os|as)$/, "o"), w.replace(/os$|as$/, "o"), w.replace(/a$/, "o"), w.replace(/es$/, ""), w.replace(/s$/, "")].forEach((x) => { if (x.length > 2) F.add(x); });
+    let lexOk = false; try { lexOk = typeof LEX !== "undefined" && LEX && typeof lexIdx === "function"; } catch (e) {}
+    F.forEach((f) => { try { const g = TG[f]; if (g) addS(g[2]); } catch (e) {} const wb = ajWmap().get(f); if (wb) addS(wb);
+      if (lexOk) { try { const k = LEX.F.get(f); if (k != null) addS(String(LEX.L[k][2]).split(/;\s*/).slice(0, 3).join(" ")); } catch (e) {} }
+      (ajSAmap().get(f) || []).forEach(addS); });
+    if (lexOk && !out.size) { try { const k = lexIdx(w); if (k >= 0) addS(String(LEX.L[k][2]).split(/;\s*/).slice(0, 3).join(" ")); } catch (e) {} }
+    AJ_GC.set(w, out); if (AJ_GC.size > 4000) AJ_GC.clear(); return out; }
+  const ajContent = (s) => adToks(s).filter((w) => !AD_ART.has(w) && !AD_PREP.has(w) && !AD_PRON.has(w) && !AD_SUBJ.has(w) && !AJ_FN.has(w) && !/^(es|son|era|fue|está|están|estoy|soy|hay|he|ha|has|han|hemos)$/.test(w));
+  const ajLem = (w) => { const S0 = new Set([adAcc(w)]); try { adReadings(w).forEach((r) => S0.add(adAcc(r.v))); } catch (e) {} return S0; };
+  const ajSame = (a, b) => { if (adAcc(a) === adAcc(b)) return true; const A = ajLem(a), B = ajLem(b); for (const x of A) if (B.has(x)) return true; const ga = ajGloss(a), gb = ajGloss(b); for (const x of ga) if (gb.has(x)) return true; return false; };
+  /* the meaning frame, against the lesson's answer (what each of its content words means) and the English sentence */
+  const AJ_LIGHT = new Set(["hacer", "dar", "tener", "poner", "llevar", "echar", "tomar", "pasar", "estar", "ser", "ir", "quedar", "haber"]);
+  /* the meaning frame: the learner's content words are paired one to one with the lesson answer's (same word or lemma first, then a
+     shared meaning); what is left over on either side is meaning added or missing. A left-over pair whose meanings the dictionaries
+     know and that share none is evidence of a different word, not a synonym. */
+  function ajFrame(said, en, model) { const E = [...new Set(adEnNorm(String(en || "").replace(/\([^)]*\)/g, " ")).filter((w) => !AD_ENSTOP.has(w) && w.length > 2).map(adEnStem))];
+    const L = ajContent(said), M = ajContent(model || ""); let unk = 0; L.forEach((w) => { if (!ajKnownW(w)) unk++; });
+    const pl = new Array(L.length).fill(-1), pm = new Array(M.length).fill(-1);
+    const lem = (w) => ajLem(w), eq = (a, b) => { if (adAcc(a) === adAcc(b)) return true; const A = lem(a), B = lem(b); for (const x of A) if (B.has(x)) return true; return false; };
+    L.forEach((w, i) => { const k = M.findIndex((m, j) => pm[j] < 0 && eq(w, m)); if (k >= 0) { pl[i] = k; pm[k] = i; } });
+    L.forEach((w, i) => { if (pl[i] >= 0) return; const gw = ajGloss(w); const k = M.findIndex((m, j) => { if (pm[j] >= 0) return false; const gm = ajGloss(m); for (const x of gw) if (gm.has(x)) return true; return false; }); if (k >= 0) { pl[i] = k; pm[k] = i; } });
+    /* a left-over learner word that names a word of the English sentence pairs with a left-over answer word that names the same
+       English word, or names none of them (the dictionaries miss senses: «obtuvo» / «sacó» both 'got') */
+    { const hitE = (w) => { const g = ajGloss(w); return E.filter((e) => g.has(e)); };
+      L.forEach((w, i) => { if (pl[i] >= 0) return; const he = hitE(w); if (!he.length) return; const k = M.findIndex((m, j) => { if (pm[j] >= 0) return false; const hm = hitE(m); return !hm.length || hm.some((e) => he.includes(e)); }); if (k >= 0) { pl[i] = k; pm[k] = i; } }); }
+    /* pairs that are one word in another form: a change of number is always a mistake; a change of gender only follows a swapped noun */
+    const st = (x) => adAcc(x).replace(/(es|s)$/, "").replace(/[oa]$/, ""), pl_ = (x) => /[^aeiouáéíóú]s$|[aeiou]s$/.test(adAcc(x)) && !/(is|us|sis)$/.test(adAcc(x));
+    let infNum = 0, infGen = 0, swapped = 0; L.forEach((w, i) => { if (pl[i] < 0) return; const m = M[pl[i]]; if (adAcc(w) === adAcc(m)) return; if (st(w) === st(m)) { if (pl_(w) !== pl_(m)) infNum++; else infGen++; } else if (!eq(w, m)) swapped++; });
+    const uL = L.filter((_, i) => pl[i] < 0), uM = M.filter((_, j) => pm[j] < 0); let clash = false;
+    uL.forEach((l) => { const gl = ajGloss(l); if (!gl.size) return; uM.forEach((m) => { const gm = ajGloss(m); if (gm.size) clash = true; }); });
+    const covE = new Set(); L.forEach((w) => { const g = ajGloss(w); E.forEach((e) => { if (g.has(e)) covE.add(e); }); });
+    const light = uL.filter((w) => [...ajLem(w)].some((x) => AJ_LIGHT.has(x))).length, uLe = uL.some((w) => { const g = ajGloss(w); return E.some((e) => g.has(e)); });
+    return { E: E.length, M: M.length, L: L.length, uL: uL.length, uM: uM.length, light, uLe, clash, infNum, infGen, swapped, covM: M.length ? (M.length - uM.length) / M.length : 1, anch: L.length ? (L.length - uL.length) / L.length : 1, covE: E.length ? covE.size / E.length : 0, unk, uLw: uL, uMw: uM }; }
+  function ajFinite(s) { const out = []; adToks(s).forEach((w, k, T) => { let R = []; try { R = adReadings(w).filter((r) => !/^(inf|ger|part)$/.test(r.t)); } catch (e) {} if (R.length) out.push({ w, k, R, dat: /^(me|te|le|nos|os|les|se)$/.test(T[k - 1] || "") || /^(me|te|le|nos|os|les)$/.test(T[k - 2] || "") }); }); return out; }
+  function ajUnsure(r, said, it) { if (!r || r.ok || !it || it.dir !== "en-es" || !r.best) return null; const I = r.issues || [];
+    if (!I.length || I.length > 6) return null; if (r.fx && r.fx.length) return null;
+    if (I.some((x) => /^(serestar|porpara|usage|suporder|ennum|cj)$/.test(x.type))) return null; // hard evidence
+    let cap = ""; const accSe = /(^|\s)se (me|te|le|nos|les)\s/i.test(said);
+    if (I.some((x) => x.type === "verb")) { if (!accSe) return null; cap = "ai"; } // a wrong form of the right verb — except the «se me olvidó» construction
+    said = (r.best.L || adToks(said)).join(" "); const model = (r.best.M || adToks(r.best.ans || it.ans[0])).join(" "); // both as the grader compared them (regional words normalised)
+    const content = I.some((x) => x.type === "word" || x.type === "syn") || (() => { const L = ajContent(said).map(adAcc), M = new Set(ajContent(model).map(adAcc)); return L.some((w) => !M.has(w)); })(), FW = (w) => { w = String(w || "").toLowerCase(); return AD_ART.has(w) || AD_PREP.has(w) || AD_PRON.has(w); };
+    if (!content && I.some((x) => /^(article|agree|prep|pron)$/.test(x.type) || (x.type === "missing" && FW(x.a)) || (x.type === "extra" && FW(x.l)))) return null; // only small words changed: a real mistake
+    if (!adToks(said).every(ajKnownW)) return null;
+    /* agreement changes only when the noun they agree with was swapped («el cuarto es pequeño» for «la habitación es pequeña»):
+       «mucho agua», «la casa es bonito» are mistakes */
+    { const T = adToks(said), MS = new Set(adToks(model).map(adAcc)); for (const x of I) { if (x.type !== "agree" && x.type !== "article") continue; const k = T.findIndex((w) => adAcc(w) === adAcc(String(x.l || "").toLowerCase()));
+        const noun = (w) => { if (!w || MS.has(adAcc(w)) || AD_ART.has(w) || AD_PREP.has(w) || AJ_FN.has(w)) return false; try { if (adReadings(w).length) return false; } catch (e) {} return true; };
+        const near = [T[k + 1], T[k - 1], /^(es|son|está|están|era|eran|fue|fueron|estaba|estaban)$/.test(T[k - 1] || "") ? T[k - 2] : null].filter(noun);
+        if (k < 0 || !near.length) return null; } }
+    /* every finite verb of the lesson's answer needs one in the learner's with the same tense and person (a «me/nos…» construction may change the person) */
+    { const TC = (t) => (t === "perf" ? "pret" : t), MV = ajFinite(model), LV = ajFinite(said); if (MV.length && !LV.length) return null;
+      const used = new Set(); /* one learner verb for each answer verb: «…fue increíble, pero al final lluvia» has no verb for «llovió» */
+      for (const m of MV) { let ok = -1, soft = -1; LV.forEach((l, li) => { if (used.has(li)) return; for (const a of l.R) for (const b of m.R) { if (TC(a.t) !== TC(b.t)) continue; if (a.pi == null || b.pi == null || a.pi === b.pi) { if (ok < 0) ok = li; } else if (l.dat && soft < 0) soft = li; } });
+        if (ok < 0 && soft < 0) return null; used.add(ok >= 0 ? ok : soft); if (ok < 0) cap = "ai"; } }
+    const F = ajFrame(said, it.src || it.q || "", model); if (F.unk || !F.M) return null;
+    if (F.infNum || (F.infGen && !F.swapped && !F.uL)) return null; // «mercados» for «mercado», «pequeña» with the same noun: a form mistake
+    if (!cap && content && !F.uL && !F.uM) return { level: "maybe", F }; // every content word paired: the same meaning in other words
+    /* the examiner only for a real rephrase: at most one word left over on each side (a support verb like «hacer» extra), and no
+       left-over pair the dictionaries know to mean different things */
+    if (F.uM > 1 || F.uL - F.light > 1 || F.light > 1 || (F.uM && !F.uL)) return null;
+    /* one word swapped for a word the dictionaries give another meaning: they often miss a sense («obtuvo» / «sacó», «castellano» /
+       «español»), so only the examiner may decide («aiq»: asked when there is one, otherwise the usual correction) */
+    if (F.clash) return F.uL === 1 && F.uM === 1 && !cap ? { level: "aiq", F } : null;
+    if (!F.uM && F.uL > F.light && !F.uLe) return null; // a word added that the English doesn't have: added meaning
+    if (F.covM >= 0.5) return { level: "ai", F }; return null; }
+  /* confirmed before: this sentence for this item, or each swapped word confirmed on two different sentences */
+  function ajLearned(said, it) { if (!it || it.dir !== "en-es" || !S) return null; const A = ajSt(), n = ajNorm(said), k = ajKey(it);
+    if (!(A.it[k] || []).includes(n)) return null; const ans = String(it.ans[0]);
+    return { ok: true, alt: true, learned: true, issues: [], accents: [], fx: [], best: { d: 0, ops: [], L: adToks(said), M: adToks(ans), ans }, usage: ["Yes — that says the same thing (checked before); the lesson's version is «" + ans.replace(/[.!]+$/, "") + "»."] }; }
+  function ajPairs(r) { try { const A = ajSt(); const P = (r.issues || []); if (!P.length || !P.every((x) => x.type === "word" && x.l && x.a)) return false;
+      if (!P.every((x) => ((A.pr[adAcc(String(x.l).toLowerCase()) + ">" + adAcc(String(x.a).toLowerCase())] || {}).k || []).length >= 2)) return false;
+      r.ok = true; r.alt = true; r.issues = []; r.usage = ["Yes — «" + P.map((x) => x.l).join("», «") + "» works here too (it was confirmed on other sentences)."]; return true; } catch (e) { return false; } }
+  function ajLearn(it, said, r, by, why) { try { const A = ajSt(), k = ajKey(it), n = ajNorm(said); A.it[k] = (A.it[k] || []).filter((x) => x !== n).concat(n).slice(-12);
+      const ks = Object.keys(A.it); if (ks.length > 1500) delete A.it[ks[0]];
+      ((r && r.issues) || []).forEach((x) => { if (x.type === "word" && x.l && x.a) { const pk = adAcc(String(x.l).toLowerCase()) + ">" + adAcc(String(x.a).toLowerCase()); const e = (A.pr[pk] = A.pr[pk] || { k: [] }); if (!e.k.includes(k)) e.k.push(k); e.k = e.k.slice(-6); } });
+      A.log.push({ t: Date.now(), en: it.src || it.q || "", model: it.ans[0], said, by, why: why || "" }); A.log = A.log.slice(-200);
+      try { window.__vlog("profe", "answer judge: ACCEPTED (" + by + ") «" + said + "» for «" + (it.src || "").slice(0, 60) + "» — lesson «" + it.ans[0] + "»" + (why ? " · " + why : "")); } catch (e) {} try { adSave(); } catch (e) {} } catch (e) {} }
+  function ajReject(it, said, why) { try { const A = ajSt(), k = ajKey(it), n = ajNorm(said); A.no[k] = (A.no[k] || []).filter((x) => x.n !== n).concat({ n, why: why || "" }).slice(-12); const ks = Object.keys(A.no); if (ks.length > 800) delete A.no[ks[0]];
+      try { window.__vlog("profe", "answer judge: not accepted «" + said + "» for «" + (it.src || "").slice(0, 60) + "»" + (why ? " · " + why : "")); } catch (e) {} } catch (e) {} }
+  function ajRejected(it, said) { try { const A = ajSt(); return (A.no[ajKey(it)] || []).find((x) => x.n === ajNorm(said)) || null; } catch (e) { return null; } }
+  const AJ_SYS = "You are a strict, fair DELE examiner for Spanish (Spain and Latin America). A learner translated an English sentence into Spanish. Decide whether the learner's Spanish is CORRECT: grammatical, natural enough for a native speaker to accept, and saying the same thing as the English (same tense or time, same people and number, nothing important added or left out). Accept synonyms, regional words, other natural word orders and other natural structures. Spoken answers have no punctuation or accents: ignore those. Reply with ONE line of JSON only: {\"ok\":true|false,\"why\":\"<one short sentence in English>\",\"better\":\"<the most natural Spanish, or empty>\"}. If not ok, name the exact problem in «why».";
+  async function ajAsk(it, said, ms) { if (!ajCloud()) return null; const user = "English: " + (it.src || it.q || "") + "\nThe lesson's answers: " + (it.ans || []).slice(0, 3).join(" | ") + "\nThe learner said: " + said;
+    try { ajAsk.n = (ajAsk.n || 0) + 1; aiText.cap = 160; aiText.fast = 1; const pr = aiText(AJ_SYS, user); aiText.fast = 0; const t = await Promise.race([pr, new Promise((r) => setTimeout(() => r(""), ms || 8000))]); aiText.cap = 0;
+      const m = /\{[\s\S]*\}/.exec(t || ""); if (!m) return null; const j = JSON.parse(m[0]); return { ok: j.ok === true, why: String(j.why || "").trim(), better: String(j.better || "").trim() }; } catch (e) { aiText.cap = 0; aiText.fast = 0; return null; } }
+  /* judge (and remember) one answer: true / false / null (no examiner) */
+  async function ajJudge(it, said, ms) { if (!it || !said) return null; if (window.__ajStub) { const v = window.__ajStub(it, said); if (v) { if (v.ok) ajLearn(it, said, adCheckEs0(said, it, true), "AI", v.why); else ajReject(it, said, v.why); } return v; }
+    const v = await ajAsk(it, said, ms); if (!v) return null; if (v.ok) ajLearn(it, said, adCheckEs0(said, it, true), "AI", v.why); else ajReject(it, said, v.why); return v; }
+  function adCheckEs(said, it) { try { if (typeof LEX !== "undefined" && !LEX && typeof loadLex === "function") loadLex().catch(() => {}); } catch (e) {} const lr = ajLearned(said, it); if (lr) return lr;
+    const r1 = adCheckEs0(said, it, false); if (r1.ok) return r1; const r2 = adCheckEs0(said, it, true); if (r2.ok) return r2;
+    const r = r1; if (!(it && it.dir === "en-es")) return r; if (ajPairs(r)) return r;
+    const u = ajUnsure(r, said, it); if (u) { r.unsure = u.level; r.frame = u.F; const no = ajRejected(it, said);
+      if (no) { r.unsure = null; r.judged = no; }
+      else if (u.level === "maybe" && !window.__ajStrict) { r.ok = true; r.alt = true; r.maybe = true; r.issues = []; r.usage = ["That says the same thing in other words — it looks right to me. The lesson's version: «" + String(it.ans[0]).replace(/[.!]+$/, "") + "»."]; } }
+    return r; }
+  window.__aj = { why: (s, it) => { const r1 = adCheckEs0(s, it, false); const model = r1.best && r1.best.ans; return { issues: (r1.issues || []).map((x) => x.type), fx: r1.fx, F: ajFrame(s, it.src, model), fin: [ajFinite(model).map((x) => x.w + ':' + x.R.map((r) => r.t + r.pi).join('/')), ajFinite(s).map((x) => x.w + ':' + x.R.map((r) => r.t + r.pi).join('/'))], known: adToks(s).filter((w) => !ajKnownW(w)), g: adToks(s).concat(adToks(model)).map((w) => w + '=' + [...ajGloss(w)].slice(0, 8).join(',')) }; }, warm: () => { try { return loadLex(); } catch (e) { return Promise.resolve(); } }, judge: ajJudge, unsure: (s, it) => { const r = adCheckEs(s, it); return r.unsure || (r.maybe ? "maybe" : r.ok ? "ok" : "wrong"); }, frame: ajFrame, learned: () => ajSt(), contest: AJ_CONTEST, cloud: ajCloud, check: (s, it) => adCheckEs(s, it), key: ajKey, reset: () => { S.adAlt = null; } };
+  /* ==/ANSWER-JUDGE== */
   function adCheckEs0(said, it, PH) { const adPhr2 = PH ? adPhr : (t) => t;
     let A0 = it.ans; if (it.dir === "en-es" && !AD_GEN_EN.test(String(it.src || ""))) { const ex = []; A0.forEach((a) => adGenderAlts(a).forEach((g) => { if (!A0.includes(g) && !ex.includes(g)) ex.push(g); })); A0 = A0.concat(ex); }
     const PA = []; if (it.dir === "en-es") A0.forEach((a) => adPretAlts(a).forEach((g) => { if (!A0.includes(g) && !PA.includes(g)) PA.push(g); })); A0 = A0.concat(PA);
@@ -890,6 +1015,17 @@
       const accent = ok && !(" " + s.toLowerCase() + " ").includes(" " + it.ans.toLowerCase() + " ") && adAcc(s.toLowerCase()).includes(adAcc(it.ans.toLowerCase()));
       chk = { ok, issues: ok ? [] : [{ type: "cj", said: s.split(/\s+/).pop() }], accents: accent ? [{ l: s.split(/\s+/).pop(), a: it.ans }] : [] }; }
     else chk = it.dir === "en-es" ? adCheckEs(s, it) : adCheckEn(s, it);
+    /* v443 answer judge: a contested try, or a try that is unsure (no evidence of a mistake, not a known answer) → the AI examiner */
+    if (PR.kind === "tr" && it.dir === "en-es" && ajCloud() && !PR.ajBusy) { const last = PR.att.length ? PR.att[PR.att.length - 1].said : "";
+      const contest = AJ_CONTEST.test(s) && last && !chk.ok, unsure = !chk.ok && (chk.unsure === "ai" || chk.unsure === "aiq");
+      if (contest || unsure) { const try0 = contest ? last : s, fb0 = PR.fb; PR.ajBusy = 1; PR.fb = Object.assign({}, fb0 || {}, { ok: false, said: try0, lines: ["🔎 Checking your version…"], look: 1 }); tRender();
+        ajJudge(it, try0, 15000).then((v) => { PR.ajBusy = 0; if (!PR || PR.it !== it || PR.over) return;
+          if (v && v.ok) { const c2 = adCheckEs(try0, it); c2.ok = true; c2.alt = true; c2.usage = ["You're right — that works too." + (v.why ? " " + v.why : "")]; PR.tries++; return adFinish(true, c2); }
+          if (contest) { PR.fb = Object.assign({}, fb0 || {}, { lines: [v ? "I checked it: " + (v.why || "it doesn't quite say the same thing.") : "I couldn't check it right now."].concat((fb0 && fb0.lines) || []) }); tRender(); return; }
+          if (v) chk.judged = { why: v.why }; adAnswer2(s, it, chk); }); return; } }
+    adAnswer2(s, it, chk);
+  }
+  function adAnswer2(s, it, chk) {
     // the answer policy: accents count in typed Spanish (one hint, one retry); spoken answers are never judged on accents
     if (chk.ok && chk.accents && chk.accents.length && (PR.kind === "cj" || it.dir === "en-es")) {
       if (!window.__prTyped) chk.accents = [];
@@ -903,11 +1039,14 @@
     // feedback: what is wrong and where; a clue from the second try on
     const lvl = PR.tries >= 2 ? 2 : 1;
     let lines = PR.kind === "cj" ? [adCjWhy(it, chk.issues[0].said, lvl)] : chk.issues.slice(0, 3).map((x) => (it.dir === "en-es" ? adWhy(x, lvl) : adWhyEn(x, it, lvl)));
+    /* v443: the examiner's reason replaces guessed ones; with no examiner and no evidence of a mistake, say so honestly */
+    if (chk.judged && chk.judged.why) lines = ["Not quite: " + chk.judged.why];
+    else if (chk.unsure === "ai" && PR.kind === "tr") lines = ["That may work too — it's another way of saying it, and I can't check it for sure. The lesson's version: «" + String(it.ans[0]).replace(/[.!]+$/, "") + "». Say that one, or tap Next."];
     if (lvl >= 2 && it.note && PR.kind === "tr" && !lines.some((l) => /💡/.test(l))) lines.push("💡 Clue: " + it.note);
     lines = [...new Set(lines)];
-    if (PR.kind === "tr" && chk.issues.length > 3) lines = ["That's quite different from the sentence: check the whole thing, word by word." + (lvl >= 2 && it.note ? " 💡 Clue: " + it.note : "")];
+    if (PR.kind === "tr" && chk.issues.length > 3 && !chk.judged && chk.unsure !== "ai") lines = ["That's quite different from the sentence: check the whole thing, word by word." + (lvl >= 2 && it.note ? " 💡 Clue: " + it.note : "")];
     // the most useful clue: the sentence itself, with gaps where yours differs
-    if (PR.kind === "tr") { const sh = adShape(it, chk, lvl); if (sh) { lines = lines.map((l) => l.replace(/\s*💡 Clue: (it|the right one|the word we need) starts with «[^»]*»(…)?( \(\d+ letters\))?\.?/g, "")); lines.push(sh); } }
+    if (PR.kind === "tr" && chk.unsure !== "ai") { const sh = adShape(it, chk, lvl); if (sh) { lines = lines.map((l) => l.replace(/\s*💡 Clue: (it|the right one|the word we need) starts with «[^»]*»(…)?( \(\d+ letters\))?\.?/g, "")); lines.push(sh); } }
     else if (PR.kind === "cj") lines.push("🧩 " + it.ans.split(" ").map((w) => adGap(w, lvl)).join(" ") + " (" + it.ans.replace(/\s/g, "").length + " letters)");
     PR.fb = { ok: false, said: s, lines, left: AD_TRIES - PR.tries, chk }; PR.att.push({ said: s, lines });
     const [pes, pen] = tpick(TEACH.retry); logMsg("a", pes + " " + lines.join(" "));

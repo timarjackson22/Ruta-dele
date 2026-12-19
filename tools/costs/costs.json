@@ -38,7 +38,7 @@
    "mature": 0.4
   },
   "days_per_month": 12,
-  "ai_turns_per_day": 17,
+  "ai_turns_per_day": 18,
   "ai_in_tokens": 2500,
   "ai_cached_share": 0.8,
   "ai_out_tokens": 200,
@@ -110,11 +110,11 @@
      "quote": false,
      "once": false,
      "year": {
-      "test": 8.74,
-      "soft": 208.08,
-      "launch": 1872.72,
-      "growth": 8323.2,
-      "mature": 16646.4
+      "test": 9.25,
+      "soft": 220.32,
+      "launch": 1982.88,
+      "growth": 8812.8,
+      "mature": 17625.6
      }
     },
     {
@@ -133,11 +133,11 @@
      "quote": false,
      "once": false,
      "year": {
-      "test": 174.79,
-      "soft": 4161.6,
-      "launch": 37454.4,
-      "growth": 166464.0,
-      "mature": 332928.0
+      "test": 185.07,
+      "soft": 4406.4,
+      "launch": 39657.6,
+      "growth": 176256.0,
+      "mature": 352512.0
      }
     },
     {
@@ -156,11 +156,11 @@
      "quote": false,
      "once": false,
      "year": {
-      "test": 349.57,
-      "soft": 8323.2,
-      "launch": 74908.8,
-      "growth": 332928.0,
-      "mature": 665856.0
+      "test": 370.14,
+      "soft": 8812.8,
+      "launch": 79315.2,
+      "growth": 352512.0,
+      "mature": 705024.0
      }
     }
    ]
@@ -1183,83 +1183,83 @@
  "totals": {
   "cheap": {
    "test": {
-    "sum": 881.86,
+    "sum": 882.37,
     "quotes": 0,
-    "per_mau": 41.99
+    "per_mau": 42.02
    },
    "soft": {
-    "sum": 5866.34,
+    "sum": 5878.58,
     "quotes": 0,
-    "per_mau": 11.73
+    "per_mau": 11.76
    },
    "launch": {
-    "sum": 50643.42,
+    "sum": 50753.58,
     "quotes": 0,
-    "per_mau": 11.25
+    "per_mau": 11.28
    },
    "growth": {
-    "sum": 224154.64,
+    "sum": 224644.24,
     "quotes": 0,
-    "per_mau": 11.21
+    "per_mau": 11.23
    },
    "mature": {
-    "sum": 448040.08,
+    "sum": 449019.28,
     "quotes": 0,
-    "per_mau": 11.2
+    "per_mau": 11.23
    }
   },
   "modest": {
    "test": {
-    "sum": 7643.29,
+    "sum": 7653.57,
     "quotes": 1,
-    "per_mau": 363.97
+    "per_mau": 364.46
    },
    "soft": {
-    "sum": 50717.37,
+    "sum": 50962.17,
     "quotes": 1,
-    "per_mau": 101.43
+    "per_mau": 101.92
    },
    "launch": {
-    "sum": 210634.55,
+    "sum": 212837.75,
     "quotes": 1,
-    "per_mau": 46.81
+    "per_mau": 47.3
    },
    "growth": {
-    "sum": 752073.64,
+    "sum": 761865.64,
     "quotes": 1,
-    "per_mau": 37.6
+    "per_mau": 38.09
    },
    "mature": {
-    "sum": 1371179.56,
+    "sum": 1390763.56,
     "quotes": 1,
-    "per_mau": 34.28
+    "per_mau": 34.77
    }
   },
   "best": {
    "test": {
-    "sum": 42791.51,
+    "sum": 42812.08,
     "quotes": 4,
-    "per_mau": 2037.69
+    "per_mau": 2038.67
    },
    "soft": {
-    "sum": 91892.22,
+    "sum": 92381.82,
     "quotes": 4,
-    "per_mau": 183.78
+    "per_mau": 184.76
    },
    "launch": {
-    "sum": 501918.97,
+    "sum": 506325.37,
     "quotes": 4,
-    "per_mau": 111.54
+    "per_mau": 112.52
    },
    "growth": {
-    "sum": 2090772.64,
+    "sum": 2110356.64,
     "quotes": 4,
-    "per_mau": 104.54
+    "per_mau": 105.52
    },
    "mature": {
-    "sum": 4140906.4,
+    "sum": 4180074.4,
     "quotes": 4,
-    "per_mau": 103.52
+    "per_mau": 104.5
    }
   }
  }
