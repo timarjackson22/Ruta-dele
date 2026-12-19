@@ -460,6 +460,32 @@ body.read-page #app .note2 .nl { font-size: 15px }
 .pvg-note { padding: 12px 14px; margin-bottom: 12px; border-radius: 14px; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--line) }
 .pvg-note p { color: var(--muted) }
 
+/* v442 (learner 19 Dec: «improve how the Profe settings are presented»): switches instead of loose checkboxes, labels above their fields,
+   and each AI / Whisper as its own card with a status chip */
+.pvg-b label.row:has(> input[type=checkbox]) { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 14px; margin: 2px 0 !important; padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; line-height: 1.35; color: var(--ink, inherit); text-align: left }
+.pvg-b label.row:has(> input[type=checkbox]) > span { flex: 1; min-width: 0 }
+.pvg-b label.row > input[type=checkbox] { order: 2; -webkit-appearance: none; appearance: none; flex: none; width: 48px; height: 29px; margin: 0; border-radius: 15px; background: #cdd2da; position: relative; cursor: pointer; transition: background .2s ease; border: 0 }
+.pvg-b label.row > input[type=checkbox]::before { content: ""; position: absolute; top: 2px; left: 2px; width: 25px; height: 25px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .28); transition: transform .2s ease }
+.pvg-b label.row > input[type=checkbox]:checked { background: #34c759 }
+.pvg-b label.row > input[type=checkbox]:checked::before { transform: translateX(19px) }
+.pvg-b label.row > input[type=checkbox]:focus-visible { outline: 2px solid var(--accent, #0b7a6b); outline-offset: 2px }
+.pvg-b .row:has(> label.small:first-child + input), .pvg-b .row:has(> label.small:first-child + select) { flex-wrap: wrap; row-gap: 6px; align-items: center }
+.pvg-b .row > label.small:first-child:has(+ input), .pvg-b .row > label.small:first-child:has(+ select) { flex: 1 0 100%; font-size: 13px; font-weight: 600; color: var(--ink, inherit) }
+.pvg-b .row > label.small + input, .pvg-b .row > label.small + select { flex: 1 1 10em; min-width: 0; max-width: none !important }
+.pvsub { border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 96%, #e9eef5); margin: 8px 0 0; overflow: hidden }
+.pvsub > summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 11px 12px; cursor: pointer }
+.pvsub > summary::-webkit-details-marker { display: none }
+.pvsub > summary::after { content: "›"; font-size: 20px; color: var(--muted); transition: transform .2s ease; line-height: 1 }
+.pvsub[open] > summary::after { transform: rotate(90deg) }
+.pvsub[open] > summary { border-bottom: 1px solid var(--line) }
+.pvsub-t { flex: 1; min-width: 0; display: flex; flex-direction: column }
+.pvsub-t b { font-size: 15px; font-weight: 650 }
+.pvsub-t small { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pvsub-b { padding: 4px 12px 12px }
+.pvchip { flex: none; font-size: 12px; font-weight: 650; padding: 3px 9px; border-radius: 999px; background: #eceff3; color: #5b6472; white-space: nowrap }
+.pvchip.ok { background: #e3eefc; color: #1d5fbf }
+.pvchip.on { background: #dcf5e3; color: #1d7a3c }
+
 /* v413: Profe lands on the practice icons; a parked exercise is offered first; «‹ All practice» is clear on every exercise */
 #tutor .prresume { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 16px; padding: 12px 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, .06); flex-shrink: 0; font: inherit; color: inherit; cursor: pointer }
 #tutor .prresume .prr-i { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--accent, #0b7a6b); color: #fff; font-size: 14px }

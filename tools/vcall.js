@@ -1678,7 +1678,7 @@
     if (window.__whOk && window.__whOk() && Date.now() - (window.__whTried || 0) > 4000) { let w = null; try { w = await window.__whTurn(ms, phone, ctx0 != null ? ctx0 : VC.lastPro || ""); } catch (e) {}
       if (w) { if (window.__vcOn && VC.tm) VC.tm.sl = (VC.tm.sl || 0) + 1; return w; }
       if (!(vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas())) return null; }
-    let b64 = ""; try { b64 = AndroidSTT.clip(Math.max(800, Math.min(15000, Math.round(ms)))) || ""; } catch (e) {}
+    let b64 = window.__micClip(ms); /* v442 */
     if (!b64 || b64.length < 8000) { try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen: no audio kept (" + why + ") · app-owned mic audio " + (window.__ownMicLive ? (AndroidSTT.ownState ? String(AndroidSTT.ownState()) : "on") : "off") + " · clip " + b64.length + " chars"); } catch (e) {} return null; }
     const ctx = String(ctx0 != null ? ctx0 : VC.lastPro || "").slice(-300), t0 = Date.now();
     const prompt = "You are the second listener in a Spanish lesson. The audio is a learner of Spanish (a native English speaker) answering their teacher; they may make grammar mistakes and mix in English words. Write EXACTLY what they said, word for word, in the language(s) they used — keep their mistakes, do not correct or complete anything, do not add words they did not say. If a stretch is silent or unclear, leave it out. The teacher had just said: «" + ctx + "». The phone's own recogniser heard: «" + String(phone || "").slice(0, 200) + "». Answer only JSON: {\"text\": \"…\", \"sure\": 0 to 1}.";

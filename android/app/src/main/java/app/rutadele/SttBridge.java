@@ -133,6 +133,26 @@ public class SttBridge {
     }
     @JavascriptInterface
     public boolean clips() { return true; }
+    /* v442 (S24 call 19 Dec: «Whisper: no audio kept (0 chars)» on most turns): a clip of more than ~9 s as one base64 string is larger than
+       the WebView bridge passes in one call (about 1 MB as UTF-16), so it arrived empty. clipBegin() prepares the clip and says how many
+       pieces it has; clipPart(i) hands one piece (120,000 characters) at a time. Memory only; dropped after the last piece or the next clip. */
+    String clipB64 = null; static final int CLIP_PART = 120000;
+    @JavascriptInterface
+    public int clipBegin(int maxMs) {
+        try { clipB64 = null; byte[] pcm = keep.last(maxMs); if (pcm == null || pcm.length < MicKeep.bytes(300)) return 0;
+            clipB64 = android.util.Base64.encodeToString(MicKeep.wav(pcm), android.util.Base64.NO_WRAP);
+            return (clipB64.length() + CLIP_PART - 1) / CLIP_PART; } catch (Throwable t) { clipB64 = null; return 0; }
+    }
+    @JavascriptInterface
+    public String clipPart(int i) {
+        String b = clipB64; if (b == null || i < 0) return ""; int a = i * CLIP_PART; if (a >= b.length()) return "";
+        int e = Math.min(b.length(), a + CLIP_PART); String out = b.substring(a, e); if (e >= b.length()) clipB64 = null; return out;
+    }
+    /* v442: the page says whether Whisper (the learner's free Groq key) hears the answers. With it on, a stretch the recogniser returned no
+       words for is exactly what Whisper rescues, so it no longer counts toward switching the app's own audio off for the run. */
+    volatile boolean whisper = false;
+    @JavascriptInterface
+    public void setWhisper(boolean on) { whisper = on; }
     @JavascriptInterface
     public boolean ownAudio() { return android.os.Build.VERSION.SDK_INT >= 33; }
     @JavascriptInterface
@@ -202,7 +222,7 @@ public class SttBridge {
     void recoverDone(final int my, String text) {
         if (!recovering) return; recovering = false; recovId++;
         if (text != null && !text.isEmpty()) { ownFail = 0; js("note", "recovered «" + text + "»"); js("final", text); }
-        else if (++ownFail >= 3) ownOff("3 stretches of speech with no words");
+        else if (!whisper && ++ownFail >= 3) ownOff("3 stretches of speech with no words");
         lastPartial = "";
         if (continuous && active) {
             if (text == null || text.isEmpty()) js("note", "reopen after error 7 (recover: nothing)");

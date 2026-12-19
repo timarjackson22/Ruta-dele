@@ -276,7 +276,12 @@
   }
   /* v382 (Tab S9 FE log 16:24: «tranque» — Panama for a traffic jam — and «Mi jefe…» for «My boss…» were marked wrong):
      regional words for the same thing count, and a person noun may be either gender when the English doesn't say which */
-  const adRegW = (t) => String(t).replace(/(^|[^a-záéíóúñü])(cv|c\.v\.|curr[ií]culum vitae|curr[ií]culo|hoja de vida)(?![a-záéíóúñü])/gi, (m, a) => a + "currículum").replace(/(^|[^a-záéíóúñü])(tranque|tranc[oó]n|atasco|embotellamiento|congesti[oó]n)(?![a-záéíóúñü])/gi, (m, a) => a + "tráfico").replace(/(^|[^a-záéíóúñü])chicos(?![a-záéíóúñü])/gi, (m, a) => a + "niños").replace(/(^|[^a-záéíóúñü])(mam[aá]|mami)(?![a-záéíóúñü])/gi, (m, a) => a + "madre").replace(/(^|[^a-záéíóúñü])(pap[aá]|papi)(?![a-záéíóúñü])/gi, (m, a) => a + "padre") /* v415: «mi mamá quiere…» for «my mother» */
+  /* v442 (S24 call 19 Dec 08:33: «esta boleta es para ti» for «This ticket is for you» got «boleta means 'ticket'; we need the word for
+     'banknote'»): a ticket is boleto / boleta / billete / tiquete / pasaje / ticket depending on the country — all the same answer
+     (a «billete de 20 dólares» stays a banknote) */
+  const AD_TKF = { esta: "este", la: "el", una: "un", esa: "ese", aquella: "aquel", nuestra: "nuestro", estas: "estos", las: "los", unas: "unos", esas: "esos", nuestras: "nuestros", aquellas: "aquellos" };
+  const adTicket = (t) => String(t).replace(/(^|[^a-záéíóúñü])(?:(esta|la|una|esa|aquella|nuestra|estas|las|unas|esas|nuestras|aquellas|este|el|un|ese|aquel|nuestro|estos|los|unos|esos|nuestros|aquellos|mi|tu|su|mis|tus|sus) )?(boletas?|boletos?|tiquetes?|tickets?|pasajes?|billetes?)(?![a-záéíóúñü])(?! de (?:\d|cien|mil|veinte|diez|cincuenta|cinco|un |d[oó]lar|euro|peso))/gi, (m, a, d, n) => a + (d ? (/^boleta/i.test(n) ? AD_TKF[d.toLowerCase()] || d : d) + " " : "") + (/s$/i.test(n) ? "boletos" : "boleto")); /* the determiner changes only with the feminine «boleta» («las boletos» stays wrong) */
+  const adRegW = (t) => adTicket(t).replace(/(^|[^a-záéíóúñü])(cv|c\.v\.|curr[ií]culum vitae|curr[ií]culo|hoja de vida)(?![a-záéíóúñü])/gi, (m, a) => a + "currículum").replace(/(^|[^a-záéíóúñü])(tranque|tranc[oó]n|atasco|embotellamiento|congesti[oó]n)(?![a-záéíóúñü])/gi, (m, a) => a + "tráfico").replace(/(^|[^a-záéíóúñü])chicos(?![a-záéíóúñü])/gi, (m, a) => a + "niños").replace(/(^|[^a-záéíóúñü])(mam[aá]|mami)(?![a-záéíóúñü])/gi, (m, a) => a + "madre").replace(/(^|[^a-záéíóúñü])(pap[aá]|papi)(?![a-záéíóúñü])/gi, (m, a) => a + "padre") /* v415: «mi mamá quiere…» for «my mother» */
     /* v422 (S24 23:45: «…hacer una cita con el doctor» was told «add the word for doctor: médico» and «hacer means to do»): el doctor = el
        médico; hacer / sacar / agendar / pedir (una) cita = pedir cita (Latin America says «hacer una cita» too) */
     .replace(/(^|[^a-záéíóúñü])(el|la|al|del) doctor(a)?(?![a-záéíóúñü])/gi, (m, a, d, f) => a + d + (f ? " médica" : " médico"))
@@ -331,6 +336,10 @@
     [/enfad([a-záéíóú]*)/, "enoj$1"], [/aplaz(a|an|ar|ó|aron)/, (m, e) => ({ a: "pospone", an: "posponen", ar: "posponer", "ó": "pospuso", aron: "pospusieron" }[e.toLowerCase()])],
     [/piens(o|as|a|an) que/, (m, e) => "cre" + { o: "o", as: "es", a: "e", an: "en" }[e.toLowerCase()] + " que"], [/pensamos que/, "creemos que"],
     [/sig(a|an|ue|uen)(?= (el|la|los|las|[a-záéíóúñ]+ndo)(?![a-záéíóúñ]))/, (m, e) => ({ a: "continúe", an: "continúen", ue: "continúa", uen: "continúan" }[e.toLowerCase()])],
+    /* v442 (S24 call 19 Dec 08:31: «¿Qué piensas sobre estos zapatos?» for «What do you think of these shoes?» was marked wrong):
+       qué te parece(n) = qué piensas de / sobre = qué opinas de / sobre */
+    [/(qu[eé]) (te|le|les|os) parecen?/, (m, q, c) => q + " " + ({ te: "piensas", le: "piensa", les: "piensan", os: "pensáis" }[c.toLowerCase()] || "piensas") + " de"], /* canonical «pensar», so «qué pienso de» is still a person mistake */
+    [/(qu[eé]) (?:piens|opin)(as|a|an|[aá]is) (?:de|sobre|acerca de)/, (m, q, e) => { e = e.toLowerCase(); return q + " " + (/^[aá]is$/.test(e) ? "pensáis" : "piens" + e) + " de"; }],
     [/finde/, "fin de semana"], [/motocicleta(s)?/, "moto$1"], [/bajit(o|a|os|as)/, "baj$1"], [/me fui (a|al|directo|directamente)(?= )/, "fui $1"], [/directo(?= (a|al) )/, "directamente"], [/desde casa/, "en casa"],
     [/(habl[a-zé]+) de (las|los|la|el|mi|tu|su)(?= )/, "$1 sobre $2"], [/le (habl[a-zé]+) a (mi|tu|su|el|la)(?= )/, "$1 con $2"],
     [/(fiesta|concierto|cena|viaje|pel[ií]cula|partido|boda|comida|clase|reuni[oó]n) estuvo/, "$1 fue"],

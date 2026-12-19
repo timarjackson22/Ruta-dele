@@ -2327,5 +2327,112 @@
 "op": "k",
 "want": "request",
 "src": "v440 Tab S9 FE 18 Dec"
+},
+{
+"f": "trd",
+"a": {
+"src": "What do you think of these shoes?",
+"ans": [
+"¿Qué te parecen estos zapatos?"
+],
+"said": "qué piensas sobre estos zapatos"
+},
+"op": "ok",
+"want": true,
+"src": "S24 19 Dec / v442"
+},
+{
+"f": "trd",
+"a": {
+"src": "What do you think of these shoes?",
+"ans": [
+"¿Qué te parecen estos zapatos?"
+],
+"said": "qué piensas de estos zapatos"
+},
+"op": "ok",
+"want": true,
+"src": "S24 19 Dec / v442"
+},
+{
+"f": "trd",
+"a": {
+"src": "What do you think of these shoes?",
+"ans": [
+"¿Qué te parecen estos zapatos?"
+],
+"said": "qué opinas de estos zapatos"
+},
+"op": "ok",
+"want": true,
+"src": "S24 19 Dec / v442"
+},
+{
+"f": "trd",
+"a": {
+"src": "What do you think of these shoes?",
+"ans": [
+"¿Qué te parecen estos zapatos?"
+],
+"said": "qué piensas a estos zapatos"
+},
+"op": "ok",
+"want": false,
+"src": "S24 19 Dec / v442"
+},
+{
+"f": "trd",
+"a": {
+"src": "This ticket is for you. (tú)",
+"ans": [
+"Este billete es para ti",
+"Este boleto es para ti"
+],
+"said": "esta boleta es para ti"
+},
+"op": "ok",
+"want": true,
+"src": "S24 19 Dec / v442"
+},
+{
+"f": "trd",
+"a": {
+"src": "This ticket is for you. (tú)",
+"ans": [
+"Este billete es para ti",
+"Este boleto es para ti"
+],
+"said": "este tiquete es para ti"
+},
+"op": "ok",
+"want": true,
+"src": "S24 19 Dec / v442"
+},
+{
+"f": "trd",
+"a": {
+"src": "This ticket is for you. (tú)",
+"ans": [
+"Este billete es para ti",
+"Este boleto es para ti"
+],
+"said": "esta tarjeta es para ti"
+},
+"op": "ok",
+"want": false,
+"src": "S24 19 Dec / v442"
+},
+{
+"f": "trd",
+"a": {
+"src": "Rest and drink a lot of water. (tú)",
+"ans": [
+"Descansa y bebe mucha agua"
+],
+"said": "descanse y beba mucha agua"
+},
+"op": "ok",
+"want": false,
+"src": "S24 19 Dec / v442"
 }
 ]
