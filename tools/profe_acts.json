@@ -1237,6 +1237,10 @@
   "voice": "unsuitable",
   "why": "removes the saved API key (settings)"
  },
+ "t-forgetwkey": {
+  "voice": "unsuitable",
+  "why": "Profe › Settings › Clear listening: forget the Groq key"
+ },
  "t-mic": {
   "voice": "unsuitable",
   "why": "Profe panel buttons: Profe is driven by talking to it directly"
@@ -1291,6 +1295,10 @@
   "voice": "unsuitable",
   "why": "API key entry needs typing"
  },
+ "t-savewkey": {
+  "voice": "unsuitable",
+  "why": "Profe › Settings › Clear listening: save the Groq key (typed, not by voice)"
+ },
  "t-say": {
   "voice": "unsuitable",
   "why": "Profe panel buttons: Profe is driven by talking to it directly"
@@ -1311,6 +1319,10 @@
  "t-voice": {
   "voice": "unsuitable",
   "why": "Profe panel buttons: Profe is driven by talking to it directly"
+ },
+ "t-whtest": {
+  "voice": "unsuitable",
+  "why": "Profe › Settings › Clear listening: test the Groq key"
  },
  "th-play": {
   "voice": "pending",

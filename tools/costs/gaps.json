@@ -58,7 +58,9 @@
   "songs_per_month": 3,
   "songs_note": "Songs identified per active learner per month (Videos › Identify a song, v425; Android app only, optional, with the learner's own ACRCloud and YouTube keys).",
   "second_listen_clips_per_day": 3,
-  "second_listen_note": "v438: unsure or lost stretches of speech (≤ 15 s of 16 kHz audio) sent to Gemini with the learner's own key, about 3 per active day; free on Gemini's free tier, off in Call settings › Second listen. No cost to the app."
+  "second_listen_note": "v438: unsure or lost stretches of speech (≤ 15 s of 16 kHz audio) sent to Gemini with the learner's own key, about 3 per active day; free on Gemini's free tier, off in Call settings › Second listen. No cost to the app.",
+  "whisper_clips_per_day": 40,
+  "whisper_note": "v441: about one Whisper request per spoken answer in calls and practice (a few seconds of audio each), on the learner's own free Groq key."
  },
  "metrics": [
   [
@@ -226,7 +228,7 @@
      }
     }
    ],
-   "desc": "v438: a second listen by Gemini (learner's own free key) recovers unsure or lost words; no app cost."
+   "desc": "v441: every spoken answer is written down again by Groq's Whisper from the app's own mic audio (learner's own free Groq key, no app cost); the phone's recogniser stays for live words and as the fallback. v438: a second listen by Gemini (learner's own free key) when Whisper isn't set up."
   },
   {
    "id": "pron",

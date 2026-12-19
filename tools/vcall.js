@@ -1671,9 +1671,14 @@
      learner's own audio (AndroidSTT.clip, memory only, the APK's app-owned mic ring) to Gemini with the learner's free key and Profe's
      last line as context — never the expected answer (v348: hints of the answer pull mistakes into the right sentence). Gemini writes
      what was really said, mistakes and English included; that text becomes the turn. Off in Call settings › «Second listen». */
-  function vcSecondOk() { try { return vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas() && window.AndroidSTT && typeof AndroidSTT.clip === "function"; } catch (e) { return false; } }
+  function vcSecondOk() { try { return (window.__whOk && window.__whOk()) || (vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas() && window.AndroidSTT && typeof AndroidSTT.clip === "function"); } catch (e) { return false; } }
   async function vcSecond(ms, phone, why, ctx0) {
-    if (!vcSecondOk()) return null; let b64 = ""; try { b64 = AndroidSTT.clip(Math.max(800, Math.min(15000, Math.round(ms)))) || ""; } catch (e) {}
+    if (!vcSecondOk()) return null;
+    /* v441: Whisper (the learner's free Groq key) first; Gemini only when Whisper isn't set up or heard nothing */
+    if (window.__whOk && window.__whOk() && Date.now() - (window.__whTried || 0) > 4000) { let w = null; try { w = await window.__whTurn(ms, phone, ctx0 != null ? ctx0 : VC.lastPro || ""); } catch (e) {}
+      if (w) { if (window.__vcOn && VC.tm) VC.tm.sl = (VC.tm.sl || 0) + 1; return w; }
+      if (!(vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas())) return null; }
+    let b64 = ""; try { b64 = AndroidSTT.clip(Math.max(800, Math.min(15000, Math.round(ms)))) || ""; } catch (e) {}
     if (!b64 || b64.length < 8000) { try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen: no audio kept (" + why + ") · app-owned mic audio " + (window.__ownMicLive ? (AndroidSTT.ownState ? String(AndroidSTT.ownState()) : "on") : "off") + " · clip " + b64.length + " chars"); } catch (e) {} return null; }
     const ctx = String(ctx0 != null ? ctx0 : VC.lastPro || "").slice(-300), t0 = Date.now();
     const prompt = "You are the second listener in a Spanish lesson. The audio is a learner of Spanish (a native English speaker) answering their teacher; they may make grammar mistakes and mix in English words. Write EXACTLY what they said, word for word, in the language(s) they used — keep their mistakes, do not correct or complete anything, do not add words they did not say. If a stretch is silent or unclear, leave it out. The teacher had just said: «" + ctx + "». The phone's own recogniser heard: «" + String(phone || "").slice(0, 200) + "». Answer only JSON: {\"text\": \"…\", \"sure\": 0 to 1}.";
@@ -1693,6 +1698,15 @@
     if (!(window.__safeIn && window.__safeIn(text, { peek: 1 }))) { text = vcFixKw(text); text = vcCtxFix(text); }
     const resumed = !!VC.cxBack && VC.cxBack === text; VC.cxBack = null; const cxOn = !!(window.__cx && window.__cx.on()); // v378
     if (resumed) return vcTurn2(text, true);
+    /* v441: every spoken turn is written down again by Whisper from the learner's own recording (the phone's words are the fallback) */
+    { const L = window.__sttLast, typed = !!(L && L.typed && Date.now() - (L.t || L.at || 0) < 8000), fresh = Date.now() - (window.__whFresh || 0) < 4000;
+      const st = VC.heardAt || VC.listenAt || 0;
+      if (!typed && !fresh && st && window.__whOk && window.__whOk() && st >= (AV.lastEnd || 0) - 300) { const g0 = VC.gen; try { vcSet("thinking"); } catch (e) {}
+        let w = null; try { w = await window.__whTurn(Date.now() - st + 600, text, VC.lastPro || ""); } catch (e) {}
+        if (!VC.on || g0 !== VC.gen) return;
+        if (w) { const nz = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim();
+          if (nz(w) !== nz(text)) { try { window.__vlog("call", "heard by Whisper: «" + w.slice(0, 70) + "» (phone «" + String(text).slice(0, 50) + "»)"); } catch (e) {} try { vcCap(w, ""); } catch (e) {} }
+          VC.cut = 0; VC.cutTail = 0; VC.cutMs = 0; text = w; if (VC.tm) VC.tm.wh = (VC.tm.wh || 0) + 1; } } }
     VC.turns = (VC.turns || 0) + 1;
     // echo = 5+ of Profe's words in a row AND first heard within 3 s of him finishing AND he didn't ask for a repeat
     { const dt = (VC.heardAt || Date.now()) - (AV.lastEnd || 0), rep = cxOn || /\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "");
@@ -1735,6 +1749,7 @@
   window.__vcRestart = vcRestart;
   // "" = clear enough; else why Profe should check what he heard (Call settings › «Check what I said»: when unsure / always / never)
   function vcUnclear(t) { const m = vcP("hear", "unsure"); if (m === "off") return ""; const L = window.__sttLast;
+    if (L && L.wh && Date.now() - L.wh < 15000 && L.whisper === t && m !== "always") return ""; /* v441: Whisper heard the whole answer */
     if (L && L.typed && Date.now() - (L.t || L.at || 0) < 8000) return "";
     if (/\S\*{2,}/.test(t)) { try { const D = window.__coach && window.__coach.trd(); if (D && !D.done && /(c[oó]mo se dice|c[oó]mo digo|how do (you|i) sa|how to say)/i.test(t)) return ""; } catch (e) {} return "masked"; } /* v382: «¿cómo se dice ******?» in an exercise: the sentence's word */
     try { if (window.__safeIn && window.__safeIn(t, { peek: 1 })) return ""; } catch (e) {} // the conduct policy answers off-policy lines itself
@@ -2217,7 +2232,7 @@
     try { if (tCur) { const fl = R.fixes.length ? "\n\n" + R.fixes.map((f) => "- ~~" + f.w + "~~ → **" + f.r + "**" + (f.res === "ok" ? " ✓" : "")).join("\n") : ""; tCur.msgs.push({ r: "a", c: "📋 **Call summary** (" + Math.floor(R.secs / 60) + ":" + String(R.secs % 60).padStart(2, "0") + ")\n\n" + (R.say || "") + fl, t: Date.now(), local: 1, recap: 1 }); tCur.updated = Date.now(); if (typeof tPush === "function") tPush(tCur); } } catch (e) {}
     // corrections the learner didn't get right yet go to My mistakes, as «correct what you said»
     try { R.fixes.filter((f) => f.res !== "ok" && f.w && f.r && f.w.toLowerCase() !== f.r.toLowerCase()).slice(0, 6).forEach((f) => window.__mistakeAdd && window.__mistakeAdd({ t: "fix", k: vcHash(f.r), q: f.w, a: [f.r], ins: "Correct what you said in the call", why: f.es }, "profe-call")); } catch (e) {}
-    try { const m = R.m || {}; window.__vlog("call", "call metrics · you " + (m.lw || 0) + " words, Profe " + (m.pw || 0) + " (your share " + Math.round(100 * (m.lw || 0) / Math.max(1, (m.lw || 0) + (m.pw || 0))) + " %)" + " (English " + (m.enW || 0) + ") · corrections " + (m.corr || 0) + ", repeated right " + (m.ok || 0) + " · re-checks " + (m.rc || 0) + "/" + (m.rcN || 0) + " · ladder steps " + (m.lad || 0) + " · English turns " + (m.en || 0) + " · lost speech " + (m.lost || 0) + " · heard but no words " + (m.nm || 0) + (window.__ownMic && window.__ownMic.tries ? " · lost speech sent again " + window.__ownMic.tries + ", recovered " + window.__ownMic.ok : "")); } catch (e) {}
+    try { const m = R.m || {}; window.__vlog("call", "call metrics · you " + (m.lw || 0) + " words, Profe " + (m.pw || 0) + " (your share " + Math.round(100 * (m.lw || 0) / Math.max(1, (m.lw || 0) + (m.pw || 0))) + " %)" + " (English " + (m.enW || 0) + ") · corrections " + (m.corr || 0) + ", repeated right " + (m.ok || 0) + " · re-checks " + (m.rc || 0) + "/" + (m.rcN || 0) + " · ladder steps " + (m.lad || 0) + " · English turns " + (m.en || 0) + " · lost speech " + (m.lost || 0) + " · heard but no words " + (m.nm || 0) + (window.__ownMic && window.__ownMic.tries ? " · lost speech sent again " + window.__ownMic.tries + ", recovered " + window.__ownMic.ok : "") + (window.__whStat && window.__whStat.n ? " · Whisper heard " + window.__whStat.ok + " of " + window.__whStat.n + " answers (" + window.__whStat.fail + " failed), changed " + ((VC.tm && VC.tm.wh) || 0) : "")); } catch (e) {}
   }
   function vcRecapCard(R) {
     if (!R || document.hidden) return; let c = document.getElementById("vc-recap"); if (c) c.remove();
