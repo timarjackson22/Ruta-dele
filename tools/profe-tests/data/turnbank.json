@@ -2257,5 +2257,75 @@
 "op": "eq",
 "want": "haber",
 "src": "v256"
+},
+{
+"f": "spoken",
+"a": [
+"Hola profe buenas como estas",
+"Hola profe buenas cómo estás"
+],
+"op": "false",
+"src": "v440 Tab S9 FE 18 Dec"
+},
+{
+"f": "spoken",
+"a": [
+"quiere practicar ya si en español oraciones",
+"quiere practicar ya en español oraciones"
+],
+"op": "false",
+"src": "v440 Tab S9 FE 18 Dec"
+},
+{
+"f": "spoken",
+"a": [
+"que hora es",
+"¿Qué hora es?"
+],
+"op": "false",
+"src": "v440 rule"
+},
+{
+"f": "spoken",
+"a": [
+"pues yo tengo eh dos hermanos",
+"yo tengo dos hermanos"
+],
+"op": "false",
+"src": "v440 rule"
+},
+{
+"f": "spoken",
+"a": [
+"la problema",
+"el problema"
+],
+"op": "true",
+"src": "v440 rule"
+},
+{
+"f": "spoken",
+"a": [
+"yo no sabo",
+"yo no sé"
+],
+"op": "true",
+"src": "v440 rule"
+},
+{
+"f": "spoken",
+"a": [
+"mi hermanos",
+"mis hermanos"
+],
+"op": "true",
+"src": "v440 rule"
+},
+{
+"f": "act",
+"a": "él quiere practicar ya si en español oraciones",
+"op": "k",
+"want": "request",
+"src": "v440 Tab S9 FE 18 Dec"
 }
 ]

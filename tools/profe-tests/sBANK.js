@@ -13,6 +13,7 @@ const BANK = JSON.parse(fs.readFileSync(path.join(__dirname, "data/turnbank.json
     const run = (c) => { const a = c.a;
       switch (c.f) {
         case "act": return window.__vcAct(a);
+        case "spoken": { const r = window.__vcSpokenOk({ wrong: a[0], right: a[1] }); return r === true; }
         case "near": return window.__drNear(a[0], a[1], a[2]);
         case "verbIn": { const I = window.__drVerbIn(a); return I ? I.v : null; }
         case "intent": return window.__aiIntent(a);

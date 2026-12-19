@@ -1124,10 +1124,18 @@
     const you = VC.st === "listening" || (!proOn && !!(y && y.textContent.trim()));
     const kt = (you ? "Tú" : pName() + " · " + vcLook()).toUpperCase(); if (k && k.textContent !== kt) k.textContent = kt;
   }
+  /* v440 (Tab S9 FE 18 Dec 20:10:57: «Déjame pensar…» then 67 s of «thinking» until a tap): Profe never sits thinking for ever — after
+     25 s with nothing said (and the phone's model not loading) the reply is dropped, he says so and listens again */
+  function vcThinkWatch(st) { clearTimeout(VC.thinkWd); if (st !== "thinking") return; const g = VC.gen;
+    VC.thinkWd = setTimeout(() => { if (!VC.on || VC.st !== "thinking" || g !== VC.gen) return; if (window.__natState === "loading") { vcThinkWatch("thinking"); return; }
+      try { window.__vlog("call", "thinking for " + Math.round((window.__vcThinkMax || 25000) / 1000) + " s with no answer: Profe drops it and asks again"); } catch (e) {}
+      VC.gen++; try { if (typeof tBusy !== "undefined" && tBusy && tCtl) tCtl.abort(); } catch (e) {} if (VC.tm) VC.tm.stall = (VC.tm.stall || 0) + 1;
+      vcSay([["Perdona, se me ha ido la respuesta. ¿Me lo dices otra vez?", true]], () => vcListen()); }, window.__vcThinkMax || 25000); }
   function vcSet(st, hint) {
     try { const tn = performance.now(); if (st === "thinking" && VC.st !== "thinking") avNod("single"); if (st === "speaking" && VC.st === "thinking") { AV.kick = tn; VC.inhaleAt = tn; } else if (st === "speaking" && VC.st !== "speaking") VC.inhaleAt = tn; } catch (e) {} /* v398: «mm» nod when he starts thinking; «aha» brows and a breath in when he starts to speak */
     if (VC.micWait && st !== "listening") vcMicWait(false);
     if (VC.st !== st) try { window.__vlog("call", "state → " + st); } catch (e) {}
+    if (VC.st !== st) vcThinkWatch(st);
     VC.st = st; const root = document.getElementById("vcall"); if (!root) return;
     root.dataset.state = st; const e = document.getElementById("vc-st"), on = /^(listening|speaking|thinking|muted)$/.test(st), lk = vcLook(); if (e) { const tx = on ? "Conectado · " + lk : (VC_ES[st] || ""); if (e.textContent !== tx) e.textContent = tx; }
     { const y = document.getElementById("vc-say"); if (y) { const tx = VC_SAY[st] || ""; if (y.textContent !== tx) y.textContent = tx; } vcSpk();
@@ -1598,7 +1606,7 @@
       top.forEach((w) => { if (AW_SMALL.has(w)) return; const n = alts.slice(1).filter((a) => !String(a || "").split(/\s+/).map(AW_N).includes(w)).length; if (n >= Math.ceil((alts.length - 1) / 2)) out.add(w); }); });
     return out; }
   window.__vcDoubt = (t) => [...vcDoubt(t)];
-  const AW_REQ = /(?:^|\s)(?:quiero|quisiera|prefiero|preferir[ií]a|me gustar[ií]a|podemos|vamos a|puedes|podr[ií]as|necesito|let'?s|i want(?: to)?|i'?d like to|can you|can we)\s+(?:\S+\s+){0,3}?(?:practic\w*|aprend\w*|repas\w*|ense[ñn]\w*|explic\w*|comprend\w*|entend\w*|traduc\w*|conjug\w*|estudi\w*|hablar de|hablar sobre|cambiar|learn\w*|teach\w*|explain\w*|practi[cs]e\w*|review\w*|translat\w*|understand)|(?:^|\s)(?:ens[eé][nñ]ame|expl[ií]ca(?:me|lo)|teach me|explain)(?![a-záéíóúñ])|^\W*(?:dame|give me|quiero|otra|another)\s+(?:otra|otro|another|una nueva|un nuevo)?\s*(?:oraci[oó]n|frase|pregunta|ejercicio|ronda|sentence|question|one)(?![a-záéíóúñ])/i;
+  const AW_REQ = /(?:^|\s)(?:quiero|quiere|quieres|queremos|quisiera|prefiero|preferir[ií]a|me gustar[ií]a|podemos|vamos a|puedes|podr[ií]as|necesito|let'?s|i want(?: to)?|i'?d like to|can you|can we)\s+(?:\S+\s+){0,3}?(?:practic\w*|aprend\w*|repas\w*|ense[ñn]\w*|explic\w*|comprend\w*|entend\w*|traduc\w*|conjug\w*|estudi\w*|hablar de|hablar sobre|cambiar|learn\w*|teach\w*|explain\w*|practi[cs]e\w*|review\w*|translat\w*|understand)|(?:^|\s)(?:ens[eé][nñ]ame|expl[ií]ca(?:me|lo)|teach me|explain)(?![a-záéíóúñ])|^\W*(?:dame|give me|quiero|otra|another)\s+(?:otra|otro|another|una nueva|un nuevo)?\s*(?:oraci[oó]n|frase|pregunta|ejercicio|ronda|sentence|question|one)(?![a-záéíóúñ])/i;
   const AW_MOVE = /^\W*(?:(?:no|vale|ok|okay|bueno|claro|perfecto)[,.]?\s+)?(?:(?:yo\s+)?(?:quiero|podemos|vamos a|prefiero)\s+(?:seguir|continuar|avanzar)|sigamos|seguimos|sigue|continuemos|contin[uú]a|siguiente|next|let'?s (?:move on|continue|go on)|move on)(?:\s+(?:profe|por favor|please|ya|adelante))*\W*$/i;
   const AW_PROT = /^\W*(?:no[,.!]?\s+no(?:[,.!]?\s+no)*|para(?:[,.!]?\s+profe)?|espera(?:[,.!]?\s+profe)?|(?:pero\s+)?(?:eso\s+)?no\s+es\s+(?:lo\s+que\s+(?:dije|quiero)|eso)|no\s+(?:dije|quise\s+decir)\s+eso|that'?s\s+not\s+what\s+i\s+(?:said|meant)|no\s+profe|stop)(?![a-záéíóúñ])/i;
   const AW_FRUS = /(?:no\s+(?:me\s+)?entiendes|no\s+me\s+escuchas|(?:esto|eso)\s+es\s+(?:frustrante|molesto)|you'?re\s+not\s+(?:listening|understanding)|this\s+is\s+(?:frustrating|annoying))/i;
@@ -1615,13 +1623,25 @@
     if (/[¿?]/.test(s) || /^(?:qu[eé]|c[oó]mo|por qu[eé]|d[oó]nde|cu[aá]ndo|qui[eé]n|cu[aá]l|cu[aá]nto|what|why|how|where|when|who)\s/i.test(low)) return { k: "question" };
     return { k: "say" }; }
   window.__vcAct = vcAct;
+  window.__vcForceState = (st) => vcSet(st); // tests
   // an AI correction must be about form: every word it puts in sounds like a word the learner said, or is a small grammar word
   function vcAiFormOk(it) { const W = String(it.wrong || it.from || "").split(/\s+/).map(AW_N).filter(Boolean), R = String(it.right || it.to || "").split(/\s+/).map(AW_N).filter(Boolean);
     const near = (a, b) => { if (!a || !b) return false; if (a.slice(0, 4) === b.slice(0, 4) && Math.min(a.length, b.length) >= 4) return true; let m = 0; const bb = b.split(""); a.split("").forEach((c) => { const i = bb.indexOf(c); if (i >= 0) { m++; bb.splice(i, 1); } }); return m / Math.max(a.length, b.length) >= 0.6; };
     return R.filter((w) => !W.includes(w)).every((w) => AW_SMALL.has(w) || W.some((x) => near(w, x))); }
   window.__vcAiFormOk = vcAiFormOk;
   // which items may be corrected at all (spec §4)
-  function vcCxFilter(t, items) { if (!vcAware() || !items || !items.length) return items; const D = vcDoubt(t), kept = [];
+  /* v440 (Tab S9 FE 18 Dec 20:10:29: «Hola profe buenas como estas» → «…cómo estás», a spoken turn corrected for accents; 20:12:56:
+     «…ya si en español» → «…ya en español», a heard filler deleted): a call is spoken — accents, capitals and punctuation can't be
+     heard, and a filler (sí, ya, eh, pues…) or a word said twice is how people talk, not a mistake */
+  const VC_FILL = /^(s[ií]|ya|eh|em|mm+|ah|pues|bueno|este|o sea|vale|ok|okay|uh|um)$/;
+  const vcPlainK = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  function vcSpokenOk(it) { const W = vcPlainK(it.wrong || it.from), R = vcPlainK(it.right || it.to); if (!W) return true; if (W === R) return "only accents, capitals or punctuation (they can't be heard)";
+    const w = W.split(" "), r = R.split(" "); if (w.length > r.length) { const dropped = []; let j = 0; for (let i = 0; i < w.length; i++) { if (j < r.length && w[i] === r[j]) j++; else dropped.push(w[i]); }
+      if (j === r.length && dropped.length && dropped.every((d, k) => VC_FILL.test(d) || w.filter((x) => x === d).length > 1)) return "only a filler or a repeated word dropped (" + dropped.join(", ") + ")"; }
+    return true; }
+  window.__vcSpokenOk = vcSpokenOk;
+  function vcCxFilter(t, items) { if (items && items.length && !(window.__sttLast && window.__sttLast.typed)) items = items.filter((it) => { const why = vcSpokenOk(it); if (why === true) return true; try { window.__vlog("call", "not corrected: «" + (it.wrong || it.from) + "» — " + why); } catch (e) {} return false; });
+    if (!vcAware() || !items || !items.length) return items; const D = vcDoubt(t), kept = [];
     items.forEach((it) => { const ws = String(it.wrong || it.from || "").split(/\s+/).map(AW_N).filter(Boolean), dw = ws.filter((w) => D.has(w));
       if (dw.length) { try { window.__vlog("call", "aware · not corrected: «" + (it.wrong || it.from) + "» has words the phone may have misheard (" + dw.join(", ") + ")"); } catch (e) {} return; }
       if (it.ai && !vcAiFormOk(it)) { try { window.__vlog("call", "aware · not corrected: «" + (it.wrong || it.from) + "» → «" + (it.right || it.to) + "» is a guess about meaning, not form"); } catch (e) {} return; }
@@ -1637,6 +1657,13 @@
   function vcShortRepeat(pt) { const s = String(pt || "").trim(), q = (s.match(/¿[^?]*\?/g) || []).pop(); if (q && q.split(/\s+/).length >= 3) return q;
     const ss = s.match(/[^.!?…]+[.!?…]+/g) || [s]; let out = ss.slice(-2).join(" ").trim(); const w = out.split(/\s+/); if (w.length > 25) out = ss.slice(-1)[0].trim(); return out; }
   window.__vcShortRepeat = vcShortRepeat;
+  /* v440: what a yes to «¿Te llamas X?» carries besides the yes and the name */
+  const VC_PNAME_Q = /(cu[aá]l es tu nombre|c[oó]mo te llamas|c[oó]mo se llama usted|tu nombre\??$|what'?s your name|your name\??$|^y t[uú]\W*$|^and you\W*$)/i;
+  function vcYesRest(t, nm) { let r = String(t || "").replace(/^\W*(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])[\s,.!¡]*/i, "");
+    r = r.replace(/^(?:s[ií],?\s*)?(?:me llamo|mi nombre es|soy|my name is)\s+\S+[\s,.!]*/i, "").trim();
+    if (nm) r = r.replace(new RegExp("^" + String(nm).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "[\\s,.!]*", "i"), "").trim();
+    return (r.match(/[a-záéíóúñü]+/gi) || []).length >= 2 || VC_PNAME_Q.test(r) ? r : ""; }
+  window.__vcYesRest = vcYesRest;
   /* ==/AWARE== */
   /* ==SECOND LISTEN (v438)== learner 16 Dec: «solve all the missed or misheard word issues» + «yes, use Gemini for unsure audio».
      The phone's recogniser decodes one language per stretch and drops words from a non-native speaker (error 7 «no match», lost
@@ -1777,7 +1804,13 @@
       /* v384: «me llamo timar» answering «¿Te llamas Timar?» is a yes (it was asked a third time); «puedes repetir» repeats the question */
       if (/(repet|repit|otra vez|no (te )?(entend|o[ií]))/i.test(low) && nW <= 5) { vcSay([["¿Te llamas " + VC.nameGuess + "? Di «sí» o «no».", true]], () => vcListen()); return; }
       const said0 = vcNameFrom(t), yes = /^(s[ií]|yes|yeah|yep|correcto|eso es|exacto|claro|as[ií] es|that'?s right|right)(?![a-záéíóúñ])/i.test(low) || (nW <= 3 && !/(^|\s)no(?![a-záéíóúñ])/.test(low) && /(^|\s)(s[ií]|claro|exacto|correcto|yes)(?![a-záéíóúñ])/.test(low)) /* v408: «amigo, sí» */ || !!(said0 && vcNameNear(said0, VC.nameGuess || "")), better = said0, fem = (() => { try { return pvGender() === "f"; } catch (e) { return false; } })();
-      if (yes && !(better && vcNameFrom.sure && !vcNameNear(better, VC.nameGuess || ""))) { const enG = (x) => { try { const L = window.__raLex && window.__raLex(), lx = String(x).toLowerCase(); return !!(L && L.en && L.en.has && (L.en.has(lx) || (/er$/.test(lx) && (L.en.has(lx.slice(0, -1)) || L.en.has(lx.slice(0, -2)))))); } catch (e) { return false; } }; const nm3 = said0 && vcNameNear(said0, VC.nameGuess || "") && enG(VC.nameGuess) && !enG(said0) ? said0 : VC.nameGuess; /* v388: «me llamo timar» answering «¿Te llamas Timer?» → Timar */ VC.askName = 0; TS.lname = nm3; tsave(); vcSay([["¡Mucho gusto, " + nm3 + "! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
+      if (yes && !(better && vcNameFrom.sure && !vcNameNear(better, VC.nameGuess || ""))) { const enG = (x) => { try { const L = window.__raLex && window.__raLex(), lx = String(x).toLowerCase(); return !!(L && L.en && L.en.has && (L.en.has(lx) || (/er$/.test(lx) && (L.en.has(lx.slice(0, -1)) || L.en.has(lx.slice(0, -2)))))); } catch (e) { return false; } }; const nm3 = said0 && vcNameNear(said0, VC.nameGuess || "") && enG(VC.nameGuess) && !enG(said0) ? said0 : VC.nameGuess; /* v388: «me llamo timar» answering «¿Te llamas Timer?» → Timar */ VC.askName = 0; TS.lname = nm3; tsave();
+        /* v440 (Tab S9 FE 18 Dec 20:12:39: «sí, cuál es tu nombre» got «¡Mucho gusto, Timar!» and the question was ignored): the rest of
+           a yes turn is answered — a question about Profe's name by the app, anything else as an ordinary turn */
+        const rest = vcYesRest(t, nm3);
+        if (rest && VC_PNAME_Q.test(rest)) { const pn = (() => { try { return pName(); } catch (e) { return "Profe"; } })(); try { window.__vlog("call", "name confirmed + they asked Profe's name"); } catch (e) {} VC.lastPro = "Yo me llamo " + pn + ". ¿De qué quieres hablar hoy?"; vcSay([["¡Mucho gusto, " + nm3 + "! Yo me llamo " + pn + ".", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
+        if (rest) { try { window.__vlog("call", "name confirmed; the rest of the turn is answered: «" + rest.slice(0, 60) + "»"); } catch (e) {} vcSay([["¡Mucho gusto, " + nm3 + "!", true]], () => vcTurn2(rest, true)); return; }
+        vcSay([["¡Mucho gusto, " + nm3 + "! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       if (better && vcNameFrom.sure) { VC.askName = 0; TS.lname = better; tsave(); vcSay([["¡Ah, " + better + "! ¡Mucho gusto! " + (fem ? "Encantada" : "Encantado") + " de conocerte.", true], ["¿De qué quieres hablar hoy?", true]], () => vcListen()); return; }
       /* v385 (Tab S9 FE log 22:25:13–23: «¿Te llamas Iván?» → «cimar … timar» — the learner gave the right name, and Profe asked
          «¿Cómo te llamas?» from the start): another name in the answer becomes the new guess, checked once more */
