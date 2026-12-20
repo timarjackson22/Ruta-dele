@@ -268,6 +268,8 @@
   window.__vcOwnSeed = vcOwnSeed;
   window.__vcTurns = () => (VC.on ? (VC.turns || 0) : 0);
   function avBegin(u) {
+    /* v444: a reply that begins while the app is hidden (it was still being written when the learner left) is stopped and said again on return */
+    if (document.hidden && VC.on && !(u && u.__filler)) { VC.cutSpeech = true; VC.lastPro = String((u && u.text) || VC.lastPro || ""); try { speechSynthesis.cancel(); } catch (e) {} try { window.__vlog("call", "a sentence began in the background: stopped, said again when you come back"); } catch (e) {} }
     try { const now = Date.now(); AV.recent = (AV.recent || []).filter((x) => now - x.t < 30000); AV.recent.push({ t: now, w: vcEW(u && u.text) }); if (VC.hold) vcHoldStop(); } catch (e) {}
     const en = /^en/i.test(u.lang || "");
     try { if (VC.on && VC.tm) { const nw = (String(u.text || "").match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length; VC.tm.pw += nw; if (en) VC.tm.enW += nw; } } catch (e) {}
@@ -1394,6 +1396,10 @@
     VC.paused = false; vcListen(seed);
   }
   async function vcSay(parts, then) { // Profe speaks something of the call's own (greeting, confirmations)
+    /* v444 (S24 19 Dec 21:42: the app went to the background 2 s before the greeting; the greeting played to nobody, and on return
+       Profe only listened, so the learner came back to a silent call and hung up): nothing is said while the app is hidden — it
+       waits and is said when the learner comes back */
+    if (document.hidden && VC.on) { VC.heldSay = { parts, then }; try { window.__vlog("call", "held until you come back: «" + String(Array.isArray(parts) ? parts.map((x) => x[0]).join(" ") : parts).slice(0, 60) + "»"); } catch (e) {} return; }
     // v240: Spanish first — the English half of a bilingual confirmation is only spoken in «Mostly English» mode
     if (Array.isArray(parts) && vcP("lang", "bilingual") !== "english") { const es = parts.filter((x) => x[1] || x[2]); if (es.length) parts = es; } // v378: x[2] = a tag-team English line, always said
     const g = VC.gen; vcStopMic(); vcSet("speaking");
@@ -2319,6 +2325,7 @@
   document.addEventListener("visibilitychange", () => { if (!VC.on) return; if (document.hidden) { VC.hidAt = Date.now(); clearTimeout(VC.bgT); VC.bgT = setTimeout(() => { if (VC.on && document.hidden) { try { window.__vlog("call", "ended: in the background for 5 minutes"); } catch (e) {} vcEnd(); } }, window.__vcBgMax || VC_BGMAX); }
     else { clearTimeout(VC.bgT); const away = VC.hidAt ? Date.now() - VC.hidAt : 0; VC.hidAt = 0; if (away >= (window.__vcBgMax || VC_BGMAX)) { try { window.__vlog("call", "ended: came back after " + Math.round(away / 1000) + " s in the background"); } catch (e) {} vcEnd(); return; } } }, true);
   document.addEventListener("visibilitychange", () => { if (!VC.on || VC.paused) return; if (document.hidden) { VC.cutSpeech = !!(AV.speaking || AV.q > 0); vcStopMic(); try { speechSynthesis.cancel(); } catch (e) {} avStopAll(); vcSet("paused", "Tap to talk"); }
-    else { VC.empties = 0; const cut = VC.cutSpeech; VC.cutSpeech = false; if (cut) { const dq = window.__drillAsk && window.__drillAsk(); const lastQ = (String(VC.lastPro || "").match(/[^.!?¿¡]*[¿¡][^?!]*[?!]|[^.!?]+[.!?]?\s*$/g) || []).pop(); const again = dq || (lastQ && lastQ.trim());
+    else { VC.empties = 0; const held = VC.heldSay; VC.heldSay = null; if (held) { VC.cutSpeech = false; try { window.__vlog("call", "back in front: saying what was held"); } catch (e) {} setTimeout(() => { if (VC.on) vcSay(held.parts, held.then || (() => vcListen())); }, 400); return; }
+      const cut = VC.cutSpeech; VC.cutSpeech = false; if (cut) { const dq = window.__drillAsk && window.__drillAsk(); const lastQ = (String(VC.lastPro || "").match(/[^.!?¿¡]*[¿¡][^?!]*[?!]|[^.!?]+[.!?]?\s*$/g) || []).pop(); const again = dq || (lastQ && lastQ.trim());
       if (again) { try { window.__vlog("call", "back in front: saying the cut-off question again"); } catch (e) {} vcSay(again, () => vcListen()); return; } } vcListen(); } });
   /* ==================== /Profe video call ==================== */
