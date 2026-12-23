@@ -13,7 +13,7 @@
   const vcEnabled = () => VC_FLAG && TS.vcall !== false && !!window.speechSynthesis;
   const VC_ES = { calling: "Llamando…", aiswitch: "Reconectando…", idle: "", connecting: "Conectando…", reconnecting: "Reconectando el micrófono…", paused: "En pausa", disconnected: "Llamada terminada" };
   const VC_SAY = { calling: "Llamando…", aiswitch: "Reconectando…", connecting: "Conectando…", listening: "Te escucho · habla ahora", thinking: "Profe está pensando…", speaking: "Profe está hablando", muted: "Micrófono silenciado", reconnecting: "Reconectando el micrófono…", paused: "En pausa · toca para hablar", disconnected: "Llamada terminada" };
-  const vcLook = () => { try { const P = window.PV_PORTRAITS || (typeof PV_PORTRAITS !== "undefined" ? PV_PORTRAITS : {}); const k = (typeof pvKey === "function" ? pvKey() : "") || "p:luis"; return (P[k] || P["p:luis"] || {}).n || "Luis"; } catch (e) { return "Luis"; } };
+  const vcLook = () => { try { const P = window.PV_PORTRAITS || (typeof PV_PORTRAITS !== "undefined" ? PV_PORTRAITS : {}); const k = pvFaceKey(); return (P[k] || P["p:luis"] || {}).n || "Luis"; } catch (e) { return "Luis"; } };
   const VC_ST = { calling: "Calling…", aiswitch: "Reconnecting…", idle: "", connecting: "Connecting…", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking", muted: "Muted", reconnecting: "Reconnecting the mic…", paused: "Paused", disconnected: "Call ended" };
   const VC_LANG = { immersion: ["Spanish only", "Speak only Spanish, slowly and simply at the learner's level; never switch to English unless they explicitly ask."], bilingual: ["Spanish first", "Speak Spanish the whole call, at the learner's level; don't translate your replies into English. If the learner speaks English, understand them, give them the Spanish way to say it and invite them to say it themselves (e.g. «Puedes decir: “Perdí el autobús”. Ahora inténtalo tú: ¿por qué llegaste tarde?»), warmly, without making it feel like a punishment. One English word inside a Spanish sentence is not a request to switch. Use English only when they explicitly ask for an explanation in English (brief, then back to Spanish) or when told below to coach a repeated mistake."], english: ["Mostly English", "Explain in English and use Spanish for the examples and the practice phrases."] };
   const VC_CORR = { every: ["Correct every mistake (gently)", "Correct real mistakes the app hasn't already corrected: «Se dice: …» with the corrected sentence and the reason in a few words when it helps (recast small slips naturally instead), then carry on with the conversation. Never repeat a wrong sentence back as if it were right. After explaining something new, check it by having them use it; if they are still confused, find which part and explain it another way with one example."], flow: ["Conversation first", "Correct only big or repeated mistakes, in one short phrase, then carry on with the conversation."], now: ["Immediate coaching", "When the learner makes a mistake, give the corrected Spanish and a one-line reason, invite a quick retry, then continue."], end: ["End-of-session review", "Don't correct during the call (only if meaning is unclear); the learner gets a review at the end."] };
@@ -347,7 +347,7 @@
   const VC_EYE = [[150, 408], [250, 408]];
   function vcScene() {
     if (window.__vcFailFace) throw new Error("test: no face");
-    const keys = Object.keys(PV_PORTRAITS); const k0 = (typeof pvKey === "function" ? pvKey() : "") || keys[0], o = PV_PORTRAITS[k0] || PV_PORTRAITS["p:luis"] || PV_PORTRAITS[keys[0]]; /* v275: no picture chosen = Luis, so the face matches «el Profe»'s man's voice */
+    const keys = Object.keys(PV_PORTRAITS); const k0 = pvFaceKey() /* v446: the face that fits the voice */, o = PV_PORTRAITS[k0] || PV_PORTRAITS["p:luis"] || PV_PORTRAITS[keys[0]]; /* v275: no picture chosen = Luis, so the face matches «el Profe»'s man's voice */
     const sk = o.skin, skL = vcShade(sk, 1.22), skD = vcShade(sk, 0.72), skDD = vcShade(sk, 0.56), hr = o.hair, hrL = vcShade(hr, 1.9), hrD = vcShade(hr, 0.7), sh = o.shirt, shL = vcShade(sh, 1.3), shD = vcShade(sh, 0.62);
     const es = (typeof S !== "undefined" && S.region === "es");
     const B = [];
@@ -482,7 +482,9 @@
                    [[466, 388, 387, 386, 385, 384, 398], [249, 390, 373, 374, 380, 381, 382], [467, 260, 259, 257, 258, 286, 414], [473, 474, 475, 476, 477], [263, 362]]];
   const PH_BROWS = [[70, 63, 105, 66, 107, 46, 53, 52, 65, 55], [300, 293, 334, 296, 336, 276, 283, 282, 295, 285]];
   const phWanted = () => { try { return !!window.PV_PHOTO && vcP("look", "photo") !== "drawn" && !window.__noPhoto; } catch (e) { return false; } };
-  const phKey = () => { const k = (typeof pvKey === "function" ? pvKey() : "") || ""; return window.PV_PHOTO && window.PV_PHOTO[k] ? k : "p:luis"; };
+  const phKey = () => { const k = pvFaceKey(); return window.PV_PHOTO && window.PV_PHOTO[k] ? k : "p:luis"; };
+  // v446: the phone's voice changed to another person's during a call → the face on screen changes too
+  window.__vcFace = () => { const root = document.getElementById("vcall"), f = root && !root.hidden && root.querySelector(".vc-face"); if (!f || VC.audioOnly) return; const tmp = document.createElement("div"); try { tmp.innerHTML = vcxHTML(); } catch (e) { return; } const nf = tmp.querySelector(".vc-face"); if (!nf) return; f.replaceWith(nf); try { phOpen(root); } catch (e) { phOff("face change: " + (e && e.message || e)); } try { vcSet(VC.st); } catch (e) {} };
   function phOff(why) {
     PH.on = false; PH.ok = false; const root = document.getElementById("vcall"); if (root) root.classList.remove("vc-photo");
     /* v408 (Tab S9 FE 11 Dec 10:17: the page was closed by Android for memory as the 4th call in five minutes opened): every call made a
@@ -2065,7 +2067,7 @@
       const since = Date.now() - (window.__natLoadedAt || 0), settle = since < 4000 ? 4000 - since : 0;
       if (settle) try { window.__vlog("call", "model just loaded: greeting in " + (settle / 1000).toFixed(1) + " s"); } catch (e) {}
       VC.waitLog = 0; setTimeout(() => { if (VC.on && g0 === VC.gen) vcSay(greet, () => vcListen()); }, settle + 350); }; wait(); }; // v259: +350 ms so the ring's audio is released before Profe speaks
-    try { const vm = window.__pvVoiceMatch && window.__pvVoiceMatch(); if (vm && vm.m === "mismatch") setTimeout(() => vcToast("This phone has no " + (vm.want === "m" ? "man’s" : "woman’s") + " voice for " + pName() + " in your Spanish variety. Profe › Profe’s look: pick another look, or add voices in your phone’s settings."), 1500); } catch (e) {}
+    try { const vm = window.__pvVoiceMatch && window.__pvVoiceMatch(); if (vm && vm.esG && vm.esG !== vm.want) setTimeout(() => vcToast("This phone has no " + (vm.want === "m" ? "man’s" : "woman’s") + " voice for your Spanish variety, so Profe appears as " + vcLook() + "."), 1500); } catch (e) {}
     if (typeof IS_IOS !== "undefined" && IS_IOS && typeof MIC_OK !== "undefined" && !MIC_OK && typeof micAsk === "function") micAsk().then(() => go()); else go();
   }
   function vcMinimize() {
