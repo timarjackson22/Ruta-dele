@@ -1109,6 +1109,7 @@
       if (st !== "loaded" && Date.now() - t0 < 120000) { if (VC.st !== "calling") vcSet("calling", "Gemma is getting ready on your phone…"); vcRing(true); setTimeout(tick, 400); return; }
       vcRing(false); VC.awaiting = 0; vcToast("Connected" + (window.__aiShort && window.__aiShort() ? " · " + window.__aiShort() : "")); if (VC.st === "calling" || VC.st === "aiswitch") vcSet("thinking"); if (after) after(); };
     tick(); }
+  window.__vcKeyBad = (note) => { if (VC.on) vcBanner(note); }; /* v445: a refused key is said once */
   window.__vcAiSwitch = (why, canPhone, note) => { if (!VC.on) return;
     vcBanner(note, (why === "credit" || why === "limit" ? '<button class="vc-bb" data-act="vc-credit">Add credit</button>' : "") + (canPhone && TS.engine === "api" ? '<button class="vc-bb" data-act="vc-free">Use free AI</button>' : ""));
     if (!canPhone) return; vcSet("aiswitch", "Switching to Gemma on your phone…"); setTimeout(() => { if (VC.on && VC.st === "aiswitch") vcAwaitPhoneAI(); }, 900); };

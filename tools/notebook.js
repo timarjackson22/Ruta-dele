@@ -89,7 +89,11 @@
     const prompt = nbPrompt(convo); let t = "";
     try { if (TB0 === "claude") t = (await SAMPLE(prompt, { modelTier: "quick", cache: false })).text;
       else if (TB0 === "native" || TB0 === "local") { aiText.bg = 1; aiText.cap = 220; try { t = await aiText("You keep a tutor's notebook about a Spanish learner. Reply with JSON only.", prompt); } finally { aiText.bg = 0; aiText.cap = 0; } }
-      else t = await ask0([{ role: "user", content: prompt }], { text: "", label: "" }, () => {}, null, true); } catch (e) { return 0; }
+      /* v445 (Tab 22 Dec 19:09: the notes of the LAST call ran through the learner's own reply path 30 s into the next one: Gemini refused
+         the key, «switching to Gemma» on screen, and Gemma wrote notes for 27 s while the call waited): a quiet background request, never in a
+         call, never with the fallback to the phone's AI */
+      else if (window.__vcOn) { clearTimeout(NB.wt); NB.wt = setTimeout(() => nbAI(convo, entry), 20000); return 0; }
+      else { aiText.fast = 1; try { t = await aiText("You keep a tutor's notebook about a Spanish learner. Reply with JSON only.", prompt); } finally { aiText.fast = 0; } } } catch (e) { return 0; }
     const o = nbJSON(t); if (!o) { try { window.__vlog("learn", "notebook: the AI's notes were not readable JSON"); } catch (e) {} return 0; }
     const k = nbPatch(o); if (o.obs && typeof o.obs === "string") { const E = entry || NB.j[0]; if (E && Date.now() - E.ts < 2 * 3600e3) E.obs = String(o.obs).slice(0, 220); }
     nbSave(); nbMemSync(); try { window.__vlog("learn", "notebook: " + k + " new note" + (k === 1 ? "" : "s") + " from the AI" + (o.obs ? " · «" + String(o.obs).slice(0, 80) + "»" : "")); } catch (e) {} nbRefresh(); return k; }

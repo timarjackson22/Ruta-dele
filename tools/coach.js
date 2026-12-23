@@ -33,6 +33,10 @@
     if (m) { try { verb = adConj(m[1]) && adConj(m[1]).pres ? m[1].replace(/í/, "i") : null; } catch (e) {} }
     return topic || verb ? { topic, verb } : null;
   }
+  /* v445: every tense or point named, in the order it was said («el imperfecto y el perfecto») */
+  function coWants(q) { const out = [], add = (re, k) => { const m = re.exec(q); if (m) out.push([m.index, k]); };
+    add(/pluscuamperfecto|pluperfect|past perfect/, "plusc"); add(/(?:^|[^a-záéíóúñ])perfecto|present perfect/, "perf"); add(/imperfecto|imperfect(?!o)|used to/, "impf"); add(/pret[eé]rito(?! (?:im|pluscuam)?perfecto)|preterite|indefinido/, "pret"); add(/condicional|conditional/, "cond"); add(/futuro|future/, "fut"); add(/subjuntivo|subjunctive/, "subj"); add(/(?:el|tiempo|en) presente|present tense/, "pres");
+    return [...new Set(out.sort((a, b) => a[0] - b[0]).map((x) => x[1]))]; }
   // the grammar point of a missed sentence: what the checker found, else the item's tense
   function coTopicOf(chk, it) {
     const I = (chk && chk.issues) || [];
@@ -158,7 +162,7 @@
   const coSk = (w) => String(w || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ]/g, "").replace(/ch/g, "C").replace(/qu/g, "k").replace(/c([ei])/g, "s$1").replace(/c/g, "k").replace(/z/g, "s").replace(/v/g, "b").replace(/h/g, "").replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
   const coLcs = (a, b) => { const d = Array(b.length + 1).fill(0); for (let i = 1; i <= a.length; i++) { let pr = 0; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = a[i - 1] === b[j - 1] ? pr + 1 : Math.max(d[j], d[j - 1]); pr = t; } } return d[b.length]; };
   function coNameFix(text, it) { try { const out = []; let W = String(text).split(/\s+/).filter(Boolean); const acc = (w) => String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ0-9]/g, "");
-      (it.ans || []).forEach((a) => { const T = String(a).split(/\s+/); T.forEach((t, i) => { const n = t.replace(/[^\p{L}]/gu, ""); if (i === 0 || n.length < 3 || n.charAt(0) !== n.charAt(0).toUpperCase() || n.charAt(0) === n.charAt(0).toLowerCase()) return;
+      (it.ans || []).forEach((a) => { const T = String(a).split(/\s+/); T.forEach((t, i) => { const n = t.replace(/[^\p{L}]/gu, ""); if (i === 0 || /[.?!:]$/.test(T[i - 1]) || /^[¿¡]/.test(t) /* v445 (Tab 22 Dec 19:10: «dámelos» → «Dámelas», «I went by the sound»): a capital that only starts a sentence is not a name */ || n.length < 3 || n.charAt(0) !== n.charAt(0).toUpperCase() || n.charAt(0) === n.charAt(0).toLowerCase()) return;
           const prev = i > 0 ? acc(T[i - 1]) : "", last = i === T.length - 1, kn = coSk(n);
           if (W.some((w) => acc(w) === acc(n))) return;
           for (let k = 0; k < W.length; k++) { const w = W[k], aw = acc(w); if (!aw || aw.length < 2) continue; if (T.some((x) => acc(x) === aw)) continue; const pos = (prev && k > 0 && acc(W[k - 1]) === prev) || (last && k === W.length - 1 && !prev); if (!pos) continue;
@@ -178,7 +182,17 @@
           if (key.length < 2) continue; const hit = A.find((n) => !W.some((w) => acc(w) === acc(n)) && coEnK(n) === key); if (!hit) continue;
           out.push([ws.join(" "), hit]); W.splice(k, span, hit); break; } }
       return out.length ? { text: W.join(" "), fix: out } : null; } catch (e) { return null; } }
+  /* v445 (Tab 22 Dec 19:17: «Noé es un problema…» for «No es…» got «It's «No» here, not «Noé»»): one to three heard words that sound exactly
+     like one to three words of the answer, split or spelled another way, and that hold a name or a non-Spanish word, are the phone's spelling.
+     Real Spanish words are never touched. */
+  function coJoinFix(text, it) { try { let W = String(text).split(/\s+/).filter(Boolean); const out = [], bare = (w) => String(w).toLowerCase().replace(/[^a-záéíóúüñ]/g, ""), na = (w) => String(w).normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+      const odd = (w) => /^[A-ZÁÉÍÓÚÑ]/.test(w) && w.length > 1 && !(it.ans || []).some((a) => String(a).includes(w)) || coEs(bare(w).normalize("NFD").replace(/[\u0300-\u036f]/g, "")) === false;
+      const A = (it.ans || []).map((a) => String(a).split(/\s+/).map(bare).filter(Boolean));
+      for (let k = 0; k < W.length; k++) { let done = false; for (let n = 3; n >= 1 && !done; n--) { if (k + n > W.length) continue; const H = W.slice(k, k + n), Hb = H.map(bare); if (H.some((w) => /\d/.test(w)) || Hb.some((w) => !w) || !H.some((w, x) => odd(w) && !A.some((M) => M.some((y) => na(y) === na(Hb[x]))))) continue; /* digits, and words the answer has, are not misspellings */ const key = coSnd(H.join("")); if (key.length < 3) continue;
+          for (const M of A) { for (let j = 0; j < M.length && !done; j++) for (let m = 1; m <= 3 && j + m <= M.length; m++) { const T = M.slice(j, j + m); if (coSnd(T.join("")) !== key || T.some((x) => Hb.includes(x)) && !(m === n && H.some((w, x) => /^\p{Lu}\p{Ll}/u.test(w) && !T.includes(Hb[x]) && coEs(Hb[x]) === false && coEs(na(Hb[x])) === false))) continue; /* a word already right on either side is not part of the slip («querías saber» is not «quería saber») */ out.push([H.join(" "), T.join(" ")]); W.splice(k, n, ...T); done = true; break; } if (done) break; } } }
+      return out.length ? { text: W.join(" "), fix: out } : null; } catch (e) { return null; } }
   function coBest(text, it) {
+    { const jf = coJoinFix(text, it); if (jf) { try { window.__vlog("call", "same sound, other spelling: " + jf.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} const r = coBest(jf.text, it); if (r) { r.nameFix = (r.nameFix || []).concat(jf.fix); if (!r.heardAs) r.heardAs = jf.text; } return r; } }
     const ef = coEnFix(text, it); if (ef) { try { window.__vlog("call", "heard English for Spanish: " + ef.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} text = ef.text; }
     const nf = coNameFix(text, it); if (nf) { try { window.__vlog("call", "heard a name: " + nf.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} text = nf.text; }
     const r0 = coBest0(text, it); if (r0 && nf) { r0.nameFix = nf.fix; if (!r0.heardAs) r0.heardAs = text; } if (r0 && ef) { r0.nameFix = (r0.nameFix || []).concat(ef.fix); if (!r0.heardAs) r0.heardAs = text; } return r0; }
@@ -226,6 +240,8 @@
            different forms of the same verb are the learner's choice of person or tense */
         if (A !== B) { try { const orig = (txt, x) => (String(txt).toLowerCase().match(/[a-záéíóúñü]+/g) || []).find((t) => na(t) === x) || x;
             const R = (w) => new Set((window.__adReadings(w) || []).map((r) => r.v)); const ra = R(orig(said, A)), rb = R(orig(model, B)); if ([...ra].some((v) => rb.has(v))) return false; } catch (e) {} } }
+      /* v445: «dámelos» for «dámelas» — the pronoun on the end of a verb is the learner's choice, never the phone's */
+      if (hs.length === 1 && ms.length === 1) { const cl = (x) => /^(.{2,}?)(las|los|les|la|lo|le)$/.exec(String(x)), p = cl(hs[0]), r = cl(ms[0]); if (p && r && p[1] === r[1] && p[2] !== r[2]) return false; }
       if (hs.length === 1 && ms.length === 1) { const a = coSnd(hs[0]), b = coSnd(ms[0]); if (a.length >= 3 && b.length - a.length >= 1 && b.length - a.length <= 2 && b.endsWith(a)) { slips++; continue; } }
       const odd = hs.some((w) => coEs(w) === false) || hs0.some((w) => CO_LET[String(w).toLowerCase()]); if (!odd && hs.length === ms.length) return false;
       /* v423 (audit: «a el espera» for «a la espera» was excused): a different article is the learner's, never the phone's */
@@ -323,7 +339,7 @@
     if (!sp) { return EN ? trdMark("I don't have '" + hit + "' on its own in my dictionary. Ask me another word, or try the sentence and I'll help you with each part.") : "No tengo «" + hit + "» sola en mi diccionario. Pregúntame otra palabra, o di la frase y te ayudo por partes."; }
     return EN ? trdMark("'" + hit + "' is «" + sp + "». Now say the whole sentence.") : "«" + hit + "» se dice «" + sp + "». Ahora di la frase entera.";
   }
-  window.__coach = { enFix: coEnFix, sk: coSk, lcs: coLcs, nameFix: coNameFix, offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
+  window.__coach = { enFix: coEnFix, sk: coSk, lcs: coLcs, nameFix: coNameFix, joinFix: coJoinFix, wants: coWants, sim: coSim, offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
     trd: () => (typeof tCur !== "undefined" && tCur ? tCur.trd : null), // tests: the exercise state; set(item) puts a known sentence on
     set: (it) => { const D = tCur && tCur.trd; if (!D) return false; D.it = Object.assign({ id: "test-" + Math.random(), dir: "en-es", tags: [], len: 6 }, it); D.tries = 0; D.retry = 0; return true; } };
   /* ==/COACH== */

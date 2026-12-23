@@ -294,6 +294,10 @@
      Each group was a real valid answer marked wrong by the audit corpus. «en» = the English sentence (some groups depend on it). */
   const B = "(^|[^a-záéíóúñü])", E_ = "(?![a-záéíóúñü])";
   const AD_PHR = [
+    /* v445 (Tab 22 Dec 19:15: «si yo fuera tú» for 'If I were you' was told «en», «lugar»): the ways Spanish gives advice «in your place» */
+    [/(?:si (?:yo )?(?:fuera|fuese) t[uú]|si (?:yo )?(?:estuviera|estuviese) en tu lugar|yo que t[uú]|yo de ti|yo[,]? en tu lugar|en tu lugar[,]?(?: yo)?),?/, "yo en tu lugar"],
+    [/(?:si (?:yo )?(?:fuera|fuese) usted|si (?:yo )?(?:estuviera|estuviese) en su lugar|yo que usted|yo de usted|yo[,]? en su lugar|en su lugar[,]?(?: yo)?),?/, "yo en su lugar"],
+    [/a qu[eé] (?:me|te|se|nos|os) dedic(o|abas?|[aá]bamos|aban|amos|an)/, "en qué trabaj$1"], [/en qu[eé] trabajas/, "qué haces"], [/en qu[eé] trabaja/, "qué hace"],
     [/qued(a|an|o|as|amos)(?= (el|la|los|las|mi|tu|su|nuestr[oa]s?) )/, (m, x) => ({ a: "está", an: "están", o: "estoy", as: "estás", amos: "estamos" }[x])], // ¿dónde queda el hotel? = ¿dónde está…?
     [/cada d[ií]a/, "todos los días"], [/(estaci[oó]n|parada) del (metro|tren|autob[uú]s|bus)/, "$1 de $2"], [/(parada) de bus/, "$1 de autobús"],
     [/(?:me gustar[ií]a|quisiera|quer[ií]a|quiero)(?= (un|una|unos|unas|el|la|dos|tres|algo|agua|caf[eé]|t[eé])\b)/, "quiero"],
@@ -485,6 +489,9 @@
   function adMoreAlts(a, en) { const out = []; try { const A = String(a), E = String(en || ""), El = E.toLowerCase(), push = (x) => { x = String(x).replace(/\s+/g, " ").replace(/^\s+/, ""); if (x && x !== A && !out.includes(x)) out.push(x.charAt(0).toUpperCase() + x.slice(1)); };
       const toks = []; A.replace(/[a-záéíóúñü]+/gi, (m, i) => { toks.push({ w: m, i }); return m; });
       const lw = toks.map((t) => t.w.toLowerCase());
+      /* v445: «no es un problema local, sino global» = «…sino un problema global» = «…sino uno global» */
+      { const m = /^(.*?(?:^|[^a-záéíóúñ])no [^,]*?)(un|una) ([a-záéíóúñü]+) ([a-záéíóúñü]+),? sino (?:(un|una|uno) (?:([a-záéíóúñü]+) )?)?([a-záéíóúñü]+)([.!?]?)$/i.exec(A);
+        if (m && (!m[6] || m[6].toLowerCase() === m[3].toLowerCase())) { const h = m[1] + m[2] + " " + m[3] + " " + m[4] + ", sino "; [m[7], m[2].toLowerCase() + " " + m[3] + " " + m[7], (m[2].toLowerCase() === "un" ? "uno " : "una ") + m[7]].forEach((x) => push(h + x + m[8])); } }
       /* v423 (audit): «Who are you travelling with in December?» — an English «-ing» for a plan can be «ir a» + infinitive, and «usually» can be
          «soler» + infinitive */
       { const tk = A.split(/(\s+)/), CL = /^(me|te|se|nos|os)$/i;
@@ -667,7 +674,8 @@
   function ajFinite(s) { const out = []; adToks(s).forEach((w, k, T) => { let R = []; try { R = adReadings(w).filter((r) => !/^(inf|ger|part)$/.test(r.t)); } catch (e) {} if (R.length) out.push({ w, k, R, dat: /^(me|te|le|nos|os|les|se)$/.test(T[k - 1] || "") || /^(me|te|le|nos|os|les)$/.test(T[k - 2] || "") }); }); return out; }
   function ajUnsure(r, said, it) { if (!r || r.ok || !it || it.dir !== "en-es" || !r.best) return null; const I = r.issues || [];
     if (!I.length || I.length > 6) return null; if (r.fx && r.fx.length) return null;
-    if (I.some((x) => /^(serestar|porpara|usage|suporder|ennum|cj)$/.test(x.type))) return null; // hard evidence
+    if (I.some((x) => /^(serestar|porpara|usage|suporder|ennum|cj|sino)$/.test(x.type))) return null; // hard evidence
+    if (I.some((x) => x.type === "missing" && /^(que|si|sino|no)$/i.test(String(x.a || "")))) return null; /* v445: «me pide le mande» — a joining word left out is a mistake, not another way to say it */
     let cap = ""; const accSe = /(^|\s)se (me|te|le|nos|les)\s/i.test(said);
     if (I.some((x) => x.type === "verb")) { if (!accSe) return null; cap = "ai"; } // a wrong form of the right verb — except the «se me olvidó» construction
     said = (r.best.L || adToks(said)).join(" "); const model = (r.best.M || adToks(r.best.ans || it.ans[0])).join(" "); // both as the grader compared them (regional words normalised)
@@ -718,9 +726,16 @@
   /* judge (and remember) one answer: true / false / null (no examiner) */
   async function ajJudge(it, said, ms) { if (!it || !said) return null; if (window.__ajStub) { const v = window.__ajStub(it, said); if (v) { if (v.ok) ajLearn(it, said, adCheckEs0(said, it, true), "AI", v.why); else ajReject(it, said, v.why); } return v; }
     const v = await ajAsk(it, said, ms); if (!v) return null; if (v.ok) ajLearn(it, said, adCheckEs0(said, it, true), "AI", v.why); else ajReject(it, said, v.why); return v; }
+  /* v445 (Tab 22 Dec 19:18: «no es un problema local pero un problema global» got «¡Perfecto! All correct»): after a negative, the word that
+     brings the replacement is «sino», never «pero». Evidence when every accepted answer uses «sino» and the learner's negative sentence has
+     «pero» instead («pero sí / también / tampoco…» adds, it doesn't replace). */
+  function adSinoErr(said, it) { const A = (it && it.ans) || []; if (!A.length || !A.every((a) => /(^|[^a-záéíóúñ])sino(?![a-záéíóúñ])/i.test(a))) return null; const t = String(said || "").toLowerCase();
+    if (/(^|[^a-záéíóúñ])sino(?![a-záéíóúñ])|si no /.test(t)) return null; const m = /(?:^|[^a-záéíóúñ])(?:no|nunca|tampoco|nada|ni)(?![a-záéíóúñ]).*?[^a-záéíóúñ]pero\s+([a-záéíóúñ]+)/.exec(t);
+    return m && !/^(s[ií]|tambi[eé]n|tampoco|no|al|por|para)$/.test(m[1]) ? { type: "sino", l: "pero", a: "sino" } : null; }
   function adCheckEs(said, it) { try { if (typeof LEX !== "undefined" && !LEX && typeof loadLex === "function") loadLex().catch(() => {}); } catch (e) {} const lr = ajLearned(said, it); if (lr) return lr;
-    const r1 = adCheckEs0(said, it, false); if (r1.ok) return r1; const r2 = adCheckEs0(said, it, true); if (r2.ok) return r2;
-    const r = r1; if (!(it && it.dir === "en-es")) return r; if (ajPairs(r)) return r;
+    const sn0 = it && it.dir === "en-es" ? adSinoErr(said, it) : null; /* v445 */
+    const r1 = adCheckEs0(said, it, false); if (r1.ok && !sn0) return r1; const r2 = sn0 ? r1 : adCheckEs0(said, it, true); if (r2.ok && !sn0) return r2;
+    const r = r1; if (!(it && it.dir === "en-es")) return r; { const sn = adSinoErr(said, it); if (sn) { r.ok = false; r.issues = [sn].concat((r.issues || []).filter((x) => x.type !== "suporder")); r.sino = 1; return r; } } if (ajPairs(r)) return r;
     const u = ajUnsure(r, said, it); if (u) { r.unsure = u.level; r.frame = u.F; const no = ajRejected(it, said);
       if (no) { r.unsure = null; r.judged = no; }
       else if (u.level === "maybe" && !window.__ajStrict) { r.ok = true; r.alt = true; r.maybe = true; r.issues = []; r.usage = ["That says the same thing in other words — it looks right to me. The lesson's version: «" + String(it.ans[0]).replace(/[.!]+$/, "") + "»."]; } }
@@ -810,6 +825,7 @@
     if (x.type === "pron") return "Check the pronoun " + q(x.l) + "." + (level >= 2 ? " 💡 Clue: direct object lo/la/los/las, indirect le/les; se when le meets lo." : "");
     if (x.type === "missing") return "A word is missing " + (x.after ? "after " + q(x.after) : x.before ? "before " + q(x.before) : "at the start") + "." + (level >= 2 ? " 💡 Clue: it starts with " + q(x.a.charAt(0)) + " (" + x.a.length + " letters)." : "");
     if (x.type === "extra") return q(x.l) + " shouldn't be there." + (level >= 2 && AD_SUBJ.has(adAcc(x.l)) ? " (Spanish usually leaves out the subject pronoun.)" : "");
+    if (x.type === "sino") return "After «no», when the second part replaces the first, 'but' is «sino», not «pero» («pero» only adds something).";
     if (x.type === "suporder") return "«" + x.l + "»: in Spanish the noun comes first, then «más» and the adjective — «" + x.a + "».";
     if (x.type === "order") return "All the right words, but the order needs changing." + (level >= 2 ? " 💡 Clue: in Spanish, adjectives usually follow the noun and object pronouns go before the conjugated verb." : "");
     return q(x.l) + " doesn't fit here." + (level >= 2 ? " 💡 Clue: the word we need starts with " + q(x.a.charAt(0)) + "." : "");
