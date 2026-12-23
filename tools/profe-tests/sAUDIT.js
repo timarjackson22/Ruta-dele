@@ -60,7 +60,7 @@ const MODE = process.env.MODE || "all", LIMIT = +process.env.LIMIT || 0;
       for (const r of ROUTE) { n++; const T = window.__tc(); T.trd = { n: 1, ok: 0, total: 6, seen: [it0.id], tries: 0, it: it0, lv: "a2" }; const id0 = it0.id; spoken();
         let rep = null; try { rep = window.__trdAnswer(r.say); } catch (e) { rep = "ERR " + e.message; } rep = String(rep == null ? "" : rep).replace(/[-]/g, "");
         const D = T.trd || {}; let got = "notattempt";
-        if (!T.trd || D.done) got = "stop"; else if (/All correct|¡Eso es|¡Muy bien|¡Perfecto/.test(rep)) got = "attempt"; else if (D.it && D.it.id !== id0) got = "next"; else if ((D.tries || 0) > 0 || (D.ok || 0) > 0 || D.retry) got = "attempt"; else if (rep.includes("I went to the beach yesterday") && !/«/.test(rep.replace(/«[^»]*beach[^»]*»/, ""))) got = "repeat";
+        if (!T.trd || D.done) got = "stop"; else if (/^(Good so far|Bien\. Sigue)/.test(rep)) got = "attempt"; /* v447: a right beginning goes on */ else if (/All correct|¡Eso es|¡Muy bien|¡Perfecto/.test(rep)) got = "attempt"; else if (D.it && D.it.id !== id0) got = "next"; else if ((D.tries || 0) > 0 || (D.ok || 0) > 0 || D.retry) got = "attempt"; else if (rep.includes("I went to the beach yesterday") && !/«/.test(rep.replace(/«[^»]*beach[^»]*»/, ""))) got = "repeat";
         if (got !== r.route) out.route.push({ say: r.say, want: r.route, got, ans: it0.ans[0], why: rep.slice(0, 200) }); }
       window.__vcOn = prevOn; out.n = n; return out; }, D("audit_route.json")); R.n.route = R.route.n; R.route = R.route.route; }
   fs.writeFileSync("/tmp/audit_report.json", JSON.stringify(R, null, 1));

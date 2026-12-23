@@ -18,6 +18,7 @@
     subjRa: { n: "el imperfecto de subjuntivo", es: "El imperfecto de subjuntivo sale del pretérito: hablaron, hablara; tuvieron, tuviera. Va con «si» y con deseos en pasado: ojalá tuviera, quería que vinieras.", en: "The past subjunctive: built from the preterite «they» form." },
     si: { n: "las frases con «si»", es: "Si más presente, y después presente o futuro: si llueve, me quedo. Si más imperfecto de subjuntivo, y después condicional: si tuviera tiempo, viajaría.", en: "«If» sentences: real ones with the present, imagined ones with the past subjunctive and «would»." },
     imp: { n: "el imperativo", es: "El imperativo da órdenes. Con tú se usa la forma de «él»: habla, come. Con usted, la del subjuntivo: hable, coma. En negativo siempre subjuntivo: no hables.", en: "Commands: tú uses the «he» form; usted and all negatives use the subjunctive." },
+    /* v447 */ pi: { n: "el pretérito y el imperfecto", es: "El pretérito cuenta lo que pasó y terminó. El imperfecto describe la escena, las costumbres y cómo eran las cosas.", en: "Ask yourself: was it already going on, or did it happen and finish?", ex: [["Leía cuando sonó el teléfono.", "I was reading when the phone rang."], ["Íbamos a la playa todos los domingos.", "We used to go to the beach every Sunday."], ["Ayer fuimos a la playa.", "Yesterday we went to the beach."]] },
     serestar: { n: "ser y estar", es: "Ser dice qué es algo: origen, profesión, carácter, la hora. Estar dice dónde está y cómo está ahora.", en: "Ser: what something is. Estar: where it is and how it is now.", ex: [["Soy de Panamá.", "I'm from Panama."], ["Estoy en casa.", "I'm at home."], ["Hoy estoy cansado.", "Today I'm tired."]] },
     porpara: { n: "por y para", es: "Para mira a la meta: destino, para quién, para qué. Por mira a la causa o al camino: por qué, por dónde, a cambio de qué.", en: "Para points to the goal; por to the cause or the way.", ex: [["Este regalo es para ti.", "This present is for you."], ["Gracias por todo.", "Thanks for everything."], ["Paseamos por el parque.", "We walk through the park."]] },
     agree: { n: "la concordancia", es: "El artículo y el adjetivo van como el nombre: masculino o femenino, singular o plural.", en: "Articles and adjectives match the noun in gender and number.", ex: [["el niño alto", "the tall boy"], ["la niña alta", "the tall girl"], ["los niños altos", "the tall children"]] },
@@ -88,6 +89,7 @@
   }
   // a focused item: one of three kinds, for the point (and verb) being practised
   function coPick(D, lv, max) {
+    if (D.focus === "pi") return lsPick(D); // v447: the mixed round
     const v = D.fverb, lvT = { a1: ["pres", "pret", "fut"], a2: ["pres", "pret", "impf", "fut", "perf"] }[lv] || ["pres", "pret", "impf", "fut", "perf", "cond", "subj"];
     const k = D.focus || (v ? lvT[Math.floor(Math.random() * lvT.length)] : null), tense = CO_TENSE.includes(k), kind = ["sent", "form", "trans"][(D.fk = (D.fk || 0) + 1) % 3];
     const seen = (it) => D.seen.includes(it.id);
@@ -105,9 +107,9 @@
   // next() with a focus: 3 items, then «¿seguimos?»
   function coNext(D, lv, max, ask) {
     if (!D.focus && !D.fverb) return null;
-    if ((D.fn || 0) >= 3 && !D.fq) { D.fq = 1; D.fn = 0; const okN = Math.min(3, D.fok || 0); D.fok = 0; /* v390 (S24 9 Dec 07:08, 07:13: «Llevas cuatro de tres», «seis de tres»): the count starts again with every round */ return " Llevas " + okN + " de 3 bien con " + (D.focus ? coName(D.focus) : "«" + D.fverb + "»") + ". ¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?"; }
+    const per = D.focus === "pi" ? 8 : 3; if ((D.fn || 0) >= per && !D.fq) { D.fq = 1; D.fn = 0; const okN = Math.min(per, D.fok || 0); D.fok = 0; /* v390 (S24 9 Dec 07:08, 07:13: «Llevas cuatro de tres», «seis de tres»): the count starts again with every round */ return " Llevas " + okN + " de " + per + " bien con " + (D.focus ? coName(D.focus) : "«" + D.fverb + "»") + ". ¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?"; }
     const it = coPick(D, lv, max); if (!it) { D.focus = D.fverb = null; return null; }
-    D.it = it; D.seen.push(it.id); D.tries = 0; D.n++; D.fn = (D.fn || 0) + 1; D.total = Math.max(D.total, D.n + 3); if (D.noLead) { D.noLead = 0; return " " + ask(D); } return " " + (window.__vary ? window.__vary("nextAsk", window.__VY.nextAsk) : "Ahora:") + " " + ask(D); /* v414: varied lead-in */
+    D.it = it; D.seen.push(it.id); D.tries = 0; D.n++; D.fn = (D.fn || 0) + 1; D.total = Math.max(D.total, D.n + 3); if (D.noLead) { D.noLead = 0; return " " + ask(D); } if (D.focus === "pi" && trdEn()) return " " + vary("nextEn", VY.nextEn) + " " + lsAsk(D); /* v447 */ return " " + (window.__vary ? window.__vary("nextAsk", window.__VY.nextAsk) : "Ahora:") + " " + ask(D); /* v414: varied lead-in */
   }
   const CO_YES = /^(s[ií]|vale|dale|claro|ok(ay)?|bueno|por favor|yes|sure|perfecto|de acuerdo|venga|me gustar[ií]a|quiero|est[aá] bien|good|please|ejemplos?|con ejemplos|dame (un |unos )?ejemplos?|expl[ií]ca(me|lo)?|ens[eé][ñn]ame|por qu[eé] no|why not|examples?|go ahead|let'?s do it|okey)(?![a-záéíóúñ])/; /* v389 (05:43:20: «ejemplos» was taken as no) */
   const CO_NO = /^(no|seguimos|sigue|sigamos|contin[uú]\w*|ahora no|despu[eé]s|luego|m[aá]s tarde|next|skip|siguiente|otra frase)(?![a-záéíóúñ])/;
@@ -148,7 +150,7 @@
   // a miss: remember the point; after a failed retry (or the 2nd miss of a point) offer a review
   function coMiss(D, chk) { const k = coTopicOf(chk, D.it); D.mk = k; if (k && D.missAt !== D.n + ":" + k) { D.missAt = D.n + ":" + k; /* v390: once per sentence, not once per try */ D.miss = D.miss || {}; D.miss[k] = (D.miss[k] || 0) + 1; } if (D.focus) D.fbad = (D.fbad || 0) + 1; return k; }
   function coOffer(D, failed) {
-    const k = D.mk; if (!k || !CO_T[k] || D.offer) return null;
+    const k = D.mk; if (!k || !CO_T[k] || D.offer || D.focus === "pi") return null;
     if ((D.declined || []).includes(k) || ((D.taught || []).includes(k) && D.focus === k)) return null;
     const n = (D.miss && D.miss[k]) || 0; if (!failed) return null; /* v390: never right after a correct retry («¡Eso es! Veo que… te está costando») */
     if (D.lastOffer && D.n - D.lastOffer < 3) return null;
@@ -173,7 +175,14 @@
      «the best» four times; one try went to the AI as an English question): English words that SOUND like a word of the answer (one or
      two words joined; t ≈ d; a final t after s is dropped) become that word. Only English words that aren't Spanish, only answer words
      of 4+ letters that weren't heard as such. */
-  const coEnK = (w) => coSk(w).replace(/t/g, "d").replace(/sd$/, "s");
+  const coEnK = (w) => coSk(w).replace(/t/g, "d").replace(/f/g, "b").replace(/sd$/, "s"); /* v447: f = v («dos faces» = «dos veces») */
+  /* v447 (voice lesson 22 Dec): short past forms an English ear writes as English words; only when the answer has the Spanish word and it wasn't heard */
+  const CO_HEAR = [["i hear|i heard|i here|ah yeah", "ayer"], ["a seal|a sear|a zeal|he so|easel|iso", "hizo"], ["komi|call me|coming|commie", "comí"], ["super|soup eh|soupe", "supe"], ["a sea a|a see a|así|asia|a sia", "hacía"], ["poo they|pooday|put they", "pude"], ["faces|basis|vases", "veces"], ["d|dee|the", "di"], ["fool eh|foo eh|fway", "fue"], ["leah|lee a", "leía"], ["vivian|bebia", "vivía"], ["terrier|tenia", "tenía"]];
+  function coHear(text, it) { try { const acc = (w) => String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""), A = acc((it.ans || []).join(" ")), out = []; let t = String(text);
+      for (const [alts, es] of CO_HEAR) { if (!new RegExp("(^|[^a-zñ])" + acc(es) + "(?![a-zñ])").test(A) || new RegExp("(^|[^a-zñ])" + acc(es) + "(?![a-zñ])").test(acc(t))) continue;
+        const m = new RegExp("(^|\\s)(" + alts + ")(?=\\s|$)", "i").exec(t); if (!m || new RegExp("(^|[^a-zñ])" + acc(m[2]) + "(?![a-zñ])").test(A)) continue; const c = t.slice(0, m.index) + m[1] + es + t.slice(m.index + m[0].length);
+        let a = null, b = null; try { a = adCheckEs(t, it); b = adCheckEs(c, it); } catch (e) {} if (b && b.best && (b.ok || (a && a.best && b.best.d < a.best.d))) { out.push([m[2], es]); t = c.replace(/\s+/g, " ").trim(); } }
+      return out.length ? { text: t, fix: out } : null; } catch (e) { return null; } }
   function coEnFix(text, it) { try { const L = window.__raLex && window.__raLex(); if (!L || !L.en || !L.en.has) return null; const acc = (w) => String(w).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ]/g, "");
       const isEn = (w) => { if (/[áéíóúñü]/i.test(w)) return false; /* v423 (audit): «admití» lost its «í» and read as English «admit» */ const a = String(w).toLowerCase().replace(/[^a-z']/g, ""); return !!a && L.en.has(a) && !(L.es && L.es.has && L.es.has(a)) && !(typeof TG !== "undefined" && TG[a]); };
       const A = []; (it.ans || []).forEach((a) => String(a).split(/\s+/).forEach((t) => { const n = t.replace(/[^\p{L}]/gu, ""); if (n.length >= 4 && !A.some((x) => acc(x) === acc(n))) A.push(n); }));
@@ -192,6 +201,8 @@
           for (const M of A) { for (let j = 0; j < M.length && !done; j++) for (let m = 1; m <= 3 && j + m <= M.length; m++) { const T = M.slice(j, j + m); if (coSnd(T.join("")) !== key || T.some((x) => Hb.includes(x)) && !(m === n && H.some((w, x) => /^\p{Lu}\p{Ll}/u.test(w) && !T.includes(Hb[x]) && coEs(Hb[x]) === false && coEs(na(Hb[x])) === false))) continue; /* a word already right on either side is not part of the slip («querías saber» is not «quería saber») */ out.push([H.join(" "), T.join(" ")]); W.splice(k, n, ...T); done = true; break; } if (done) break; } } }
       return out.length ? { text: W.join(" "), fix: out } : null; } catch (e) { return null; } }
   function coBest(text, it) {
+    try { if (window.__adSleepErr && window.__adSleepErr(text, it)) return adCheckEs(text, it); } catch (e) {} /* v447: «me dormía…» is not cut down to «dormía…» */
+    { const h = coHear(text, it); if (h) { try { window.__vlog("call", "heard English for Spanish: " + h.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} const r0 = coBest(h.text, it); if (r0 && r0.ok) { r0.heardAs = h.text; r0.nameFix = (r0.nameFix || []).concat(h.fix); return r0; } text = h.text; } } /* v447 */
     { const jf = coJoinFix(text, it); if (jf) { try { window.__vlog("call", "same sound, other spelling: " + jf.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} const r = coBest(jf.text, it); if (r) { r.nameFix = (r.nameFix || []).concat(jf.fix); if (!r.heardAs) r.heardAs = jf.text; } return r; } }
     const ef = coEnFix(text, it); if (ef) { try { window.__vlog("call", "heard English for Spanish: " + ef.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} text = ef.text; }
     const nf = coNameFix(text, it); if (nf) { try { window.__vlog("call", "heard a name: " + nf.fix.map((x) => "«" + x[0] + "» → «" + x[1] + "»").join(", ")); } catch (e) {} text = nf.text; }
@@ -221,6 +232,7 @@
   const coEs = (w) => { try { const LX = typeof raLex === "function" ? raLex() : null; if (!LX) return null; if (LX.esN && LX.esN.has(w)) return true; if (LX.es && LX.es.has(w)) return true; const vf = window.__verbForms && window.__verbForms(); if (vf && vf.has && vf.has(w)) return true; return /^(?:a|e|o|y|u|de|en|el|la|lo|ha|he|un|mi|tu|su|se|te|me|le|ya|no|si|es)$/.test(w); } catch (e) { return null; } };
   const CO_FILL = /^(?:ah|eh|um|mm|o|e|de|a)$/;
   function coSndOk(said, model) {
+    { const sl = " " + String(said).toLowerCase().replace(/[.,;:!¡¿?]/g, "") + " ", ml = " " + String(model).toLowerCase().replace(/[.,;:!¡¿?]/g, "") + " "; const m = / al ([a-záéíóúñü]+) /.exec(sl); if (m && ml.includes(" a la " + m[1] + " ") || (/ a la ([a-záéíóúñü]+) /.exec(sl) || [])[1] && ml.includes(" al " + / a la ([a-záéíóúñü]+) /.exec(sl)[1] + " ")) return false; } /* v447: «al playa» is a gender mistake, not the phone's spelling */
     const H = coW(said), M = coW(model); if (!H.length || !M.length) return false;
     const T = []; for (let i = 0; i <= H.length; i++) { T[i] = []; for (let j = 0; j <= M.length; j++) T[i][j] = !i || !j ? 0 : H[i - 1] === M[j - 1] ? T[i - 1][j - 1] + 1 : Math.max(T[i - 1][j], T[i][j - 1]); }
     const gaps = []; let i = H.length, j = M.length, h = [], m = [];

@@ -39,7 +39,7 @@ const { open } = require("./h.js");
   // restarts: the last start is graded (22:44:57 «Revisa el artículo la»)
   await set(PARTY);
   a = await turn("la fiesta fui la fiesta fui la fiesta fue");
-  rec("«la fiesta fui la fiesta fui la fiesta fue»: the last start is graded — no «article» complaint; what's right and what's still missing", !/art[ií]culo|article/i.test(txt(a)) && /stops early/.test(txt(a)), txt(a));
+  rec("«la fiesta fui la fiesta fui la fiesta fue»: the last start is graded — no «article» complaint; what's right and what's still missing", !/art[ií]culo|article/i.test(txt(a)) && /stops early|Go on/.test(txt(a)) /* v447: a right beginning goes on */, txt(a));
 
   // LatAm: «ya compramos» for «we've already bought» (22:48:04 «Revisa compramos»)
   await set({ src: "We've already bought the tickets for the concert.", ans: ["Ya hemos comprado los boletos para el concierto."], tags: ["v:perf"] });
