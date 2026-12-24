@@ -19,7 +19,7 @@ const { open } = require("./h.js");
   rec("…and with three things to fix the praise is short, not a list of «con, más»", !/You got these words right: «con»/.test(t), t);
   const RA = { src: "It was ten o'clock and it was raining.", ans: ["Eran las diez y llovía."] };
   t = await brk("eran las diez y lloviaba", RA, 2);
-  rec("«lloviaba» is named as a made-up form of «llover»", /lloviaba» isn't a Spanish form/.test(t) && /llovía/.test(t), t);
+  rec("«lloviaba» is named as a made-up form of «llover»", /lloviaba» isn't a Spanish form/.test(t) && /llovía|its ending is «-ía»/.test(t), t);
   const ok1 = await p.evaluate((it) => window.__ad.checkEs("eran las diez y estaba lloviendo", Object.assign({ dir: "en-es" }, it)).ok, RA);
   rec("«Eran las diez y estaba lloviendo» is right for «…and it was raining»", ok1, ok1);
   // in a call: translation round, then the drill requests

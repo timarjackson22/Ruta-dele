@@ -135,6 +135,7 @@
     if (X.work.length) P.push("Working on: " + X.work.slice(0, 3).map((w) => w.t).join("; ") + ".");
     if (X.retest.length) P.push("Retest soon: " + X.retest.slice(0, 2).map((r) => r.t).join(", ") + ".");
     if (X.gotit.length) P.push("Now gets right: " + X.gotit.slice(0, 2).map((r) => r.t).join(", ") + ".");
+    try { const T = window.__mr ? window.__mr.top(2) : []; if (T.length) P.push("Rules they are learning with a trick: " + T.map((x) => x.n).join("; ") + "."); } catch (e) {}
     if (NB.old && !(NB.b.about || []).length && !(NB.b.goals || []).length) P.push("Earlier notes: " + NB.old.t.replace(/\s+/g, " ").slice(0, 300));
     const s = P.join(" "); return max ? s.slice(0, max) : s; }
   function nbMemSync() { try { if (typeof TS === "undefined") return; const s = nbBrief(1200); if (s) { TS.memory = s; try { tPushMemory(); } catch (e) { try { tsave(); } catch (x) {} } } } catch (e) {} }
@@ -152,6 +153,7 @@
     const ctx = NB_B.map(([c, n]) => { const L = NB.b[c] || []; return '<div class="nb-sec"><h4>' + n + "</h4>" + nbList(L, (x, i) => "<li>" + nbE(x.t) + " " + D2(x.ts) + (x.src === "you" ? ' <span class="nb-you">you</span>' : "") + ' <button class="nb-x" data-act="nb-del" data-c="' + c + '" data-i="' + i + '" aria-label="Remove this note">✕</button></li>', "Nothing yet") + "</div>"; }).join("");
     const meas = '<div class="nb-sec"><h4>Strengths</h4>' + nbList(X.strengths.concat(X.gotit.map((g) => ({ t: g.t + " — you use it right on your own" }))), (x) => "<li>" + nbE(x.t) + "</li>", "Comes with more calls and practice") + "</div>" +
       '<div class="nb-sec"><h4>Working on</h4>' + nbList(X.work, (x) => "<li>" + nbE(x.t) + (x.n ? ' <span class="nb-n">' + x.n + "×</span>" : "") + " " + D2(x.last) + "</li>", "Nothing that keeps coming back") + "</div>" +
+      (window.__mr && window.__mr.top(6).length ? '<div class="nb-sec"><h4>Tricks to remember</h4>' + nbList(window.__mr.top(6), (x) => "<li>" + nbE(x.t) + "</li>", "") + "</div>" : "") +
       '<div class="nb-sec"><h4>Improving</h4>' + nbList(X.improving, (x) => "<li>" + nbE(x.t) + ' <span class="nb-st">' + nbE(x.st) + "</span> " + D2(x.last) + "</li>", "—") + "</div>" +
       '<div class="nb-sec"><h4>Retest soon</h4>' + nbList(X.retest, (x) => "<li>" + nbE(x.t) + "</li>", "Nothing due") + "</div>" +
       '<div class="nb-sec"><h4>Next steps</h4>' + nbList(X.next, (x) => "<li>" + nbE(x.t) + "</li>", "Have a call or a drill, and Profe will suggest some") + "</div>";
