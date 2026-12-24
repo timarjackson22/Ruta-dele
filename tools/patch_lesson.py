@@ -18,7 +18,7 @@ rep("try { return trdBreak0(text, D, chk, level); } finally", "try { return lsBr
 a = "    let chk = null; try { chk = coBest(text, D.it); } catch (e) { return null; } /* v382 coach */\n"
 rep(a, "    { const pt = lsPart(D, text); if (pt.wait) return pt.wait; text = pt.text; } /* v447 */\n" + a, "lsPart(D, text); if (pt.wait)")
 a = "    if (trdEn()) { // v397: every wrong try is broken down word by word, in English\n"
-rep(a, a + "      if (D.it.ls && !(D.lsBack || []).some((x) => x.r[0] === D.it.src)) { const r = LS_SET.find((x) => x[0] === D.it.src); if (r) (D.lsBack = D.lsBack || []).push({ r, at: D.lsN || 0 }); } /* v447: a missed sentence comes back after three others */\n"
+rep(a, a + "      if (D.it.ls && !(D.lsBack || []).some((x) => x.r[0] === D.it.src)) { const r = lsRow(D.it.src); if (r) (D.lsBack = D.lsBack || []).push({ r, at: D.lsN || 0 }); } /* v447: a missed sentence comes back after three others */\n"
     + "      if (tCur.lsMine) { D.tries = (D.tries || 0) + 1; coMiss(D, chk); const b0 = trdBreak(text, D, chk, 1); D.fb = { said: text, bad: b0.bad.slice(0, 4), at: Date.now(), it: D.it }; return trdMark(lsPoint(text, chk, D) + \" \" + PZ.T + vary(\"again\", VY.again) + (D.it.ask ? D.it.ask : say(D.it))); }\n", "v447: a missed sentence comes back")
 rep('''if (D.retry && trdEn()) { D.retry = 0;''', '''if (D.retry && trdEn() && !(tCur.lsMine && !(chk && chk.ok))) { D.retry = 0;''', "!(tCur.lsMine && !(chk && chk.ok))")
 rep('''" All correct." + (hf ? " " + hf : "") + (gd.length ? " " + gd[0] + "." : "")''', '''" All correct." + (hf ? " " + hf : "") + (D.it.ls ? " " + D.it.ls.why.charAt(0).toUpperCase() + D.it.ls.why.slice(1) + "." : gd.length ? " " + gd[0] + "." : "")''', "D.it.ls ? \" \" + D.it.ls.why")
@@ -36,5 +36,10 @@ rep("    /* v447 lesson */ {", "    /* v448 tricks */ { let mr = null; try { mr 
 rep("    lsPat(text, D, bad, chk); /* v447 */\n", "    lsPat(text, D, bad, chk); /* v447 */ mrFix(text, D, bad, noPraise); /* v448 */\n", "mrFix(text, D, bad, noPraise);")
 rep("    const next = (D) => { if (D.it) D.prevIt = D.it;", "    const next = (D) => { const p0 = D.it, mi = mrNext(D, ask0); if (mi) { if (p0) D.prevIt = p0; D.chunk = null; D.help = 0; D.retry = 0; D.lsMiss = 0; D.lsPart = null; return mi; } return mrBefore(D, p0, next0(D)); }, ask0 = (D) => say(D.it) + (D.it.note ? \" \" + D.it.note : \"\"); /* v448 */\n    const next0 = (D) => { if (D.it) D.prevIt = D.it;", "mi = mrNext(D, ask0)")
 rep("const slp = window.__adSleepErr && window.__adSleepErr(text, D.it); /* v447 */", "const slp = (window.__adSleepErr && window.__adSleepErr(text, D.it)) || mrKeep(text, D.it); /* v447, v448 */", "|| mrKeep(text, D.it)")
-rep('(un ? " " + un : "") + (same ||', '(un ? " " + un : "") + ((x) => (x ? " " + x : ""))(mrRight(D)) + (same ||', "(mrRight(D))")
+rep('(un ? " " + un : "") + (same ||', '(un ? " " + un : "") + ((x) => (x ? " " + x : ""))(mrRight(D)) + (same ||', "(mrRight(D")
+s = s.replace("(mrRight(D))", "(mrRight(D, text))")
+# v449: subject pronouns are optional: never a thing to fix; a breakdown always names something
+s = s.replace("const r = LS_SET.find((x) => x[0] === D.it.src); if (r)", "const r = lsRow(D.it.src); if (r)")
+rep("return lsBreak(trdBreak0(text, D, chk, level), D); }", "{ const z = lsSubj(text, D, chk); if (z) { text = z.text; chk = z.chk; } } return lsBreak(trdBreak0(text, D, chk, level), D); }", "const z = lsSubj(text, D, chk);")
+rep("mrFix(text, D, bad, noPraise); /* v448 */\n", "mrFix(text, D, bad, noPraise); /* v448 */ if (!bad.length && chk && !chk.ok) lsRest(chk, D, bad); /* v449 */\n", "lsRest(chk, D, bad);")
 open(p, "w", encoding="utf-8").write(s); print("patched", p)

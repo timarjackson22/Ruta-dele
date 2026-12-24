@@ -18,6 +18,7 @@
     subjRa: { n: "el imperfecto de subjuntivo", es: "El imperfecto de subjuntivo sale del pretérito: hablaron, hablara; tuvieron, tuviera. Va con «si» y con deseos en pasado: ojalá tuviera, quería que vinieras.", en: "The past subjunctive: built from the preterite «they» form." },
     si: { n: "las frases con «si»", es: "Si más presente, y después presente o futuro: si llueve, me quedo. Si más imperfecto de subjuntivo, y después condicional: si tuviera tiempo, viajaría.", en: "«If» sentences: real ones with the present, imagined ones with the past subjunctive and «would»." },
     imp: { n: "el imperativo", es: "El imperativo da órdenes. Con tú se usa la forma de «él»: habla, come. Con usted, la del subjuntivo: hable, coma. En negativo siempre subjuntivo: no hables.", en: "Commands: tú uses the «he» form; usted and all negatives use the subjunctive." },
+    /* v449 */ ph: { n: "«he visto» y «había visto»", es: "«He visto» une el pasado con ahora. «Había visto» es un pasado antes de otro pasado. Solo cambia la primera palabra.", en: "'Have' is he, has, ha, hemos, han. 'Had' is había. The participle never changes.", ex: [["Ya lo he visto.", "I've already seen it."], ["Ya había salido cuando llegué.", "She had already left when I arrived."]] },
     /* v447 */ pi: { n: "el pretérito y el imperfecto", es: "El pretérito cuenta lo que pasó y terminó. El imperfecto describe la escena, las costumbres y cómo eran las cosas.", en: "Ask yourself: was it already going on, or did it happen and finish?", ex: [["Leía cuando sonó el teléfono.", "I was reading when the phone rang."], ["Íbamos a la playa todos los domingos.", "We used to go to the beach every Sunday."], ["Ayer fuimos a la playa.", "Yesterday we went to the beach."]] },
     serestar: { n: "ser y estar", es: "Ser dice qué es algo: origen, profesión, carácter, la hora. Estar dice dónde está y cómo está ahora.", en: "Ser: what something is. Estar: where it is and how it is now.", ex: [["Soy de Panamá.", "I'm from Panama."], ["Estoy en casa.", "I'm at home."], ["Hoy estoy cansado.", "Today I'm tired."]] },
     porpara: { n: "por y para", es: "Para mira a la meta: destino, para quién, para qué. Por mira a la causa o al camino: por qué, por dónde, a cambio de qué.", en: "Para points to the goal; por to the cause or the way.", ex: [["Este regalo es para ti.", "This present is for you."], ["Gracias por todo.", "Thanks for everything."], ["Paseamos por el parque.", "We walk through the park."]] },
@@ -89,7 +90,7 @@
   }
   // a focused item: one of three kinds, for the point (and verb) being practised
   function coPick(D, lv, max) {
-    if (D.focus === "pi") return lsPick(D); // v447: the mixed round
+    if (/^p[ih]$/.test(D.focus)) return lsPick(D); // v447: the mixed round
     const v = D.fverb, lvT = { a1: ["pres", "pret", "fut"], a2: ["pres", "pret", "impf", "fut", "perf"] }[lv] || ["pres", "pret", "impf", "fut", "perf", "cond", "subj"];
     const k = D.focus || (v ? lvT[Math.floor(Math.random() * lvT.length)] : null), tense = CO_TENSE.includes(k), kind = ["sent", "form", "trans"][(D.fk = (D.fk || 0) + 1) % 3];
     const seen = (it) => D.seen.includes(it.id);
@@ -107,9 +108,9 @@
   // next() with a focus: 3 items, then «¿seguimos?»
   function coNext(D, lv, max, ask) {
     if (!D.focus && !D.fverb) return null;
-    const per = D.focus === "pi" ? 8 : 3; if ((D.fn || 0) >= per && !D.fq) { D.fq = 1; D.fn = 0; const okN = Math.min(per, D.fok || 0); D.fok = 0; /* v390 (S24 9 Dec 07:08, 07:13: «Llevas cuatro de tres», «seis de tres»): the count starts again with every round */ return " Llevas " + okN + " de " + per + " bien con " + (D.focus ? coName(D.focus) : "«" + D.fverb + "»") + ". ¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?"; }
+    const per = /^p[ih]$/.test(D.focus) ? 8 : 3; if ((D.fn || 0) >= per && !D.fq) { D.fq = 1; D.fn = 0; const okN = Math.min(per, D.fok || 0); D.fok = 0; /* v390 (S24 9 Dec 07:08, 07:13: «Llevas cuatro de tres», «seis de tres»): the count starts again with every round */ return " Llevas " + okN + " de " + per + " bien con " + (D.focus ? coName(D.focus) : "«" + D.fverb + "»") + ". ¿Seguimos con esto, volvemos a frases variadas, o hablamos de otra cosa?"; }
     const it = coPick(D, lv, max); if (!it) { D.focus = D.fverb = null; return null; }
-    D.it = it; D.seen.push(it.id); D.tries = 0; D.n++; D.fn = (D.fn || 0) + 1; D.total = Math.max(D.total, D.n + 3); if (D.noLead) { D.noLead = 0; return " " + ask(D); } if (D.focus === "pi" && trdEn()) return " " + vary("nextEn", VY.nextEn) + " " + lsAsk(D); /* v447 */ return " " + (window.__vary ? window.__vary("nextAsk", window.__VY.nextAsk) : "Ahora:") + " " + ask(D); /* v414: varied lead-in */
+    D.it = it; D.seen.push(it.id); D.tries = 0; D.n++; D.fn = (D.fn || 0) + 1; D.total = Math.max(D.total, D.n + 3); if (D.noLead) { D.noLead = 0; return " " + ask(D); } if (/^p[ih]$/.test(D.focus) && trdEn()) return " " + vary("nextEn", VY.nextEn) + " " + lsAsk(D); /* v447 */ return " " + (window.__vary ? window.__vary("nextAsk", window.__VY.nextAsk) : "Ahora:") + " " + ask(D); /* v414: varied lead-in */
   }
   const CO_YES = /^(s[ií]|vale|dale|claro|ok(ay)?|bueno|por favor|yes|sure|perfecto|de acuerdo|venga|me gustar[ií]a|quiero|est[aá] bien|good|please|ejemplos?|con ejemplos|dame (un |unos )?ejemplos?|expl[ií]ca(me|lo)?|ens[eé][ñn]ame|por qu[eé] no|why not|examples?|go ahead|let'?s do it|okey)(?![a-záéíóúñ])/; /* v389 (05:43:20: «ejemplos» was taken as no) */
   const CO_NO = /^(no|seguimos|sigue|sigamos|contin[uú]\w*|ahora no|despu[eé]s|luego|m[aá]s tarde|next|skip|siguiente|otra frase)(?![a-záéíóúñ])/;
@@ -150,7 +151,7 @@
   // a miss: remember the point; after a failed retry (or the 2nd miss of a point) offer a review
   function coMiss(D, chk) { const k = coTopicOf(chk, D.it); D.mk = k; if (k && D.missAt !== D.n + ":" + k) { D.missAt = D.n + ":" + k; /* v390: once per sentence, not once per try */ D.miss = D.miss || {}; D.miss[k] = (D.miss[k] || 0) + 1; } if (D.focus) D.fbad = (D.fbad || 0) + 1; return k; }
   function coOffer(D, failed) {
-    const k = D.mk; if (!k || !CO_T[k] || D.offer || D.focus === "pi") return null;
+    const k = D.mk; if (!k || !CO_T[k] || D.offer || /^p[ih]$/.test(D.focus)) return null;
     if ((D.declined || []).includes(k) || ((D.taught || []).includes(k) && D.focus === k)) return null;
     const n = (D.miss && D.miss[k]) || 0; if (!failed) return null; /* v390: never right after a correct retry («¡Eso es! Veo que… te está costando») */
     if (D.lastOffer && D.n - D.lastOffer < 3) return null;
