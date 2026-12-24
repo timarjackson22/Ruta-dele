@@ -299,6 +299,7 @@
     [/(?:si (?:yo )?(?:fuera|fuese) usted|si (?:yo )?(?:estuviera|estuviese) en su lugar|yo que usted|yo de usted|yo[,]? en su lugar|en su lugar[,]?(?: yo)?),?/, "yo en su lugar"],
     [/a qu[eé] (?:me|te|se|nos|os) dedic(o|abas?|[aá]bamos|aban|amos|an)/, "en qué trabaj$1"], [/en qu[eé] trabajas/, "qué haces"], [/en qu[eé] trabaja/, "qué hace"],
     [/qued(a|an|o|as|amos)(?= (el|la|los|las|mi|tu|su|nuestr[oa]s?) )/, (m, x) => ({ a: "está", an: "están", o: "estoy", as: "estás", amos: "estamos" }[x])], // ¿dónde queda el hotel? = ¿dónde está…?
+    [/(el|un|este|ese) puesto(?! de (?!trabajo))( de trabajo)?/, "$1 trabajo"], [/me dan(?= (el|un|este|ese) (trabajo|puesto))/, "consigo"], [/(obten)(go|er|emos|dr[eé])(?= (el|un|este|ese) (trabajo|puesto))/, (m, s, e) => ({ go: "consigo", er: "conseguir", emos: "conseguimos" }[e] || "conseguiré")], // v450: 'get the job'
     [/cada d[ií]a/, "todos los días"], [/(estaci[oó]n|parada) del (metro|tren|autob[uú]s|bus)/, "$1 de $2"], [/(parada) de bus/, "$1 de autobús"],
     [/(?:me gustar[ií]a|quisiera|quer[ií]a|quiero)(?= (un|una|unos|unas|el|la|dos|tres|algo|agua|caf[eé]|t[eé])\b)/, "quiero"],
     [/(?:me (?:puede|podr[ií]a)|(?:puede|podr[ií]a) usted)\s+(traer|dar|pasar|decir|ayudar|devolver)|(?:puede|podr[ií]a) (traer|dar|pasar|decir|ayudar|devolver)me/, (m, v, w) => "me " + { traer: "trae", dar: "da", pasar: "pasa", decir: "dice", ayudar: "ayuda", devolver: "devuelve" }[(v || w).toLowerCase()]],

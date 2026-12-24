@@ -2434,5 +2434,7 @@
 "op": "ok",
 "want": false,
 "src": "S24 19 Dec / v442"
-}
+},
+{"f": "fixKw", "a": "pero yo Peter", "op": "has", "want": "puedes repetir", "src": "S24 24 Dec / v450"},
+{"f": "fixKw", "a": "pero yo como", "op": "has", "want": "pero yo como", "src": "v450"}
 ]

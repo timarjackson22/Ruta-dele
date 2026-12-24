@@ -103,13 +103,16 @@ class MicKeep {
     }
     /** stop recording and forget the audio (the last 15 s are kept for 12 s for one second-listener request) */
     void stop() {
-        run = false; gen++;
-        synchronized (lock) { lock.notifyAll(); }
-        release();
+        /* v450 (S24 24 Dec: 15 of 21 clips came back empty): letting go of the microphone takes tens of ms, and the page asks for the clip in
+           exactly that moment — so the stretch is put aside first, in the same step that ends the recording */
         synchronized (lock) {
+            run = false; gen++;
             long keepB = Math.min(head, Math.min(CAP, bytes(15000)));
             if (keepB > bytes(300)) { tail = new byte[(int) keepB]; long from = head - keepB; for (int k = 0; k < keepB; ) { int at = (int) ((from + k) % CAP), n = (int) Math.min(keepB - k, CAP - at); System.arraycopy(ring, at, tail, k, n); k += n; } tailAt = System.currentTimeMillis(); }
-            java.util.Arrays.fill(ring, (byte) 0); head = 0; voiceFrom = -1; voicedMs = 0; }
+            java.util.Arrays.fill(ring, (byte) 0); head = 0; voiceFrom = -1; voicedMs = 0;
+            lock.notifyAll();
+        }
+        release();
     }
     static byte[] wav(byte[] pcm) {
         int n = pcm.length; byte[] h = new byte[44 + n]; java.nio.ByteBuffer b = java.nio.ByteBuffer.wrap(h).order(java.nio.ByteOrder.LITTLE_ENDIAN);

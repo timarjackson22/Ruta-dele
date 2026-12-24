@@ -1280,7 +1280,7 @@
     // v381: the phone restarted its listening (or the guard reopened it): not green until it is really listening again
     r.onreopen = () => { if (r._vcDead || !VC.on) return;
       /* v433 (15 Dec 18:28:07–27: 20 s of mic restarts and not a word from Profe): after 8 s of listening with no speech, one gentle line */
-      if (vcAware() && !VC.presSaid && Date.now() - (VC.listenAt || Date.now()) > (window.__vcPresMs || 8000) && !String(live || "").trim() && !((r.__spAt || 0) > (VC.listenAt || 0)) && g === VC.gen) {
+      if (vcAware() && !VC.presSaid && Date.now() - (VC.listenAt || Date.now()) > (window.__vcPresMs || (window.__drillOn && window.__drillOn() ? 20000 : 8000)) /* v450: in an exercise the learner is thinking (24 Dec: he started just as Profe said «Te escucho», and was lost) */ && !String(live || "").trim() && !((r.__spAt || 0) > (VC.listenAt || 0)) && g === VC.gen) {
         VC.presSaid = 1; try { window.__vlog("call", "aware · mic trouble and silence: «Te escucho»"); } catch (e) {} r._vcDead = true; vcStopMic(); VC.lastPro = VC.lastPro || ""; vcSay([["Te escucho. Cuando quieras.", true]], () => vcListen()); return; }
       /* v383 (S24 log 8 Dec 19:56:11–23: three answers of 1.3–3.1 s, each ended by the phone with «no match» (error 7) and a silent
          restart — the learner's speech was lost three times and the call was ended). Speech that ends in a restart with no words is
@@ -1512,7 +1512,7 @@
      sent to the AI): a word the app doesn't know that is one or two letters from a practice word is that word */
   const VC_KW = ["traduciendo", "traducir", "traduce", "oraciones", "conjugando", "conjugar", "conjugaciones", "vocabulario", "practicar", "repetir", "siguiente", "subjuntivo", "pretérito", "imperfecto", "condicional"]; /* v399: «congregaciones», «búscamelario» (Tab S9 FE 10 Dec) */
   function vcFixKw(t) { /* v385 (S24 22:52:34: «pero es de Peter», conf 0.74, was graded as an answer): the phone's spellings of «puedes repetir» */
-    if (/^\s*(?:pero|pued[ea]s?|puede|pues|pueda)\s+(?:es\s+)?(?:de\s+|d\s+)?(?:re)?p[eií]t[eií]?r?(?:lo|me)?[\s.!?]*$/i.test(String(t || ""))) { try { window.__vlog("call", "heard «" + t + "» as «puedes repetir»"); } catch (e) {} return "puedes repetir"; }
+    if (/^\s*(?:pero|pued[ea]s?|puede|pues|pueda)\s+(?:es\s+|yo\s+)?(?:de\s+|d\s+)?(?:re)?p[eií]t[eií]?r?(?:lo|me)?[\s.!?]*$/i.test(String(t || ""))) { try { window.__vlog("call", "heard «" + t + "» as «puedes repetir»"); } catch (e) {} return "puedes repetir"; }
     /* v399 (Tab S9 FE 08:19:02: «quiero practicar congregaciones»): after «practicar / repasar», a real word that sounds like a practice keyword is that keyword */
     t = String(t || "").replace(/\b(practicar|practicando|repasar|aprender)\s+((?:las?|los|el)\s+)?([A-Za-zÁÉÍÓÚÑáéíóúñü]{6,})/gi, (m, a, b, w) => { const lw = w.toLowerCase(); if (VC_KW.includes(lw)) return m; const hit = VC_KW.find((k) => k.length >= 8 && vcNameNear(k, lw, true)); if (!hit) return m; try { window.__vlog("call", "heard «" + w + "» → «" + hit + "» (after «" + a + "»)"); } catch (e) {} return a + " " + (b || "") + hit; });
     let L = null; try { L = (window.__raLex ? window.__raLex() : null); } catch (e) {}
@@ -1690,7 +1690,7 @@
     if (window.__whOk && window.__whOk() && Date.now() - (window.__whTried || 0) > 4000) { let w = null; try { w = await window.__whTurn(ms, phone, ctx0 != null ? ctx0 : VC.lastPro || ""); } catch (e) {}
       if (w) { if (window.__vcOn && VC.tm) VC.tm.sl = (VC.tm.sl || 0) + 1; return w; }
       if (!(vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas())) return null; }
-    let b64 = window.__micClip(ms); /* v442 */
+    let b64 = await window.__micClipWait(ms, 8000); /* v442, v450 */
     if (!b64 || b64.length < 8000) { try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen: no audio kept (" + why + ") · app-owned mic audio " + (window.__ownMicLive ? (AndroidSTT.ownState ? String(AndroidSTT.ownState()) : "on") : "off") + " · clip " + b64.length + " chars"); } catch (e) {} return null; }
     const ctx = String(ctx0 != null ? ctx0 : VC.lastPro || "").slice(-300), t0 = Date.now();
     const prompt = "You are the second listener in a Spanish lesson. The audio is a learner of Spanish (a native English speaker) answering their teacher; they may make grammar mistakes and mix in English words. Write EXACTLY what they said, word for word, in the language(s) they used — keep their mistakes, do not correct or complete anything, do not add words they did not say. If a stretch is silent or unclear, leave it out. The teacher had just said: «" + ctx + "». The phone's own recogniser heard: «" + String(phone || "").slice(0, 200) + "». Answer only JSON: {\"text\": \"…\", \"sure\": 0 to 1}.";
@@ -1714,8 +1714,10 @@
     { const L = window.__sttLast, typed = !!(L && L.typed && Date.now() - (L.t || L.at || 0) < 8000), fresh = Date.now() - (window.__whFresh || 0) < 4000;
       const st = VC.heardAt || VC.listenAt || 0;
       if (!typed && !fresh && st && window.__whOk && window.__whOk() && st >= (AV.lastEnd || 0) - 300) { const g0 = VC.gen; try { vcSet("thinking"); } catch (e) {}
-        let w = null; try { w = await window.__whTurn(Date.now() - st + 600, text, VC.lastPro || ""); } catch (e) {}
+        const ph0 = { conf: (L && L.conf) || 0, unsure: !!(L && L.unsure && L.unsure.length) }; let w = null; try { w = await window.__whTurn(Date.now() - st + 600, text, VC.lastPro || ""); } catch (e) {}
         if (!VC.on || g0 !== VC.gen) return;
+        /* v450 (S24 24 Dec 05:58:22: the phone heard «puedes repetir» clearly (0.96), Whisper wrote «¿Puedo repetir?» (0.55)): a weak second hearing doesn't replace a clear first one */
+        if (w && !(VC.cut || VC.cutTail) && ph0.conf >= 0.9 && !ph0.unsure && (window.__whConf || 1) < 0.62) { try { window.__vlog("call", "the phone was surer than Whisper: kept «" + String(text).slice(0, 50) + "»"); } catch (e) {} w = null; }
         if (w) { const nz = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim();
           if (nz(w) !== nz(text)) { try { window.__vlog("call", "heard by Whisper: «" + w.slice(0, 70) + "» (phone «" + String(text).slice(0, 50) + "»)"); } catch (e) {} try { vcCap(w, ""); } catch (e) {} }
           VC.cut = 0; VC.cutTail = 0; VC.cutMs = 0; text = w; if (VC.tm) VC.tm.wh = (VC.tm.wh || 0) + 1; } } }

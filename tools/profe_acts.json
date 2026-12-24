@@ -1324,6 +1324,10 @@
   "voice": "unsuitable",
   "why": "Profe panel buttons: Profe is driven by talking to it directly"
  },
+ "t-keyagain": {
+  "voice": "unsuitable",
+  "why": "Profe › Settings: try a refused key again"
+ },
  "t-whtest": {
   "voice": "unsuitable",
   "why": "Profe › Settings › Clear listening: test the Groq key"

@@ -280,7 +280,40 @@
     for (let k = 0; k < toks.length; k++) { const w = toks[k].toLowerCase(); if (TB_FW[w] || TB_ART.test(w)) continue; let g = ""; try { g = String(tbG(w) || "").toLowerCase(); } catch (e) {} if (!g) continue;
       const gw = g.split(/[^a-z']+/).filter(Boolean); if (hs.some((x) => x.length >= 3 && gw.some((y) => y === x || (y.length >= 4 && (y.startsWith(x) || x.startsWith(y)))))) { const pv = k > 0 ? toks[k - 1].toLowerCase() : ""; return (TB_ART.test(pv) ? toks[k - 1] + " " : "") + toks[k]; } }
     return null; }
+  /* v450 (S24 call 24 Dec 06:04–06:07: the learner had just said «Si consigo el puesto» and asked six times what «consigo» means. «¿Cómo se
+     dice consigo en inglés?» was taken as asking for an English word (twice, with the English mic), «qué significa cansigo» got a meaning
+     made up by the phone's AI ('you are tired'), «consejo … consigo» another one): a question about what a Spanish word means is answered
+     by the app. The word is found by its sound among the words on the table — this sentence, the last one, what Profe has just said — in
+     everything the phone heard; a word nobody knows is never explained, by any brain. */
+  const CO_MEANRE = /(qu[eé]\s+(?:significa|quiere decir)|significan?(?![a-záéíóúñ])|quiere decir|what (?:does|do|did) .*mean|(?:c[oó]mo se dice|qu[eé] es|how do you say)\s.+\b(?:en ingl[eé]s|in english)|meaning of)/i;
+  const CO_MEANFILL = /^(qu[eé]|que|significa|significan|significado|significant|quiere|decir|c[oó]mo|se|dice|es|en|in|ingl[eé]s|english|what|does|do|did|mean|means|meaning|of|the|how|you|say|la|el|los|las|una?|palabra|word|frase|oraci[oó]n|laza|lasa|raza|taza|no|ah|eh|uh|um|mm+|don|pero|yo|quiero|comprender|entender|saber|comprendo|entiendo|por|favor|please|profe|y|a|de|i|want|to|understand|puedes|me|decirme|explicar|explicarme)$/i;
+  function coKnown(w) { const x = String(w || "").toLowerCase(), nf = x.normalize("NFD").replace(/[\u0300-\u036f]/g, ""); try { const L = window.__raLex && window.__raLex(); if (L && ((L.es && L.es.has(x)) || (L.esN && L.esN.has(nf)))) return true; } catch (e) {} try { if (window.__verbForms && window.__verbForms().has(x)) return true; } catch (e) {} try { if (typeof tbVerb === "function" && tbVerb(x).length) return true; } catch (e) {} return false; }
+  const CO_NOUN = { puesto: "job, position", trabajo: "job, work", dicho: "saying", hecho: "fact", vuelta: "walk, or turn", vuelto: "change (money back)", entrada: "ticket, or entrance", salida: "exit", comida: "food, meal", bebida: "drink", ida: "way there", llegada: "arrival", parada: "stop", cita: "appointment, or date", cuenta: "bill", vista: "view" };
+  function coMeanWord(D, text) { // → {w, src, es} | {unknown: w} | null
+    const s0 = String(text || ""); if (!CO_MEANRE.test(s0) || /en espa[nñ]ol|in spanish|diferencia|difference/i.test(s0) || s0.split(/\s+/).length > 14) return null;
+    const H = [s0]; try { const sl = window.__sttLast; if (sl && !sl.typed && Date.now() - (sl.at || 0) < 20000) { (sl.alts || []).forEach((a) => H.push(String(a))); (sl.segs || []).forEach((g) => (Array.isArray(g) ? g : []).forEach((a) => H.push(String(a)))); } } catch (e) {}
+    const toks = (v) => (String(v).toLowerCase().match(/[a-záéíóúüñ]+/g) || []).filter((w) => w.length > 1 && !CO_MEANFILL.test(w)), said = toks(s0), asked = [...new Set(H.flatMap(toks))]; if (!asked.length || said.length > 3) return null;
+    if (D && D.it) { const EW = String(D.it.say || D.it.src || "").toLowerCase().match(/[a-z']+/g) || []; if (said.length && said.every((w) => EW.includes(w) && !coKnown(w))) return null; } // an English word of the sentence: «how do you say»
+    const pool = []; const add = (es, src, wt) => (String(es || "").toLowerCase().match(/[a-záéíóúüñ]{4,}/g) || []).forEach((w) => pool.push({ w, es: String(es), src, wt }));
+    if (D && D.it) { if (D.tries || D.retry || D.help) add(D.it.ans[0], D.it.src || D.it.say, 0); if (D.prevIt) add(D.prevIt.ans[0], D.prevIt.src || D.prevIt.say, 0.01); }
+    try { (tCur ? tCur.msgs.slice(-5) : []).filter((m) => m.r === "a").forEach((m) => ((String(m.c || "").match(/[¿¡]?[A-ZÁÉÍÓÚÑa-záéíóúñ][^.!?\n]*/g)) || []).forEach((z) => { if (!looksEnglish(z)) add(z.replace(/[«»*]/g, ""), "", 0.02); })); } catch (e) {}
+    let best = null; asked.forEach((a) => { const k = coSnd(a), own = said.includes(a) ? 0 : 0.03; pool.forEach((p) => { const pk = coSnd(p.w), d = a === p.w ? 0 : pk.length < 4 ? 9 : coLev(k, pk) / Math.max(k.length, pk.length); const sc = d + p.wt + own; if (d <= 0.3 && (!best || sc < best.sc)) best = { sc, d, w: p.w, src: p.src, es: p.es, a }; }); });
+    const last = said[said.length - 1] || asked[0], lit = said.length <= 1 && coKnown(last) ? last : null;
+    if (best && (best.d === 0 || !lit)) return best; if (lit) return { w: lit, a: lit, d: 0 };
+    if (said.length > 1) return said.every(coKnown) ? null : { unknown: last }; return { unknown: last }; }
+  function coMean(D, text) { // the answer, in the exercise's words
+    const R = coMeanWord(D, text); if (!R) return null; const EN = typeof trdEn === "function" ? trdEn() : true, back = () => "Now our sentence: " + (D.it.ask ? D.it.ask : (D.it.say || D.it.src));
+    D.askWord = 0; D.askN = 0; window.__vcEnOnce = 0; const out = (s) => (typeof trdMark === "function" ? trdMark(s) : s), log = (m) => { try { window.__vlog("call", "word question: " + m); } catch (e) {} };
+    if (R.unknown) { log("«" + R.unknown + "» isn't a word the app knows: not explained"); return out(EN ? "I'm not sure which word you mean. Say it inside its phrase, or type it, and I'll tell you what it means." : "No sé qué palabra dices. Dímela dentro de su frase, o escríbela, y te digo qué significa."); }
+    const w = R.w, noun = !!R.es && new RegExp("(^|\\s)(el|la|los|las|un|una|unos|unas|mi|tu|su|mis|tus|sus|este|esta|ese|esa)\\s+" + w + "(?![a-záéíóúüñ])", "i").test(R.es), V = noun ? [] : (() => { try { return tbVerb(w).filter((r) => r.t !== "inf"); } catch (e) { return []; } })(), r = V[0]; let g = noun ? CO_NOUN[w] || "" : "", b = ""; if (noun && !g) try { const n0 = String(tbGloss(w) || ""), E0 = String(R.src || "").toLowerCase(); if (n0 && !/^(to |past|participle)/.test(n0) && (/noun/.test(tbPos(w)) || n0.toLowerCase().split(/[^a-z]+/).some((y) => y.length > 2 && E0.includes(y)))) g = n0; } catch (e) {}
+    if (!g) try { g = String((r ? tbVerbEn(w, R.src || "") : "") || (noun ? "" : tbG(w)) || ""); } catch (e) {} if (r) try { b = String(TB_BASE[r.v] || tbG(r.v) || "").replace(/^to /, ""); } catch (e) {}
+    if (!g) { try { const a = window.__meaningAnswer && window.__meaningAnswer(w); const m = a && /\*\*\s*=\s*([^*\n]+)/.exec(a); if (m) g = m[1].trim(); } catch (e) {} } if (!g) return null;
+    log("«" + R.a + "» = «" + w + "»: " + g); const who = r && typeof r.pi === "number" && r.pi >= 0 ? (TB_PN[r.pi] || "").split(" ")[0] : "";
+    const inS = R.src && R.es && D.it && R.es !== "" ? " As in our sentence: «" + String(R.es).replace(/[.]+$/, "") + "», '" + String(R.src).replace(/\s*\([^)]*\)/g, "").replace(/[.]+$/, "") + "'." : "";
+    if (!EN) return out("«" + w + "» en inglés es '" + g + "'" + (r ? ", del verbo «" + r.v + "»" : "") + ". ") + (D.it.ask || "Ahora la frase.");
+    return out("«" + w + "» means '" + g + "'." + (r ? " It comes from «" + r.v + "»" + (b && !g.includes(b + ",") ? ", 'to " + b + "'" : "") + (who ? ", with «" + who + "»" : "") + "." : "") + inS + " " + back()); }
   function coSay(D, text, q) {
+    if (CO_MEANRE.test(text)) { const mw = coMean(D, text); if (mw) return mw; } /* v450 */
     const pend = D.askWord && Date.now() - D.askWord < 90000;
     if (!D.it || (!CO_SAYRE.test(text) && !pend)) return null;
     if (pend && !CO_SAYRE.test(text) && String(text).split(/\s+/).length > 5) { D.askWord = 0; return null; } // a sentence instead of the word: an attempt, not the word
@@ -352,7 +385,7 @@
     if (!sp) { return EN ? trdMark("I don't have '" + hit + "' on its own in my dictionary. Ask me another word, or try the sentence and I'll help you with each part.") : "No tengo «" + hit + "» sola en mi diccionario. Pregúntame otra palabra, o di la frase y te ayudo por partes."; }
     return EN ? trdMark("'" + hit + "' is «" + sp + "». Now say the whole sentence.") : "«" + hit + "» se dice «" + sp + "». Ahora di la frase entera.";
   }
-  window.__coach = { enFix: coEnFix, sk: coSk, lcs: coLcs, nameFix: coNameFix, joinFix: coJoinFix, wants: coWants, sim: coSim, offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
+  window.__coach = { meanWord: coMeanWord, mean: coMean, known: coKnown, enFix: coEnFix, sk: coSk, lcs: coLcs, nameFix: coNameFix, joinFix: coJoinFix, wants: coWants, sim: coSim, offer: coOffer, round: (D) => coNext(D, "a2", 12, () => "x"), sndOk: coSndOk, want: coWant, topicOf: coTopicOf, lesson: coLesson, best: coBest, say: coSay, enKey: coEnKey,
     trd: () => (typeof tCur !== "undefined" && tCur ? tCur.trd : null), // tests: the exercise state; set(item) puts a known sentence on
     set: (it) => { const D = tCur && tCur.trd; if (!D) return false; D.it = Object.assign({ id: "test-" + Math.random(), dir: "en-es", tags: [], len: 6 }, it); D.tries = 0; D.retry = 0; return true; } };
   /* ==/COACH== */
