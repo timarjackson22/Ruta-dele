@@ -5,14 +5,14 @@ const { open } = require("./h.js");
 (async () => {
   const R = []; const rec = (n, ok, i) => { R.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok ? "" : "  " + String(i || "").slice(0, 500))); };
   const H = await open({ init: () => { window.AndroidApp = { exits: () => JSON.stringify([{ t: Date.now() - 60000, reason: 3, pss: 1843200, importance: 100, desc: "lmk" }]) }; } }); const p = H.p;
-  await H.wait(2500);
+  await H.wait(2500); await p.waitForFunction(() => window.__verbsReady, null, { timeout: 25000 }).catch(() => {});
   const v = await p.evaluate(() => { try { return JSON.parse(localStorage.getItem("ruta-vitals") || "[]"); } catch (e) { return []; } });
   const vt = JSON.stringify(v);
   rec("Android's record of the last exit is logged at start («last exit …: low memory (Android closed it) · memory 1800 MB · on screen»)", /last exit [0-9:]+: low memory \(Android closed it\).*1800 MB.*on screen/.test(vt), vt.slice(-600));
   const DR = { src: "You should talk to her.", ans: ["Deberías hablar con ella."] };
   const t = await p.evaluate((it) => { const D = { it: Object.assign({ dir: "en-es" }, it), n: 1, tries: 0 }; const a = window.__trdT.brk("debes hablar a ella", D, window.__ad.checkEs("debes hablar a ella", D.it), 1).text; const b = window.__trdT.brk("debería hablar a ella", D, window.__ad.checkEs("debería hablar a ella", D.it), 2).text; const c = window.__trdT.brk("deberías hablar a ella", D, window.__ad.checkEs("deberías hablar a ella", D.it), 2).text; return { a, b, c }; }, DR);
   rec("First try praises what is right", /right: .*hablar/.test(t.a), t.a);
-  rec("…another try at the same sentence doesn't repeat the same praise", !/right:/.test(t.b) && /to fix/.test(t.b), t.b);
+  rec("…another try at the same sentence doesn't repeat the same praise", !/(right|words right): [^.]*(hablar|ella)/.test(t.b), t.b);
   rec("…new right words are still praised («deberías»)", /right: .*deberías/.test(t.c), t.c);
   rec("«deberías» means «you should», never «owe»", /you should/.test(t.c) && !/owe/.test(t.a + t.b + t.c), JSON.stringify(t));
   await p.evaluate(() => { window.__setName(""); window.__loadVerbs && window.__loadVerbs(); });

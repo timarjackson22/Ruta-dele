@@ -1397,7 +1397,7 @@
     if (window.__lv && window.__lv.on() && window.__lv.tap()) { avStopAll(); vcSet("listening"); return; } /* v451 */
     VC.gen++; clearInterval(VC.qi);
     try { if (typeof SPK_GEN !== "undefined") SPK_GEN++; } catch (e) {}
-    const wasThink = VC.st === "thinking";
+    const wasThink = VC.st === "thinking"; try { if (VC.st === "speaking" && tCur && tCur.trd && !tCur.trd.done) tCur.brkTaps = (tCur.brkTaps || 0) + 1; } catch (e) {} /* v453: they tap past the explanations → shorter ones */
     try { if (typeof tBusy !== "undefined" && tBusy && tCtl) tCtl.abort(); } catch (e) {}
     try { speechSynthesis.cancel(); } catch (e) {} avStopAll();
     /* v411 (Tab S9 FE 12 Dec 05:47:22: a tap while the phone's AI was writing, then its next reply came back empty at once and the
@@ -2078,7 +2078,7 @@
       // 2 s later ran fine); the greeting starts at least 4 s after the model finished loading
       const since = Date.now() - (window.__natLoadedAt || 0), settle = since < 4000 ? 4000 - since : 0;
       if (settle) try { window.__vlog("call", "model just loaded: greeting in " + (settle / 1000).toFixed(1) + " s"); } catch (e) {}
-      VC.waitLog = 0; setTimeout(async () => { try { if (window.__nv) await window.__nv.warm(); } catch (e) {} if (VC.on && g0 === VC.gen) { vcSay(greet, () => vcListen());
+      VC.waitLog = 0; setTimeout(async () => { try { if (window.__nv) await window.__nv.warm(); } catch (e) {} if (VC.on && g0 === VC.gen) { try { const w = window.__nvWhy && window.__nvWhy(); if (w) vcBanner(w); } catch (e) {} /* v453 */ vcSay(greet, () => vcListen());
         /* v451: offered once, only when it can work */
         if (TS.vc_live == null && window.__lv && window.__lv.can()) setTimeout(() => { if (VC.on && TS.vc_live == null) vcBanner("New: talk with Profe live. He hears your voice directly, answers like a person, and you can talk over him. It uses your free Gemini key; your voice goes to Google, which may use it to improve its products.", '<button class="vc-o" data-act="vc-livego">Try it</button><button class="vc-o" data-act="vc-liveno">Not now</button>', "vc-offer"); }, 1500); } }, settle + 350); }; wait(); }; // v259: +350 ms so the ring's audio is released before Profe speaks
     try { const vm = window.__pvVoiceMatch && window.__pvVoiceMatch(); if (vm && vm.esG && vm.esG !== vm.want && !(window.__nvOn && window.__nvOn())) setTimeout(() => vcToast("This phone has no " + (vm.want === "m" ? "man’s" : "woman’s") + " voice for your Spanish variety, so Profe appears as " + vcLook() + "."), 1500); } catch (e) {}
@@ -2175,6 +2175,8 @@
   async function cxDecide(t, o) {
     const drill = !!(window.__drillOn && window.__drillOn());
     if (o.offPol || drill || o.nW < 2 || !window.__cx) return { act: "none" };
+    /* v453 (Tab 28 Dec 17:42:40: «hola profe buenas tardes» waited 3.3 s for an AI check of its grammar) */
+    if (/^(?:(?:hola|buen[oa]s?|d[ií]as?|tardes|noches|profe|profesora?|qu[eé] tal|(?:muchas )?gracias|c[oó]mo est[aá]s?|encantad[oa]|mucho gusto|igualmente)[\s,.!¡¿?]*)+$/i.test(String(t).trim().replace(/^[¡¿]/, "")) && !/buenas d[ií]as|buenos (?:tardes|noches)/i.test(t)) return { act: "none" };
     /* v404 (live Claude test: «can you explain the preterite in English please» got «Una corrección… Escribiste en inglés»): an English turn
        and a request (a meaning, «how do you say», a style or topic change, a repeat…) are never corrected */
     try { if (window.__isEnTurn && window.__isEnTurn(t)) return { act: "none" }; const I = window.__aiIntent && window.__aiIntent(t); if (I && /^(mean|say|that|style|stop|rep|review|expEn|learnEn)$/.test(I.k || "")) return { act: "none" }; } catch (e) {} /* a topic answer («yo soy cansado hoy» after «¿De qué quieres hablar?») is still corrected */

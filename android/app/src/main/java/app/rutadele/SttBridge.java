@@ -198,6 +198,7 @@ public class SttBridge {
         int v = keep.voiced(); long vs = keep.voiceStart(), b = keep.pos(), a;
         /* v410 (Tab S9 FE call 11 Dec: five stretches of 0.8–1.7 s after a recognised phrase came back as error 7 and no second
            pass ran — the app's own voice detector had not counted them): the phone's own «speech started» also starts a second pass */
+        recovVoiced = v >= 300 && vs >= 0; // v453: only speech the app's own detector heard counts against the second pass
         if (v >= 300 && vs >= 0) a = Math.max(feed.from, Math.max(vs - MicKeep.bytes(450), b - MicKeep.bytes(12000)));
         else if (heard && spAt > 0) { long ago = System.currentTimeMillis() - spAt; a = Math.max(feed.from, Math.max(b - MicKeep.bytes((int) Math.min(12000, ago + 450)), b - MicKeep.bytes(12000))); v = (int) ago; }
         else { noRecover = "no speech counted (voiced " + v + " ms)"; return false; }
@@ -210,7 +211,7 @@ public class SttBridge {
         main.postDelayed(() -> { if (recovering && id == recovId && my == sid) { js("note", "recover: no answer in 6 s"); try { rec.cancel(); } catch (Throwable ignored) { } recoverDone(my, null); } }, 6000);
         return true;
     }
-    long recovA = 0; int recovTry = 0;
+    long recovA = 0; int recovTry = 0; boolean recovVoiced = false;
     void recoverGo(final int my, final int id) {
         if (!recovering || id != recovId || my != sid) return;
         if (feed == null) { try { feed = keep.feed(recovA, recovEnd, 900); } catch (Throwable t) { recoverDone(my, null); return; } }
@@ -222,7 +223,7 @@ public class SttBridge {
     void recoverDone(final int my, String text) {
         if (!recovering) return; recovering = false; recovId++;
         if (text != null && !text.isEmpty()) { ownFail = 0; js("note", "recovered «" + text + "»"); js("final", text); }
-        else if (!whisper && ++ownFail >= 3) ownOff("3 stretches of speech with no words");
+        else if (!whisper && recovVoiced && ++ownFail >= 5) ownOff("5 stretches of speech with no words");
         lastPartial = "";
         if (continuous && active) {
             if (text == null || text.isEmpty()) js("note", "reopen after error 7 (recover: nothing)");
@@ -435,7 +436,7 @@ public class SttBridge {
     }
 
     void listenOnce() {
-        lastPartial = "";
+        lastPartial = ""; heard = false; spAt = 0; // v453 (Tab 28 Dec 17:32: one 0.4 s noise was counted again as «6171 ms», then «11786 ms» of speech in the two silent sessions after it, and the app's own audio was switched off)
         Intent i = intent(true);
         hush();
         try { rec.startListening(i); }
