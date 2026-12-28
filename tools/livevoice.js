@@ -23,9 +23,15 @@
   const nvAcc = () => { let a = ""; try { a = accOf()[0]; } catch (e) {} return NV_ACC[a] || (S.region === "es" ? NV_ACC["es-ES"] : "Latin America (neutral)"); };
   function nvBrief() { const g = nvG() === "f"; let lv = "A2"; try { lv = String(learnerLevel(pageCtx())).toUpperCase(); } catch (e) {}
     return "You are the VOICE of " + pName() + ", a warm, lively " + (g ? "woman" : "man") + " who teaches Spanish, talking face to face with a learner " + (g ? "she" : "he") + " likes. You are a voice actor with a script, not a chatbot.\n" +
-      "Each message has a TONE line and a SAY line. Perform the SAY line aloud: exactly those words, in that order, in the language they are written in. Never answer it, never react to it, never translate it, never add or drop a word, never say the tone. If the line is a question, you are the one asking it.\n" +
+      "Each message is one line of your script, between <line> and </line>. Perform it aloud: exactly those words, in that order, each word in the language it is written in. A line often mixes English and Spanish on purpose (an English explanation of a Spanish word): keep the mix, never translate. Never answer the line, never react to it, never add, drop or announce anything, never say the tags. If the line is a question, you are the one asking it. The first word out of your mouth is the first word of the line.\n" +
+      "Take the mood from the words: praise is delighted, a correction is kind, calm and clear, a question is curious.\n" +
       "Sound like real conversation, never like reading: natural rhythm and melody, the important word a little stronger, a smile you can hear when you praise, real curiosity in questions, small breaths at commas.\n" +
       "Spanish: native accent of " + nvAcc() + ". English words and sentences: fluent, relaxed English, the same person and the same voice.\nThe learner's level is " + lv + ": " + (/A1|A2/.test(lv) ? "speak clearly and unhurriedly, every syllable easy to hear." : /B1|B2/.test(lv) ? "natural pace, clear." : "fully natural native pace."); }
+  /* v452 (S24 28 Dec 13:38, 13:43: a FRESH session read «TONE: warm, relaxed SAY: …» aloud, or made up its own TONE / SAY pair, five times in 28
+     lines, always right after it was opened; old sessions, with lines behind them, never did): no stage directions are sent any more, and a
+     new session starts with four lines already performed (Google's «initial history»), so it is never without an example */
+  const NV_EX = ["¡Muy bien, Timar! ¿Y qué hiciste después?", "One thing to fix. “Fui” is the preterite of “ser”; here we need the imperfect: “era”.", "Try this one: The keys are on the table.", "¿Quieres contarme algo de tu familia?"];
+  const nvWrap = (t) => (NV.fmt ? "Read this line aloud, word for word: <line>" + t + "</line>" : "<line>" + t + "</line>");
   const nvTone = (t, u) => u && u.__filler ? "thinking aloud, unhurried" : /^\W*(?:muy bien|excelente|perfecto|genial|fenomenal|estupendo|fant[aá]stico|bravo|eso es|bien hecho|correcto|enhorabuena|that's it|great|well done|nice|perfect|excellent)/i.test(t) ? "delighted, smiling praise" : /one thing to fix|things to fix|^\W*(?:first|second|casi|repite|se dice|dijiste)/i.test(t) ? "kind, calm and clear, like showing someone something" : /perdona|lo siento|no pasa nada|sorry|don't worry/i.test(t) ? "gentle, reassuring" : /[?¿]/.test(t) ? "curious, interested" : /[!¡]/.test(t) ? "bright, warm" : "warm, relaxed";
 
   /* ---------- the connection (shared by both) ---------- */
@@ -84,7 +90,8 @@
   function nvUnits(t) { const w = []; const re = /[\p{L}\d'’]+/gu; let m, k = 0; while ((m = re.exec(t))) { w.push({ i: m.index, a: k }); k += m[0].length + 0.6; } return { w, tot: k }; }
   // the head of the line plays; the next one follows it with no gap
   function nvPump() { const it = NV.play[0]; if (!it) return;
-    if (!it.began) { if (it.bufN < (it.done ? 1 : 9)) { if (it.done && !it.bufN) nvFail(it, "no sound"); return; } }
+    if (!it.began) { if (it.bufN < (it.done ? 1 : 9)) { if (it.done && !it.bufN) nvFail(it, "no sound"); return; }
+      if (!it.u.__lv && !it.sure && !it.done && NV.min < 2) { const n0 = performance.now(); if (!it.heldAt) { it.heldAt = n0; setTimeout(() => nvPump(), 360); } if (n0 - it.heldAt < 350) return; } }
     if (!it.bufN) return; const ac = nvAC(), fr = it.buf; it.buf = []; it.bufN = 0; const n = fr.length * NV_F, b = ac.createBuffer(1, n, NV_R), d = b.getChannelData(0); fr.forEach((f, k) => d.set(f, k * NV_F));
     const now = ac.currentTime, at = Math.max(now + (it.began ? 0.005 : 0.03), NV.nextT); if (it.began && NV.nextT && at - NV.nextT > 0.02) { it.gap = (it.gap || 0) + (at - NV.nextT); it.t0 += at - NV.nextT; }
     const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(at); it.srcs.push(s); NV.nextT = at + n / NV_R; it.ms += n / NV_R * 1000;
@@ -107,27 +114,28 @@
 
   /* ---------- 1. the natural voice ---------- */
   function nvSetup() { const o = { model: "models/" + NV_MODEL, generationConfig: { responseModalities: ["AUDIO"], speechConfig: nvSpeech() }, systemInstruction: { parts: [{ text: nvBrief() }] } };
-    if (!NV.min) { o.outputAudioTranscription = {}; o.contextWindowCompression = { slidingWindow: {} }; } return o; }
+    if (NV.min < 2) o.outputAudioTranscription = {}; if (!NV.min) { o.contextWindowCompression = { slidingWindow: {} }; o.historyConfig = { initialHistoryInClientContent: true }; } return o; }
   const nvSig = () => nvVoice() + "|" + nvAcc() + "|" + pName();
   function nvOpen() { if (NV.ws || !nvOn()) return; NV.ready = false; NV.owed = 0; NV.turns = 0; NV.sec = 0; NV.sig = nvSig(); const t0 = Date.now();
     const ws = NV.ws = gemSock(nvSetup(), {
-      open: () => { NV.ready = true; NV.fails = 0; NV.msg = ""; nvLog("natural voice ready (" + nvVoice() + ", " + (Date.now() - t0) + " ms)"); nvSend(); },
+      open: () => { if (!NV.min) ws.__tx({ clientContent: { turns: NV_EX.reduce((a, t) => a.concat([{ role: "user", parts: [{ text: nvWrap(t) }] }, { role: "model", parts: [{ text: t }] }]), []), turnComplete: true } }); NV.ready = true; NV.fails = 0; NV.msg = ""; nvLog("natural voice ready (" + nvVoice() + ", " + (Date.now() - t0) + " ms)"); nvSend(); },
       msg: (j) => { if (NV.ws === ws) nvMsg(j); },
       close: (e) => { if (NV.ws !== ws) return; NV.ws = null; NV.ready = false; const why = gemWhy(e), g = NV.gen; NV.gen = null; nvLog("connection closed (" + e.code + (e.reason ? ", " + String(e.reason).slice(0, 90) : "") + ") → " + why);
         if (why === "key") { try { window.__keyBad("gemini", e.reason); } catch (x) {} nvDown(2 * 3600e3, "Google refused the saved key"); }
         else if (why === "limit") nvDown(15 * 60e3, "today's or this minute's free limit was reached");
         else if (why === "model") nvDown(6 * 3600e3, "this key can't use " + NV_MODEL);
-        else if (why === "setup" && !NV.min && !e.was) NV.min = 1; // an option this service version doesn't know: ask for the basics only
+        else if (why === "setup" && NV.min < 2) { NV.min++; nvLog("the service refused an option: simpler request (" + NV.min + ")"); } // an option this service version doesn't know: ask for less, then for the basics only
         else if (++NV.fails >= 3) nvDown(5 * 60e3, "no connection to Google's voice");
         if (g && !g.done && !g.over && !g.dead) { if (g.ms + g.bufN * 20 > 1500) nvDone(g); else nvFail(g, "connection lost"); }
         if (NV.q.length) { if (nvOn()) nvOpen(); else NV.q.slice().forEach((it) => nvFail(it, "voice off")); } } }); }
   function nvClose() { const w = NV.ws; NV.ws = null; NV.ready = false; NV.gen = null; if (w) w.__end(); }
   function nvIdle() { clearTimeout(NV.idT); NV.idT = setTimeout(() => { if (!nvBusy() && !NV.gen) { nvClose(); } }, window.__vcOn ? 540e3 : 100e3); }
   function nvSend() { if (!NV.ready || NV.gen || !NV.q.length) return; const it = NV.q.shift(); if (it.over) return nvSend(); NV.gen = it; NV.turns++; it.sent = performance.now();
-    const tx = "TONE: " + nvTone(it.txt, it.u) + "\nSAY: " + it.txt; NV.ws.__tx(NV.form ? { clientContent: { turns: [{ role: "user", parts: [{ text: tx }] }], turnComplete: true } } : { realtimeInput: { text: tx } }); }
+    const tx = nvWrap(it.txt); NV.ws.__tx(NV.form ? { clientContent: { turns: [{ role: "user", parts: [{ text: tx }] }], turnComplete: true } } : { realtimeInput: { text: tx } }); }
   function nvMsg(j) { const sc = j.serverContent, it = NV.gen; if (j.goAway) { NV.stale = 1; } if (!sc) { nvFresh(); return; }
     if (it) {
-      if (sc.outputTranscription && sc.outputTranscription.text) { it.tr += sc.outputTranscription.text; if (!it.dead && !it.over && nvWrong(it)) { NV.st.bad++; nvLog("said other words («" + it.tr.slice(0, 60) + "» for «" + it.txt.slice(0, 60) + "»)"); it.dead = 1; nvHush(it); nvFail(it, "other words"); } }
+      if (sc.outputTranscription && sc.outputTranscription.text) { it.tr += sc.outputTranscription.text; if (!it.dead && !it.over && nvWrong(it)) { NV.st.bad++; nvLog("said other words («" + it.tr.slice(0, 60) + "» for «" + it.txt.slice(0, 60) + "»)"); it.dead = 1; nvHush(it); if (!nvRetry(it)) nvFail(it, "other words"); } else if (!it.sure && !it.dead && nvW(it.tr).length >= 2) { it.sure = 1; nvPump(); } }
+      if (it.dead && NV.gen !== it) return;
       ((sc.modelTurn && sc.modelTurn.parts) || []).forEach((p) => { const d = p.inlineData; if (d && d.data && /audio/.test(d.mimeType || "audio") && !it.dead) { it.got = 1; const x = nvPcm(d.data), r = +((/rate=(\d+)/.exec(d.mimeType || "") || [])[1]) || NV_R; NV.sec += x.length / r; nvFeed(it, r === NV_R ? x : nvResample(x, r, NV_R)); } });
       /* «turn complete» comes well after «generation complete» (the service waits as if it heard the line play), often when the next line is already being made: it closes the line it belongs to, not that one */
       const tc = sc.turnComplete && !(NV.owed && !sc.generationComplete); if (sc.turnComplete && NV.owed && !sc.generationComplete) NV.owed = 0;
@@ -138,14 +146,20 @@
   function nvFresh() { if (!NV.gen && NV.ws && NV.ready && (NV.stale || NV.turns >= 30 || NV.sec > 120 || NV.sig !== nvSig())) { NV.stale = 0; nvClose(); nvOpen(); } }
   function nvResample(x, a, b) { const n = Math.round(x.length * b / a), o = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * a / b, k = Math.floor(p), f = p - k; o[i] = (x[k] || 0) * (1 - f) + (x[k + 1] || 0) * f; } return o; }
   const nvW = (t) => (String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").match(/[a-z0-9]+/g) || []);
-  function nvWrong(it) { const H = nvW(it.tr), E = nvW(it.txt); if (H.length < 5) return false; const m = new Map(); E.forEach((w) => m.set(w, (m.get(w) || 0) + 1)); let ok = 0; H.forEach((w) => { const c = m.get(w); if (c) { ok++; m.set(w, c - 1); } }); return ok / H.length < 0.5 || H.length > E.length * 1.6 + 6; }
-  function nvSpeak(u) { const it = nvItem(u, String(u.text || "").trim()); it.queued = NV.play.length > 0; u.__nvP = 1; NV.st.n++; NV.play.push(it); NV.q.push(it); nvAC(); nvOpen(); nvSend();
+  /* other words than the line: once more on a fresh session, asked the other way, before the phone's voice takes it. The line is held back until
+     its first words are known to be right (≤ 0.35 s), so the learner doesn't hear the false start */
+  function nvRetry(it) { if ((it.again || 0) >= 2 || it.started || it.over || !nvOn()) return false; it.again = (it.again || 0) + 1; NV.st.re = (NV.st.re || 0) + 1; NV.fmt = NV.fmt ? 0 : 1; nvLog("once more on a fresh connection"); const u = it.u; u.__env = []; u.__spec = []; u.__envEnd = false; delete u.__onset;
+    Object.assign(it, { dead: 0, sure: 0, got: 0, tr: "", buf: [], bufN: 0, hold: new Float32Array(0), quiet: [], began: false, done: false, srcs: [], ms: 0, t0: 0, heldAt: 0, st: it.rate === 1 ? null : nvStretch(it.rate), sent: performance.now() });
+    NV.q = NV.q.filter((x) => x !== it); NV.q.unshift(it); nvClose(); nvOpen(); return true; }
+  function nvWrong(it) { const H = nvW(it.tr), E = nvW(it.txt); if (H.length && /^(tone|say|line|read)$/.test(H[0]) && !E.slice(0, 2).includes(H[0])) return true;
+    if (H.length >= 3 && E.length >= 3 && !H.slice(0, 3).some((w) => E.includes(w)) && !/\d/.test(H.slice(0, 3).join(" "))) return true; if (H.length < 5) return false; const m = new Map(); E.forEach((w) => m.set(w, (m.get(w) || 0) + 1)); let ok = 0; H.forEach((w) => { const c = m.get(w); if (c) { ok++; m.set(w, c - 1); } }); return ok / H.length < 0.5 || H.length > E.length * 1.6 + 6; }
+  function nvSpeak(u) { const it = nvItem(u, String(u.__nvtx || u.text || "").trim()); it.queued = NV.play.length > 0; u.__nvP = 1; NV.st.n++; NV.play.push(it); NV.q.push(it); nvAC(); nvOpen(); nvSend();
     const lim = window.__nvWait || 2200, chk = () => { if (it.began || it.over) return; if (NV.play[0] !== it) { it.to = setTimeout(chk, 300); return; } // it waits its turn
-      const w = performance.now() - Math.max(it.at, NV.headAt || 0, it.sent || 0); if (w < lim) { it.to = setTimeout(chk, lim - w + 10); return; } if (it === NV.gen) NV.form = NV.form ? 0 : 1; nvFail(it, "no sound in " + (w / 1000).toFixed(1) + " s"); };
+      const w = performance.now() - Math.max(it.at, NV.headAt || 0, it.sent || 0); if (w < lim) { it.to = setTimeout(chk, lim - w + 10); return; } if (it === NV.gen) { NV.form = NV.form ? 0 : 1; if (!it.again && nvRetry(it)) { it.again = 2; it.to = setTimeout(chk, lim); return; } } /* v452 (learner 28 Dec 13:48: «voices getting mixed up; I really like when it was one voice that manages both»): the one voice gets a second chance before the phone's two take the line */ nvFail(it, "no sound in " + (w / 1000).toFixed(1) + " s"); };
     if (!it.queued) NV.headAt = performance.now(); it.to = setTimeout(chk, lim); }
   // the phone's voice takes this line (and, if the voice went off, the ones behind it) — in order, one at a time
   function nvFail(it, why) { if (it.over) return; it.over = true; clearInterval(it.tick); clearTimeout(it.to); nvHush(it); if (NV.gen === it) it.dead = 1; NV.play = NV.play.filter((x) => x !== it); NV.q = NV.q.filter((x) => x !== it); NV.sounding = false; NV.st.fb++; NV.bad = (NV.bad || 0) + 1;
-    nvLog("the phone's voice says «" + it.txt.slice(0, 40) + "»: " + why); if (NV.bad >= 2 && nvOn()) { NV.bad = 0; nvDown(3 * 60e3, "it didn’t answer twice in a row"); }
+    nvLog("the phone's voice says «" + it.txt.slice(0, 40) + "»: " + why); if (NV.bad >= 3 && why !== "other words" && nvOn()) { NV.bad = 0; nvDown(60e3, "it didn’t answer three times in a row"); } /* v452: a stumble over one line never switches the voice off (it was off for 3 min after two) */
     const u = it.u; delete u.__env; delete u.__spec; delete u.__onset; u.__nv = 0; u.__nvP = 0; if (it.dead && NV.gen === it) setTimeout(() => { if (NV.gen === it) { NV.gen = null; nvSend(); } }, 1500);
     if (it.u.__lv) { try { it.u.onend && it.u.onend.call(it.u, {}); } catch (e) {} return; }
     (NV.fbq = NV.fbq || []).push(...nvSplit(u)); if (!NV.fbOn) nvFbNext(); }
@@ -160,14 +174,14 @@
   /* one voice for both languages: neighbouring pieces are said as one line («The verb «comprar» means to buy»), as a person would, instead
      of stopping at every change of language; the pieces are kept in case the phone's two voices must take over */
   window.__nvJoin = (L, t, es) => { if (!nvOn() || L.t.length + t.length > 320) return false; (L.sg = L.sg || [[L.t, L.es]]).push([t, es]); L.t += " " + t; return true; };
-  window.__nvSegs = (u, sg) => { u.__segs = sg; const out = []; sg.forEach(([t, es]) => { const x = String(ttsNorm(t, es ? "es" : "en") || "").trim(); if (x) out.push(x); }); try { u.text = out.join(" "); } catch (e) {} };
+  window.__nvSegs = (u, sg) => { u.__segs = sg; const out = [], q = [], mix = sg.some((x) => !x[1]); sg.forEach(([t, es]) => { const x = String(ttsNorm(t, es ? "es" : "en") || "").trim(); if (x) { out.push(x); q.push(es && mix && x.split(/\s+/).length <= 6 && !/^[“"¡¿]/.test(x) ? x.replace(/^(.*?)([.,;:!?…]*)$/, "“$1”$2") : x); } }); u.__nvtx = q.join(" "); /* a Spanish word inside an English line is quoted for the voice, so the line isn't taken for a Spanish one (13:35:04: it translated «pasaron is the preterite of pasar») */ try { u.text = out.join(" "); } catch (e) {} };
   // the phone's version of a joined line: one utterance per language piece, reported to the app as the one it asked for
   function nvSplit(u) { const S0 = []; (u.__segs || []).forEach(([t, es]) => { const L = S0[S0.length - 1]; if (L && L[1] === es) L[0] += " " + t; else S0.push([t, es]); }); if (S0.length < 2) return [u];
     const s0 = u.onstart, e0 = u.onend, r0 = u.onerror; return S0.map(([t, es], k) => { const v = utter(t, es ? "es" : "en", (es ? 0.92 : 1) * (TS.prate || 1), undefined, TS.ppitch || 1); if (k === 0) v.onstart = (e) => s0 && s0.call(u, e); if (k === S0.length - 1) v.onend = (e) => e0 && e0.call(u, e); v.onerror = (e) => { if (k === S0.length - 1 && r0) r0.call(u, e); }; return v; }); }
   // the connection is opened when the learner goes to Profe or answers him, so the first line doesn't wait for it
   document.addEventListener("pointerdown", (e) => { try { if (e.target.closest && e.target.closest('#tutor, #vcall, [data-act="t-open"], [data-act="vc-open"], [data-hpr]') && nvOn()) { nvOpen(); nvIdle(); } } catch (x) {} }, { passive: true, capture: true });
   const nvMed = () => { const a = NV.st.first.slice().sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
-  const nvLine = () => NV.st.n + " lines, " + NV.st.ok + " natural, " + NV.st.fb + " by the phone's voice" + (NV.st.bad ? " (" + NV.st.bad + " said other words)" : "") + (nvMed() ? ", first sound " + (nvMed() / 1000).toFixed(1) + " s" : "");
+  const nvLine = () => NV.st.n + " lines, " + NV.st.ok + " natural, " + NV.st.fb + " by the phone's voice" + (NV.st.bad ? " (" + NV.st.bad + " said other words, " + (NV.st.re || 0) + " tried again)" : "") + (nvMed() ? ", first sound " + (nvMed() / 1000).toFixed(1) + " s" : "");
   window.__nv = { on: nvOn, open: nvOpen, close: nvClose, st: NV, line: nvLine, voice: nvVoice, brief: nvBrief, wrong: (a, b) => nvWrong({ tr: a, txt: b }), stretch: nvStretch, spec: SPEC, reset: () => { NV.downAt = 0; NV.fails = 0; NV.bad = 0; NV.msg = ""; },
     // the greeting waits up to 2.5 s for the voice, so a call never changes voice after its first line
     warm: () => new Promise((res) => { if (!nvOn()) return res(false); nvOpen(); const t = Date.now(), k = setInterval(() => { if (NV.ready || Date.now() - t > 2500 || !NV.ws) { clearInterval(k); res(NV.ready); } }, 60); }) };
@@ -190,7 +204,7 @@
   // only the free conversation: an exercise, an open correction, a check or a name step stays the app's
   const lvWant = () => { if (!nvCan() || !lvMic() || TS.vc_live !== "on" || Date.now() < LVT.downAt || navigator.onLine === false) return false; const I = lvCall(); if (!I || !I.VC.on) return false; if ((window.__drillOn && window.__drillOn()) || (window.__cx && window.__cx.on()) || I.VC.hc) return false; return true; };
   const LV_TOOLS = [{ functionDeclarations: [
-    { name: "start_practice", description: "Call this at once, instead of answering, when the learner asks for an exercise the app runs: translating sentences, a verb or tense drill, conjugation, a quiz, or to open a lesson, song or screen. The app takes over from there.", parameters: { type: "OBJECT", properties: { request: { type: "STRING", description: "What they asked for, as a short request in Spanish, e.g. «quiero practicar el imperfecto traduciendo oraciones»" } }, required: ["request"] } },
+    { name: "start_practice", description: "Call this at once, instead of answering, when the learner asks for an exercise the app runs: translating sentences (also «give me sentences», «more sentences», «another round»), a verb or tense drill, conjugation, a quiz, or to open a lesson, song or screen. The app takes over from there.", parameters: { type: "OBJECT", properties: { request: { type: "STRING", description: "What they asked for, as a short request in Spanish, e.g. «quiero practicar el imperfecto traduciendo oraciones»" } }, required: ["request"] } },
     { name: "note_correction", description: "Call this whenever you correct a mistake in the learner's Spanish, so it is saved for their review.", parameters: { type: "OBJECT", properties: { said: { type: "STRING" }, correct: { type: "STRING" }, why: { type: "STRING", description: "One very short reason in simple English" } }, required: ["said", "correct"] } },
     { name: "end_call", description: "Call this when the learner says goodbye or asks to finish the call.", parameters: { type: "OBJECT", properties: {} } }] }];
   function lvBrief() { const I = lvCall(); let nb = ""; try { nb = String(TS.memory || "").slice(0, 900); } catch (e) {} const corr = TS.vc_corr || "every";
@@ -199,6 +213,9 @@
       "- They are learning: they pause to think, restart and search for words. Never finish their sentence or rush them. If you didn't understand, say what you heard and ask.\n" +
       "- Speak Spanish. Use a short English sentence only if they ask for English, say they don't understand twice, or keep making the same mistake.\n" +
       "- Corrections: " + (corr === "flow" ? "mostly recast; correct only a mistake that keeps coming back." : corr === "end" ? "don't interrupt with corrections; only recast and note them." : "correct each clear grammar or word mistake briefly and kindly («Se dice: …», with a short reason), let them say it once, then carry on with what they were telling you.") + " Always call note_correction. Only correct what you clearly heard; never correct their name, their accent or a valid regional word.\n" +
+      "- Only correct what is really wrong: compare your corrected sentence with what they said; if it is the same, they were right, so say so. Give only true reasons.\n" +
+      "- You are a " + (nvG() === "f" ? "woman: «estoy lista», «encantada»" : "man: «estoy listo», «encantado»") + ".\n" +
+      "- The app runs every exercise, not you: never give sentences to translate or fill in, never ask them for a sentence to translate. If they ask for sentences, translation, another round, more practice, or say yes to one, call start_practice at once and say nothing.\n" +
       "- Pronunciation: if a sound makes a word hard to understand, model it once, slowly. Never give a score.\n" +
       "- When they say something right that they used to get wrong, say so.\n" +
       (I && I.VC.lastPro ? "- You have just said to them: «" + String(I.VC.lastPro).slice(0, 240) + "». Don't greet again; answer what they say next.\n" : "") + (!TS.lname ? "- You don't know their name yet; if they say it, use it.\n" : "") +
@@ -238,16 +255,25 @@
   function lvUser() { const t = LVT.inT.trim(); LVT.inT = ""; if (!t) return true; const I = lvCall(), VC = I.VC; LVT.n++; LVT.seen = Date.now(); VC.turnN = (VC.turnN || 0) + 1; lvLog("heard: «" + t.slice(0, 160) + "»"); I.you(t);
     try { VC.tm.lw += (t.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+/g) || []).length; } catch (e) {}
     /* the app decides first: conduct, goodbye, and exercises it runs itself */
-    let off = null; try { off = window.__safeIn && window.__safeIn(t, { peek: 1 }); } catch (e) {} let hand = !!off || I.leave(t); if (!hand) try { hand = !!(window.__drReq && window.__drReq(t)) || /(?:practicar|practice|hacer|do)\b.{0,40}\b(?:traduc|translat)/i.test(t); } catch (e) {}
+    let off = null; try { off = window.__safeIn && window.__safeIn(t, { peek: 1 }); } catch (e) {} let hand = !!off || I.leave(t); if (!hand) try { hand = !!(window.__drReq && window.__drReq(t)) || !!(window.__exWants && window.__exWants(t)) || /(?:practicar|practice|hacer|do)\b.{0,40}\b(?:traduc|translat)/i.test(t); } catch (e) {}
     if (hand) { lvHand(t); return false; }
+    try { if (tCur.trd) tCur.trd.offAt = 0; } catch (e) {} // the round's «¿Otra ronda?» was answered with something else
     try { window.__lrn && window.__lrn.scan(t); } catch (e) {} try { I.hear(t); } catch (e) {} lvPush("u", t); LVT.last = t; return true; }
+  /* v452 (S24 28 Dec 13:39–13:43): two things Gemini said that the app must catch, from the words as they come:
+     · it ran a translation exercise of its own («Traduce: "The water is very cold"»), without the app's marking, level or review;
+     · it «corrected» a right answer («Casi. Se dice: "El agua está limpia"» to «El agua está limpia») */
+  const lvN = (x) => String(x || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  function lvBadTurn(out, said) { const o = String(out || "").replace(/se\s+traduce/gi, " ");
+    if (/(?:^|[^a-záéíóúñ])(?:traduce(?:me|lo|la)?|trad[uú]ce(?:me|lo|la)|para traducir|que traduzcas|translate this)(?![a-záéíóúñ])/i.test(o)) return "exercise";
+    const m = /(?:se dice|lo correcto es|ser[ií]a|deber[ií]a ser)\s*:?\s*[«"“]([^»"”]{4,120})[»"”]/i.exec(o), s = lvN(said); if (m && s) { const c = lvN(m[1]); if (c.split(" ").length >= 3 && (" " + s + " ").includes(" " + c + " ")) return "right"; } return ""; }
+  window.__lvBadTurn = lvBadTurn;
   function lvHand(t) { const I = lvCall(); if (I.leave(t)) I.VC.leaveNow = 1; lvLog("the app takes this one: «" + t.slice(0, 80) + "»"); lvPause(); LVT.skip = true; I.turn(t); }
-  function lvPush(r, c) { try { if (typeof tCur === "undefined" || !tCur) return; tCur.msgs.push({ r, c, t: Date.now(), live: 1 }); tCur.updated = Date.now(); clearTimeout(LVT.svT); LVT.svT = setTimeout(() => { try { tsave(); } catch (e) {} }, 1500); } catch (e) {} }
+  function lvPush(r, c) { try { ensureSession("Video call", "Video call with " + pName()); tCur.msgs.push({ r, c, t: Date.now(), live: 1 }); tCur.updated = Date.now(); clearTimeout(LVT.svT); LVT.svT = setTimeout(() => { try { tsave(); } catch (e) {} }, 1500); } catch (e) {} }
   function lvMsg(j) { const I = lvCall(); if (!I) return;
     if (j.sessionResumptionUpdate && j.sessionResumptionUpdate.newHandle && j.sessionResumptionUpdate.resumable !== false) LVT.handle = j.sessionResumptionUpdate.newHandle;
     if (j.goAway) { lvLog("the service asks to reconnect"); LVT.bye = 1; }
     if (j.toolCall) { const R = []; (j.toolCall.functionCalls || []).forEach((f) => { const a = f.args || {}; R.push({ id: f.id, name: f.name, response: { result: "ok" } });
-        if (!LVT.on) return; if (f.name === "note_correction") { try { const L = I.filter(LVT.last || LVT.inT || "", [{ wrong: String(a.said || ""), right: String(a.correct || ""), es: "", en: String(a.why || "") }]) || []; if (L.length) { I.hold(L); VCfb(L[0]); LVT.fixed = Date.now(); I.VC.tm.corr++; } } catch (e) {} }
+        if (!LVT.on) return; if (f.name === "note_correction") { try { if (lvN(a.said) === lvN(a.correct) || (" " + lvN(LVT.last || LVT.inT) + " ").includes(" " + lvN(a.correct) + " ")) return; /* v452: what they said was right */ const L = I.filter(LVT.last || LVT.inT || "", [{ wrong: String(a.said || ""), right: String(a.correct || ""), es: "", en: String(a.why || "") }]) || []; if (L.length) { I.hold(L); VCfb(L[0]); LVT.fixed = Date.now(); I.VC.tm.corr++; } } catch (e) {} }
         else if (f.name === "start_practice") LVT.act = String(a.request || LVT.last || LVT.inT || "quiero practicar"); else if (f.name === "end_call") LVT.act = "terminar la llamada"; });
       if (LVT.ws) LVT.ws.__tx({ toolResponse: { functionResponses: R } }); if (LVT.act && LVT.on) { const t = LVT.act; LVT.act = ""; if (LVT.inT) { LVT.inT = ""; } lvHand(t); return; } }
     const sc = j.serverContent; if (!sc) { lvBye(); return; }
@@ -257,7 +283,10 @@
     const audio = ((sc.modelTurn && sc.modelTurn.parts) || []).filter((p) => p.inlineData && p.inlineData.data), out = sc.outputTranscription && sc.outputTranscription.text;
     if ((audio.length || out) && !LVT.skip) {
       if (!LVT.it) { if (LVT.inT && !lvUser()) return; lvNew(); }
-      if (out) { LVT.it.u.text += out; LVT.it.txt = LVT.it.u.text; let bad = false; try { bad = window.__safeOutBad && window.__safeOutBad(LVT.it.u.text); } catch (e) {} if (bad) { lvLog("reply stopped: off-policy"); lvPause(); I.say(safeOutMsg(), () => I.listen()); return; } if (LVT.it.started) I.grow(LVT.it.u); }
+      if (out) { LVT.it.u.text += out; LVT.it.txt = LVT.it.u.text; let bad = false; try { bad = window.__safeOutBad && window.__safeOutBad(LVT.it.u.text); } catch (e) {} if (bad) { lvLog("reply stopped: off-policy"); lvPause(); I.say(safeOutMsg(), () => I.listen()); return; } const wr = lvBadTurn(LVT.it.u.text, LVT.last);
+        if (wr === "exercise") { lvLog("Profe started an exercise of his own («" + LVT.it.u.text.slice(-60) + "»): the app runs it"); LVT.last = ""; lvEndTurn(true); lvHand("quiero practicar traduciendo oraciones"); return; }
+        if (wr === "right") { const ok = String(LVT.last).trim().replace(/[.!?]+$/, ""); lvLog("a right answer was being corrected: stopped («" + ok.slice(0, 60) + "»)"); LVT.last = ""; lvEndTurn(true); LVT.skip = true; I.say("Perdona, lo dijiste bien: " + ok + ". ¡Sigamos!", () => I.listen()); return; }
+        if (LVT.it.started) I.grow(LVT.it.u); }
       audio.forEach((p) => { const d = p.inlineData, r = +((/rate=(\d+)/.exec(d.mimeType || "") || [])[1]) || NV_R, x = nvPcm(d.data); nvFeed(LVT.it, r === NV_R ? x : nvResample(x, r, NV_R)); }); }
     if (sc.generationComplete || sc.turnComplete) { if (LVT.it && !LVT.it.done) nvDone(LVT.it); if (sc.turnComplete) { LVT.skip = false; if (!LVT.it && LVT.inT) lvUser(); } }
     lvBye(); }

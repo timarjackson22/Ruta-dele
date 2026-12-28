@@ -3,7 +3,7 @@
 Request: «you have a natural sounding voice aura and I would love for Profe to benefit from that… use the latest tech based on research».
 Code: `tools/livevoice.js`, embedded before the call block by `python3 tools/patch_livevoice.py index.html`. Test: `node tools/profe-tests/sNV.js`
 (28 checks) against `gemlive.js`, a stand-in for the service. **It has never been run against the real Google service from here** (the
-workspace can't reach it): the learner's first session vitals (`[voice]`, `[live]` lines) are the first real check.
+workspace can't reach it): the learner's session vitals are the check. First one, 28 Dec: 23 of 28 lines natural, first sound 0.7 s; fixes in v452.
 
 ## What was compared (Dec 2026)
 | Option | Verdict |
@@ -16,8 +16,8 @@ workspace can't reach it): the learner's first session vitals (`[voice]`, `[live
 
 ## 1. Natural voice (`NV`) — on when a Gemini key is saved
 - Only utterances from `profeUtter()` (`u.__pv`). Texts read aloud, drills and the picture dictionary keep the phone's voices.
-- One session: the brief makes it a voice actor; each line is `TONE: … / SAY: …`. Same events as speech synthesis, plus loudness, F1/F2 and the exact start, so lips and captions follow the sound itself.
-- The phone's voice takes the line when: no sound in 2.2 s, other words than the line (`nvWrong`, from the output transcript), connection lost. Twice in a row → 3 min pause; free limit → 15 min; refused key → 2 h; option refused (1007) → once more with the basic request.
+- One session: the brief makes it a voice actor; each line is `<line>…</line>` and nothing else (v452: a fresh session read «TONE / SAY» aloud), after four seeded example lines. Same events as speech synthesis, plus loudness, F1/F2 and the exact start, so lips and captions follow the sound itself.
+- The phone's voice takes the line when: no sound in 2.2 s, other words than the line (`nvWrong`, from the output transcript), connection lost. A stumble is said again on a fresh connection first (v452); three silences in a row → 1 min pause; free limit → 15 min; refused key → 2 h; option refused (1007) → once more with the basic request.
 - Each line re-bills what the session already holds, so a fresh session starts after 30 lines or 2 min of speech, between lines.
 - `turnComplete` arrives long after `generationComplete` (often during the next line): it never closes the next line (`NV.owed`).
 - The AudioContext is closed after the last line and before any microphone (Android's recogniser refuses to open beside one). «Interrupt by voice» is therefore off with this voice; tapping works, and Live allows talking over him.

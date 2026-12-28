@@ -44,7 +44,7 @@ const { open } = require("./h.js");
   const t4 = txt(a);
   rec("Breakdown: «You got these right: …» first, then «Two things to fix», «First: … Second: …»", /You got these right:/.test(t4) && /Two things to fix/.test(t4) && /First:/.test(t4) && /Second:/.test(t4) && t4.indexOf("You got these right:") < t4.indexOf("things to fix"), t4);
   rec("…a level-1 fix says the rule, not half a word («cómoda» should match «abrigo», which is masculine)", /should match «?abrigo»?, which is masculine/.test(t4) && !/«?c[oó]m…/.test(t4) && !/starts «/.test(t4), t4);
-  rec("…«en» → 'of or from' — the meaning of the word they need, no letters", /'in or at'/.test(t4) && /'of or from'/.test(t4), t4);
+  rec("…«en» → 'of or from' — the meaning of the word they need, no letters", (/'in or at'/.test(t4) && /'of or from'/.test(t4) || /Spanish uses «?de»? for the group/.test(t4)) /* v452: the superlative has its own rule */, t4);
   const fb = await p.evaluate(() => { const el = document.getElementById("vc-fb"); return el ? { hidden: el.hidden, r: el.querySelectorAll(".vc-fbr").length, x: el.querySelectorAll(".vc-fbx").length, t: el.textContent } : null; });
   rec("…on screen: a green ✓ row for what is right and an amber row per fix", fb && !fb.hidden && fb.r === 1 && fb.x === 2, JSON.stringify(fb));
   { const iR = a.findIndex((e) => /got these right/.test(e.text)), iF = a.findIndex((e) => /things to fix/.test(e.text)), iN = a.findIndex((e) => /^Second/.test(e.text));

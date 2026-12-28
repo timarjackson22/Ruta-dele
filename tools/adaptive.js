@@ -45,9 +45,7 @@
     if (!lem.size && !adReadings.cl) { const m = /^(.+?(?:ndo|ar|er|ir|ír))(me|te|se|nos|os|le|les|lo|la|los|las)(lo|la|los|las|le|les)?$/.exec(w); if (m) { const base = m[1].normalize("NFD").replace(/([aeiou])\u0301(?=[a-zñ]*(?:ndo|r)$)/, "$1").normalize("NFC"); adReadings.cl = 1; let R = []; try { R = adReadings(base); } finally { adReadings.cl = 0; } if (R.length) return (adRdCache[w] = R.map((r) => Object.assign({}, r, { cl: m[2] }))); } }
     /* v423 (grading audit: «hago», «doy», «sigo», «seguí», «pedí» had no reading, so «hago» for «hace» was explained as another word): the
        irregular forms the dictionary doesn't list come from a reverse index of the common verbs, built once */
-    const revAdd = () => { if ((() => { try { const g = TG[w]; return g && g[1] && g[1] !== "verb"; } catch (e) { return false; } })()) return; /* a dictionary noun («casa») is not read as a verb form */ if (w.length >= 2 && /[aeiouéíóá]$|[aeiou]s$|[aeiou]n$|mos$|y$/.test(w)) { try { if (!adReadings.rev && VI && VI.length) { const rv = {}; const n = Math.min(VI.length, 2500);
-          for (let k = 0; k < n; k++) { const v = VI[k][0]; if (!/(ar|er|ir|ír)$/.test(v)) continue; let C; try { C = adConj(v); } catch (e) { continue; } ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa"].forEach((t) => (C[t] || []).forEach((f) => { if (f) { const x = String(f).toLowerCase(); (rv[x] = rv[x] || new Set()).add(v); } })); }
-          adReadings.rev = rv; } const hit = adReadings.rev && adReadings.rev[w]; if (hit) hit.forEach((v) => lem.add(v)); } catch (e) {} } };
+    const revAdd = () => { if ((() => { try { const g = TG[w]; return g && g[1] && g[1] !== "verb"; } catch (e) { return false; } })()) return; /* a dictionary noun («casa») is not read as a verb form */ if (w.length >= 2 && /[aeiouéíóá]$|[aeiou]s$|[aeiou]n$|mos$|y$/.test(w)) { try { if (!adReadings.rev && VI && VI.length) adRevStep(null); const hit = adReadings.rev && adReadings.rev[w]; if (hit) hit.forEach((v) => lem.add(v)); } catch (e) {} } };
     if (!lem.size) revAdd();
     const out = [];
     const conjAll = () => lem.forEach((v) => { if (!/(ar|er|ir|ír)$/.test(v)) return; let R; try { R = adConj(v); } catch (e) { return; }
@@ -64,6 +62,11 @@
     if (!out2.length && !(VI && adReadings.rev)) return out2;
     return (adRdCache[w] = out2);
   }
+  // the verb index: 2,500 common verbs, built once — whole when it is needed at once, in slices by __adWarm
+  const adRv = { k: 0, m: {} };
+  function adRevStep(late) { const n = Math.min(VI.length, 2500), rv = adRv.m;
+    for (; adRv.k < n; adRv.k++) { if (late && late()) return false; const v = VI[adRv.k][0]; if (!/(ar|er|ir|ír)$/.test(v)) continue; let C; try { C = adConj(v); } catch (e) { continue; } ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa"].forEach((t) => (C[t] || []).forEach((f) => { if (f) { const x = String(f).toLowerCase(); (rv[x] = rv[x] || new Set()).add(v); } })); }
+    adReadings.rev = rv; return true; }
   function adFormOf(v, w) { let R; try { R = adConj(v); } catch (e) { return null; } w = String(w).toLowerCase();
     for (const t of ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa", "subjFut"]) { const k = (R[t] || []).findIndex((f) => f && f.toLowerCase() === w); if (k >= 0) return { v, t, pi: k }; }
     if (R.part === w) return { v, t: "part", pi: -1 }; if (R.ger === w) return { v, t: "ger", pi: -1 }; if (R.inf === w) return { v, t: "inf", pi: -1 }; return null; }
@@ -94,8 +97,15 @@
   /* v355: one key per sentence CONTENT — the lessons give most sentences both ways («Nos levantamos tarde los domingos» and
      «We get up late on Sundays»), and a sentence seen one way counted as new the other way round */
   const adCk = (es) => "c:" + String(es || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-zñ ]+/g, " ").replace(/^\s*(yo|tu|el|ella|usted|nosotros|nosotras|vosotros|ellos|ellas|ustedes)\s+/, "").replace(/\s+/g, " ").trim();
-  function adBank(lv) {
-    if (AD_BANK[lv]) return AD_BANK[lv];
+  /* v452: the verb index and the sentence banks, a slice at a time (true = there is more to do) */
+  window.__adWarm = (ms) => { const t0 = performance.now(), late = () => performance.now() - t0 > (ms || 9); if (!VI || !VI.length) return true;
+    if (!adReadings.rev) { if (!adRevStep(late)) return true; }
+    const L6 = ["a1", "a2", "b1", "b2", "c1", "c2"]; let lv = "a1"; try { lv = String(curLvl() || "a1").toLowerCase(); } catch (e) {} const i = Math.max(0, L6.indexOf(lv));
+    for (const l of [L6[i], L6[Math.min(5, i + 1)], L6[Math.max(0, i - 1)]]) { if (AD_BANK[l]) continue; if (late()) return true; const W = (adBank.w = adBank.w && adBank.w.l === l ? adBank.w : { l, out: adBank0(l), k: 0 }); while (W.k < W.out.length) { adFin(W.out[W.k++]); if (late()) return true; } AD_BANK[l] = W.out; adBank.w = null; }
+    return false; };
+  function adBank(lv) { if (AD_BANK[lv]) return AD_BANK[lv]; const out = adBank0(lv); out.forEach(adFin); return (AD_BANK[lv] = out); }
+  function adFin(it) { if (it.ck) return; const es = it.dir === "en-es" ? it.ans[0] : it.src; it.tags = adTags(es); if (it.topic) it.tags.push(it.topic); it.tags.push("d:" + it.dir); it.len = adToks(es).length; it.ck = adCk(es); }
+  function adBank0(lv) {
     const out = [], L = (typeof LXS !== "undefined" && LXS[lv]) || [];
     L.forEach((u, ui) => {
       const topic = "t:" + lv + "-" + ui;
@@ -114,8 +124,7 @@
     try { LISTEN.filter((x) => x.lvl === lv).forEach((x) => x.paras.forEach((p, pi) => (p.s || []).forEach((s2, si) => {
       const es = s2[0], en = s2[1], w = String(es || "").split(/\s+/).length; if (!es || !en || w < 4 || w > 16 || /[«»"“]/.test(es) || !/^[¿¡A-ZÁÉÍÓÚÑ]/.test(es) || !/[.?!]$/.test(es.trim()) || (pi + si) % 3) return;
       out.push({ id: lv + "-x-" + x.id + "-" + pi + "-" + si, dir: "es-en", src: es, ans: [en], topic: null, ui: Math.floor(n / 2), from: x.t }); }))); } catch (e) {}
-    out.forEach((it) => { const es = it.dir === "en-es" ? it.ans[0] : it.src; it.tags = adTags(es); if (it.topic) it.tags.push(it.topic); it.tags.push("d:" + it.dir); it.len = adToks(es).length; it.ck = adCk(es); });
-    return (AD_BANK[lv] = out);
+    return out;
   }
 
   /* ---------- the generator: new sentences for a tense, mood or register ---------- */

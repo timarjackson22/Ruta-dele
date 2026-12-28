@@ -628,7 +628,7 @@
        pixels for good and looked soft when he spoke. Only frames while he speaks or listens count, gaps over 1 s are ignored, and
        the canvas goes back up once frames are quick again for 4 s. */
     const thinkT = !PH.hold && VC.st === "thinking";
-    if (PH.lastNow && !thinkT) { const dt = now - PH.lastNow; if (dt < 1000) { PH.fi = PH.fi ? PH.fi * 0.9 + dt * 0.1 : dt; if (PH.fi > 45 && PH.q > 0.6) { PH.fastT = 0; if (!PH.slowT) PH.slowT = now; else if (now - PH.slowT > 1500) { PH.q = Math.max(0.6, PH.q * 0.75); PH.slowT = 0; PH.place = null; try { window.__vlog("call", "photo face: lighter canvas (" + PH.q.toFixed(2) + "×) — frames every " + Math.round(PH.fi) + " ms"); } catch (e) {} } }
+    if (PH.lastNow && !thinkT) { const dt = now - PH.lastNow; if (dt < 1000) { PH.fi = PH.fi ? PH.fi * 0.9 + dt * 0.1 : dt; if (PH.fi > 45 && PH.q > 0.6 && now > (PH.noQ || 0)) { PH.fastT = 0; if (!PH.slowT) PH.slowT = now; else if (now - PH.slowT > 1500) { if (PH.q1 && PH.fi > PH.fi1 * 0.9) { PH.q = PH.q0 || 1; PH.q1 = 0; PH.noQ = now + 60000; PH.slowT = 0; PH.place = null; try { window.__vlog("call", "photo face: a lighter canvas didn't make frames faster (the phone paces them): full sharpness kept"); } catch (e) {} } else { PH.fi1 = PH.fi; PH.q1 = 1; PH.q = Math.max(0.6, PH.q * 0.75); PH.slowT = 0; PH.place = null; try { window.__vlog("call", "photo face: lighter canvas (" + PH.q.toFixed(2) + "×) — frames every " + Math.round(PH.fi) + " ms"); } catch (e) {} } } }
       else { PH.slowT = 0; if (PH.fi < 30 && PH.q < (PH.q0 || 1)) { if (!PH.fastT) PH.fastT = now; else if (now - PH.fastT > 4000) { PH.q = Math.min(PH.q0 || 1, PH.q / 0.75); PH.fastT = 0; PH.place = null; try { window.__vlog("call", "photo face: canvas back up (" + PH.q.toFixed(2) + "×)"); } catch (e) {} } } else PH.fastT = 0; } } }
     PH.lastNow = thinkT ? 0 : now;
     try {
@@ -1723,6 +1723,8 @@
         if (!VC.on || g0 !== VC.gen) return;
         /* v450 (S24 24 Dec 05:58:22: the phone heard «puedes repetir» clearly (0.96), Whisper wrote «¿Puedo repetir?» (0.55)): a weak second hearing doesn't replace a clear first one */
         if (w && !(VC.cut || VC.cutTail) && ph0.conf >= 0.9 && !ph0.unsure && (window.__whConf || 1) < 0.62) { try { window.__vlog("call", "the phone was surer than Whisper: kept «" + String(text).slice(0, 50) + "»"); } catch (e) {} w = null; }
+        /* v452 (S24 28 Dec 13:36:20: «esta mañana me levanté a las seis», heard clearly, came back from Whisper as Profe's own English sentence) */
+        if (w && window.__isEnTurn && window.__isEnTurn(w) && !window.__isEnTurn(text) && window.__whLang && window.__whLang(text) === "es") { try { window.__vlog("call", "Whisper wrote English for a Spanish answer: the phone's words kept"); } catch (e) {} w = null; }
         if (w) { const nz = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim();
           if (nz(w) !== nz(text)) { try { window.__vlog("call", "heard by Whisper: «" + w.slice(0, 70) + "» (phone «" + String(text).slice(0, 50) + "»)"); } catch (e) {} try { vcCap(w, ""); } catch (e) {} }
           VC.cut = 0; VC.cutTail = 0; VC.cutMs = 0; text = w; if (VC.tm) VC.tm.wh = (VC.tm.wh || 0) + 1; } } }
