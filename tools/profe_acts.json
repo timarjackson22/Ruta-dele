@@ -825,7 +825,7 @@
   "voice": "unsuitable",
   "why": "pronunciation of a word: tap targets"
  },
-    "pv-vg": {
+ "pv-vg": {
   "voice": "unsuitable",
   "why": "pronunciation of a word: tap targets"
  },
@@ -1856,5 +1856,17 @@
  "wod-save": {
   "voice": "unsuitable",
   "why": "save the word of the day (a tap target on Home)"
+ },
+ "vc-livego": {
+  "voice": "unsuitable",
+  "why": "one-time choice or a retry button for Google's voice (v451)"
+ },
+ "vc-liveno": {
+  "voice": "unsuitable",
+  "why": "one-time choice or a retry button for Google's voice (v451)"
+ },
+ "pv-nvretry": {
+  "voice": "unsuitable",
+  "why": "one-time choice or a retry button for Google's voice (v451)"
  }
 }

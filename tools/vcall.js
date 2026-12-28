@@ -98,7 +98,7 @@
   window.__vcLipDiag = () => { const L = AV.diag.map((d) => { const st = d.start != null ? Math.round(d.start - d.tq) : "none", dur = d.end != null && d.start != null ? ((d.end - d.start) / 1000).toFixed(1) + "s" : "?";
       return "#" + d.n + " " + d.len + "ch start+" + st + "ms dur " + dur + " words " + d.words + (d.words ? " (" + Math.round(d.w1) + "–" + Math.round(d.wN) + "ms)" : "") + " sound " + d.natYes + "/" + (d.natYes + d.natNo) + (d.silent ? " MOUTH-STILL " + Math.round(d.silent) + "ms" : "") + (d.how ? " " + d.how : ""); });
     return "Lip-sync (" + (AV.earlyEv ? "engine reports words early" : "word events trusted") + "; " + (AV.natSeen ? "phone reports sound" : "no sound signal") + "):\n" + L.slice(-12).join("\n"); };
-  function vcTtsNat() { try { if (window.__natSpeaking) return !!window.__natSpeaking(); if (window.AndroidTTS && typeof AndroidTTS.speaking === "function") return !!AndroidTTS.speaking(); } catch (e) {} return null; }
+  function vcTtsNat() { try { if (window.__nvSounding && window.__nvSounding()) return true; /* v451 */ if (window.__natSpeaking) return !!window.__natSpeaking(); if (window.AndroidTTS && typeof AndroidTTS.speaking === "function") return !!AndroidTTS.speaking(); } catch (e) {} return null; }
   const VIS = { rest: [5.2, 0.3], mbp: [5, 0], a: [5.4, 5.2], e: [6, 3], i: [6.2, 2], o: [3.8, 4.6], u: [3, 3.4], f: [5.4, 1.2], l: [5.2, 1.3], th: [5.6, 1.4], ss: [6.1, 0.8], ch: [4.2, 1.5], k: [5.2, 1.8], w: [3.2, 1.4] }; /* v398: th, ss, ch, k, w */
   /* v398 (learner, 10 Dec: «a more thorough study of mouth movements for every Spanish and English letter, considering phonetic rules
      when they combine, would improve the video even more»): letters → sounds → mouth shapes (visemes), with each language's rules,
@@ -292,12 +292,12 @@
   function avWord(u, ci) { const c = AV.cur; if (!c || c.u !== u) return; const now = performance.now(); let k = c.words.findIndex((w) => w.i >= ci); if (k < 0) k = c.words.length - 1; if (k > 0 && c.words[k].i > ci) k--;
     // v244: an engine that reports words faster than anyone can speak (≈ 30 ms a letter) is reporting synthesis, not sound:
     // ignore its word events for the rest of the call and keep time from the audio instead
-    if (AV.earlyEv) return;
+    if (AV.earlyEv && !u.__nv) return; /* v451: the natural voice's word events come from the sound itself */
     // v247 (from a real Samsung call log): Google's online voices report words about twice as fast as they play (35 ms a
     // letter against 77 ms of audio), so the mouth reached the last word halfway through and rested. Events are «early»
     // when they run clearly ahead of the real playback pace (learned from finished sentences, AV.real) or faster than
     // 50 ms a letter before anything is learned; then the mouth follows the audio clock to the end of the sentence.
-    if (c.words[k] && c.words[k].i >= 20) { const imp = (now - c.t0) / c.words[k].i, lim = AV.real ? AV.real * 0.72 : 50;
+    if (!u.__nv && c.words[k] && c.words[k].i >= 20) { const imp = (now - c.t0) / c.words[k].i, lim = AV.real ? AV.real * 0.72 : 50;
       if (imp < lim) { AV.earlyEv = true; c.hasB = false; c.bWi = -1; c.est = null; c.mpc = AV.real || 0; c.wi = 0; return; } }
     // v240: some engines restart their positions inside a long utterance (chunked synthesis) or repeat one: each word event
     // still means «the next word has started», so the position never goes backwards
@@ -819,7 +819,7 @@
      voice's own range (its 10th–90th percentile over every voiced frame heard so far), so a high or low voice reads the same. The
      jaw's height then follows the vowel actually heard instead of a table per letter; the letters still decide m/b/p and f/v. */
   function avSpecNorm(u) {
-    const lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + ((u.voice && u.voice.name) || ""); AV.spS = AV.spS || {}; const S = AV.spS[lk] || (AV.spS[lk] = { f1: [], f2: [] });
+    const lk = (/^en/i.test(u.lang || "") ? "en" : "es") + "|" + (u.__nv ? "nv" : (u.voice && u.voice.name) || ""); AV.spS = AV.spS || {}; const S = AV.spS[lk] || (AV.spS[lk] = { f1: [], f2: [] });
     const P = u.__spec; if (P && (u.__spN || 0) < P.length) { for (let i = u.__spN || 0; i < P.length; i++) { const f = P[i]; if (f[0] > 0) { S.f1.push(f[0]); if (f[1] > 0) S.f2.push(f[1]); } } u.__spN = P.length;
       if (S.f1.length > 900) S.f1.splice(0, S.f1.length - 900); if (S.f2.length > 900) S.f2.splice(0, S.f2.length - 900); S.dirty = 1; }
     if (S.dirty && S.f1.length >= 20 && S.f2.length >= 10) { const q = (a, p) => { const b = a.slice().sort((x, y) => x - y); return b[Math.floor(p * (b.length - 1))]; }; S.a = q(S.f1, 0.1); S.b = q(S.f1, 0.9); S.c = q(S.f2, 0.1); S.d = q(S.f2, 0.9); S.dirty = 0; }
@@ -858,7 +858,7 @@
            skipped only on a voice that has ended 2+ sentences without «start» and more than with one. The clock starts when the
            sentence became the head of the queue; a sound signal already on then (or on within 0.25 s) is «queued», not audio. */
         if (hd && AV.nat && !hd.__natAt) hd.__natAt = now;
-        if (!AV.cur && hd && !hd.__vcs) { const base = Math.max(hd.__vcT || now, AV.lastEndP || 0), queued = !hd.__natAt || hd.__natAt - base < 250, noStartVoice = (AV.nsN || 0) >= 2 && (AV.nsN || 0) > (AV.stN || 0);
+        if (!AV.cur && hd && !hd.__vcs && !hd.__nvP) { const base = Math.max(hd.__vcT || now, AV.lastEndP || 0), queued = !hd.__natAt || hd.__natAt - base < 250, noStartVoice = (AV.nsN || 0) >= 2 && (AV.nsN || 0) > (AV.stN || 0);
           /* v384 (Tab S9 FE log 21:30:03 / 21:32:49: the mouth began 1.1 s and 0.5 s before the voice — this tablet's sound signal comes on
              before «start»): on an Android phone a voice that sends «start» gets up to 1.5 s from the first sound for it */
           const go = (AV.nat && (noStartVoice || (window.AndroidTTS ? now - Math.max(base, hd.__natAt || base) >= ((AV.stN || 0) >= 3 && !(AV.nsN || 0) ? 3000 : 1500) /* v390 (S24 9 Dec 07:13, sentences 17–18: the mouth began 958 and 1317 ms before «start» when the online voice was slow): a voice that has sent «start» for every sentence gets 3 s (the first sentence of a voice that then stops sending «start» waits that long, once) */ : (!queued || now - base >= 1500)))) || (!AV.nat && now - base > ((((AV.natSeen && (AV.stN || 0) > 0) || (window.AndroidTTS && !AV.nsN)) && !AV.lastNs && !noStartVoice) ? 2500 : 600));
@@ -1072,7 +1072,7 @@
     const opt = (k, map, d) => '<div class="vc-opts" role="group">' + Object.entries(map).map(([v, [n]]) => '<button class="vc-o" data-act="vc-opt" data-k="' + k + '" data-v="' + v + '" aria-pressed="' + (vcP(k, d) === v) + '">' + n + "</button>").join("") + "</div>";
     const ms = VC.metrics.slice(-20).map((x) => x.lat).filter((x) => x > 0).sort((a, b) => a - b), med = ms.length ? ms[Math.floor(ms.length / 2)] : null;
     return '<div class="vc-sh-in"><span class="vc-grab" aria-hidden="true"></span><div class="vc-sh-h"><b>Call settings</b><button class="vc-ibtn" data-act="vc-set" aria-label="Close settings">✕</button></div>' +
-      '<button class="vc-o vc-report" data-act="vc-report">Copy call report (to send to support)</button>' +
+      (window.__gemHas && window.__gemHas() ? '<p class="vc-l">Conversation</p>' + opt("live", { on: ["Live"], off: ["Step by step"] }, "off") + '<p class="vc-note">Live: Profe hears your voice directly, answers like a person and you can talk over him. It uses Gemini 4 Live with your free key; your voice goes to Google, which may use it to improve its products. Exercises stay step by step: the app listens, then Profe answers.</p>' : "") + /* v451 */
       '<p class="vc-l">Captions</p>' + opt("txt", { all: ["Profe and me"], pro: ["Only Profe"], off: ["Off"] }, vcTxt()) +
       '<p class="vc-l">Level</p><div class="vc-opts" role="group">' + [["", "Auto · matches how you speak"], ["a1", "A1"], ["a2", "A2"], ["b1", "B1"], ["b2", "B2"], ["c1", "C1"], ["c2", "C2"], ["open", "Open · natural Spanish"]].map(([v, n]) => '<button class="vc-o" data-act="vc-opt" data-k="clvl" data-v="' + v + '" aria-pressed="' + (String((typeof TS !== "undefined" && TS.clvl) || "") === v) + '">' + n + "</button>").join("") + '</div><p class="vc-note vc-lvwhy">' + esc(vcLvlWhy()) + "</p>" +
       "<p class=\"vc-l\">Language</p>" + opt("lang", VC_LANG, "bilingual") +
@@ -1088,6 +1088,7 @@
       '<p class="vc-l">Thinking out loud («A ver…», «Buena pregunta…»)</p>' + opt("fill", { on: ["On"], off: ["Off"] }, "on") +
       '<p class="vc-l">Interrupt Profe by speaking</p><div class="vc-opts"><button class="vc-o" data-act="vc-opt" data-k="barge" data-v="' + (vcP("barge", "off") === "on" ? "off" : "on") + '" aria-pressed="' + (vcP("barge", "off") === "on") + '">' + (vcP("barge", "off") === "on" ? "On · best with headphones" : "Off · tap Profe to interrupt") + "</button></div>" +
       '<p class="vc-note">Profe is an AI tutor, an animated character drawn on your phone. Your phone’s speech service turns your voice into text (on Android, Google’s); the app keeps no audio or video. Your camera, if you turn it on, is only shown to you: Profe can’t see it. The words of the call are saved in Profe › History, where you can delete them.</p>' +
+      '<button class="vc-o vc-report" data-act="vc-report">Copy call report (to send to support)</button>' +
       (med != null ? '<p class="vc-note">This call: Profe starts answering about ' + (vcMed("total") / 1000).toFixed(1) + " s after you stop talking (" + (vcMed("eot") / 1000).toFixed(1) + " s waiting to be sure you’ve finished, " + (med / 1000).toFixed(1) + " s to answer · " + ms.length + " turns).</p>" : "") + "</div>";
   }
   /* v258 — a phone-like call. «Calling…» with a soft ringback (two tones, WebAudio, no files) while Profe's AI gets ready
@@ -1105,7 +1106,8 @@
     beat();
   }
   window.__vcRingOn = () => RING.on;
-  function vcBanner(text, btns) { const root = document.getElementById("vcall"); if (!root) return; let b = root.querySelector(".vc-banner"); if (!b) { b = document.createElement("div"); b.className = "vc-banner"; b.setAttribute("role", "alert"); root.appendChild(b); }
+  function vcBanner(text, btns, cls) { const root = document.getElementById("vcall"); if (!root) return; let b = root.querySelector(".vc-banner"); if (!b) { b = document.createElement("div"); b.className = "vc-banner"; b.setAttribute("role", "alert"); root.appendChild(b); }
+    b.className = "vc-banner" + (cls ? " " + cls : "");
     b.innerHTML = "<p>" + esc(text) + "</p>" + (btns ? '<div class="vc-bbtns">' + btns + "</div>" : "") + '<button class="vc-bx" data-act="vc-bclose" aria-label="Close">×</button>'; b.hidden = false; }
   // wait for Gemma to be ready: «Calling…» + ring while it loads, then «Connected»
   function vcAwaitPhoneAI(after) { const g0 = VC.gen, t0 = Date.now(); VC.awaiting = 1;
@@ -1145,7 +1147,7 @@
     if (VC.st !== st) try { window.__vlog("call", "state → " + st); } catch (e) {}
     if (VC.st !== st) vcThinkWatch(st);
     VC.st = st; const root = document.getElementById("vcall"); if (!root) return;
-    root.dataset.state = st; const e = document.getElementById("vc-st"), on = /^(listening|speaking|thinking|muted)$/.test(st), lk = vcLook(); if (e) { const tx = on ? "Conectado · " + lk : (VC_ES[st] || ""); if (e.textContent !== tx) e.textContent = tx; }
+    root.dataset.state = st; const e = document.getElementById("vc-st"), on = /^(listening|speaking|thinking|muted)$/.test(st), lk = vcLook(); if (e) { const tx = on ? "Conectado" : (VC_ES[st] || "") /* v451: the look's name is over the captions; with it the pill and the line under «Profe» were both cut off */; if (e.textContent !== tx) e.textContent = tx; }
     { const y = document.getElementById("vc-say"); if (y) { const tx = VC_SAY[st] || ""; if (y.textContent !== tx) y.textContent = tx; } vcSpk();
       const sb = document.getElementById("vc-sub"); if (sb) { let lv = ""; try { lv = (vcLevel() || "").toUpperCase(); } catch (x) {} const ai = window.__aiShort ? window.__aiShort() : ""; const t2 = (lv ? lv + " · " : "") + "Español" + (ai ? " · " + ai : ""); if (sb.textContent !== t2) sb.textContent = t2; } }
     const mc = document.getElementById("vc-model"); if (mc) { const s = window.__aiShort ? window.__aiShort() : ""; let lv = ""; try { lv = vcLvlLabel(); } catch (e) {} const l = (lv ? lv + (s ? " · " : "") : "") + (s ? "powered by " + s : ""); /* v383: shown small under «B2 · Español» */ if (mc.textContent !== l) mc.textContent = l; }
@@ -1206,11 +1208,11 @@
   function vcOnSpeak(u) {
     if (!VC.on || (u && u.__filler)) return; /* v403: a thinking filler: still thinking */ vcHoldStop(); vcSet("speaking");
     if (VC.tTurn) { const ans = Date.now() - VC.tTurn; VC.metrics.push({ lat: ans, eot: VC.eot || 0, total: ans + (VC.eot || 0), t: Date.now() }); if (VC.metrics.length > 60) VC.metrics.shift(); VC.tTurn = 0; }
-    if (vcP("barge", "off") === "on" && !VC.muted) vcBargeOn();
+    if (vcP("barge", "off") === "on" && !VC.muted && !(u && u.__nv)) vcBargeOn(); /* v451: the natural voice plays through the page: a second microphone would stop it (Android); tap to interrupt, or use Live conversation */
   }
 
   /* ---------- the conversation loop ---------- */
-  function vcStopMic() { vcHoldStop(); const r = VC.rec; VC.rec = null; if (r) { try { r._vcDead = 1; r.abort(); } catch (e) {} } clearTimeout(VC.qT); clearTimeout(VC.sT); }
+  function vcStopMic() { if (window.__lv) window.__lv.pause(); vcHoldStop(); const r = VC.rec; VC.rec = null; if (r) { try { r._vcDead = 1; r.abort(); } catch (e) {} } clearTimeout(VC.qT); clearTimeout(VC.sT); }
   function vcQuietThen(fn) { // wait until Profe has finished speaking (all queued parts), then go on
     const g = VC.gen; let quiet = 0; clearInterval(VC.qi);
     VC.qi = setInterval(() => { if (!VC.on || g !== VC.gen) return clearInterval(VC.qi); let sp = false; try { sp = speechSynthesis.speaking || speechSynthesis.pending; } catch (e) {} if (AV.speaking || AV.q > 0 || sp || (typeof tBusy !== "undefined" && tBusy) || (window.__spkBusy && window.__spkBusy()) || (AV.pendQ && AV.pendQ.length)) quiet = 0; else quiet++; const andr = !!(window.AndroidTTS || window.AndroidSTT); if (quiet === 1) { try { window.AndroidSTT && AndroidSTT.prime && AndroidSTT.prime(); } catch (e) {} } /* v431: the phone starts keeping the microphone's audio as soon as Profe is quiet */
@@ -1259,6 +1261,8 @@
     if (!VC.on || VC.paused) return;
     if (VC.typing) { vcSet("listening", "Type your answer, or tap ⌨ again to talk"); return; } // v379 (FR-19)
     if (document.hidden) { try { window.__vlog("call", "not listening: the app is in the background (it listens again when you come back)"); } catch (e) {} return; } // v377
+    /* v451: in the free conversation, Live (opt-in): Gemini hears the learner and answers directly; exercises stay the app's */
+    if (!seed && !VC.muted && window.__lv && (window.__lv.on() || window.__lv.want())) { VC.listenAt = Date.now(); if (VC.askName) VC.askName = 0; if (!window.__lv.on()) vcStopMic(); window.__lv.go(); return; }
     // v302 (S24 log 18:27): the learner often answers the moment Profe stops; the interrupt-by-voice mic is still open then.
     // Closing it and opening a new one lost what was in flight («estoy bien hoy» → «bien hoy»), so the turn takes that same
     // session over: finals heard before now are skipped (his own words; anything of the learner's in them becomes the seed).
@@ -1390,6 +1394,7 @@
     try { r.start(); } catch (e) { VC.rec = null; }
   }
   function vcInterrupt(seed) {
+    if (window.__lv && window.__lv.on() && window.__lv.tap()) { avStopAll(); vcSet("listening"); return; } /* v451 */
     VC.gen++; clearInterval(VC.qi);
     try { if (typeof SPK_GEN !== "undefined") SPK_GEN++; } catch (e) {}
     const wasThink = VC.st === "thinking";
@@ -1594,7 +1599,7 @@
      for the «call» phrases (the learner said it five times), alone for a bare goodbye. «I want to go to Mexico» is not a goodbye. */
   const VC_CALLW = "(?:call|called|calls|cold|coal|col|cole|colt|go|goal|disco|this go|chat|class)";
   const VC_LEAVE_IN = new RegExp("\\b(?:(?:leave|live|leaf|lift|leaving|end|ending|exit|quit|close|stop|finish|hang up)\\s+(?:(?:this|the|dis|that|de|el)\\s*)?" + VC_CALLW.replace("disco|", "") + "|live disco|leave disco|(?:don'?t|do not|no) (?:want to |wanna )?stay (?:in |on )?(?:this|the) " + VC_CALLW + "|(?:terminar|terminamos|termina|termine|terminemos|acabar|acaba|acabemos|colgar|cuelga|cortar|corta|finalizar|finaliza|salir de|dejar) (?:la |esta |nuestra )?llamada|(?:end|finish) (?:the |this |our )?call|quiero (?:colgar|salir|terminar)(?:$|\\s))", "i");
-  const VC_BYE = /^(?:(?:ok(?:ay)?|vale|bueno|well|so|pues|gracias|thank you|thanks),?\s+)*(?:(?:good ?)?bye(?: bye)?|goodbye|adi[oó]s|chao|chau|ciao|hasta (?:luego|ma[nñ]ana|pronto|la pr[oó]xima)|nos vemos|i (?:have|need|got|gotta|must|want) to go(?: now)?|i(?:'m| am) (?:going|leaving)(?: now)?|i have to leave(?: now)?|(?:tengo|necesito) que irme|me tengo que ir|me voy(?: ya)?|ya me voy|that'?s (?:all|it) for today|eso es todo(?: por hoy)?)(?:,?\s+(?:now|ya|ahora|profe|gracias|thank you|thanks|for today|por hoy|see you|nos vemos))*[.!]*$/i;
+  const VC_BYE = /^(?:(?:ok(?:ay)?|vale|bueno|well|so|pues|gracias|thank you|thanks),?\s+)*(?:(?:good ?)?bye(?: bye)?|goodbye|adi[oó]s|chao|chau|ciao|hasta (?:luego|ma[nñ]ana|pronto|la pr[oó]xima)|nos vemos|i (?:have|need|got|gotta|must|want) to go(?: now)?|i(?:'m| am) (?:going|leaving)(?: now)?|i have to leave(?: now)?|(?:tengo|necesito) que irme|me tengo que ir|me voy(?: ya)?|ya me voy|that'?s (?:all|it) for today|eso es todo(?: por hoy)?)(?:,?\s+(?:now|ya|ahora|profe|gracias|thank you|thanks|for today|por hoy|see you(?: later| soon| tomorrow)?|nos vemos|hasta (?:luego|ma[nñ]ana|pronto|la pr[oó]xima)|adi[oó]s|chao|chau|(?:good ?)?bye))*[.!]*$/i; /* v451: «tengo que irme, hasta luego» */
   function vcLeave(t) { const s = String(t || "").trim().toLowerCase().replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim(); if (!s) return false;
     /* v402 (behavioural audit, test 20): «¿cómo se dice "I want to leave this call"?» asks for a translation — it must never end the call */
     if (/c[oó]mo se dice|how (do|would|can) (you|i) say|qu[eé] significa|qu[eé] quiere decir|what does .* mean|tradu[cz]|translate|en espa[nñ]ol|in spanish|en ingl[eé]s|in english|se dice/.test(s)) return false;
@@ -2071,8 +2076,10 @@
       // 2 s later ran fine); the greeting starts at least 4 s after the model finished loading
       const since = Date.now() - (window.__natLoadedAt || 0), settle = since < 4000 ? 4000 - since : 0;
       if (settle) try { window.__vlog("call", "model just loaded: greeting in " + (settle / 1000).toFixed(1) + " s"); } catch (e) {}
-      VC.waitLog = 0; setTimeout(() => { if (VC.on && g0 === VC.gen) vcSay(greet, () => vcListen()); }, settle + 350); }; wait(); }; // v259: +350 ms so the ring's audio is released before Profe speaks
-    try { const vm = window.__pvVoiceMatch && window.__pvVoiceMatch(); if (vm && vm.esG && vm.esG !== vm.want) setTimeout(() => vcToast("This phone has no " + (vm.want === "m" ? "man’s" : "woman’s") + " voice for your Spanish variety, so Profe appears as " + vcLook() + "."), 1500); } catch (e) {}
+      VC.waitLog = 0; setTimeout(async () => { try { if (window.__nv) await window.__nv.warm(); } catch (e) {} if (VC.on && g0 === VC.gen) { vcSay(greet, () => vcListen());
+        /* v451: offered once, only when it can work */
+        if (TS.vc_live == null && window.__lv && window.__lv.can()) setTimeout(() => { if (VC.on && TS.vc_live == null) vcBanner("New: talk with Profe live. He hears your voice directly, answers like a person, and you can talk over him. It uses your free Gemini key; your voice goes to Google, which may use it to improve its products.", '<button class="vc-o" data-act="vc-livego">Try it</button><button class="vc-o" data-act="vc-liveno">Not now</button>', "vc-offer"); }, 1500); } }, settle + 350); }; wait(); }; // v259: +350 ms so the ring's audio is released before Profe speaks
+    try { const vm = window.__pvVoiceMatch && window.__pvVoiceMatch(); if (vm && vm.esG && vm.esG !== vm.want && !(window.__nvOn && window.__nvOn())) setTimeout(() => vcToast("This phone has no " + (vm.want === "m" ? "man’s" : "woman’s") + " voice for your Spanish variety, so Profe appears as " + vcLook() + "."), 1500); } catch (e) {}
     if (typeof IS_IOS !== "undefined" && IS_IOS && typeof MIC_OK !== "undefined" && !MIC_OK && typeof micAsk === "function") micAsk().then(() => go()); else go();
   }
   function vcMinimize() {
@@ -2268,7 +2275,7 @@
   window.__vcGloss = () => !!(VC.on && VC.ladGloss);
   window.__vcm = (k, n) => { if (!VC.on || !VC.tm) return; if (k === "lostSet") VC.tm.lost = Math.max(0, n - (VC.lost0 || 0)); else VC.tm[k] = (VC.tm[k] || 0) + (n == null ? 1 : n); };
   function vcEnd(o) {
-    o = o || {}; clearTimeout(VC.lnT); try { phOff(); } catch (e) {} /* v381: free the graphics context */
+    o = o || {}; try { if (window.__nv && window.__nv.st.st.n) window.__vlog("voice", "natural voice so far: " + window.__nv.line()); window.__lv && window.__lv.stop(); } catch (e) {} /* v451 */ clearTimeout(VC.lnT); try { phOff(); } catch (e) {} /* v381: free the graphics context */
     let R0 = null; if (VC.on) { try { R0 = o.R || vcRecap(); vcSaveRecap(R0); } catch (e) {} }
     try { if (window.__nameReset) window.__nameReset(); } catch (e) {} // a guest's name lasts for their call only
     if (VC.on) { try { window.__freshAfterCall && window.__freshAfterCall(); } catch (e) {} } /* v389: the next call starts fresh */
@@ -2284,6 +2291,10 @@
     else try { if (typeof coachToast === "function" && secs > 5) coachToast("Call ended · " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + " · " + turns + " answers from " + pName()); } catch (e) {}
     try { if (typeof tRender === "function" && document.body.classList.contains("tutor-open")) tRender(); } catch (e) {}
   }
+  /* v451: what the live conversation (tools/livevoice.js) needs from the call */
+  function avGrow(u) { const c = AV.cur; if (!c || c.u !== u) return; if (c.capPre == null) { c.capPre = CAP.gen === VC.gen ? CAP.text : ""; c.capOff = CAP.gen === VC.gen ? CAP.n : 0; CAP.gen = VC.gen; } const t = vcPlain(u.text); c.text = String(u.text || ""); c.words = avWords(c.text); CAP.text = c.capPre ? c.capPre + " " + t : t; CAP.n = avWords(CAP.text).length; capPaint(); }
+  window.__vcInt = { VC, AV, set: vcSet, listen: () => vcListen(), say: (t, f) => vcSay([[t, true]], f), turn: (t) => vcTurn2(t, false), leave: (t) => { const l = vcLeave(t); if (l) VC.leaveNow = 0; return l; }, hear: vcHearLevel, filter: vcCxFilter, hold: vcHold2, toast: vcToast, diag: avDiagNew, word: avWord, grow: avGrow,
+    you: (fin, im) => { if (fin) { CAP.gen = -1; } vcCapYou(fin || "", im || ""); }, begin: (u) => { if (CAP.gen !== VC.gen) { CAP.gen = VC.gen; CAP.text = ""; CAP.n = 0; const p = document.getElementById("vc-pro"); if (p) p.innerHTML = ""; } avBegin(u); }, done: avDone };
   window.__vc = { open: vcOpen, end: vcEnd, state: () => VC.st, st: VC, av: AV, turn: (t) => vcTurn(t), interrupt: vcInterrupt, eot: vcEot, enOK: () => vcEnOK(), pose: (st, side) => { VC.posed = st || null; VC.handOn = true; VC.thinkSide = side || 1; VC.thinkT = performance.now() - 2000; }, minimize: vcMinimize, resume: vcResume, vis: visOf, note: () => window.__vcNote(), spk: () => vcSpk() };
 
   document.addEventListener("submit", (ev) => { if (ev.target && ev.target.id === "vc-type") { ev.preventDefault(); vcTypeSend(); } }, true);
@@ -2313,6 +2324,7 @@
       try { navigator.clipboard.writeText(txt).then(done, () => { prompt("Copy this report:", txt); }); } catch (x) { try { prompt("Copy this report:", txt); } catch (y) {} } return; }
     if (a === "vc-credit") { try { window.open(window.__aiBillUrl ? window.__aiBillUrl() : "https://console.anthropic.com/settings/billing", "_blank", "noopener"); } catch (x) {} return; }
     if (a === "vc-free") { TS.engine = "auto"; tsave(); const b = document.querySelector("#vcall .vc-banner"); if (b) b.hidden = true; vcToast("Using Gemma, the free AI on your phone"); vcSet(VC.st); return; }
+    if (a === "vc-livego" || a === "vc-liveno") { TS.vc_live = a === "vc-livego" ? "on" : "off"; tsave(); const q = document.querySelector("#vcall .vc-banner"); if (q) q.hidden = true; if (a === "vc-livego" && window.__lv) { window.__lv.reset(); if (VC.st === "listening") vcListen(); } return; } /* v451 */
     if (a === "vc-bclose") { const b = document.querySelector("#vcall .vc-banner"); if (b) b.hidden = true; return; }
     if (a === "vc-set") { const s = document.getElementById("vc-sheet"); if (!s) return; s.hidden = !s.hidden; if (!s.hidden) s.innerHTML = vcSheet(); const r = document.getElementById("vcall"); if (r) r.classList.toggle("vc-sheet-on", !s.hidden);
       if (!s.hidden && !s.__sw) { s.__sw = 1; let y0 = null; s.addEventListener("touchstart", (e) => { y0 = (s.querySelector(".vc-sh-in") || s).scrollTop > 0 ? null : e.touches[0].clientY; }, { passive: true });
@@ -2321,7 +2333,7 @@
     if (a === "vc-opt" && b.dataset.k === "txt") { const v = b.dataset.v; VC.cc = v !== "off"; TS.vc_cc = VC.cc; if (v !== "off") TS.vc_you = v === "all"; tsave(); vcRepaint(); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); vcToast(v === "off" ? "Captions off" : v === "pro" ? "Captions: only Profe" : "Captions: Profe and you"); return; }
     if (a === "vc-opt" && b.dataset.k === "clvl") { TS.clvl = b.dataset.v; tsave(); VC.heard = { turns: (VC.heard && VC.heard.turns) || [], lvl: "", down: 0, easy: 0, told: true }; vcSet(VC.st); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); vcToast("Level: " + vcLvlLabel()); try { window.__vlog("call", "call level set: " + (b.dataset.v || "auto")); } catch (e) {} return; }
     if (a === "vc-opt" && b.dataset.k === "look") { TS.vc_look = b.dataset.v; tsave(); const root = document.getElementById("vcall"); if (b.dataset.v === "drawn") phOff(); else if (!phOpen(root)) vcToast("This phone can’t show the photo face; the drawn one stays."); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); return; }
-    if (a === "vc-opt") { TS["vc_" + b.dataset.k] = b.dataset.v; tsave(); const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); return; }
+    if (a === "vc-opt") { TS["vc_" + b.dataset.k] = b.dataset.v; tsave(); if (b.dataset.k === "live" && window.__lv) { window.__lv.reset(); if (VC.st === "listening") { if (b.dataset.v === "off") vcStopMic(); vcListen(); } } /* v451 */ const s = document.getElementById("vc-sheet"); if (s) s.innerHTML = vcSheet(); return; }
   });
   // the self-view can be dragged out of the way
   (function () { let d = null; document.addEventListener("pointerdown", (e) => { const v = e.target.closest && e.target.closest("#vc-self"); if (!v) return; const r = v.getBoundingClientRect(); d = { v, dx: e.clientX - r.left, dy: e.clientY - r.top }; try { v.setPointerCapture(e.pointerId); } catch (x) {} });

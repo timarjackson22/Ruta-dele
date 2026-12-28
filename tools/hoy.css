@@ -530,3 +530,6 @@ body.read-page #app .note2 .nl { font-size: 15px }
 /* v424 Profe-as-a-tab CSS removed in v429: the floating Profe button is back on every page (learner's request). */
 .tabbar .tb-profe, .nb-profe { display: none !important }
 }
+
+/* v451 natural voice (Profe › Settings › Look and voice) */
+.nvh { display: flex; align-items: center; gap: 8px; }
