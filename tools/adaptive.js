@@ -103,6 +103,12 @@
     const L6 = ["a1", "a2", "b1", "b2", "c1", "c2"]; let lv = "a1"; try { lv = String(curLvl() || "a1").toLowerCase(); } catch (e) {} const i = Math.max(0, L6.indexOf(lv));
     for (const l of [L6[i], L6[Math.min(5, i + 1)], L6[Math.max(0, i - 1)]]) { if (AD_BANK[l]) continue; if (late()) return true; const W = (adBank.w = adBank.w && adBank.w.l === l ? adBank.w : { l, out: adBank0(l), k: 0 }); while (W.k < W.out.length) { adFin(W.out[W.k++]); if (late()) return true; } AD_BANK[l] = W.out; adBank.w = null; }
     return false; };
+  /* v464 (S24 29 Dec 07:57 and 11:28: the screen froze 1–4 s as practice started in a call; measured: the verb index was built in one go, because an animated
+     call leaves the browser almost no idle moments): the pump builds it in 10-ms slices without waiting for an idle moment, from the moment a call opens;
+     practice that starts before it is ready takes sentences without their grammar tags (adQuick), which are added when the index is there (adLate). */
+  let AD_PUMP = 0; window.__adPump = () => { if (AD_PUMP) return; AD_PUMP = 1; let n = 0; const go = () => { let more = true; try { if (document.hidden || !VI || !VI.length) { if (n++ < 400) return setTimeout(go, 500); more = false; } else more = window.__adWarm(10); } catch (e) { more = false; } if (more && n++ < 3000) setTimeout(go, 14); else AD_PUMP = 0; }; go(); };
+  function adQuick(lv) { if (AD_BANK[lv]) return AD_BANK[lv]; window.__adPump(); const out = adBank0(lv); out.forEach((it) => { if (it.ck) return; const es = it.dir === "en-es" ? it.ans[0] : it.src; it.tags = ["d:" + it.dir]; it.len = adToks(es).length; it.late = 1; }); return out; }
+  function adLate(it) { if (it && it.late && adReadings.rev) { it.late = 0; try { adFin(it); } catch (e) {} } return it; }
   function adBank(lv) { if (AD_BANK[lv]) return AD_BANK[lv]; const out = adBank0(lv); out.forEach(adFin); return (AD_BANK[lv] = out); }
   function adFin(it) { if (it.ck) return; const es = it.dir === "en-es" ? it.ans[0] : it.src; it.tags = adTags(es); if (it.topic) it.tags.push(it.topic); it.tags.push("d:" + it.dir); it.len = adToks(es).length; it.ck = adCk(es); }
   function adBank0(lv) {

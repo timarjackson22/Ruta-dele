@@ -60,7 +60,7 @@
   "second_listen_clips_per_day": 3,
   "second_listen_note": "v438: unsure or lost stretches of speech (≤ 15 s of 16 kHz audio) sent to Gemini with the learner's own key, about 3 per active day; free on Gemini's free tier, off in Call settings › Second listen. No cost to the app.",
   "whisper_clips_per_day": 40,
-  "whisper_note": "v441: about one Whisper request per spoken answer in calls and practice (a few seconds of audio each), on the learner's own free Groq key.",
+  "whisper_note": "v441: about one Whisper request per spoken answer in calls and practice (a few seconds of audio each), on the learner's own free Groq key. v464: a role-play answer that is about to be called wrong also gets one short yes / no text check on the same key.",
   "live_voice_min_per_day": 4,
   "live_voice_note": "v451: minutes of Profe's natural voice (Gemini 4 Live reading his lines; about 1 min per practice, 2–3 per call) and of live conversation, on the learner's own free Gemini key (free tier; paid tier about $0.005/min in and $0.018/min out). Off in Profe › Settings › Look and voice. No cost to the app."
  },

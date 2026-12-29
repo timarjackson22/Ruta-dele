@@ -1654,6 +1654,7 @@
   // one act per turn (spec §2); priority: leave > request > repair > move on > protest > question > say
   function vcAct(t) { const s = String(t || "").trim(), low = s.toLowerCase(), nW = (low.match(/\S+/g) || []).length; let I = null; try { I = window.__aiIntent && window.__aiIntent(s); } catch (e) {}
     const exOn = !!(window.__drillOn && window.__drillOn()), prot = (AW_PROT.test(low) && !(exOn && nW <= 3 && !/no\W+no/.test(low))) || AW_FRUS.test(low); // in an exercise «para» may be the answer
+    if (window.__trdIsTry && window.__trdIsTry(s)) return { k: "say" }; /* v464 */
     if (vcLeave(s)) return { k: "leave" };
     if (VC_NU.test(s)) return { k: "repair" }; // «no entiendo» as a whole turn is a repair, even though the AI path reads it as «explain that»
     if (AW_MOVE.test(low) || (nW <= 8 && /(?:^|\s)(?:podemos|vamos a|quiero|prefiero)\s+(?:seguir|continuar|avanzar|empezar|practicar(?:\s+(?:ya|ahora))?)\W*$/.test(low))) return { k: "move" }; // «para profe, yo quiero seguir», «…podemos seguir»
@@ -1837,7 +1838,8 @@
     if (!resumed) { VC.turnN = (VC.turnN || 0) + 1; try { vcRcScan(t); } catch (e) {} try { window.__lrn && window.__lrn.scan(t); } catch (e) {} }
     // a command is a short utterance; inside a longer sentence ("…habla despacio y explica mis errores") it's an instruction
     const nW = (low.match(/\S+/g) || []).length;
-    const cmd = VC.leaveNow ? (VC.leaveNow = 0, "end") : (VC_CMD.find(([re, k]) => re.test(low) && (k === "end" ? nW <= 6 : nW <= 4)) || [])[1];
+    const tryU = !!(window.__trdIsTry && window.__trdIsTry(t)); /* v464: an answer that looks like a command («¿Puede repetir, por favor?») is an answer */
+    const cmd = tryU ? undefined : VC.leaveNow ? (VC.leaveNow = 0, "end") : (VC_CMD.find(([re, k]) => re.test(low) && (k === "end" ? nW <= 6 : nW <= 4)) || [])[1];
     /* v378 (tools/CORRECTION_SPEC.md): a correction is open, so this turn is the learner's answer to it — right, again, «repite»,
        «no entiendo» (the Spanish and English voices tag team), «siguiente», or a new sentence (the corrections stop) */
     /* v433 AWARE: understand the turn before anything acts on it; an open correction yields to a request, a protest or «sigamos» */
@@ -2035,7 +2037,7 @@
   /* ---------- open, pause, end ---------- */
   function vcPaintBar() { const b = document.querySelector('#vcall [data-act="vc-rate"] .vc-rt'); if (b) b.textContent = vcRate().toFixed(1) + "×"; }
   function vcTimer() { clearInterval(VC.tick); VC.tick = setInterval(() => { const e = document.getElementById("vc-time"); if (!e || !VC.on) return; const s = Math.floor((Date.now() - VC.t0) / 1000); e.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }, 1000); }
-  function vcOpen() {
+  function vcOpen() { try { setTimeout(() => window.__adPump && window.__adPump(), 1200); } catch (e) {} /* v464 */
     try { window.__natStopBg && window.__natStopBg(); } catch (e) {} /* v408 */
     if (!vcEnabled()) return; if (VC.on) { vcResume(); return; }
     VC.goal = null; VC.goalVerb = null; VC.frus = 0; window.__vcFrus = 0; VC.act = null; VC.presSaid = 0; clearTimeout(VC.muteT); /* v433 */
