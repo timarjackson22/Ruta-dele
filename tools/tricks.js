@@ -15,7 +15,15 @@
   const mrRd = (w) => { try { return adReadings(String(w || "").toLowerCase()).filter((r) => typeof r.pi === "number"); } catch (e) { return []; } };
   /* k · name · t trick · q question only · x the same thing another way · has(A, E): the sentence needs it · miss(T, A, E): what to say, or "" · out: words the
      ordinary breakdown must not explain too · it: sentences that practise it. T, A = said / answer, lower case, no punctuation, a space at each end. */
+  const MR_ASK = "(?:pid|ped|dij|dic|dig|quier|quis|quer|recom|aconsej|sug[ei]r|mand|orden|rog|rueg|necesit)[a-záéíóúñ]*";
   const MR = [
+    /* v459 (S24 01:09–01:12: «mi jefa me pidió a mandar la reporta», three times) */
+    { k: "pedir-que", n: "'asked me to' = «me pidió que…»", t: "when one person wants another to do something, Spanish puts «que» in the middle: «me pidió que lo llamara», 'he asked me to call him'.", q: "two people here: one asks, another does it. Which small word goes between them?",
+      x: "Say it the long way in English first: 'my boss asked that I send it'. That 'that' is «que», and the next verb shows who does it: «me pidió que lo enviara».", es: "Una persona pide y otra lo hace: usa «que» y el verbo con su persona («me pidió que…»).",
+      has: (A, E) => /\b(?:ask|tell|told|want|need|order|advise|recommend|beg)\w* (?:me|him|her|us|them|you|my \w+|the \w+|[A-Z]\w+) (?:not )?to \w+/i.test(E) && mrRe(" " + MR_ASK + " que ").test(A),
+      miss: (T, A) => { if (mrRe(" " + MR_ASK + " que ").test(T)) return ""; const m = mrRe(" (" + MR_ASK + ") (a |para |de )?(INF)(?:me|te|le|lo|la|nos|les)?$E ").exec(T); return m ? "After «" + m[1] + "», when somebody else does it, Spanish needs «que» and a verb with its own person, not «" + (m[2] || "") + m[3] + "»." : ""; },
+      out: (T, A) => { const m = mrRe(" " + MR_ASK + " (a |para |de )?(W+) ").exec(T), n = mrRe(" " + MR_ASK + " que (?:me |te |le |lo |la |nos |les )?(W+) ").exec(A); return ["que", "a", "le", "que le", m && m[2], n && n[1]].filter(Boolean); },
+      it: [["My boss asked me to call him.", ["Mi jefe me pidió que lo llamara", "Mi jefa me pidió que la llamara"]], ["She told me to wait.", ["Me dijo que esperara", "Ella me dijo que esperara"]], ["I want you to help me.", ["Quiero que me ayudes", "Quiero que me ayude", "Quiero que me ayuden"]]] },
     { k: "que-inf", n: "'what to' = «qué»", t: "if English says 'what to', use «qué»: «qué hacer», 'what to do'; «qué decir», 'what to say'. «Lo que» needs somebody doing it: «lo que quieres», 'what you want'.", q: "listen for 'what to'. Is anybody doing it?",
       x: "Put the two side by side. «No sé qué comer», 'I don't know what to eat': nobody is doing it yet, so «qué». «No sé lo que comes», 'I don't know what you eat': you are doing it, so «lo que».",
       has: (A) => mrRe(" qué INF(?:te|me|se|le|lo|la|nos)?$E ").test(A), miss: (T, A) => { const m = mrRe(" lo que (INF) ").exec(T); return m ? "Before a verb like «" + m[1] + "», 'what' is «qué», not «lo que»." : ""; }, out: ["lo", "que", "qué", "lo que"],
@@ -183,8 +191,10 @@
     if (say) mrSave(); return say; } catch (e) { return ""; } }
   const mrDue = (D, k) => { const e = mrS()[k]; if (!e || !e.m || !MR_BY[k] || (e.due || 0) > Date.now()) return false; const at = D.mrAt && D.mrAt[k]; return at == null ? D.n >= 1 : D.n + 1 - at >= (MR_GAP[e.st || 0] || 5); };
   // what is said before a sentence that needs a due rule: the trick, then only a question, then nothing
+  /* v459 (S24 01:12:33: praise + trick + sentence took 21 s, then «puedes repetir»): before a sentence, the trick is its first sentence only */
+  const mrShort = (t) => { const m = /^.{12,}?[.!?](?=\s|$)/.exec(String(t)); return m && m[0].length >= 20 ? m[0] : String(t); };
   function mrLeadFor(D) { if (!mrOn() || !trdEn() || !D.it) return ""; const M = mrS(), r = MR.filter((x) => mrDue(D, x.k) && mrHas(x, D.it)).sort((a, b) => M[b.k].m - M[a.k].m)[0]; if (!r) return ""; const e = M[r.k], st = e.st || 0; D.mrLead = D.it; D.mrHow = 0; if (st >= 2 || (D.mrSay != null && D.n - D.mrSay < 2)) return "";
-    D.mrSay = D.n; e.r++; e.due = Date.now() + 36e5; /* not the same reminder again before it has been answered */ D.mrHow = st ? 1 : 2; mrSave(); mrLog("reminder before «" + D.it.src + "»: " + r.k + (st ? " (question)" : " (trick)")); const show = st ? r.q : r.t; return st ? "A quick reminder: " + show : "Remember the trick for this one: " + show; }
+    D.mrSay = D.n; e.r++; e.due = Date.now() + 36e5; /* not the same reminder again before it has been answered */ D.mrHow = st ? 1 : 2; mrSave(); mrLog("reminder before «" + D.it.src + "»: " + r.k + (st ? " (question)" : " (trick)")); const show = st ? r.q : mrShort(r.t); return st ? "A quick reminder: " + show : "Remember the trick for this one: " + show; }
   /* before the next sentence: a due rule gets a sentence of its own when none came by itself (at most one in three) */
   function mrNext(D, ask) { try { if (!trdEn() || D.offer || D.fq || D.chunk || D.n >= D.total || (D.mrItN != null && D.n - D.mrItN < 3)) return null; const M = mrS(), c = MR.filter((r) => r.it.length && mrDue(D, r.k)).sort((a, b) => M[b.k].m - M[a.k].m || (M[a.k].due || 0) - (M[b.k].due || 0))[0]; if (!c) return null;
     const e = M[c.k]; e.i = ((e.i == null ? -1 : e.i) + 1) % c.it.length; const x = c.it[e.i]; const id = "mr:" + x[0]; D.it = { dir: "en-es", id, src: x[0], ans: x[1].slice(), tags: [], mr: c.k }; D.seen.push(id); D.tries = 0; D.n++; D.mrItN = D.n; if (D.noLead) D.noLead = 0; const L = mrLeadFor(D); return " " + (L ? L + " " : "") + vary("nextEn", VY.nextEn) + " " + ask(D); } catch (e) { return null; } }
@@ -266,5 +276,5 @@
     else if (/\bused to\b/.test(El)) (window.__adMeanAlts(it.ans[0], it.src) || []).filter((x) => /sol[ií]a|[a-z](aba|ía)/i.test(x) && !/acostumbr/i.test(x)).slice(0, 1).forEach(add); else (window.__adMoreAlts(it.ans[0], it.src) || []).filter((x) => /lo dej|dej\S+ de|tenía que|tuve que|se me olvid/i.test(x)).slice(0, 2).forEach(add); return out; }
   // for the call's summary, the notebook and the AI's brief
   const mrTop = (n, since) => { const M = mrS(); return Object.keys(M).filter((k) => MR_BY[k] && M[k].m && (M[k].st || 0) < 5 && (!since || (M[k].told || 0) >= since)).sort((a, b) => (M[b].told || 0) - (M[a].told || 0) || M[b].m - M[a].m).slice(0, n || 3).map((k) => ({ k, n: MR_BY[k].n, t: mrCap(MR_BY[k].t), m: M[k].m, st: M[k].st || 0 })); };
-  window.__mr = { ways: mrWays, diff: mrDiff, level: mrLevel, rules: MR, find: mrFind, hit: (t, a, E) => mrHits(t, a, E).length > 0, top: mrTop, state: mrS, turn: mrTurn, on: mrOn };
+  window.__mr = { es: (t, it) => { for (const a of it.ans || []) { const h = mrHits(t, a, it.src || "")[0]; if (h) return h.r.es || ""; break; } return ""; }, ways: mrWays, diff: mrDiff, level: mrLevel, rules: MR, find: mrFind, hit: (t, a, E) => mrHits(t, a, E).length > 0, top: mrTop, state: mrS, turn: mrTurn, on: mrOn };
   /* ==/TRICKS== */

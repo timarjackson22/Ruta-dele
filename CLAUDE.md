@@ -534,6 +534,17 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Exercises stay the app's; Whisper's punctuation; Gemini rests when it doesn't answer — v459 (S24 call log 29 Dec 01:01–01:16, build v456, translation practice; Gemini 3.6 Flash answered none of 17 requests)
+- One order on every brain: `ask1` runs the app's activities unless `aiHandle` gave an instruction (`AI_TURN.steer`), as on the phone's AI. Before, any named intent skipped them with a cloud brain: «puedes repetir» in an exercise waited 6 s for Gemini, then Gemma said «Entiendo que quieres que repita».
+- In an exercise Whisper's text is written the way the phone writes speech (no commas, no «¿?», «Si,» = «sí»): a try with a «?» was answered as a question, and «Si, pero yo quiero practicar, continuar…» was not recognised. New regexes must work without punctuation. Asking to go on (`trdFollow`, first rule) → «Claro, seguimos» + the same sentence.
+- `sideTrim`: from a sentence of the AI's own to translate («¿Cómo traduciría usted la siguiente frase…?») on, nothing is said. The AI check of chat messages (`checkMsg`) stands down during a call's exercise.
+- `__cloudDown()` / `cloudRest`: no answer in a call → Gemini rests 2, 5, 15 min (step-by-step replies, judge, second listen); no «Reconectando…» or ringing when Gemma is loaded.
+- `__whKeep`: in an exercise, with the phone under 0.8, the hearing clearly nearer to the sentence wins; a clear phone hearing still wins (a real «la informe» is never smoothed over).
+- End of turn in exercises: the sentence's last word, «no comprendo», «sí podemos continuar» → about 2 s (they waited 5.5 s).
+- True lines: gerunds and participles have readings (`adRevStep`), so «viendo» (ver) is never «another form of venir»; adjectives take their base word's meaning («buenas» was 'inheritance'); «mi jefa» with 'him' in the English says why. New trick `pedir-que` ('asked me to' = «me pidió que…», with a Spanish line `es` for English off, `__mr.es`). A reminder before a sentence is the trick's first sentence only (`mrShort`).
+- Live: a reply that ended «Repite» / «Dilo» is not said twice. `spkJoin` never joins numbers.
+- `node tools/profe-tests/sCALL65.js` (20) must pass.
+
 ## Answers taken when they are finished, whatever the phone's restarts do — v458 (S24 logs 29 Dec 00:47–00:58: a 97-s blank after «no no tengo»; words said and thrown away; «adiós» heard as «a Dios»)
 - Panel mic (`listen0`): the 12-s clock is armed on the FIRST opening only; the phone reopens its recogniser about every 5 s of silence, and each reopening used to start the clock again. 45 s in all to begin speaking. One `finish()` hands over the answer; the words stay on screen while Whisper listens back; a tap on the mic SENDS what was said (it used to throw it away).
 - `prEnough(t)` (2 = the answer already does the task): taken after 1.8 s of quiet, no second listen. «No, no tengo / no puedo…» are whole answers (`NO_WHOLE`).

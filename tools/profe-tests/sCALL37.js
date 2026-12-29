@@ -34,6 +34,6 @@ const { open } = require("./h.js");
   await listening(); await H.say("termina la llamada"); await H.wait(7000);
   rec("«termina la llamada» right after «comida» ends the call", await p.evaluate(() => !window.__vcOn || [].concat(window.__vitals()).some((x) => /the learner is leaving/.test(x))), "");
   // provenance
-  const pv = await p.evaluate(() => { window.__lastSrc = { topic: "por y para", at: Date.now() }; window.__vcOn = true; const t = window.__aiNote ? window.__aiNote() : ""; window.__lastSrc = null; return t; });
+  const pv = await p.evaluate(() => { if (window.__tPush) window.__tPush("u", "hola"); window.__lastSrc = { topic: "por y para", at: Date.now() }; window.__vcOn = true; const t = window.__aiNote ? window.__aiNote() : ""; window.__lastSrc = null; return t; });
   rec("after Profe's own lesson card, the AI is told where the explanation came from and never to invent lesson references", /came from the app's own grammar notes/.test(pv) && /Never say something is \(or is not\) in the learner's lessons/.test(pv), pv);
   await H.close(); const k = R.filter((x) => !x).length; console.log(k ? k + " FAILED" : "ALL PASS"); process.exit(k ? 1 : 0); })();

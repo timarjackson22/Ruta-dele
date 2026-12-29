@@ -45,7 +45,7 @@
     if (!lem.size && !adReadings.cl) { const m = /^(.+?(?:ndo|ar|er|ir|ír))(me|te|se|nos|os|le|les|lo|la|los|las)(lo|la|los|las|le|les)?$/.exec(w); if (m) { const base = m[1].normalize("NFD").replace(/([aeiou])\u0301(?=[a-zñ]*(?:ndo|r)$)/, "$1").normalize("NFC"); adReadings.cl = 1; let R = []; try { R = adReadings(base); } finally { adReadings.cl = 0; } if (R.length) return (adRdCache[w] = R.map((r) => Object.assign({}, r, { cl: m[2] }))); } }
     /* v423 (grading audit: «hago», «doy», «sigo», «seguí», «pedí» had no reading, so «hago» for «hace» was explained as another word): the
        irregular forms the dictionary doesn't list come from a reverse index of the common verbs, built once */
-    const revAdd = () => { if ((() => { try { const g = TG[w]; return g && g[1] && g[1] !== "verb"; } catch (e) { return false; } })()) return; /* a dictionary noun («casa») is not read as a verb form */ if (w.length >= 2 && /[aeiouéíóá]$|[aeiou]s$|[aeiou]n$|mos$|y$/.test(w)) { try { if (!adReadings.rev && VI && VI.length) adRevStep(null); const hit = adReadings.rev && adReadings.rev[w]; if (hit) hit.forEach((v) => lem.add(v)); } catch (e) {} } };
+    const revAdd = () => { if ((() => { try { const g = TG[w]; return g && g[1] && g[1] !== "verb"; } catch (e) { return false; } })()) return; /* a dictionary noun («casa») is not read as a verb form */ if (w.length >= 2 && /[aeiouéíóá]$|ndo$|[aeiou]s$|[aeiou]n$|mos$|y$/.test(w)) { try { if (!adReadings.rev && VI && VI.length) adRevStep(null); const hit = adReadings.rev && adReadings.rev[w]; if (hit) hit.forEach((v) => lem.add(v)); } catch (e) {} } };
     if (!lem.size) revAdd();
     const out = [];
     const conjAll = () => lem.forEach((v) => { if (!/(ar|er|ir|ír)$/.test(v)) return; let R; try { R = adConj(v); } catch (e) { return; }
@@ -65,7 +65,7 @@
   // the verb index: 2,500 common verbs, built once — whole when it is needed at once, in slices by __adWarm
   const adRv = { k: 0, m: {} };
   function adRevStep(late) { const n = Math.min(VI.length, 2500), rv = adRv.m;
-    for (; adRv.k < n; adRv.k++) { if (late && late()) return false; const v = VI[adRv.k][0]; if (!/(ar|er|ir|ír)$/.test(v)) continue; let C; try { C = adConj(v); } catch (e) { continue; } ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa"].forEach((t) => (C[t] || []).forEach((f) => { if (f) { const x = String(f).toLowerCase(); (rv[x] = rv[x] || new Set()).add(v); } })); }
+    for (; adRv.k < n; adRv.k++) { if (late && late()) return false; const v = VI[adRv.k][0]; if (!/(ar|er|ir|ír)$/.test(v)) continue; let C; try { C = adConj(v); } catch (e) { continue; } ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa"].forEach((t) => (C[t] || []).concat([]).forEach((f) => { if (f) { const x = String(f).toLowerCase(); (rv[x] = rv[x] || new Set()).add(v); } })); [C.ger, C.part].forEach((f) => { if (f) { const x = String(f).toLowerCase(); (rv[x] = rv[x] || new Set()).add(v); } }); /* v459: «viendo», «visto» had no reading */ }
     adReadings.rev = rv; return true; }
   function adFormOf(v, w) { let R; try { R = adConj(v); } catch (e) { return null; } w = String(w).toLowerCase();
     for (const t of ["pres", "pret", "impf", "fut", "cond", "subj", "subjRa", "subjFut"]) { const k = (R[t] || []).findIndex((f) => f && f.toLowerCase() === w); if (k >= 0) return { v, t, pi: k }; }

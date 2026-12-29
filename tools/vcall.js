@@ -1118,6 +1118,8 @@
     tick(); }
   window.__vcKeyBad = (note) => { if (VC.on) vcBanner(note); }; /* v445: a refused key is said once */
   window.__vcAiSwitch = (why, canPhone, note) => { if (!VC.on) return;
+    /* v459: the phone's AI is loaded and answers in under a second — no «Reconectando…», no ringing in the middle of the exercise */
+    if (why === "busy" && canPhone && window.__natState === "loaded") return;
     vcBanner(note, (why === "credit" || why === "limit" ? '<button class="vc-bb" data-act="vc-credit">Add credit</button>' : "") + (canPhone && TS.engine === "api" ? '<button class="vc-bb" data-act="vc-free">Use free AI</button>' : ""));
     if (!canPhone) return; vcSet("aiswitch", "Switching to Gemma on your phone…"); setTimeout(() => { if (VC.on && VC.st === "aiswitch") vcAwaitPhoneAI(); }, 900); };
   window.__vcAiBack = () => { if (!VC.on) return; vcToast("Connected · " + (window.__aiShort ? window.__aiShort() : "Claude")); const b = document.querySelector("#vcall .vc-banner"); if (b) b.hidden = true; vcSet(VC.st); };
@@ -1710,13 +1712,13 @@
      learner's own audio (AndroidSTT.clip, memory only, the APK's app-owned mic ring) to Gemini with the learner's free key and Profe's
      last line as context — never the expected answer (v348: hints of the answer pull mistakes into the right sentence). Gemini writes
      what was really said, mistakes and English included; that text becomes the turn. Off in Call settings › «Second listen». */
-  function vcSecondOk() { try { return (window.__whOk && window.__whOk()) || (vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas() && window.AndroidSTT && typeof AndroidSTT.clip === "function"); } catch (e) { return false; } }
+  function vcSecondOk() { try { if (window.__cloudDown && window.__cloudDown() && !(window.__whOk && window.__whOk())) return false; return (window.__whOk && window.__whOk()) || (vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas() && window.AndroidSTT && typeof AndroidSTT.clip === "function"); } catch (e) { return false; } }
   async function vcSecond(ms, phone, why, ctx0) {
     if (!vcSecondOk()) return null;
     /* v441: Whisper (the learner's free Groq key) first; Gemini only when Whisper isn't set up or heard nothing */
     if (window.__whOk && window.__whOk() && Date.now() - (window.__whTried || 0) > 4000) { let w = null; try { w = await window.__whTurn(ms, phone, ctx0 != null ? ctx0 : VC.lastPro || ""); } catch (e) {}
       if (w) { if (window.__vcOn && VC.tm) VC.tm.sl = (VC.tm.sl || 0) + 1; return w; }
-      if (!(vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas())) return null; }
+      if (!(vcP("second", "on") !== "off" && window.__gemHas && window.__gemHas()) || (window.__cloudDown && window.__cloudDown())) return null; }
     let b64 = await window.__micClipWait(ms, 8000); /* v442, v450 */
     if (!b64 || b64.length < 8000) { try { window.__vlog(window.__vcOn ? "call" : "mic", "second listen: no audio kept (" + why + ") · app-owned mic audio " + (window.__ownMicLive ? (AndroidSTT.ownState ? String(AndroidSTT.ownState()) : "on") : "off") + " · clip " + b64.length + " chars"); } catch (e) {} return null; }
     const ctx = String(ctx0 != null ? ctx0 : VC.lastPro || "").slice(-300), t0 = Date.now();
@@ -1753,7 +1755,9 @@
         if (w && window.__isEnTurn && window.__isEnTurn(w) && !enReal && !window.__isEnTurn(text) && window.__whLang && window.__whLang(text) === "es") { try { window.__vlog("call", "Whisper wrote English for a Spanish answer: the phone's words kept"); } catch (e) {} w = null; }
         if (w) { const nz = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim();
           if (nz(w) !== nz(text)) { try { window.__vlog("call", "heard by Whisper: «" + w.slice(0, 70) + "» (phone «" + String(text).slice(0, 50) + "»)"); } catch (e) {} try { vcCap(w, ""); } catch (e) {} }
-          VC.cut = 0; VC.cutTail = 0; VC.cutMs = 0; text = w; if (VC.tm) VC.tm.wh = (VC.tm.wh || 0) + 1; } } }
+          VC.cut = 0; VC.cutTail = 0; VC.cutMs = 0; /* v459 (S24 01:06:05: «¿Estás viendo al Playa?», a try at the sentence, was answered as a question; «Si, pero yo quiero practicar, continuar…» was not
+             understood): in an exercise Whisper's commas, question marks and «Si,» are written the way the phone writes speech; the caption keeps them */
+          text = window.__drillOn && window.__drillOn() ? (w.replace(/^\s*Si(?=[,.\s])/, "sí").replace(/[¿?¡!.,;:«»"“”]+/g, " ").replace(/\s+/g, " ").trim() || w) : w; if (VC.tm) VC.tm.wh = (VC.tm.wh || 0) + 1; } } }
     VC.turns = (VC.turns || 0) + 1;
     // echo = 5+ of Profe's words in a row AND first heard within 3 s of him finishing AND he didn't ask for a repeat
     { const dt = (VC.heardAt || Date.now()) - (AV.lastEnd || 0), rep = cxOn || /\b(repite|rep[ií]telo|repeat|say it|dilo|ahora t[uú]|tu turno|your turn|di:)/i.test(VC.lastPro || "");

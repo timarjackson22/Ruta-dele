@@ -327,7 +327,7 @@
         if (wr === "right") { const ok = String(LVT.last).trim().replace(/[.!?]+$/, ""); lvLog("a right answer was being corrected: stopped («" + ok.slice(0, 60) + "»)"); LVT.last = ""; lvEndTurn(true); LVT.skip = true; I.say("Perdona, lo dijiste bien: " + ok + ". ¡Sigamos!", () => I.listen()); return; }
         if (LVT.it.started) I.grow(LVT.it.u); }
       audio.forEach((p) => { const d = p.inlineData, r = +((/rate=(\d+)/.exec(d.mimeType || "") || [])[1]) || NV_R, x = nvPcm(d.data); nvFeed(LVT.it, r === NV_R ? x : nvResample(x, r, NV_R)); }); }
-    if (sc.generationComplete && LVT.noted && !LVT.skip && /[?¿]/.test(LVT.said || "")) LVT.asked = LVT.asked || 1;
+    if (sc.generationComplete && LVT.noted && !LVT.skip && /[?¿]|(?:^|[\s,.])(?:rep[ií]te(?:lo)?|d[ií]lo|int[eé]ntalo|te toca|ahora t[uú])(?![a-záéíóúñ])/i.test(LVT.said || "") /* v459 (S24 01:02:12: «Se dice: Tengo sueño… Repite, por favor.» said twice) */) LVT.asked = LVT.asked || 1;
     if (sc.generationComplete || sc.turnComplete) { if (LVT.it && !LVT.it.done) nvDone(LVT.it); if (sc.turnComplete) { LVT.skip = false; if (!LVT.it && LVT.inT) lvUser(); } }
     lvBye(); }
   function VCfb(f) { try { window.__vcFb({ now: 1, right: "", fixes: ["«" + f.wrong + "» → «" + f.right + "»" + (f.en ? " · " + f.en : "")] }); } catch (e) {} }
