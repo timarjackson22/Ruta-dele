@@ -37,13 +37,16 @@
     return null;
   }
   function syLev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
-  // SM-2 (Anki): what each grade does to a card, without saving (the buttons show it)
+  // what each grade does to a card, without saving: 1 min / 10 min while learning, then the rest from the memory model (fsrs.js, v457)
   function syPlan(c0, g) {
-    const c = Object.assign({ e: 2.5, i: 0, r: 0, l: 0, d: 0 }, c0 || {}); let ms;
-    if (!c.i) { ms = g === 1 ? 60e3 : g === 2 ? 10 * 60e3 : g === 3 ? SY_DAY : 4 * SY_DAY; c.i = g >= 3 ? ms / SY_DAY : 0; if (g === 1 && c.r) c.l++; }
-    else if (g === 1) { c.l++; c.e = Math.max(1.3, c.e - 0.2); c.i = 0; ms = 10 * 60e3; }
-    else { if (g === 2) { c.e = Math.max(1.3, c.e - 0.15); c.i = Math.max(1, c.i * 1.2); } else if (g === 3) c.i = Math.max(c.i + 1, c.i * c.e); else { c.e += 0.15; c.i = Math.max(c.i + 2, c.i * c.e * 1.3); } c.i = Math.min(Math.round(c.i * 10) / 10, 365); ms = c.i * SY_DAY; }
-    c.r++; c.d = Date.now() + ms; c.g = g; return { c, ms };
+    const now = Date.now(), c = Object.assign({ e: 2.5, i: 0, r: 0, l: 0, d: 0 }, c0 || {}); let ms;
+    if (!c.S && c.r) { Object.assign(c, fsFromSm2(c.i || 1, c.e)); c.t = c.i ? c.d - c.i * SY_DAY : now; }
+    const mem = c.S ? { S: c.S, D: c.D } : null, days = mem ? Math.floor((now - (c.t || now)) / SY_DAY + 0.25) : 0, m2 = fsNext(mem, g, Math.max(0, days));
+    if (g === 1) { if (c.r) c.l++; ms = c.r ? 10 * 60e3 : 60e3; c.i = 0; }
+    else if (g === 2 && !c.i) ms = 10 * 60e3;
+    else { c.i = fsIvl(mem, g, Math.max(0, days)); ms = c.i * SY_DAY; }
+    c.S = Math.round(m2.S * 1000) / 1000; c.D = Math.round(m2.D * 100) / 100; c.t = now;
+    c.r++; c.d = now + ms; c.g = g; return { c, ms };
   }
   const syWhen = (ms) => ms < 60 * 60e3 ? Math.max(1, Math.round(ms / 60e3)) + " min" : ms < SY_DAY ? Math.round(ms / 3600e3) + " h" : ms < 30 * SY_DAY ? Math.round(ms / SY_DAY) + (Math.round(ms / SY_DAY) === 1 ? " day" : " days") : Math.round(ms / (30 * SY_DAY)) + " mo";
   function syGrade(k, g, isNew) {

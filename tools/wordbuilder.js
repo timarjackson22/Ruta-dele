@@ -70,7 +70,7 @@
     if (src.mode === "list") { const L = wbList0(src.id); return L ? L.items.slice() : []; }
     const now = today(), seen = WB_ALL.filter((it, i, a) => SRD.c[it.k] && a.findIndex((x) => x.k === it.k) === i);
     const due = (it) => { const c = SRD.c[it.k]; return (c.s === 1 || c.s === 3) ? c.due <= Date.now() : c.d <= now; };
-    return seen.sort((a, b) => (due(b) - due(a)) || ((SRD.c[a.k].e || 250) - (SRD.c[b.k].e || 250)) || ((SRD.c[b.k].l || 0) - (SRD.c[a.k].l || 0)));
+    return seen.sort((a, b) => (due(b) - due(a)) || ((SRD.c[b.k].D || 5) - (SRD.c[a.k].D || 5)) || ((SRD.c[b.k].l || 0) - (SRD.c[a.k].l || 0)));
   }
   function startWb(src) {
     try { stopListening(); } catch (e) {} tCur = null;

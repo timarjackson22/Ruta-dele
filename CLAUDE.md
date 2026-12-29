@@ -534,6 +534,20 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Answers taken when they are finished, whatever the phone's restarts do — v458 (S24 logs 29 Dec 00:47–00:58: a 97-s blank after «no no tengo»; words said and thrown away; «adiós» heard as «a Dios»)
+- Panel mic (`listen0`): the 12-s clock is armed on the FIRST opening only; the phone reopens its recogniser about every 5 s of silence, and each reopening used to start the clock again. 45 s in all to begin speaking. One `finish()` hands over the answer; the words stay on screen while Whisper listens back; a tap on the mic SENDS what was said (it used to throw it away).
+- `prEnough(t)` (2 = the answer already does the task): taken after 1.8 s of quiet, no second listen. «No, no tengo / no puedo…» are whole answers (`NO_WHOLE`).
+- `spkJoin(said, model)`: words the phone split or joined, compared by sound with the model («a Dios» = «adiós»). It counts only when it makes the answer better (`adCheckEs` tries it after the plain check: «va a contratar a veinte» is not «contratará»). `rpHeard`: the phone's other hearings count in role-plays.
+- `node tools/profe-tests/sPMIC.js` (12) must pass (real bridge.js + a phone that restarts).
+
+## A better memory model, mixed tenses, ear training — v457 (learner 29 Dec 00:46: «Do the required research to implement further improvements that should be done»)
+- Evidence table, sources and limits: tools/LEARNING_RESEARCH.md. Read it before changing how practice is scheduled or mixed.
+- FSRS-6 (tools/fsrs.js, embed `python3 tools/patch_fsrs.py index.html`; `window.__fsrs`) decides how long every card rests: flashcards `schedule()`, synonyms `syPlan()`, Word Builder (through `schedule()`). Card fields `S` (days to 90 % recall), `D` (difficulty 1–10), `t` (last answer: day number in SRD, ms in `S.syn`); `s/i/d/due` as before. An older card gets S = its interval and D from its ease on its next answer. Learning steps 1 / 10 min unchanged. Never write a second scheduler.
+- Conjugation practice (`adPickCj`): a focus tense comes up most but is mixed with its rival (pret ↔ impf, fut ↔ cond), never three of one tense running.
+- Quick drill › Ear training (`S.qdF = "ear"`, tools/skilldrills.js `SK_EAR`, `skEar`, results in `S.ear`): 12 questions on three sounds (the two that need it most + one to keep fresh), two voices; a miss plays both words and returns four questions later in the other voice. A new pair must not rely on z / c against s.
+- «tienes que lavarse» (known gap since v401) is wrong now: yo / tú / nosotros + infinitive never take «se».
+- `node tools/profe-tests/sLEARN.js` (15) must pass. Reference answers data/fsrs_ref.json come from ts-fsrs 5.4.2 (MIT).
+
 ## A lost pronoun is a mistake; more right answers accepted; the «All correct» row — v456 (learner 29 Dec: «Complete all updates required»)
 - v454 (below) was written before v455 and is released here, merged with it.
 - `adMoreAlts` turned «están alojándose» into «alojan» (the pronoun on the end was dropped), so «están alojando / quedando en un hotel» and «quedándoles…» counted as RIGHT. The simple present now keeps the pronoun («se alojan»), and another verb is a synonym only with the same pronoun on its end. An alternative generator must never drop a pronoun: check its output with `window.__adMoreAlts`.

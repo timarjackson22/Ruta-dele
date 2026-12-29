@@ -1,0 +1,12 @@
+# What the learning research says, and what the app does about it (v457, 29 Dec 2026)
+
+| Finding | Source | What the app did before | Now |
+|---|---|---|---|
+| Spaced practice has a medium-to-large effect on second-language learning; longer gaps win on delayed tests | Kim & Webb 2022, meta-analysis, 98 effect sizes, N = 3,411 | SM-2 (1987) with one «ease» number | FSRS-6 memory model for every card (tools/fsrs.js) |
+| FSRS-6 predicted recall better than SM-2 for 99.6 % of 9,999 collections (350 M reviews) | Expertium's benchmark. Caveats of the author: SM-2 never predicted probabilities, so a rough converter was needed; the figure is for parameters fitted to each user | — | Default parameters (fitted ones lose to them in ~16 % of collections, and a new learner has no history). Each review logs the expected recall (`SRD.log[k][4]`) so fitting can be judged later |
+| Mixing the preterite and the imperfect helped Spanish conjugation 48 h later (d ≈ 0.5) when the RULES were shown in a fixed alternation and the PRACTICE was random. All random, or all alternating, did not help | Pan, Lovelett, Phun & Rickard 2019 | A focus asked for the same tense every time | Practice is mixed: the focus tense most often, its rival often, never three in a row. The explanation half (two pasts side by side) is the v447 mixed round. Expect a lower score while practising: it feels harder |
+| Hearing trained with several voices, two choices and instant right / wrong improves perception and carries over to speaking | Uchihara et al. 2024 (31 studies); Herd, Jongman & Sereno (d / r / rr, American learners of Spanish) | «Which word do you hear?»: stress only, one voice | Ear training: 8 sounds, ~60 word pairs, both Spanish voices |
+| Two voices trained Spanish stops as well as six (d = 0.06 at once, −0.11 later); 6 sessions of 120 trials | Nagle, Bruun & Zárate-Sández 2025, N = 458 | — | The phone's two voices are enough. After a miss both words are played and the pair returns in the other voice |
+| Speech recognition with explicit correction has a large effect on single sounds, dictation-style feedback a medium one (g = 0.69 overall), little on rhythm | Ngo, Chen & Lai 2024, 15 studies | «Say it» shows what the phone heard | NOT built: a phone recogniser guesses the likely word, so it would call wrong sounds right. Needs a real phoneme scorer that is free |
+
+Limits: the voices are synthetic, while the studies used recorded people; the pairs' sounds on the learner's own phones have not been checked by ear.

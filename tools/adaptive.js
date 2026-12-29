@@ -792,7 +792,9 @@
   function adSinoErr(said, it) { const A = (it && it.ans) || []; if (!A.length || !A.every((a) => /(^|[^a-záéíóúñ])sino(?![a-záéíóúñ])/i.test(a))) return null; const t = String(said || "").toLowerCase();
     if (/(^|[^a-záéíóúñ])sino(?![a-záéíóúñ])|si no /.test(t)) return null; const m = /(?:^|[^a-záéíóúñ])(?:no|nunca|tampoco|nada|ni)(?![a-záéíóúñ]).*?[^a-záéíóúñ]pero\s+([a-záéíóúñ]+)/.exec(t);
     return m && !/^(s[ií]|tambi[eé]n|tampoco|no|al|por|para)$/.test(m[1]) ? { type: "sino", l: "pero", a: "sino" } : null; }
-  function adCheckEs(said, it) { try { if (typeof LEX !== "undefined" && !LEX && typeof loadLex === "function") loadLex().catch(() => {}); } catch (e) {} const lr = ajLearned(said, it); if (lr) return lr;
+  /* v458: words the phone split or joined («a Dios» = «adiós») count only when that makes the answer better («va a contratar a veinte» is not «contratará») */
+  function adCheckEs(said, it) { const r = adCheckEs1(said, it); if (r.ok || !it || it.dir === "es-en") return r; try { const j = spkJoin(said, it.ans); if (j !== said) { const r2 = adCheckEs1(j, it); if (r2.ok || (r2.issues || []).length < (r.issues || []).length) return r2; } } catch (e) {} return r; }
+  function adCheckEs1(said, it) { try { if (typeof LEX !== "undefined" && !LEX && typeof loadLex === "function") loadLex().catch(() => {}); } catch (e) {} const lr = ajLearned(said, it); if (lr) return lr;
     const sn0 = it && it.dir === "en-es" ? adSinoErr(said, it) || adSleepErr(said, it) : null; /* v445 */
     const r1 = adCheckEs0(said, it, false); if (r1.ok && !sn0) return r1; const r2 = sn0 ? r1 : adCheckEs0(said, it, true); if (r2.ok && !sn0) return r2;
     const r = r1; if (!(it && it.dir === "en-es")) return r; { const sn = adSinoErr(said, it) || adSleepErr(said, it); if (sn) { r.ok = false; r.issues = [sn].concat((r.issues || []).filter((x) => x.type !== "suporder")); r.sino = 1; return r; } } if (ajPairs(r)) return r;
@@ -809,7 +811,7 @@
     const PA = []; if (it.dir === "en-es") A0.forEach((a) => adPretAlts(a).forEach((g) => { if (!A0.includes(g) && !PA.includes(g)) PA.push(g); })); A0 = A0.concat(PA);
     const MA = []; if (it.dir === "en-es") A0.forEach((a) => adMeanAlts(a, it.src).forEach((g) => { if (window.__mr && window.__mr.hit(g, a, String(it.src || ""))) return; /* v449: an alternative that breaks a rule («me lastimé mi rodilla») is not one */ if (!A0.includes(g) && !MA.includes(g)) MA.push(g); })); A0 = A0.concat(MA);
     if (it.dir === "en-es") { const add = (g) => { if (!A0.includes(g) && !MA.includes(g) && MA.length < 260) MA.push(g); }; const base = A0.slice(); base.forEach((a) => adMoreAlts(a, it.src).forEach(add)); MA.slice().forEach((a) => adMoreAlts(a, it.src).forEach(add)); MA.slice().forEach((a) => adMoreAlts(a, it.src).forEach(add)); A0 = A0.concat(MA.filter((g) => !A0.includes(g))); }
-    said = adPhr2(adRegW(adMaybe(adNumW(said)))); it = Object.assign({}, it, { ans: A0.map((a) => adPhr2(adRegW(adMaybe(adNumW(a))))) });
+    const said0 = String(said); said = adPhr2(adRegW(adMaybe(adNumW(said)))); it = Object.assign({}, it, { ans: A0.map((a) => adPhr2(adRegW(adMaybe(adNumW(a))))) });
     try { said = spokenAs(said, it.ans[0]); } catch (e) {}
     const L0 = adToks(said); let best = null;
     const dropSubj = (t) => (t.length > 1 && AD_SUBJ.has(t[0]) ? t.slice(1) : t);
@@ -850,6 +852,10 @@
     /* v456 («están quedando / quedándoles en un hotel» counted as right for «están alojándose»): another verb is a synonym only with the same
        pronoun on the end — without it (or with another one) it is a different verb */
     { const enc = (w) => (/(?:ándo|iéndo|yéndo|[aeií]r)(me|te|se|nos|os|lo|la|los|las|le|les)$/.exec(String(w || "").toLowerCase()) || [])[1] || ""; issues.forEach((x) => { if ((x.type === "syn" || x.type === "word") && x.l && x.a && enc(x.l) !== enc(x.a)) x.type = "verb"; }); }
+    /* v457 (known gap since v401: «tienes que lavarse» was right for «hay que lavarse»): with yo / tú / nosotros the pronoun on the infinitive
+       is never «se» */
+    if (it.dir === "en-es") { const E1 = "(?:^|[^a-záéíóúñü])", m = new RegExp(E1 + "(tengo que|tienes que|tenemos que|debo|debes|debemos|puedo|puedes|podemos|quiero|quieres|queremos|voy a|vas a|vamos a|necesito|necesitas|necesitamos) (no )?([a-záéíóúñ]+(?:ar|er|ir))se(?![a-záéíóúñü])", "i").exec(said0);
+      if (m) { const c = /^(tengo|debo|puedo|quiero|voy|necesito)( |$)/i.test(m[1]) ? "me" : /mos( |$)/i.test(m[1]) ? "nos" : "te"; issues.push({ type: "verb", l: m[3] + "se", a: m[3] + c }); } }
     // synonyms the dictionary agrees on are accepted; one other word in a sentence with a single model answer is accepted if nothing else is wrong
     const real = issues.filter((x) => x.type !== "syn");
     let fx = []; try { fx = quickFixes(said) || []; } catch (e) {}
@@ -1022,16 +1028,25 @@
   function adPickCj(lv) {
     const st = adSt("cj", lv), ts = TENSES_BY[lv] || TENSES_BY.a2, pool = adCjPool(lv), P = adCjPersons(), recent = new Set((PR && PR.recent) || []);
     const mk = (v, t) => { const p = adPick1(P), R = adConj(v), g = adGroup(v, t); return { v, t, p: p[0], pi: p[1], ans: R[t][p[1]], grp: g, tags: ["c:" + t + ":" + g, "v:" + t, "c:" + t], id: "cj-" + v + "-" + t + "-" + p[0] }; };
-    if (st.focus && /^c:/.test(st.focus)) {
+    /* v457 (tools/LEARNING_RESEARCH.md): tenses are mixed in practice, so the learner has to decide which ending each one takes — a focus gave
+       the same tense every time. The focus tense still comes up most; never three of one tense in a row when the level has more than one. */
+    const had = (PR && PR.cjT) || [], twice = had.length > 1 && had[had.length - 1] === had[had.length - 2] ? had[had.length - 1] : "", more = ts.length > 1;
+    const keep = (it) => { if (PR) PR.cjT = had.concat(it.t).slice(-6); return it; };
+    const fT = st.focus && /^c:/.test(st.focus) ? st.focus.split(":")[1] : "";
+    if (fT && more && had.length && (twice === fT || (had[had.length - 1] === fT && Math.random() < 0.4))) {
+      const pal = { pret: "impf", impf: "pret", fut: "cond", cond: "fut", subj: "pres", pres: "pret" }[fT], oth = ts.filter((x) => x !== fT), t = oth.includes(pal) && Math.random() < 0.6 ? pal : adPick1(oth), V = pool.filter((v) => !recent.has("v-" + v)).slice(0, 80);
+      if (V.length) return keep(mk(adPick1(V), t));
+    }
+    if (fT) {
       const [, t, g] = st.focus.split(":");
       const same = pool.filter((v) => !recent.has("v-" + v) && (!g || adGroup(v, t) === g)).slice(0, 400);
-      if (same.length) return mk(adPick1(same.slice(0, 60)), t);
+      if (same.length) return keep(mk(adPick1(same.slice(0, 60)), t));
     }
     // weakest tense and group of the level, mostly common verbs, harder groups as accuracy grows
-    const cand = []; for (let i = 0; i < 24; i++) { const v = pool[Math.floor(Math.pow(Math.random(), 1.4 - st.diff * 0.6) * pool.length)], t = adPick1(ts); if (!recent.has("v-" + v)) cand.push(mk(v, t)); }
-    if (!cand.length) return mk(adPick1(pool), adPick1(ts));
+    const cand = []; for (let i = 0; i < 24; i++) { const v = pool[Math.floor(Math.pow(Math.random(), 1.4 - st.diff * 0.6) * pool.length)], t = adPick1(more && twice ? ts.filter((x) => x !== twice) : ts); if (!recent.has("v-" + v)) cand.push(mk(v, t)); }
+    if (!cand.length) return keep(mk(adPick1(pool), adPick1(ts)));
     cand.forEach((c) => (c.w = (1 + adWeak(st, "c:" + c.t + ":" + c.grp) * 2 + adWeak(st, "c:" + c.t)) * (st.mastered["c:" + c.t + ":" + c.grp] ? 0.4 : 1)));
-    let r = Math.random() * cand.reduce((a, c) => a + c.w, 0); for (const c of cand) { r -= c.w; if (r <= 0) return c; } return cand[0];
+    let r = Math.random() * cand.reduce((a, c) => a + c.w, 0); for (const c of cand) { r -= c.w; if (r <= 0) return keep(c); } return keep(cand[0]);
   }
 
   /* ---------- the drill ---------- */

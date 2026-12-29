@@ -1625,7 +1625,7 @@
   function vcLeave(t) { const s = String(t || "").trim().toLowerCase().replace(/[¿?¡!.,]/g, " ").replace(/\s+/g, " ").trim(); if (!s) return false;
     /* v402 (behavioural audit, test 20): «¿cómo se dice "I want to leave this call"?» asks for a translation — it must never end the call */
     if (/c[oó]mo se dice|how (do|would|can) (you|i) say|qu[eé] significa|qu[eé] quiere decir|what does .* mean|tradu[cz]|translate|en espa[nñ]ol|in spanish|en ingl[eé]s|in english|se dice/.test(s)) return false;
-    if (VC_BYE.test(s)) return true; const n = s.split(" ").length; return n <= 30 && VC_LEAVE_IN.test(s); }
+    if (VC_BYE.test(s.replace(/^a dios$/, "adiós"))) return true; const n = s.split(" ").length; return n <= 30 && VC_LEAVE_IN.test(s); }
   window.__vcLeave = vcLeave;
   /* ==AWARE (v433, tools/VCALL_TURN_SPEC.md)== Every turn is HEARD with doubt and UNDERSTOOD as one act before anything acts
      on it (15 Dec call: a request was corrected three times, four corrections were built on misheard words, «no podemos seguir»

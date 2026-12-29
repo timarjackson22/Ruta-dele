@@ -292,6 +292,29 @@
       const why = es !== plain ? "Said " + said + ". Without the tilde the stress would fall on «" + skSyl(plain)[k0] + "», so «" + right + "» needs one." : "Said " + said + ": the normal rule already puts the stress there, so no tilde.";
       out.push({ type: "gap", q: "Which spelling is right?", word: right, ans: right, opts: skShuf([right, wrong], r), why, ins: "Accent or no accent?", en: w[1], src: w[2], si: 0, nt: es === plain ? 1 : 0 }); });
     return out.slice(0, 60); }
+  /* v457 ear training (tools/LEARNING_RESEARCH.md): real word pairs that differ in ONE sound English ears merge, heard in the app's two Spanish
+     voices (two train as well as six), one of two words, told at once whether it was right, and a miss plays both words and comes back in the
+     other voice. [key, name, what to listen for, pairs]. No pair may rely on z / c against s: Latin America says them the same. */
+  const SK_EAR = [
+    ["rr", "r or rr", "One quick tap is «r», like the 'tt' in American 'butter'. A roll of several taps is «rr».", [["pero", "but", "perro", "dog"], ["caro", "expensive", "carro", "car"], ["coro", "choir", "corro", "I run"], ["cero", "zero", "cerro", "hill"], ["para", "for", "parra", "grapevine"], ["ahora", "now", "ahorra", "he/she saves"], ["foro", "forum", "forro", "lining"], ["enterado", "informed", "enterrado", "buried"]]],
+    ["dr", "d or r", "Between vowels «d» is soft, like the 'th' in 'this'. «r» is one quick tap.", [["todo", "everything", "toro", "bull"], ["cada", "each", "cara", "face"], ["codo", "elbow", "coro", "choir"], ["seda", "silk", "sera", "large basket"], ["mudo", "mute", "muro", "wall"], ["lodo", "mud", "loro", "parrot"], ["duda", "doubt", "dura", "hard"], ["mida", "measure (subj.)", "mira", "he/she looks"]]],
+    ["vow", "One vowel changes", "Spanish vowels are short and always clear. None of them fades to 'uh'.", [["peso", "weight", "piso", "floor"], ["mesa", "table", "misa", "mass (church)"], ["hambre", "hunger", "hombre", "man"], ["pelo", "hair", "palo", "stick"], ["copa", "wine glass", "capa", "cape"], ["bota", "boot", "beta", "beta"], ["pera", "pear", "para", "for"], ["tela", "cloth", "tila", "lime-blossom tea"]]],
+    ["end", "The ending", "The last vowel tells you who, or which one. Wait for it.", [["hablo", "I speak", "habla", "he/she speaks"], ["trabaja", "he/she works", "trabajo", "I work"], ["amigo", "friend (m.)", "amiga", "friend (f.)"], ["comemos", "we eat", "comimos", "we ate"], ["salgo", "I go out", "salga", "go out (subj.)"], ["vive", "he/she lives", "vivo", "I live"], ["hijos", "sons, children", "hijas", "daughters"], ["compra", "he/she buys", "compre", "buy (subj.)"]]],
+    ["dip", "One vowel or two", "Two vowels glide together in one beat: «ei» sounds like 'ay' in 'day'. A lone «e» does not glide.", [["pena", "shame, sorrow", "peina", "he/she combs"], ["reno", "reindeer", "reino", "kingdom"], ["vente", "come here (tú)", "veinte", "twenty"], ["le", "to him/her", "ley", "law"], ["cuota", "fee", "cota", "height mark"]]],
+    ["ny", "n or ñ", "«ñ» is one sound, close to the 'ny' in 'canyon'.", [["cana", "grey hair", "caña", "cane"], ["una", "a, one", "uña", "fingernail"], ["sonar", "to ring", "soñar", "to dream"], ["pena", "sorrow", "peña", "rock, crag"], ["campana", "bell", "campaña", "campaign"], ["cuna", "cradle", "cuña", "wedge"], ["mono", "monkey", "moño", "bun (hair)"], ["ordenar", "to put in order", "ordeñar", "to milk"]]],
+    ["stop", "p t c or b d g", "Spanish «p, t, c» come with no puff of air, so to English ears they can sound like «b, d, g».", [["peso", "weight", "beso", "kiss"], ["pino", "pine tree", "vino", "wine"], ["pata", "paw", "bata", "dressing gown"], ["tía", "aunt", "día", "day"], ["tos", "cough", "dos", "two"], ["coma", "comma", "goma", "rubber"], ["cama", "bed", "gama", "range"], ["cata", "wine tasting", "gata", "cat (f.)"]]],
+    ["str", "Where the stress falls", "One syllable is stronger. When it moves, the meaning moves with it.", [["hablo", "I speak", "habló", "he/she spoke"], ["papa", "potato", "papá", "dad"], ["esta", "this (f.)", "está", "is (estar)"], ["trabajo", "I work", "trabajó", "he/she worked"], ["compro", "I buy", "compró", "he/she bought"], ["llego", "I arrive", "llegó", "he/she arrived"], ["sabana", "savannah", "sábana", "bed sheet"], ["cambio", "I change", "cambió", "he/she changed"]]]];
+  const skEarSt = () => (S.ear = S.ear || {}), skEarOf = (k) => skEarSt()[k] || { n: 0, e: 0.5, t: 0 };
+  /* a set of 12: the two sounds that need it most (new or weakest) and one to keep fresh, four each, mixed; never the same pair twice */
+  function skEar(lv) { const now = Date.now(), need = (c) => { const x = skEarOf(c[0]); return (x.n ? (1 - x.e) * 2 + Math.min(1, (now - x.t) / 6048e5) : 1.15) + Math.random() * 0.15; };
+    const by = SK_EAR.slice().sort((a, b) => need(b) - need(a)), old = by.slice(2).filter((c) => skEarOf(c[0]).n).sort((a, b) => skEarOf(a[0]).t - skEarOf(b[0]).t)[0], C = by.slice(0, 2).concat([old || by[2]]);
+    const L = C.map((c) => { const v0 = Math.random() < 0.5 ? 0 : 1; return skShuf(c[3], Math.random).slice(0, 4).map((p, i) => ({ type: "whichsound", ear: c[0], pair: [[p[0], p[1]], [p[2], p[3]]], k: Math.random() < 0.5 ? 0 : 1, v: (v0 + i) % 2, lvl: lv })); });
+    const out = []; for (let i = 0; i < 4; i++) skShuf(L.map((x) => x[i]), Math.random).forEach((d) => out.push(d)); return out; }
+  function skEarDone(d, ok) { const M = skEarSt(), x = M[d.ear] = Object.assign({}, skEarOf(d.ear)); x.n++; x.e = Math.round((x.e * 0.85 + (ok ? 0.15 : 0)) * 1000) / 1000; x.t = Date.now(); try { save(); } catch (e) {}
+    const Q = window.__qd && window.__qd(), i = Q ? Q.i : -1; if (!ok && !d.again && Q && Q.ex && Q.ex[i] && Q.ex[i].d) Q.ex.splice(Math.min(i + 4, Q.ex.length), 0, { t: "sk", d: Object.assign({}, d, { again: 1, v: 1 - d.v, k: Math.random() < 0.5 ? 0 : 1 }) });
+    if (!ok) { const P = d.pair; setTimeout(() => { if (SK && SK.st.res) skSay([P[d.k][0], P[1 - d.k][0]], false, d.v); }, 700); } }
+  const skEarBtn = (w, en, v) => '<button class="btn small" data-act="sk-play" data-t="' + esc(w) + '" data-vo="' + v + '">🔊 ' + esc(w) + "</button> " + esc(en);
+  const skEarWhy = (d) => { const c = SK_EAR.find((x) => x[0] === d.ear), P = d.pair, x = P[d.k], y = P[1 - d.k]; return "You heard <b>«" + esc(x[0]) + "»</b>. " + c[2].replace(/«([^»]+)»/g, "<b>$1</b>") + '<span class="sk-earb">' + skEarBtn(x[0], x[1], d.v) + "</span>" + '<span class="sk-earb">' + skEarBtn(y[0], y[1], d.v) + "</span>"; };
   function skPool(lv, comp) { const L = LV[lv]; if (!L) return []; const r = skRng(Date.now() % 100000), all = [], words = [];
     L.units.forEach((u, i) => { const id = lv + "-u" + (i + 1), T = skTopic(id); if (!T) return; T.allWords.forEach((w) => words.push([w[0], w[1], id])); T.secs.forEach((_, si) => { const C = skGen(T, si, r); C.R.concat(C.S, C.P).forEach((d) => all.push(Object.assign(d, { src: id, si, lvl: lv }))); }); });
     skAccents(words, r).forEach((d) => all.push(Object.assign(d, { lvl: lv })));
@@ -326,6 +349,8 @@
     else if (d.type === "hearmean") { needCheck = false; st.correct = d.opts.indexOf(d.ans); body = '<h2 class="drq">What does it mean?</h2>' + skPlay(d.say) + opts(d.opts, st.picked); }
     else if (d.type === "hearpick") { needCheck = false; st.correct = d.opts.indexOf(d.ans); body = '<h2 class="drq">Which sentence do you hear?</h2><div class="row sk-c">' + skPlay(d.say) + skPlay(d.say, 1) + "</div>" + opts(d.opts, st.picked); }
     else if (d.type === "meaning") { needCheck = false; st.correct = d.opts.indexOf(d.ans); body = '<h2 class="drq">What does this mean?</h2><p class="drsay" lang="es">' + esc(d.show) + "</p>" + opts(d.opts, st.picked); }
+    else if (d.type === "whichsound" && d.ear) { needCheck = false; const c = SK_EAR.find((x) => x[0] === d.ear), P = d.pair, w = P[d.k][0]; st.correct = d.k;
+      body = '<h2 class="drq">Which word do you hear?</h2><p class="muted small">Ear training · ' + esc(c[1]) + '</p><div class="row sk-c">' + skPlay(w) + skPlay(w, 1) + "</div>" + opts(P.map((x) => x[0] + " — " + x[1]), st.picked); }
     else if (d.type === "whichsound") { needCheck = false; const P = d.pair || [[d.w, ""], [d.wrong || d.w, ""]], k = d.pair ? d.k : 0; st.correct = k;
       body = '<h2 class="drq">Which word do you hear?</h2><p class="muted small">Listen for the stressed syllable — it changes the meaning.</p><div class="row sk-c">' + skPlay(P[k][0]) + skPlay(P[k][0], 1) + "</div>" + opts(P.map((x) => x[0] + (x[1] ? " — " + x[1] : "")), st.picked); }
     else if (d.type === "misspell") { needCheck = false; st.correct = d.words.indexOf(d.bad); body = '<h2 class="drq">Which word is misspelled?</h2>' + opts(d.words, st.picked); }
@@ -358,12 +383,16 @@
     app.innerHTML = '<div class="stack drill sk">' + top + '<div class="drbody"' + (noGloss ? ' data-gloss="off"' : "") + ">" + tag + body + "</div>" + fb + "</div>";
     if (window.__drSheet) window.__drSheet(); // v308: feedback as a bottom sheet
     if (!st.played && /^(hearmean|hearpick|dict|lisq|exlisten)$/.test(d.type)) { st.played = 1; setTimeout(() => skSay(d.say || d.s[0]), 300); }
+    if (!st.played && d.ear) { st.played = 1; setTimeout(() => { if (SK && SK.list[SK.i] === d && !SK.st.res) skSay(d.pair[d.k][0]); }, 350); }
     const inp = document.querySelector(".sk-in"); if (inp && !st.res && (st.hinted || !matchMedia("(pointer: coarse)").matches)) { inp.focus({ preventScroll: true }); if (st.hinted) inp.select(); }
   }
   const skInput = (st, long) => (st.hinted && !st.res ? '<p class="sk-hint" role="status">💡 ' + esc(st.hint || "Almost.") + " Try again.</p>" : "") + '<input class="sk-in" lang="es" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type in Spanish…" value="' + esc(st.val || "") + '"' + (st.res ? " disabled" : "") + ">" + skAccBar(st);
   const skAccBar = (st) => st.res ? "" : '<div class="sk-acc">' + ["á", "é", "í", "ó", "ú", "ñ", "ü", "¿", "¡"].map((c) => '<button class="drtile" data-act="sk-acc" data-c="' + c + '">' + c + "</button>").join("") + "</div>";
-  function skSay(t, slow) { try { speechSynthesis.cancel(); speechSynthesis.speak(utter(t, "es", slow ? (window.DR_SLOW || 0.55) : (window.DR_NORM || 1))); } catch (e) { try { sayText(t); } catch (x) {} } }
+  /* v457: `vo` = which of the two Spanish voices (ear training); one voice only → a different pitch. A list is said one after the other */
+  function skSay(t, slow, vo) { try { speechSynthesis.cancel(); const d = SK && SK.list && SK.list[SK.i], rt = slow ? (window.DR_SLOW || 0.55) : (window.DR_NORM || 1); if (vo == null && d && d.ear) vo = d.v;
+      const mk = (x) => (vo == null ? utter(x, "es", rt) : utter(x, "es", rt, V2[vo] || V2[0], V2[1] && V2[1] !== V2[0] ? 1 : vo ? 0.86 : 1.08)); if (Array.isArray(t)) return window.__speakSeq(t.map(mk)); speechSynthesis.speak(mk(t)); } catch (e) { try { sayText(t); } catch (x) {} } }
   function skResult(ok, note, missedItem, why2) { const d = SK.list[SK.i], st = SK.st; if (st.res) return;
+    if (d.ear && typeof ok === "boolean") skEarDone(d, ok);
     (SK.log = SK.log || []).push({ type: d.type, ok: ok === true, first: ok === true && !d.retry && !st.hinted, hinted: !!st.hinted, kind: why2 || (ok === true ? "ok" : ok === false ? "wrong" : "skip"), retry: !!d.retry }); st.res = ok === "skip" || ok === "skip-free" ? "skip" : ok ? "ok" : "no"; st.note = note || "";
     try { if (typeof ok === "boolean") sfx(ok); } catch (e) {}
     try { if (typeof ok === "boolean" && !d.retry) window.__tm && window.__tm(d.src || SK.id, ok, SK.qd ? "drill" : "check", d.q || d.verb || ""); } catch (e) {}
@@ -474,7 +503,7 @@
     if (a === "sk-go") { skMark(b); return; }
     if (a === "sk-lv") { e.preventDefault(); try { S.level = b.dataset.lv; save(); } catch (x) {} skHub(); return; }
     if (!SK) return; const d = SK.list[SK.i], st = SK.st;
-    if (a === "sk-play") { skSay(b.dataset.t, !!b.dataset.slow); return; }
+    if (a === "sk-play") { skSay(b.dataset.t, !!b.dataset.slow, b.dataset.vo == null ? null : +b.dataset.vo); return; }
     if (a === "sk-again") { skRoute(location.hash.slice(1)); return; }
     if (a === "sk-coach-play") { skCoachSay(SK.coach ? SK.coach.say : ""); return; }
     if (a === "sk-coach-stop") { try { speechSynthesis.cancel(); } catch (x) {} return; }
@@ -487,14 +516,14 @@
     if (a === "sk-mic") { skMic(); return; }
     if (a === "sk-acc") { const i = document.querySelector(".sk-in"); if (i) { const p = i.selectionStart || i.value.length; i.value = i.value.slice(0, p) + b.dataset.c + i.value.slice(p); i.focus(); i.setSelectionRange(p + 1, p + 1); st.val = i.value; } return; }
     if (a === "sk-pick") { const k = +b.dataset.k; st.picked = k; const ok = k === st.correct, it = d.it;
-      const why = d.type === "misspell" ? "<b>" + esc(d.bad) + "</b> should be <b>" + esc(d.good) + "</b>." : d.type === "whichsound" && d.pair ? (() => { const x = d.pair[d.k], sy = skSyl(x[0]); return "You heard <b>«" + esc(x[0]) + "»</b> (" + esc(x[1]) + "): stress on <b>" + esc(sy[skStress(x[0])]) + "</b> (" + esc(sy.join("-")) + "). " + d.pair.filter((y) => y !== x).map((y) => "«" + esc(y[0]) + "» = " + esc(y[1])).join(" · ") + "."; })() :
+      const why = d.ear ? skEarWhy(d) : d.type === "misspell" ? "<b>" + esc(d.bad) + "</b> should be <b>" + esc(d.good) + "</b>." : d.type === "whichsound" && d.pair ? (() => { const x = d.pair[d.k], sy = skSyl(x[0]); return "You heard <b>«" + esc(x[0]) + "»</b> (" + esc(x[1]) + "): stress on <b>" + esc(sy[skStress(x[0])]) + "</b> (" + esc(sy.join("-")) + "). " + d.pair.filter((y) => y !== x).map((y) => "«" + esc(y[0]) + "» = " + esc(y[1])).join(" · ") + "."; })() :
         d.type === "syll" && d.opts ? "«" + esc(d.w) + "» has " + d.syl.length + " syllables: <b>" + esc(d.ans) + "</b>; stressed: <b>" + esc(d.syl[skStress(d.w)]) + "</b>." :
         d.type === "stress" ? (d.why ? esc(d.why) : "Stressed: <b>" + esc(d.syl[d.k]) + "</b> (" + esc(d.syl.join("-")) + ").") : it ? esc(it.why || "") : (d.type === "hearpick" || d.type === "meaning") && d.en ? "«" + esc(d.say) + "» = " + esc(d.en) : d.type === "gap" ? esc(d.why || "") : d.type === "spotfix" ? "✗ «" + esc(d.bad) + "» → ✓ <b>«" + esc(d.ans) + "»</b>" + (d.why ? ": " + esc(d.why) : "") : "";
       // v314: only questions that stand on their own in the text-only review are saved (no sound, picture or passage needed)
       const SAQ = { meaning: () => d.show && "What does «" + d.show + "» mean?", hearmean: () => d.say && "What does «" + d.say + "» mean?", spotfix: () => "Which one is correct? (" + (d.hint || "common mistake") + ")", gap: () => !d.word && d.q, syll: () => d.opts && d.w && "How does «" + d.w + "» split into syllables?" };
       const sq = d.opts && SAQ[d.type] ? SAQ[d.type]() : "";
       const mi = it || (sq ? { t: "mc", k: skHash(d.type + (d.say || d.q || d.w || d.show || "")) % 100000, q: sq, opts: d.opts, c: st.correct, why: "" } : null);
-      skResult(ok, (ok ? "" : "Answer: <b>" + esc((d.opts || (it && it.opts) || d.syl || [])[st.correct] || "") + "</b><br>") + why, ok ? null : mi); return; }
+      skResult(ok, (ok || d.ear ? "" : "Answer: <b>" + esc((d.opts || (it && it.opts) || d.syl || [])[st.correct] || "") + "</b><br>") + why, ok ? null : mi); return; }
     if (a === "sk-m") { const side = b.dataset.side, i = +b.dataset.i; if (!st.sel || st.sel[0] === side) { st.sel = side + i; skRender(); return; }
       const j = +st.sel.slice(1); st.sel = null; if (i === j) { st.done.push(i); try { sfx(true); } catch (x) {} if (st.done.length === d.pairs.length) skResult(!st.err, st.err ? "All matched, with " + st.err + " slip" + (st.err > 1 ? "s" : "") + "." : ""); else skRender(); }
       else { st.err = (st.err || 0) + 1; try { sfx(false); } catch (x) {} skRender(); } return; }
@@ -526,4 +555,4 @@
     const w = t.match(/[a-z]+/g) || []; return w.length > 0 && w.every((x) => x.length > 3 && /(ar|er|ir|ado|ido|ito|ita|ón|ción|mente|ero|era|oso|osa)$/.test(x)) && !/\b(car|bar|star|guitar|sugar|dollar|regular|popular|similar|particular|computer|teacher|other|water|after|over|never|ever|paper|tired)\b/.test(t); }
   function skGlossRow(w) { return Array.isArray(w) && /[a-záéíóúñ]/i.test(String(w[0])) && !skEsLike(w[1]); }
   function skGlossGroup(g) { const W = (g && g.w) || []; if (!W.length) return false; const bad = W.filter((w) => !skGlossRow(w)).length; return bad / W.length < 0.4; }
-  window.__sk = { acc: skAccents, key: skKey, run: skRun, pool: skPool, audit: skAudit, embed: skEmbed, skills: SK_SKILL, reset: () => { SK = null; }, check: ansCheck, render: () => skRender(), bank: skBank, review: skReview, topic: skTopic, gen: skGen, types: SK_T, syl: skSyl, stress: skStress, moveStress: skMoveStress, misspell: skMisspell, outcomes: skOutcomes, state: () => SK, P: SK_P };
+  window.__sk = { ear: skEar, earSet: SK_EAR, acc: skAccents, key: skKey, run: skRun, pool: skPool, audit: skAudit, embed: skEmbed, skills: SK_SKILL, reset: () => { SK = null; }, check: ansCheck, render: () => skRender(), bank: skBank, review: skReview, topic: skTopic, gen: skGen, types: SK_T, syl: skSyl, stress: skStress, moveStress: skMoveStress, misspell: skMisspell, outcomes: skOutcomes, state: () => SK, P: SK_P };

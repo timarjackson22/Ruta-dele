@@ -37,10 +37,10 @@ const { open } = require("./h.js");
     refl: f("aproximar", ["aproximarse", "arrimarse"], "verb"), phrase: f("más tarde", ["luego", "más tarde"], "adv"), wrong: f("triste", ["contento", "alegre"], "adj") }; });
   rec("Any one right word counts: plain, other gender, plural in a sentence, no accents, reflexive without «se», a phrase", F.plain === "enorme" && F.gender === "contento" && F.plural === "alegre" && F.accentless === "rápido" && F.refl === "aproximarse" && F.phrase === "más tarde" && F.wrong === null, JSON.stringify(F));
   // spaced repetition maths (SM-2)
-  const M = await p.evaluate(() => { const P = window.__sy.plan, W = window.__sy.when; const rv = { e: 2.5, i: 4, r: 3, l: 0 };
+  const M = await p.evaluate(() => { const P = window.__sy.plan, W = window.__sy.when; const rv = { e: 2.5, i: 4, r: 3, l: 0, d: Date.now() };
     return { n1: W(P(null, 1).ms), n2: W(P(null, 2).ms), n3: W(P(null, 3).ms), n4: W(P(null, 4).ms), r2: P(rv, 2).c.i, r3: P(rv, 3).c.i, r4: P(rv, 4).c.i, r1: P(rv, 1).c, e1: P(rv, 1).c.e }; });
-  rec("New card: Again 1 min · Hard 10 min · Good 1 day · Easy 4 days", M.n1 === "1 min" && M.n2 === "10 min" && M.n3 === "1 day" && M.n4 === "4 days", JSON.stringify(M));
-  rec("Review card (4 days): Hard ×1.2, Good ×ease (10 d), Easy longer; Again = lapse, ease −0.2, back in 10 min", M.r2 === 4.8 && M.r3 === 10 && M.r4 > 10 && M.r1.i === 0 && M.r1.l === 1 && Math.abs(M.e1 - 2.3) < 1e-9, JSON.stringify(M));
+  rec("New card (v457, FSRS): Again 1 min · Hard 10 min · Good 2 days · Easy 8 days", M.n1 === "1 min" && M.n2 === "10 min" && M.n3 === "2 days" && M.n4 === "8 days", JSON.stringify(M));
+  rec("Review card (4 days, on time): Hard < Good < Easy, all longer than 4 days; Again = lapse, back in 10 min", M.r2 >= 4 && M.r3 > M.r2 && M.r4 > M.r3 && M.r3 >= 8 && M.r3 <= 16 && M.r1.i === 0 && M.r1.l === 1, JSON.stringify(M));
   // Profe practice
   await p.evaluate(() => { location.hash = "#inicio"; }); await H.wait(400);
   await p.evaluate(() => { document.body.classList.add("tabs-peek"); document.querySelector('[data-act="t-open"]').click(); }); await H.wait(600);
@@ -67,7 +67,7 @@ const { open } = require("./h.js");
   const t3 = await p.evaluate(() => { const P = window.__sy.pr(); P.relearn = []; window.__sy.next(); const c = P.it, w = (c.t === "s" ? c.e.syn : c.e.ant); window.__sy.answer("qqq"); window.__sy.answer("zzz"); window.__sy.answer(w[0]); return { g: P.fb.g, ok: P.fb.ok, back: P.relearn.some((x) => x.k === c.k) }; });
   rec("Right only on the third try → Again: it comes back this session", t3.ok && t3.g === 1 && t3.back, JSON.stringify(t3));
   const t1 = await p.evaluate(() => { const P = window.__sy.pr(); P.relearn = []; window.__sy.next(); const c = P.it, w = (c.t === "s" ? c.e.syn : c.e.ant); window.__sy.answer(w[0]); const st = window.__sy.st().c[c.k]; return { g: P.fb.g, h: Math.round((st.d - Date.now()) / 3600e3) }; });
-  rec("Right first time → Good: back tomorrow", t1.g === 3 && t1.h === 24, JSON.stringify(t1));
+  rec("Right first time → Good: back in two days", t1.g === 3 && t1.h === 48, JSON.stringify(t1));
   // Again comes back in the same session after three other cards
   await p.click('#tutor [data-act="pr-next"]'); await H.wait(500);
   const k1 = await p.evaluate(() => window.__sy.pr().it.k);

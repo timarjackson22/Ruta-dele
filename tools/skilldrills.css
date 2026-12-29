@@ -50,3 +50,4 @@ body.kb-open .sk .drtop { position: sticky; top: 0; z-index: 3; background: var(
 .sk-chal-prog { height: 8px; border-radius: 99px; background: color-mix(in srgb, #d69e2e 22%, transparent); overflow: hidden; margin: 6px 0 6px } .sk-chal-prog i { display: block; height: 100%; background: #d69e2e; border-radius: 99px }
 .sk-chal.sk-lock .sk-chal-ic { filter: grayscale(.35) } .sk-chal-l { color: var(--muted) } .sk-chal .sk-anyway { color: #9c5a0d; font-weight: 700 }
 .sk-chal h3 { border-left: 0 !important; padding-left: 0 !important; font-family: inherit }
+.drill .drfb .sk-earb { display: grid; grid-template-columns: 132px 1fr; align-items: center; gap: 12px; margin-top: 10px } .drill .drfb .sk-earb .btn, body.dr-sheet .drfb .sk-earb .btn { width: 100% !important; min-height: 40px; margin: 0; padding: 6px 10px; box-shadow: none }
