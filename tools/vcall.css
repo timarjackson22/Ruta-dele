@@ -293,4 +293,13 @@ button.vc-hint:active { transform: scale(.96) }
 @media (orientation: landscape), (min-width: 900px) { #vcall .vc-top .vc-pill { max-width: 30vw } }
 /* v420: a word the phone spelled differently, shown as graded */
 #vcall .vc-fixw { text-decoration: underline dotted rgba(120, 220, 200, .9); text-underline-offset: 3px; }
+/* v455: the English switch, the English of the sentence being said, the feedback rows in step with the voice */
+#vcall .vc-enchip { display: inline-flex; align-items: center; gap: 7px; min-height: 32px; padding: 4px 8px 4px 11px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #eaf3fb; font: 600 .82rem/1 system-ui, sans-serif }
+#vcall .vc-cap .vc-en { margin: 6px 0 0; font-size: .96rem; line-height: 1.38; color: rgba(214, 230, 245, .82); font-weight: 400 } #vcall .vc-cap .vc-en[hidden] { display: none }
+#vcall .vc-card.fbon .vc-cap, #vcall .vc-card.fbon .vc-q { display: none }
+#vcall .vc-q { margin: 8px 0 6px; padding: 9px 12px; border-radius: 14px; background: rgba(255, 255, 255, .07); font-size: 1.02rem; line-height: 1.38 } #vcall .vc-q[hidden] { display: none } #vcall .vc-q b { font-weight: 600; color: #fff } #vcall .vc-q span { display: block; margin-top: 2px; font-size: .92rem; color: rgba(214, 230, 245, .8) }
+#vcall .vc-card.fbon .vc-spk { display: none }
+#vcall .vc-card.fbon .vc-fb { align-content: start; flex: 1 1 auto; max-height: none; font-size: 1rem; padding-bottom: 30px }
+#vcall .vc-fbr, #vcall .vc-fbx { transition: opacity .28s ease, transform .28s ease } #vcall .vc-fb .fbw { display: none } #vcall .vc-fb .fbnow { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .5) inset; animation: fbin .28s ease } @keyframes fbin { from { opacity: 0; transform: translateY(6px) } }
+@media (prefers-reduced-motion: reduce) { #vcall .vc-fb .fbnow { animation: none } }
 /* ==/VCALL-CSS== */

@@ -1057,11 +1057,8 @@
   function adAsk() {
     if (!PR || !PR.it) return; const it = PR.it; window.__sttOver = PR.kind === "tr" && it.dir === "es-en" ? adEnLang() : null;
     const go = () => { if (PR && PR.autoMic && CAN_MIC && !PR.over && !PR.ask) listen(prAnswer); };
-    let u;
-    if (PR.kind === "cj") u = utter(it.v + ". " + it.p + ". " + AD_TN_ES[it.t] + ".", "es", 0.9);
-    else if (it.dir === "en-es") u = utter("In Spanish: " + it.src, "en", 1);
-    else u = utter(it.src, "es", 0.9);
-    u.onend = go; try { speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { go(); }
+    /* v455: the question lights up in its card while Profe reads it */
+    psSay([{ id: "q", q: 1, t: PR.kind === "cj" ? it.v + ". " + it.p + ". " + AD_TN_ES[it.t] + "." : it.src, es: PR.kind === "cj" || it.dir !== "en-es" }], go);
   }
   const AD_YES = /^(s[ií]|yes|yeah|yep|sure|ok(ay)?|vale|claro|venga|dale|of course|por supuesto|let'?s go|why not)(?![\p{L}])/iu, AD_NO = /^(no|nope|not yet|todav[ií]a no|mejor no|keep going|sigamos|same|more)(?![\p{L}])/iu;
   const AD_NEW = /^(something new|try something new|algo nuevo|otra cosa|change|cambia|switch|new topic)(?![\p{L}])/iu, AD_SHOW = /^(show( me)?( the)? answer|i don'?t know|no s[eé]|dime( la respuesta)?|reveal|give up|me rindo)(?![\p{L}])/iu, AD_SKIP = /^(skip|next|siguiente|pasa|salta|otra)(?![\p{L}])/iu;
@@ -1099,7 +1096,7 @@
       if (!window.__prTyped) chk.accents = [];
       else if (!PR.accHint) { PR.accHint = 1; PR.tries++; const low = /^a/.test(PR.lv || "a1"), ws = chk.accents.map((x) => "«" + x.l + "»");
         const line = "💡 " + (low ? "Check the accents on " + ws.join(" and ") + "." : chk.accents.length + (chk.accents.length > 1 ? " words need" : " word needs") + " an accent or ñ.") + " The DELE counts accents as spelling.";
-        PR.fb = { ok: false, said: s, lines: [line], left: AD_TRIES - PR.tries, chk }; PR.att.push({ said: s, lines: [line] }); logMsg("a", "**¡Casi!** " + line); tRender(); speakMixed([["¡Casi! Revisa los acentos.", true]], () => {}); return; }
+        PR.fb = { ok: false, said: s, lines: [line], left: AD_TRIES - PR.tries, chk }; PR.att.push({ said: s, lines: [line] }); logMsg("a", "**¡Casi!** " + line); psSay([{ id: "v", t: "¡Casi!" }, { id: "t", t: "Revisa los acentos.", with: ["x"] }], () => {}); PR.fb.praise = ["¡Casi!", "Almost!"]; PR.fb.lead = "Revisa los acentos."; tRender(); return; }
       else { PR.tries++; return adFinish(false, chk); } }
     PR.tries++;
     if (chk.ok) return adFinish(true, chk);
@@ -1118,8 +1115,15 @@
     else if (PR.kind === "cj") lines.push("🧩 " + it.ans.split(" ").map((w) => adGap(w, lvl)).join(" ") + " (" + it.ans.replace(/\s/g, "").length + " letters)");
     PR.fb = { ok: false, said: s, lines, left: AD_TRIES - PR.tries, chk }; PR.att.push({ said: s, lines });
     const [pes, pen] = tpick(TEACH.retry); logMsg("a", pes + " " + lines.join(" "));
-    tRender(); speakMixed(pes.replace(/[^\p{L}\p{P}\s]/gu, "").trim() + " " + (lvl >= 2 ? "Te doy una pista." : "Inténtalo otra vez."), () => { if (PR && PR.autoMic && CAN_MIC && !PR.over) { window.__sttOver = PR.kind === "tr" && it.dir === "es-en" ? adEnLang() : null; listen(prAnswer); } });
+    /* v455: one card, one thing to fix (the same word-by-word teacher as the call), said and shown together */
+    Object.assign(PR.fb, adTeach(it, s, chk, lines, lvl)); PR.fb.praise = PR.kind === "tr" && it.dir === "en-es" && chk.issues && chk.issues.length > 3 && !PR.fb.good && !chk.unsure ? ["Todavía no.", "Not yet."] : psRetry(pes); PR.fb.lead = PR.fb.clue && lvl >= 2 ? PS_ES.clue : PS_ES.retry; const F = PR.fb;
+    psSay([{ id: "v", t: F.praise[0], with: ["g"] }, F.fix && psOn() && TS.speakEn !== false && F.fix.length <= 110 ? { id: "x", t: F.fix, es: false } : { hold: 1, id: "x" }, { id: "t", t: F.lead, with: ["c"] }], () => { if (PR && PR.autoMic && CAN_MIC && !PR.over) { window.__sttOver = PR.kind === "tr" && it.dir === "es-en" ? adEnLang() : null; listen(prAnswer); } }); tRender();
   }
+  /* what to put on the card after a miss: {good, fix, clue, why[]} — one right thing, ONE thing to fix, the clue; the rest under «Why?» */
+  function adTeach(it, s, chk, lines, lvl) { const clue = lines.find((l) => /^🧩/.test(l)) || "", rest = lines.filter((l) => l !== clue); let good = "", fix = rest[0] || "", why = rest.slice(1);
+    if (PR.kind === "tr" && it.dir === "en-es" && !chk.judged && chk.unsure !== "ai" && !/^(💡|🔎)/.test(fix)) { try { const old = window.__explEs; window.__explEs = 0; let b; try { b = trdBreak(s, { it }, chk, lvl); } finally { window.__explEs = old; }
+        if (b && b.bad && b.bad.length) { fix = b.bad[0]; why = b.bad.slice(1).concat(rest.filter((l) => /💡/.test(l))); good = (b.good || []).slice(0, 1)[0] || ""; if (good && !/[.!]$/.test(good)) good += "."; } } catch (e) {} }
+    return { good, fix, clue, why }; }
   function adGap(w, lvl) { const m = String(w).match(/^([^\p{L}]*)([\p{L}'’]+)(.*)$/u); if (!m) return w; const core = m[2], k = lvl >= 2 ? Math.max(1, Math.ceil(core.length / 2)) : 1; return m[1] + core.slice(0, k) + "_".repeat(Math.max(1, core.length - k)) + m[3]; }
   function adShape(it, chk, lvl) { // the answer with the words you have right shown, and gaps for the rest
     try {
@@ -1162,12 +1166,12 @@
     if (pass && chk && chk.usage && chk.usage.length) notes.push(...chk.usage.slice(0, 2).map((x) => "💬 " + x));
     if (!pass && chk && chk.issues && PR.kind === "tr") notes.push(...chk.issues.slice(0, 3).map((x) => (it.dir === "en-es" ? adWhy(x, 1) : adWhyEn(x, it, 1))));
     if (it.note && PR.kind === "tr") notes.push("Rule: " + it.note);
-    PR.fb = { ok: pass, said: chk ? (PR.um && PR.um.c) || "" : "", model, praise: pes + " " + pen, notes, gaveUp, diff: !pass && chk && chk.best && chk.best.ops ? adDiffHtml(chk.best) : "" };
+    PR.fb = { ok: pass, said: chk ? (PR.um && PR.um.c) || "" : "", model, praise: [psEmo(pes), pen], notes, gaveUp, diff: !pass && chk && chk.best && chk.best.ops ? adDiffHtml(chk.best) : "" };
     // v296: a second look from Profe's AI (when the learner has one): a rejected Spanish answer may still be right, and an accepted
     // alternative may not be the natural way to say it
     if (PR.kind === "tr" && it.dir === "en-es" && chk && window.__us && (!pass || chk.alt || (chk.usage && chk.usage.length))) { const fb = PR.fb, said0 = fb.said || (PR.att.length ? PR.att[PR.att.length - 1].said : "");
       if (said0) { fb.look = 1; window.__us.ask({ en: it.q, said: said0, model, kind: "sentence" }).then((j) => { if (!PR || PR.fb !== fb) return; fb.look = 0;
-        if (j) { if (!pass && j.ok) { fb.ok = true; fb.second = true; fb.praise = "¡Correcto! ✅ Right — that works too.";
+        if (j) { if (!pass && j.ok) { fb.ok = true; fb.second = true; fb.praise = ["¡Correcto!", "Right — that works too."];
             // v329: the checker's complaints and the AI's reasoning no longer stand beside a «right» (it said «7 doesn't fit here» and
             // «'a las siete' is more natural than 'a las siete'»): keep only the rule line
             fb.notes = fb.notes.filter((x) => /^Rule:/.test(x)); fb.diff = "";
@@ -1182,13 +1186,14 @@
     else if (!st.focus && PR.done % 8 === 0) ask = "_";
     adSave();
     logMsg("a", pes + " " + (pass ? "✓ " : "") + "**" + model + "**" + (notes.length ? " — " + notes.join(" ") : ""));
-    if (ask) { PR.ask = ask; tRender(); const q = ask === "_" ? "¿Probamos algo nuevo? Would you like to try something new?" : "¡Dominado! You've mastered " + adLabel(ask) + ". ¿Probamos algo nuevo? Would you like to try something new?";
-      speakMixed(pes.replace(/[^\p{L}\p{P}\s]/gu, "").trim() + " " + (PR.kind === "tr" && it.dir === "es-en" ? "" : model + ". ") + q, () => { if (PR && PR.ask && CAN_MIC && PR.autoMic) listen(prAnswer); }); return; }
+    const B = [{ id: "v", t: psEmo(pes) }, { id: "a", t: model, es: !(PR.kind === "tr" && it.dir === "es-en") }];
+    if (ask) { PR.ask = ask; tRender();
+      psSay(B.concat([{ id: "n", t: (ask === "_" ? "" : "¡Dominado! ") + "¿Probamos algo nuevo?" }]), () => { if (PR && PR.ask && CAN_MIC && PR.autoMic) listen(prAnswer); }); return; }
     tRender(); const at = it.id;
     // the question stays until you move on: time to read the correction (say «siguiente» / "next", or tap Next)
     // v221: the answer stays on screen and the mic stays off: review it, then tap Next (or say "next" with hands-free)
     try { stopListening(); } catch (e) {} window.__sttOver = null;
-    speakMixed([[pes.replace(/[^\p{L}\p{P}\s]/gu, "").trim(), true], [model, !(PR.kind === "tr" && it.dir === "es-en")]], () => {});
+    psSay(B, () => {});
   }
   function adNew(yes) {
     const st = adSt(PR.kind, PR.lv), was = st.focus; PR.ask = null;
@@ -1223,26 +1228,23 @@
         (PR.hist.length ? '<div class="adhist">' + PR.hist.map((x, k) => adHistCard(x, k)).join("") + "</div>" : "") + '<p style="text-align:center"><button class="btn small" data-act="ad-more">Another ' + n + "</button></p></div>" +
         (PR.hoy && window.__hoyNextBtn ? '<div class="prnextbar hoybar2">' + window.__hoyNextBtn(PR.hoy) + "</div>" : "");
     }
-    let h = '';
-    // v242: the same way out as every other practice screen
-    h += '<div class="tscroll adwrap"><div class="row adexit" style="justify-content:space-between;align-items:center"><button class="btn small" data-act="pr-exit">‹ All practice</button><span class="small muted adstat">' + PR.lv.toUpperCase() + " · " + (PR.limit ? "Question " + Math.min(PR.k, PR.limit) + " of " + PR.limit + " · " + PR.first + " right first time" : PR.done + " done · " + PR.first + " right first time") + "</span></div>";
-    h += "<h3>" + title + "</h3>";
+    let h = '<div class="tscroll adwrap psw">' + (PR.limit ? psTop(PR.over ? PR.k : PR.k - 1, PR.limit, Math.min(PR.k, PR.limit) + " of " + PR.limit) : psTop(0, 0, PR.done ? PR.first + " of " + PR.done + " right first time" : title + " · " + PR.lv.toUpperCase()));
     if (PR.hist.length) h += '<div class="adhist">' + PR.hist.map((x, k) => adHistCard(x, k)).join("") + '</div><hr class="adnow" id="ad-now" aria-hidden="true">';
-    if (st.focus && adLabel(st.focus)) { const f = st.fstreak || 0; h += '<p class="adfocus small"><b>Focus</b> ' + esc(adLabel(st.focus)) + ' <span class="addots" aria-label="' + f + " of " + AD_MASTER + ' right first time in a row">' + Array.from({ length: AD_MASTER }, (_, i) => (i < f ? "●" : "○")).join("") + "</span></p>"; }
     if (PR.note) h += '<p class="small muted">' + esc(PR.note) + "</p>";
-    const dirL = PR.kind === "cj" ? "Say or type the form" : it.dir === "en-es" ? "English → Spanish" : "Spanish → English";
-    h += '<div class="prbox adq"><p class="small muted">' + dirL + '</p><p class="prsay">' + (PR.kind === "cj" ? "" : it.dir === "es-en" ? sayBtn(it.src) + " " : "") + "<b>" + esc(adPrompt(it)) + "</b></p>" + (it.from ? '<p class="small muted">From «' + esc(it.from) + "»</p>" : "") + "</div>";
-    const fb = PR.fb;
-    if (fb && !fb.ok && !PR.over) h += '<div class="prbox bad"><p><b>¡Casi!</b> <span class="muted">' + (fb.left === 1 ? "One more try, then I'll show you." : "Try again: " + fb.left + " tries left.") + '</span></p><p class="small">You said: «' + esc(fb.said) + "»</p>" + [...new Set(fb.lines)].map((l) => (/^🧩/.test(l) ? '<p class="adshape"><span aria-hidden="true">🧩</span> ' + esc(l.replace(/^🧩\s*/, "")).replace(/_+/g, (m) => '<i aria-label="' + m.length + ' letters">' + "_".repeat(m.length) + "</i>") + "</p>" : "<p>" + esc(l).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>") + "</p>")).join("") + "</div>";
-    if (PR.over && fb) h += '<div class="prbox ' + (fb.ok ? "ok" : "bad") + '"><p><b>' + esc(fb.praise) + "</b></p>" + (fb.ok ? "" : '<p class="small muted">' + (fb.gaveUp ? "Here's the answer." : "Here's the answer, after three tries.") + "</p>") + '<p class="adans">✓ ' + (fb.diff || esc(fb.model)) + (PR.kind === "cj" || it.dir === "en-es" ? " " + sayBtn(fb.model) : "") + "</p>" + (fb.notes || []).map((n) => '<p class="small' + (/^(💬|Second look)/.test(n) ? " prwhy" : "") + '">' + esc(n) + "</p>").join("") + (fb.look ? '<p class="muted small">Profe is taking a second look…</p>' : "") + (!fb.ok && PR.kind === "tr" && it.ans.length > 1 ? '<p class="small muted">Also right: ' + it.ans.slice(1, 3).map((a) => "«" + esc(a) + "»").join(" · ") + "</p>" : "") + "</div>";
-    if (PR.um && PR.um.fx && PR.um.fx.items && PR.um.fx.items.length) h += '<div class="prfx">' + fixCard(PR.um) + "</div>";
-    if (PR.ask) h += '<div class="prbox adask"><p><b>' + (PR.ask === "_" ? "¿Probamos algo nuevo?" : "¡Dominado! You've mastered " + esc(adLabel(PR.ask)) + ".") + '</b></p><p class="small">Would you like to try something new?</p><div class="row"><button class="btn primary small" data-act="ad-new" data-v="1">Yes, something new</button><button class="btn small" data-act="ad-new" data-v="0">No, more of this</button></div></div>';
-    h += '<div class="row adbtns">' + (PR.over ? "" : '<button class="btn small" data-act="ad-show">Show the answer</button>') + (PR.ask ? "" : '<button class="btn small" data-act="ad-new" data-v="1">Something new</button>') + "</div>";
+    /* v455: the question card: what to do in a few words (with the point in focus), then the question, lit while Profe reads it */
+    const dirL = PR.kind === "cj" ? "Say the form" : it.dir === "en-es" ? "Say it in Spanish" : "Say it in English", foc = st.focus && (PR.kind === "cj" ? "c:" + it.t + ":" + it.grp === st.focus : (it.tags || []).includes(st.focus)) && adLabel(st.focus);
+    h += '<div class="prbox adq psq"><p class="small muted adfocus">' + dirL + (foc ? ' <span class="psfoc">· ' + esc(foc) + "</span>" : "") + '</p><p class="prsay"><b' + psCls("q") + '><span class="ps-t"' + (PR.kind === "tr" && it.dir === "en-es" ? "" : ' lang="es"') + ">" + esc(adPrompt(it)) + "</span></b>" + (PR.kind === "cj" ? "" : it.dir === "es-en" ? " " + sayBtn(it.src) : "") + "</p></div>";
+    const fb = PR.fb, SAID = (t) => t || (PR.att.length ? PR.att[PR.att.length - 1].said : "");
+    if (fb && !fb.ok && !PR.over) h += psFb({ ok: false, praise: fb.praise || ["¡Casi!", "Almost!"], left: fb.look ? 0 : fb.left, said: fb.said, good: fb.good, fix: fb.fix || (fb.clue ? "" : (fb.lines || []).filter((l) => !/^🧩/.test(l))[0]), clue: fb.clue, why: fb.why, lead: fb.lead });
+    if (PR.over && fb) { const N = fb.notes || [], note = N.find((n) => /^(💬|Second look|Accent|Also correct)/.test(n)) || (!fb.ok && !fb.gaveUp && PR.kind === "tr" ? N.find((n) => !/^Rule:/.test(n)) : "");
+      h += psFb({ ok: fb.ok, show: !fb.ok, praise: fb.praise, said: fb.ok ? (fb.said && adAcc(String(fb.said).toLowerCase().replace(/[^\p{L}\d ]/gu, "")) !== adAcc(String(fb.model).toLowerCase().replace(/[^\p{L}\d ]/gu, "")) ? fb.said : "") : fb.gaveUp ? "" : SAID(fb.said), ans: fb.model, ansHtml: fb.diff || "", ansSay: PR.kind === "cj" || it.dir === "en-es" ? undefined : false, note, look: fb.look,
+        why: N.filter((n) => n !== note).concat(!fb.ok && PR.kind === "tr" && it.ans.length > 1 ? ["Also right: " + it.ans.slice(1, 3).map((x) => "«" + x + "»").join(" · ")] : []) }); }
+    if (PR.ask) h += '<div class="prbox adask">' + psL("n", (PR.ask === "_" ? "" : "¡Dominado! ") + "¿Probamos algo nuevo?", (PR.ask === "_" ? "" : "You’ve mastered " + adLabel(PR.ask) + ". ") + "Shall we try something new?") + '<div class="row"><button class="btn primary small" data-act="ad-new" data-v="1">Yes, something new</button><button class="btn small" data-act="ad-new" data-v="0">No, more of this</button></div></div>';
     h += "</div>";
-    const ph = PR.ask ? "Say or type yes / no" : (CAN_MIC ? "Say or type" : "Type") + " your answer in " + (PR.kind === "tr" && it.dir === "es-en" ? "English" : "Spanish");
-    const pos = PR.view == null ? PR.hist.length + 1 : PR.view + 1, tot = PR.hist.length + 1;
+    const ph = PR.ask ? "Say or type yes / no" : CAN_MIC ? "Say or type it" : "Type your answer";
     const fwd = PR.view != null ? "Next ›" : PR.ask || PR.over ? "" : "Skip ›";
-    h += '<div class="adnav" role="toolbar" aria-label="Questions"><button class="btn small" data-act="ad-back"' + (pos <= 1 ? " disabled" : "") + '>‹ Back</button><span class="small muted">' + pos + " / " + tot + "</span>" + '<button class="btn small adendb" data-act="ad-end">End</button>' + (fwd ? '<button class="btn small' + (PR.over && PR.view == null ? " primary" : "") + '" data-act="ad-fwd">' + fwd + "</button>" : "<span></span>") + "</div>";
+    /* one quiet row: back (when there is something to go back to), help, skip — and End for an open-ended session */
+    h += '<div class="adnav" role="toolbar" aria-label="Questions">' + (PR.hist.length && PR.view !== 0 ? '<button class="btn small" data-act="ad-back">‹ Back</button>' : "") + (PR.over || PR.ask ? (PR.ask ? "" : '<button class="btn small" data-act="ad-new" data-v="1">Something new</button>') : '<button class="btn small" data-act="ad-show">Show the answer</button>') + '<button class="btn small adendb" data-act="ad-end">End</button>' + (fwd ? '<button class="btn small" data-act="ad-fwd">' + fwd + "</button>" : "") + "</div>";
     if (PR.over && !PR.ask && PR.view == null) return h + '<div class="prnextbar"><button class="btn primary prnext" data-act="ad-fwd">' + (PR.limit && PR.k >= PR.limit ? "See results" : "Next") + ' <span aria-hidden="true">›</span></button></div>';
     return h + '<div class="t-live" id="t-live" hidden></div><form class="tform" id="pr-form">' + (CAN_MIC ? '<button class="micbtn" type="button" data-act="pr-mic" aria-label="Speak">' + MIC + "</button>" : "") + '<label class="sr" for="pr-input">Type your answer</label><input id="pr-input" autocomplete="off" autocapitalize="off" placeholder="' + ph + '"><button class="btn primary" type="submit">OK</button></form>';
   }

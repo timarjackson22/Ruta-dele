@@ -533,3 +533,49 @@ body.read-page #app .note2 .nl { font-size: 15px }
 
 /* v451 natural voice (Profe › Settings › Look and voice) */
 .nvh { display: flex; align-items: center; gap: 8px; }
+/* ==== v455 — the practice stage (tools/stage.js) ==== */
+#tutor .t-enbtn { display: inline-flex; align-items: center; gap: 7px; font-size: .92rem; font-weight: 600; padding: 6px 10px; min-height: 36px; background: var(--surface); color: var(--ink); border: 1px solid var(--line) }
+#tutor .t-enbtn .ensw, #vcall .vc-enchip .ensw { width: 30px; height: 18px; border-radius: 999px; background: rgba(120, 130, 145, .45); position: relative; transition: background .2s; flex: none }
+#tutor .t-enbtn .ensw::after, #vcall .vc-enchip .ensw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .2s }
+#tutor .t-enbtn[aria-pressed="true"] .ensw, #vcall .vc-enchip[aria-pressed="true"] .ensw { background: #2e9e5b }
+#tutor .t-enbtn[aria-pressed="true"] .ensw::after, #vcall .vc-enchip[aria-pressed="true"] .ensw::after { transform: translateX(12px) }
+/* an exercise sits on a calm surface; the picture stays on the practice home and in the chat */
+#tutor .tscroll.psw { background-image: none; background-color: var(--bg, #f4f2ee); gap: 14px }
+#tutor .pstop { justify-content: flex-start !important; gap: 12px; align-items: center; flex-wrap: nowrap }
+#tutor .pstop .psbar { flex: 1; height: 8px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 11%, transparent); overflow: hidden; min-width: 40px }
+#tutor .pstop .psbar i { display: block; height: 100%; border-radius: inherit; background: #2e9e5b; transition: width .4s ease }
+#tutor .pstop .psbar0 { flex: 1 } #tutor .pstop .adstat { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums }
+#tutor .pstitle { margin: 0; font-weight: 650; font-size: 1.05rem }
+#tutor .psw .psq { padding: 16px 16px 18px; border-radius: 18px } #tutor .psw .psq .prsay { font-size: 1.32rem; line-height: 1.35 }
+#tutor .psw .psq .adfocus { display: block; background: none; padding: 0; margin: 0 0 6px; border-radius: 0 } #tutor .psfoc { opacity: .85 }
+/* the words Profe says: waiting (not said yet), now (word by word), said */
+#tutor .psl { margin: 0; line-height: 1.42; transition: opacity .25s ease }
+#tutor .ps-en { display: block; font-size: .9rem; font-weight: 400; color: var(--muted); line-height: 1.35; margin-top: 2px }
+#tutor .psw [data-ps]:not([data-ps="q"]) { transition: opacity .28s ease, transform .28s ease }
+#tutor .psw .ps-wait { opacity: 0; transform: translateY(4px); max-height: 0 !important; min-height: 0 !important; overflow: hidden; margin-top: -10px !important; margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border-width: 0 !important; pointer-events: none }
+#tutor .ps-now .ps-t .w { opacity: .38; transition: opacity .12s linear } #tutor .ps-now .ps-t .w.on { opacity: 1 }
+#tutor .psq .ps-now .ps-t .w { opacity: .5 } #tutor .psq .ps-now .ps-t .w.on { opacity: 1 }
+@media (prefers-reduced-motion: reduce) { #tutor .psw [data-ps], #tutor .ps-now .ps-t .w { transition: none; transform: none } }
+/* Profe's bubble and yours */
+#tutor .psprofe { display: grid; grid-template-columns: 44px 1fr; gap: 10px; align-items: start } #tutor .psprofe .av { width: 44px; height: 44px }
+#tutor .psbub { background: var(--surface); border: 1px solid var(--line); border-radius: 6px 18px 18px 18px; padding: 12px 14px; display: grid; gap: 8px } #tutor .psbub .psl .ps-t { font-size: 1.18rem; font-weight: 600 } #tutor .psbub .say { vertical-align: middle }
+#tutor .psyou { display: flex; justify-content: flex-end } #tutor .psyou p { margin: 0; max-width: 86%; padding: 9px 14px; border-radius: 18px 6px 18px 18px; background: color-mix(in srgb, #2e9e5b 15%, var(--surface)); line-height: 1.4 } #tutor .psyou i { font-style: normal; font-weight: 800; color: #1f7a45 }
+#tutor .psk { font-size: .8rem; font-weight: 600; color: var(--muted); margin: 0 }
+#tutor div.pstask { border-radius: 14px; background: color-mix(in srgb, var(--cobalt) 8%, var(--surface)); border-color: transparent; font-weight: 600 } #tutor div.pstask .psk { display: block; margin-bottom: 2px; color: var(--cobalt) }
+/* the one feedback card */
+#tutor .psfb { border-radius: 18px; padding: 14px 16px; display: grid; gap: 10px; border: 1px solid transparent; animation: psin .22s ease } @keyframes psin { from { transform: translateY(6px); opacity: .4 } to { transform: none; opacity: 1 } }
+#tutor .psfb p { margin: 0 } #tutor .psfb.ok { background: color-mix(in srgb, #2e9e5b 12%, var(--surface)); border-color: color-mix(in srgb, #2e9e5b 35%, transparent) }
+#tutor .psfb.bad { background: color-mix(in srgb, #e08a00 11%, var(--surface)); border-color: color-mix(in srgb, #e08a00 38%, transparent) }
+#tutor .psfb.show { background: var(--surface); border-color: var(--line) }
+#tutor .psh { display: flex; align-items: center; gap: 10px } #tutor .psh .psl { flex: 1; font-weight: 700; font-size: 1.08rem } #tutor .psh .ps-en { font-size: .88rem }
+#tutor .psi { width: 28px; height: 28px; flex: none; display: grid; place-items: center; border-radius: 50%; font-style: normal; font-weight: 800; color: #fff; background: #2e9e5b } #tutor .psfb.bad .psi { background: #c97700 } #tutor .psfb.show .psi { background: var(--cobalt) }
+#tutor .pstries { font-size: .82rem; font-weight: 600; color: var(--muted); white-space: nowrap }
+#tutor .pssaid { line-height: 1.4 } #tutor .psgood { color: #1f7a45; line-height: 1.4 } #tutor .psgood i { font-style: normal; font-weight: 800 }
+#tutor .psfix .ps-t { font-size: 1.05rem } #tutor .psans .ps-t { font-size: 1.22rem; font-weight: 650 } #tutor .psans .say, #tutor .psex .say { vertical-align: middle } #tutor .pslead { font-weight: 600 }
+#tutor .psfb .adshape { margin: 0; background: color-mix(in srgb, var(--surface) 75%, transparent) }
+#tutor .psmore { font-size: .95rem } #tutor .psmore summary { cursor: pointer; font-weight: 600; color: var(--cobalt); min-height: 32px; display: inline-flex; align-items: center; list-style: none } #tutor .psmore summary::-webkit-details-marker { display: none } #tutor .psmore summary::after { content: "›"; margin-left: 6px; transform: rotate(90deg); transition: transform .2s } #tutor .psmore[open] summary::after { transform: rotate(-90deg) } #tutor .psmore p { margin: 4px 0; line-height: 1.42 }
+#tutor .psfb > .btn { justify-self: start } #tutor .pspol { margin: 8px 0 0; line-height: 1.4 } #tutor .pspol s { color: var(--muted) }
+#tutor .sywrap .sycard .syask .ps-en { color: #5a6680 } #tutor .wbwrap .wbuse .wbfix { display: grid; gap: 8px }
+:root[data-theme="dark"] #tutor .psgood, :root[data-theme="dark"] #tutor .psyou i { color: #7fd6a3 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #tutor .psgood, :root:not([data-theme="light"]) #tutor .psyou i { color: #7fd6a3 } }
+@media (max-width: 380px) { #tutor .t-enbtn { padding: 6px 8px; font-size: .86rem; gap: 5px } #tutor .hfchip { padding-left: 8px; padding-right: 8px } }

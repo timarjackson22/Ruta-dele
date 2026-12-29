@@ -114,14 +114,14 @@
       if (L.mode === "ff") { const e = L.items.find((x) => x.k !== it.k) || it; P.push(["Careful: these Spanish words look like English ones.", false], ["«" + e.w + "»", true], ["means «" + wbEn(e.en) + "».", false]); }
       else wbEgs(it).forEach((e) => { if (L.g === "en") P.push([cap(e.src) + " becomes", false], [wbShow(e).split(" / ")[0] + ".", true]); else P.push([cap(e.src) + ",", true], [e.w + ".", true]); });
     } else if (it.again) P.push(["Let's try this one again.", false]);
-    if (L.mode === "ff") P.push(["What does", false], ["«" + it.w + "»", true], ["mean in English?", false]);
+    if (L.mode === "ff") P.push(["What does", false], [it.w, true], ["mean in English?", false]);
     else if (L.g === "en") P.push(["How would you say «" + it.src + "»?", false]);
     else P.push([cap(it.src) + ":", true], [wbEn(it.en) + "?", false]);
     wbSay(P, true);
   }
   const cap = (s) => String(s).charAt(0).toUpperCase() + String(s).slice(1);
-  function wbSay(parts, thenListen, done) {
-    try { speakMixed(parts, () => { if (done) done(); if (thenListen && PR && PR.kind === "wb" && PR.autoMic && CAN_MIC && !PR.over && !PR.end) listen(prAnswer); }); } catch (e) { if (done) done(); }
+  function wbSay(parts, thenListen, done, beats) { /* v455: beats = the same words as lines of the card, lit as they are said */
+    try { (beats ? (f) => psSay(beats, f) : (f) => speakMixed(parts, f))(() => { if (done) done(); if (thenListen && PR && PR.kind === "wb" && PR.autoMic && CAN_MIC && !PR.over && !PR.end) listen(prAnswer); }); } catch (e) { if (done) done(); }
   }
   const WB_SHOW = /^(no s[eé]|no lo s[eé]|ni idea|show( me)?( the)? answer|i don'?t know|dime( la respuesta)?|me rindo|give up|reveal)(?![\p{L}])/iu, WB_NEXT = /^(siguiente|next|otra|vale|ok|sigue|continue)(?![\p{L}])/iu, WB_END = /^(termina(r)?|terminamos|basta|stop|end( the)? (practice|session)|i'?m done|that'?s all)$/i, WB_SKIP = /^(skip|salta|pasa|paso)$/i;
   function wbAnswer(said) {
@@ -148,8 +148,8 @@
     const clue = "🧩 " + target.split(" ").map((w) => adGap(w, lvl)).join(" ");
     PR.fb = { ok: false, lines: [why, clue], left: 3 - PR.tries };
     try { logMsg("a", "¡Casi! " + why + " " + clue); } catch (e) {}
-    tRender();
-    wbSay([["¡Casi!", true], [lvl >= 2 ? "Te doy otra pista." : "Inténtalo otra vez.", true]], true);
+    PR.fb.lead = lvl >= 2 ? PS_ES.clue2 : PS_ES.retry;
+    wbSay(null, true, null, [{ id: "v", t: "¡Casi!" }, psOn() && TS.speakEn !== false && why.length <= 110 && !/→/.test(why) ? { id: "x", t: why, es: false } : { hold: 1, id: "x" }, { id: "t", t: PR.fb.lead, with: ["c"] }]); tRender();
   }
   function wbFinish(pass, gaveUp, tilde) {
     const it = PR.it, ease = pass ? (PR.tries <= 1 ? 3 : 2) : 1;
@@ -158,15 +158,15 @@
     if (!pass || PR.tries > 1) { PR.relearn = PR.relearn.filter((x) => x.it.k !== it.k); PR.relearn.push({ it, n: 4 }); } // back after three other words
     PR.hist.push({ k: it.k, w: it.w, ok: pass, first: pass && PR.tries <= 1 });
     const [pes, pen] = tpick(pass ? (PR.tries > 1 ? TEACH.again : TEACH.first) : TEACH.reveal);
-    PR.fb = { ok: pass, gaveUp, tilde, praise: pes + " " + pen };
+    PR.fb = { ok: pass, gaveUp, tilde, praise: [psEmo(pes), pen] };
     PR.step = "use"; PR.utries = 0; PR.ufb = null;
     try { logMsg("a", (pass ? "✓ " : "") + it.w + (it.n ? " — " + it.n : "")); } catch (e) {}
     tRender();
-    const L = it.L, fem = wbFem(it), P = [[pes.replace(/[^\p{L}\p{P}\s]/gu, "").trim(), true]];
-    if (!pass) { if (L.mode === "ff") P.push(["«" + it.w + "»", true], ["means «" + wbEn(it.en) + "».", false]); else P.push(["The answer is", false], [wbShow(it).split(" / ")[0] + ".", true]); }
-    P.push(["Now use", false], [it.w, true]); if (fem) P.push(["or", false], [fem, true]); P.push([L.use + ".", false]);
-    wbSay(P, true);
+    const L = it.L, B = [{ id: "v", t: psEmo(pes) }];
+    if (!pass || L.mode === "ff") B.push({ id: "a", t: it.w }); 
+    B.push({ id: "u", t: wbUseLine(it), es: false }); wbSay(null, true, null, B); tRender();
   }
+  const wbUseLine = (it) => "Now use «" + it.w + "»" + (wbFem(it) ? " or «" + wbFem(it) + "»" : "") + " " + it.L.use + "."; /* v455: said exactly as shown */
   function wbUse(s) {
     const it = PR.it; if (WB_SKIP.test(s)) return wbUseDone(false, true);
     PR.utries++;
@@ -174,8 +174,7 @@
     if (used && words >= 2) return wbUseDone(true, false, s);
     if (PR.utries >= 2) return wbUseDone(false, false, s);
     PR.ufb = { ok: false, line: used ? "Make it a short sentence, not just the word." : "I didn't hear «" + it.w + "» in your sentence." };
-    tRender();
-    wbSay([[used ? "Make it a short sentence." : "I didn't hear the word. Try once more.", false]], true);
+    wbSay(null, true, null, [{ id: "u2", t: PR.ufb.line, es: false }]); tRender();
   }
   // v337: a sentence that uses the word is said back («Dijiste: …»), then checked — by the AI brain when there is one, else by the
   // offline checker — and every correction and a more natural version are shown AND said, one by one.
@@ -183,12 +182,12 @@
     const it = PR.it; PR.over = true; PR.done++; PR.ufb = { ok, skipped, said, checking: ok };
     try { stopListening(); } catch (e) {}
     tRender();
-    if (!ok) { wbSay([["Here's an example:", false], [it.ex[0], true]], false); return; }
+    if (!ok) { wbSay(null, false, null, [{ id: "e", t: it.ex[0] }]); tRender(); return; }
     const g = PR.ugen = (PR.ugen || 0) + 1, sameItem = () => PR && PR.kind === "wb" && PR.ugen === g && PR.it === it;
     let spoke = false, res = null;
-    const part2 = () => { if (!spoke || !res || !sameItem()) return; PR.ufb.checking = false; PR.ufb.res = res; tRender(); const P = wbCorrSpeech(res); if (P.length) wbSay(P, false); };
+    const part2 = () => { if (!spoke || !res || !sameItem()) return; PR.ufb.checking = false; PR.ufb.res = res; const B = wbBeats(res); if (B.length) wbSay(null, false, null, B); tRender(); };
     wbCheck(said, it).then((r) => { res = r || { fixes: [], fixed: said, better: "", by: "none" }; part2(); });
-    wbSay([["¡Bien usado!", true], ["Dijiste:", true], [said.replace(/[.!?]*$/, "") + ".", true]], false, () => { spoke = true; part2(); });
+    wbSay(null, false, () => { spoke = true; part2(); }, [{ id: "v", t: "¡Bien usado!" }, { id: "s", t: "Dijiste: " + said.replace(/[.!?]*$/, "") + "." }]); tRender();
   }
   // the learner's sentence, checked: { fixes: [{from, to, why}], fixed, better, ok, by: "ai" | "checker" }
   async function wbCheck(said, it) {
@@ -205,6 +204,11 @@
     let fixed = said; fx.forEach((f) => { fixed = fixed.replace(new RegExp("(^|[^\\p{L}])" + f.from.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}])", "iu"), (m0, a) => a + f.to); });
     return { by: "checker", ok: !fx.length, fixes: fx.slice(0, 3).map((f) => ({ from: f.from, to: f.to, why: f.why || "" })), fixed, better: "" };
   }
+  /* v455: the corrections as beats, one line of the card each: «Say X, not Y. why» → the sentence → more natural */
+  function wbBeats(r) { const B = [], q = (t) => String(t).replace(/[.!?]*$/, "") + ".";
+    if (r.fixes.length) { r.fixes.forEach((f, i) => B.push({ id: "f" + i, t: wbFixLine(f), es: false })); B.push({ id: "w", t: q(r.fixed) }); } else if (r.by === "ai") B.push({ id: "w0", t: "¡Perfecto! No hay errores." });
+    if (r.better) B.push({ id: "b", t: "Más natural: " + q(r.better) }); return B; }
+  const wbFixLine = (f) => "Say «" + f.to + "», not «" + f.from + "»." + (f.why ? " " + cap(f.why).replace(/[.]*$/, ".") : "");
   function wbCorrSpeech(r) {
     const P = [];
     if (r.fixes.length) {
@@ -229,7 +233,7 @@
   }
   function wbHTML() {
     if (PR.step === "choose") return wbChooser();
-    let h = '<div class="tscroll adwrap wbwrap"><div class="row adexit" style="justify-content:space-between;align-items:center"><button class="btn small" data-act="pr-exit">‹ All practice</button><span class="small muted adstat">' + (PR.src.mode === "list" ? esc(wbList0(PR.src.id).t) : "Mix") + " · " + Math.min(PR.asked.size, PR.max) + " of " + PR.max + "</span></div>";
+    let h = '<div class="tscroll adwrap wbwrap psw">' + psTop(Math.max(0, PR.asked.size - (PR.over || PR.end ? 0 : 1)), PR.max, Math.min(PR.asked.size, PR.max) + " of " + PR.max); /* v455 */
     if (PR.end) {
       const n = new Set(PR.hist.map((x) => x.k)).size, miss = [...new Set(PR.hist.filter((x) => !x.first).map((x) => x.w))];
       h += '<div class="prbox ok wbdone"><p><b>🎉 ' + (n ? "Session done!" : "Nothing to practise yet") + "</b></p>" + (n ? '<p class="small">' + n + " words · " + PR.first + " right first time." + (miss.length ? ' Review again soon: <span lang="es">' + miss.map(esc).join(", ") + "</span>." : "") + " Your Library list and Flashcards now show these words' review status.</p>" : '<p class="small">Practise a list first: open Word Builder in the Library, or choose a list here.</p>') +
@@ -250,18 +254,19 @@
         (fb.tilde ? '<p class="small">' + esc(fb.tilde) + "</p>" : "") + (it.n ? '<p class="small wbnote">' + esc(it.n) + "</p>" : !fb.ok ? '<p class="small wbnote">' + esc(L.how.split(". ")[0]) + ".</p>" : "") + "</div>";
     }
     h += "</div>";
-    if (fb && !fb.ok && PR.step === "build") h += '<div class="prbox bad"><p><b>¡Casi!</b> <span class="muted">' + (fb.left === 1 ? "One more try, then I'll show you." : "Try again: " + fb.left + " tries left.") + "</span></p>" + fb.lines.map((l) => (/^🧩/.test(l) ? '<p class="adshape"><span aria-hidden="true">🧩</span> ' + esc(l.replace(/^🧩\s*/, "")).replace(/_+/g, (m) => '<i aria-label="' + m.length + ' letters">' + "_".repeat(m.length) + "</i>") + "</p>" : "<p>" + esc(l) + "</p>")).join("") + "</div>";
-    if (PR.step === "use" && !PR.over) {
-      h += '<div class="prbox ' + (fb.ok ? "ok" : "") + '"><p><b>' + esc(fb.ok ? fb.praise : "Here's the word.") + '</b></p><p>Now use <b lang="es">' + esc(it.w) + "</b>" + (wbFem(it) ? ' or <b lang="es">' + esc(wbFem(it)) + "</b>" : "") + " " + esc(L.use) + ".</p>" + (PR.ufb ? '<p class="small">' + esc(PR.ufb.line) + "</p>" : "") + "</div>";
-    }
-    if (PR.over) {
-      const u = PR.ufb, r = u.res; h += '<div class="prbox ' + (u.ok ? "ok" : "") + ' wbuse">' + (u.ok ? '<p><b>¡Bien usado!</b></p><p class="small muted">Dijiste · you said:</p><p class="wbsaid" lang="es">' + esc(u.said) + "</p>" +
-        (u.checking ? '<p class="small muted wbchk">Checking your sentence…</p>' : r && r.fixes.length ? '<div class="wbfix"><p><b>' + (r.fixes.length === 1 ? "One thing to fix" : "Let's fix " + r.fixes.length + " things") + "</b></p><ul>" + r.fixes.map((f) => '<li><s lang="es">' + esc(f.from) + '</s> → <b lang="es">' + esc(f.to) + "</b>" + (f.why ? ' <span class="small muted">· ' + esc(f.why) + "</span>" : "") + "</li>").join("") + '</ul><p class="small muted">Corrected:</p><p lang="es"><b>' + esc(r.fixed) + "</b> " + sayBtn(r.fixed) + "</p></div>"
-          : r && r.by === "ai" ? '<p class="small">✓ No mistakes. ¡Perfecto!</p>' : "") +
-        (r && r.better ? '<p class="small muted">Even more natural:</p><p lang="es">' + esc(r.better) + " " + sayBtn(r.better) + "</p>" : "") +
-        (r && r.by === "checker" ? '<p class="small muted wbnoai">Checked by the offline checker, which catches only common slips. Turn on an AI brain in Profe › Settings for full corrections.</p>' : "") : "") +
-        '<p class="small muted">' + (u.ok ? "Another example:" : "An example:") + '</p><p lang="es">' + esc(it.ex[0]) + " " + sayBtn(it.ex[0]) + '</p><p class="small muted">' + esc(it.ex[1]) + "</p></div>";
-    }
+    /* v455: one card for each moment, in the words Profe says */
+    if (fb && !fb.ok && PR.step === "build") h += psFb({ ok: false, praise: ["¡Casi!", "Almost!"], left: fb.left, fix: fb.lines[0], clue: fb.lines[1], lead: fb.lead });
+    if (PR.step === "use" && !PR.over) h += psFb({ ok: fb.ok, show: !fb.ok, praise: fb.praise, html: psL("u", "", "", { html: esc(wbUseLine(it)).replace(/«([^»]+)»/g, '<b lang="es">$1</b>'), enl: 1, cls: "pstask" }) + (PR.ufb ? psL("u2", PR.ufb.line, "", { enl: 1, cls: "psfix" }) : "") });
+    if (PR.over) { const u = PR.ufb, r = u.res; let x = "";
+      if (u.ok) { x += psL("s", "Dijiste: " + u.said, "", { cls: "wbsaid" });
+        if (u.checking) x += '<p class="small muted wbchk">Checking your sentence…</p>';
+        else if (r && r.fixes.length) x += '<div class="wbfix">' + r.fixes.map((f, i) => psL("f" + i, wbFixLine(f), "", { enl: 1, cls: "psfix", html: "Say <b lang=\"es\">" + esc(f.to) + '</b>, not <s lang="es">' + esc(f.from) + "</s>." + (f.why ? " " + esc(cap(f.why).replace(/[.]*$/, ".")) : "") })).join("") + psL("w", r.fixed, "", { cls: "psans", after: " " + sayBtn(r.fixed) }) + "</div>";
+        else if (r && r.by === "ai") x += psL("w0", "¡Perfecto! No hay errores.", "Perfect! No mistakes.");
+        if (r && r.better) x += psL("b", "Más natural: " + r.better, "Even more natural", { cls: "psans", after: " " + sayBtn(r.better) });
+        if (r && r.by === "checker") x += '<p class="small muted wbnoai">Checked by the offline checker, which catches only common slips. Turn on an AI brain in Profe › Settings for full corrections.</p>';
+        x += '<details class="psmore"><summary>Another example</summary><p lang="es">' + esc(it.ex[0]) + " " + sayBtn(it.ex[0]) + '</p><p class="small muted">' + esc(it.ex[1]) + "</p></details>"; }
+      else x += '<p class="psk">An example</p>' + psL("e", it.ex[0], it.ex[1], { after: " " + sayBtn(it.ex[0]) });
+      h += psFb({ ok: u.ok, show: !u.ok, praise: u.ok ? ["¡Bien usado!", "Well used!"] : ["Por ejemplo:", "For example:"], html: x }).replace("psfb ", "psfb wbuse "); }
     h += "</div>";
     if (PR.over) return h + '<div class="prnextbar"><button class="btn primary prnext" data-act="pr-next">Next <span aria-hidden="true">›</span></button></div>';
     const btns = PR.step === "build" ? '<div class="row adbtns"><button class="btn small" data-act="wb-show">Show the answer</button></div>' : '<div class="row adbtns"><button class="btn small" data-act="wb-skip">Skip the sentence</button></div>';

@@ -305,7 +305,7 @@
       audio.forEach((p) => { const d = p.inlineData, r = +((/rate=(\d+)/.exec(d.mimeType || "") || [])[1]) || NV_R, x = nvPcm(d.data); nvFeed(LVT.it, r === NV_R ? x : nvResample(x, r, NV_R)); }); }
     if (sc.generationComplete || sc.turnComplete) { if (LVT.it && !LVT.it.done) nvDone(LVT.it); if (sc.turnComplete) { LVT.skip = false; if (!LVT.it && LVT.inT) lvUser(); } }
     lvBye(); }
-  function VCfb(f) { try { window.__vcFb({ right: "", fixes: ["«" + f.wrong + "» → «" + f.right + "»" + (f.en ? " · " + f.en : "")] }); } catch (e) {} }
+  function VCfb(f) { try { window.__vcFb({ now: 1, right: "", fixes: ["«" + f.wrong + "» → «" + f.right + "»" + (f.en ? " · " + f.en : "")] }); } catch (e) {} }
   function lvBye() { if (LVT.bye && !LVT.it && !LVT.inT) { LVT.bye = 0; const w = LVT.ws; LVT.ws = null; LVT.ready = false; if (w) w.__end(); if (LVT.on) lvOpen(); } }
   function lvNew() { const I = lvCall(), u = { text: "", lang: ttsLangSafe(), rate: 1, pitch: 1, __lv: 1, __es: true }; const it = LVT.it = nvItem(u, ""); const lat = LVT.seen ? Date.now() - LVT.seen : 0; NV.play.push(it); I.AV.q++; I.diag(u);
     u.onstart = () => { try { u.__vd.start = performance.now(); I.begin(u); I.grow(u); } catch (e) {} };

@@ -1537,6 +1537,10 @@
   "voice": "pending",
   "why": "video page controls: pause/resume covered; captions and words by touch"
  },
+ "vc-en": {
+  "voice": "unsuitable",
+  "why": "captions toggle on the call screen"
+ },
  "vc-cc": {
   "voice": "unsuitable",
   "why": "captions toggle on the call screen"

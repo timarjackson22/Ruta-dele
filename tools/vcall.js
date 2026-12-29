@@ -1051,10 +1051,10 @@
         (VC.audioOnly ? '<span class="vc-audio"><span class="vc-aav">' + esc(pName()[0]) + "</span><small>Audio only · the animation couldn’t load</small></span>" : '<span class="vc-face">' + face + '<span class="vc-thk" aria-hidden="true"><i></i><i></i><i></i></span></span>') + "</button>" +
       '<div class="vc-say" aria-hidden="true"><span class="vc-wave">' + "<i></i>".repeat(13) + '</span><span class="vc-saytx" id="vc-say"></span></div>' +
       '<video class="vc-self" id="vc-self" playsinline muted autoplay hidden aria-label="Your camera (only on your screen)"></video>' +
-      '<div class="vc-bottom"><div class="vc-card"' + (VC.cc ? "" : ' data-off="1"') + '><div class="vc-cardh"><span>Subtítulos en vivo</span><span class="vc-ccchip">' + vcI("cc") + "<b>" + (VC.cc ? "activados" : "desactivados") + "</b></span></div>" +
+      '<div class="vc-bottom"><div class="vc-card"' + (VC.cc ? "" : ' data-off="1"') + '><div class="vc-cardh"><span class="vc-ccchip">' + vcI("cc") + "<b>Subtítulos " + (VC.cc ? "activados" : "desactivados") + '</b></span><button type="button" class="vc-enchip" role="switch" data-act="vc-en" aria-pressed="' + !TS.noEnLine + '" aria-checked="' + !TS.noEnLine + '" aria-label="English under what Profe says">English<i class="ensw" aria-hidden="true"></i></button></div>' + /* v455: the English switch is in the call too */
         '<div class="vc-fb" id="vc-fb" hidden aria-live="polite"></div>' + /* v398: ✓ right / ✗ to fix */
-        '<p class="vc-spk" id="vc-spk"></p>' +
-        '<div class="vc-cap" id="vc-cap" aria-live="off"' + (VC.cc ? "" : " hidden") + '><p class="vc-you" id="vc-you"></p><p class="vc-pro" id="vc-pro"></p></div>' +
+        '<div class="vc-q" id="vc-q" hidden></div><p class="vc-spk" id="vc-spk"></p>' + /* v455: what Profe just asked stays while you answer */
+        '<div class="vc-cap" id="vc-cap" aria-live="off"' + (VC.cc ? "" : " hidden") + '><p class="vc-you" id="vc-you"></p><p class="vc-pro" id="vc-pro"></p><p class="vc-en" id="vc-en" lang="en" hidden></p></div>' +
         '<button type="button" class="vc-hint" id="vc-hint" data-act="vc-tap"></button></div>' + /* v380: the pill says «Tap to interrupt», so tapping it must interrupt */
         /* v379 (FR-19): type instead of speaking — hidden until tapped, or shown after two audio failures in a row */
         '<form class="vc-type" id="vc-type" hidden autocomplete="off"><input id="vc-tin" type="text" lang="es" enterkeyhint="send" placeholder="Escribe aquí…" aria-label="Type your answer to ' + esc(pName()) + '"><button type="submit" class="vc-tsend" data-act="vc-tsend" aria-label="Send">' + vcI("send") + "</button></form>" +
@@ -1132,7 +1132,7 @@
     const proOn = VC.st !== "listening" && !!(p && (p.querySelector("span.said, span.on") || (!p.querySelector("span") && p.textContent.trim())));
     if (box) box.classList.toggle("pro-on", proOn);
     const you = VC.st === "listening" || (!proOn && !!(y && y.textContent.trim()));
-    const kt = (you ? "Tú" : pName() + " · " + vcLook()).toUpperCase(); if (k && k.textContent !== kt) k.textContent = kt;
+    const kt = (you ? "Tú" : pName() + " · " + vcLook()).toUpperCase(); if (k && k.textContent !== kt) k.textContent = kt; try { vcAsked(); } catch (e) {}
   }
   /* v440 (Tab S9 FE 18 Dec 20:10:57: «Déjame pensar…» then 67 s of «thinking» until a tap): Profe never sits thinking for ever — after
      25 s with nothing said (and the phone's model not loading) the reply is dropped, he says so and listens again */
@@ -1156,11 +1156,25 @@
   }
   const vcPlain = (t) => String(t || "").replace(/\*\*|__|`|#+\s/g, "").replace(/\[[^\]]*\]\([^)]*\)/g, "").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/\n+/g, " ").replace(/\s{2,}/g, " ").trim();
   const CAP = { gen: -1, text: "", n: 0 };
+  /* v455 (learner 28 Dec: «the English on/off… was intended to help persons understand what Profe says in Spanish»): with English on,
+     the sentence Profe is saying has its English under it, and it changes when he goes on to the next one. Known lines first, then the
+     phone's own translator (free). His English sentences have nothing under them; English off = nothing at all. */
+  const CEN = { k: -1, S: [] };
+  function cenPlan() { const T = CAP.text, S = []; let w = 0; (T.match(/[^.!?…]+[.!?…»)"”]*|[.!?…]+/g) || []).forEach((x) => { const n = avWords(x).length; if (!n) return; S.push({ a: w, b: w + n, t: x.trim(), en: "" }); w += n; });
+    CEN.S = S.map((x) => { const o = CEN.S.find((y) => y.t === x.t); if (o) { o.a = x.a; o.b = x.b; return o; } return x; });
+    if (!TS.noEnLine) CEN.S.forEach((x) => { if (x.asked) return; x.asked = 1; let es = false; try { es = /[¿¡]/.test(x.t) || (isSpanish(x.t) && !(window.__isEnTurn && window.__isEnTurn(x.t))); } catch (e) {} if (!es || !window.__psEnglish) return; window.__psEnglish(x.t, (en) => { x.en = en; cenShow(CEN.k); vcAsked(); }); }); }
+  function cenShow(k) { const el = document.getElementById("vc-en"); if (!el) return; if (VC.st === "listening") { el.hidden = true; return; } CEN.k = k; const x = CEN.S.find((y) => k >= y.a && k < y.b), en = !TS.noEnLine && VC.cc && x ? x.en : ""; if (el.textContent !== en) el.textContent = en; el.hidden = !en; }
+  /* while the learner answers, what Profe just asked stays above their words, with its English when the switch is on */
+  function vcAsked() { const q = document.getElementById("vc-q"), p = document.getElementById("vc-pro"); if (!q) return; const S = CEN.S, on = VC.cc && VC.st === "listening" && S.length && !(p && p.textContent.trim() && p.offsetParent);
+    if (!on) { if (!q.hidden) q.hidden = true; return; } const x = [...S].reverse().find((y) => /\?/.test(y.t)) || S[S.length - 1], en = !TS.noEnLine && x.en ? x.en : "", h = '<b>' + esc(x.t) + "</b>" + (en ? '<span lang="en">' + esc(en) + "</span>" : "");
+    if (q.dataset.sig !== h) { q.dataset.sig = h; q.innerHTML = h; } q.hidden = false; const e = document.getElementById("vc-en"); if (e) e.hidden = true; }
+  window.__vcEnUI = () => { const b = document.querySelector("#vcall .vc-enchip"); if (b) { b.setAttribute("aria-pressed", String(!TS.noEnLine)); b.setAttribute("aria-checked", String(!TS.noEnLine)); } if (!TS.noEnLine) cenPlan(); cenShow(CEN.k); vcAsked(); if (b) vcToast(TS.noEnLine ? "English off · solo español" : "English on · under what Profe says"); };
   function capAdd(t) { // a new spoken part: add it to this turn's caption, return the index of its first word
     t = vcPlain(t); if (!t) return CAP.n;
     if (CAP.gen !== VC.gen) { CAP.gen = VC.gen; CAP.text = ""; CAP.n = 0; }
     const at = CAP.n; if (CAP.text.endsWith(t)) return Math.max(0, CAP.n - avWords(t).length); // the same part again ("repeat")
-    CAP.text = CAP.text ? CAP.text + " " + t : t; CAP.n = avWords(CAP.text).length; capPaint(); return at;
+    if (!CAP.text) { CEN.S = []; cenShow(-1); }
+    CAP.text = CAP.text ? CAP.text + " " + t : t; CAP.n = avWords(CAP.text).length; capPaint(); try { cenPlan(); } catch (e) {} return at;
   }
   /* v398: the ✓ / ✗ panel of a teaching reply (from trdMark); cleared by the next reply without one, the next turn, or the end of the call */
   /* v400 (learner, 10 Dec 10:11, screenshot: «Right · ¡Eso es! duelen…» — «when it says right I think my whole sentence is correct; prefer
@@ -1170,15 +1184,22 @@
        listening, or after 14 s at most. */
   let FBT = null, FBW = null;
   function vcFbOut(ms) { if (window.__fbKeep) return; const el = document.getElementById("vc-fb"); if (!el || el.hidden || el.classList.contains("vc-fb-out")) return; clearTimeout(FBT);
-    FBT = setTimeout(() => { el.classList.add("vc-fb-out"); setTimeout(() => { if (el.classList.contains("vc-fb-out")) { el.hidden = true; el.innerHTML = ""; el.classList.remove("vc-fb-out"); } }, 750); }, Math.max(0, ms || 0)); }
+    FBT = setTimeout(() => { fbSync(Infinity); el.classList.add("vc-fb-out"); fbCard(0); setTimeout(() => { if (el.classList.contains("vc-fb-out")) { el.hidden = true; el.innerHTML = ""; el.classList.remove("vc-fb-out"); } }, 750); }, Math.max(0, ms || 0)); }
   window.__vcFbOut = vcFbOut;
+  /* v455: each row of the panel opens when Profe says it and the one being said is lit; the running caption steps aside meanwhile, so the
+     same words are never on the screen twice */
+  const fbK = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+  const fbCard = (on) => { const c = document.querySelector("#vcall .vc-card"); if (c) c.classList.toggle("fbon", !!on); };
+  function fbSync(k) { const el = document.getElementById("vc-fb"); if (!el || el.hidden || !el.__k) return; const said = k === Infinity ? null : fbK((CAP.text.match(/[\p{L}\d'’]+/gu) || []).slice(0, k + 1).join(" ")); const R = [...el.children]; let last = -1;
+    R.forEach((r, i) => { const key = el.__k[i] || ""; if (said == null || !key || said.includes(key)) last = Math.max(last, i); });
+    if (last > (el.__last == null ? -1 : el.__last)) { el.__last = last; R.forEach((r, i) => { r.classList.toggle("fbw", i > last); r.classList.toggle("fbnow", i === last && said != null); }); try { R[last].scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} } }
   function vcFb(fb) { const el = document.getElementById("vc-fb"); if (!el) return; clearTimeout(FBT); clearInterval(FBW); el.classList.remove("vc-fb-out");
-    if (!fb || (!fb.right && !(fb.fixes || []).length)) { el.hidden = true; el.innerHTML = ""; return; }
+    if (!fb || (!fb.right && !(fb.fixes || []).length)) { el.hidden = true; el.innerHTML = ""; fbCard(0); return; }
     const q = (t) => esc(String(t)).replace(/«([^»]+)»/g, "<q>«$1»</q>");
     el.innerHTML = (fb.all ? '<div class="vc-fbr vc-fball"><i aria-hidden="true">✓</i><span><b>All correct</b>' + (fb.right ? " · " + q(fb.right.replace(/\.\s*$/, "")) : "") + "</span></div>"
       : fb.right ? '<div class="vc-fbr"><i aria-hidden="true">✓</i><span><b>You got right</b> · ' + q(fb.right.replace(/\.\s*$/, "")) + "</span></div>" : "") + (fb.fixes || []).map((x, k) => '<div class="vc-fbx"><i aria-hidden="true">' + (k + 1) + "</i><span><b>To fix</b> · " + q(x.replace(/\.\s*$/, "")) + "</span></div>").join("");
-    el.hidden = false; const t0 = Date.now(); let spoke = false;
-    FBW = setInterval(() => { if (el.hidden) { clearInterval(FBW); return; } const st = VC.st; if (st === "speaking") spoke = true;
+    el.hidden = false; el.__k = (fb.all ? [fb.right ? fbK(fb.right).slice(0, 9) : ""] : fb.right ? [fbK(fb.right).slice(0, 9)] : []).concat((fb.fixes || []).map((x) => fbK(x).slice(0, 12))); el.__last = null; [...el.children].forEach((r) => r.classList.add("fbw")); if (fb.now) fbSync(Infinity); /* live conversation: the correction arrives with or after the words, so it is simply shown beside the caption */ else if (VC.cc) fbCard(1); const t0 = Date.now(); let spoke = false;
+    FBW = setInterval(() => { if (el.hidden) { clearInterval(FBW); return; } const st = VC.st; if (st === "speaking") spoke = true; if ((spoke && st === "listening") || Date.now() - t0 > (spoke ? 13000 : 6000)) fbSync(Infinity);
       if ((spoke && st === "listening") || Date.now() - t0 > 14000) { clearInterval(FBW); vcFbOut(st === "listening" ? 1200 : 0); } }, 250); }
   window.__vcFb = (fb) => { try { vcFb(fb); } catch (e) {} };
   function capPaint() {
@@ -1192,6 +1213,7 @@
   }
   function capMark(c) {
     const p = document.getElementById("vc-pro"); if (!p || !c || c.capOff == null) return; const k = c.capOff + c.wi;
+    try { if (CEN.k !== k) cenShow(k); fbSync(k); } catch (e) {} /* v455 */
     const ons = p.querySelectorAll("span.on"); if (ons.length === 1 && +ons[0].dataset.w === k) return; ons.forEach((x) => x.classList.remove("on")); // v239: exactly one lit word
     p.querySelectorAll("span:not(.said)").forEach((x) => { if (+x.dataset.w < k) { x.classList.add("said"); x.classList.remove("fut"); } });
     const sp = p.querySelector('span[data-w="' + k + '"]'); if (!sp) return; sp.classList.add("on"); sp.classList.remove("fut"); vcSpk();
@@ -2101,7 +2123,7 @@
   function vcRepaint() { // the bar only, so the face and captions keep their state
     const root = document.getElementById("vcall"); if (!root) return; const tmp = document.createElement("div"); tmp.innerHTML = vcxHTML(); const nb = tmp.querySelector(".vc-bar"), ob = root.querySelector(".vc-bar"); if (nb && ob) ob.replaceWith(nb);
     const cap = root.querySelector("#vc-cap"); if (cap) cap.hidden = !VC.cc; root.classList.toggle("vc-noyou", vcTxt() === "pro");
-    const cd = root.querySelector(".vc-card"); if (cd) { if (VC.cc) delete cd.dataset.off; else cd.dataset.off = "1"; const cb = cd.querySelector(".vc-ccchip b"); if (cb) cb.textContent = VC.cc ? "activados" : "desactivados"; } /* v383 */
+    const cd = root.querySelector(".vc-card"); if (cd) { if (VC.cc) delete cd.dataset.off; else cd.dataset.off = "1"; const cb = cd.querySelector(".vc-ccchip b"); if (cb) cb.textContent = "Subtítulos " + (VC.cc ? "activados" : "desactivados"); } /* v383 */
   }
   const vcTxt = () => (!VC.cc ? "off" : TS.vc_you === false ? "pro" : "all");
   function vcToast(t) { const root = document.getElementById("vcall"); if (!root) return; let e = root.querySelector(".vc-toast"); if (!e) { e = document.createElement("p"); e.className = "vc-toast"; e.setAttribute("role", "status"); root.appendChild(e); } e.textContent = t; clearTimeout(VC.tt); VC.tt = setTimeout(() => e.remove(), 4500); }
@@ -2319,6 +2341,7 @@
         /* v433 (15 Dec: muted for 11 minutes, no word from Profe): after a minute on mute, one gentle question */
         if (vcAware()) VC.muteT = setTimeout(() => { if (!VC.on || !VC.muted) return; try { window.__vlog("call", "aware · a minute on mute: Profe checks in"); } catch (e) {} vcSay([["¿Seguimos? Toca el micrófono cuando quieras.", true]], () => { if (VC.muted) vcSet("muted", "You’re muted. Tap the mic to talk."); else vcListen(); }); }, window.__vcMuteMs || 60000); }
       else if (!AV.speaking) vcListen(); return; }
+    if (a === "vc-en") { if (window.__psToggle) window.__psToggle(); return; } /* v455 */
     if (a === "vc-cc") { VC.cc = !VC.cc; TS.vc_cc = VC.cc; tsave(); vcRepaint(); vcToast(VC.cc ? "Captions on" : "Captions off"); return; }
     if (a === "vc-rate") { const R = [0.8, 0.9, 1, 1.1], k = R.indexOf(vcRate()); TS.vc_rate = R[(k + 1) % R.length]; tsave(); window.__vcRate = TS.vc_rate; vcPaintBar(); return; }
     if (a === "vc-cam") { vcCam(); return; }

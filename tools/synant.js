@@ -86,7 +86,7 @@
   const syQ = (it) => (it.t === "s" ? "Dime un sinónimo de «" : "Dime un antónimo de «") + it.e.w + "».";
   function syAsk() {
     if (!PR || !PR.it) return; const go = () => { if (PR && PR.kind === "sy" && PR.autoMic && CAN_MIC && !PR.over) listen(prAnswer); };
-    let u; try { u = utter(syQ(PR.it), "es", 0.9); u.onend = go; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) { go(); }
+    psSay([{ id: "q", q: 1, t: syQ(PR.it) }], go); /* v455 */
   }
   const SY_SHOW = /^(no s[eé]|no lo s[eé]|ni idea|show( me)?( the)? answer|i don'?t know|dime( la respuesta)?|me rindo|give up|la respuesta|reveal)(?![\p{L}])/iu, SY_NEXT = /^(siguiente|next|otra|vale|ok|s[ií]|sigue|continue)(?![\p{L}])/iu, SY_END = /^(termina(r)?|terminamos|basta|stop|end( the)? (practice|session)|i'?m done|that'?s all)$/i, SY_SKIP = /^(skip|salta|pasa)$/i;
   function syAnswer(said) {
@@ -110,8 +110,8 @@
     const clue = "🧩 " + c.split(" ").map((w) => adGap(w, lvl)).join(" ") + " (" + c.replace(/\s/g, "").length + " letters)";
     PR.fb = { ok: false, said: s, lines: [line, clue], left: 3 - PR.tries };
     try { logMsg("a", "¡Casi! " + line + " " + clue); } catch (e) {}
-    tRender();
-    speakMixed([["¡Casi!", true], [lvl >= 2 ? "Te doy otra pista." : "Inténtalo otra vez.", true]], () => { if (PR && PR.kind === "sy" && PR.autoMic && CAN_MIC && !PR.over) listen(prAnswer); });
+    PR.fb.lead = lvl >= 2 ? PS_ES.clue2 : PS_ES.retry; const sf = psOn() && TS.speakEn !== false && line.length <= 110;
+    psSay([{ id: "v", t: "¡Casi!" }, sf ? { id: "x", t: line, es: false } : { hold: 1, id: "x" }, { id: "t", t: PR.fb.lead, with: ["c"] }], () => { if (PR && PR.kind === "sy" && PR.autoMic && CAN_MIC && !PR.over) listen(prAnswer); }); tRender();
   }
   function syFinish(pass, hit, gaveUp, why) {
     const it = PR.it, want = it.t === "s" ? it.e.syn : it.e.ant, g = pass ? (PR.tries <= 1 ? 3 : PR.tries === 2 ? 2 : 1) : 1; // v282: how hard it was = how many tries it took
@@ -119,13 +119,11 @@
     const ans = hit || want[0], others = want.filter((x) => x !== ans);
     PR.over = true; PR.done++; if (pass && PR.tries <= 1) PR.first++;
     const [pes, pen] = tpick(pass ? (PR.tries > 1 ? TEACH.again : TEACH.first) : TEACH.reveal);
-    PR.fb = { ok: pass, said: PR.fb && PR.fb.said, ans, others, g, ms, praise: pes + " " + pen, gaveUp, why };
+    PR.fb = { ok: pass, said: PR.fb && PR.fb.said, ans, others, g, ms, praise: [psEmo(pes), pen], gaveUp, why };
     PR.hist.push({ k: it.k, ok: pass, g });
     try { logMsg("a", pes + " " + (pass ? "✓ " : "") + "**" + ans + "**" + (others.length ? " — también: " + others.join(", ") : "")); } catch (e) {}
     try { stopListening(); } catch (e) {}
-    tRender();
-    const tam = others.length ? " También: " + others.slice(0, 3).join(", ") + "." : "";
-    speakMixed([[pes.replace(/[^\p{L}\p{P}\s]/gu, "").trim(), true], [(pass ? "«" + ans + "»." : "La respuesta: «" + ans + "».") + tam, true]], () => {});
+    psSay([{ id: "v", t: psEmo(pes) }, { id: "a", t: ans }, others.length ? { id: "o", t: "También: " + others.slice(0, 3).join(", ") + "." } : null], () => {}); tRender();
   }
   function syEnd() {
     if (!PR) return; const done = PR.done, first = PR.first; try { stopListening(); } catch (e) {}
@@ -135,8 +133,7 @@
   }
   function syHTML() {
     const it = PR.it, n = syCounts(PR.lv), left = Math.max(0, syNewLeft());
-    let h = '<div class="tscroll adwrap sywrap"><div class="row adexit" style="justify-content:space-between;align-items:center"><button class="btn small" data-act="pr-exit">‹ All practice</button><span class="small muted adstat">' + PR.lv.toUpperCase() + " · " + n.due + " due · " + Math.min(left, n.fresh) + " new today · " + n.seen + "/" + n.total + " started</span></div>";
-    h += "<h3>Synonyms &amp; antonyms</h3>";
+    let h = '<div class="tscroll adwrap sywrap psw">' + psTop(0, 0, n.due + " due · " + Math.min(left, n.fresh) + " new today"); /* v455 */
     if (!it) {
       const s = sySt(), idx = SY_LV.indexOf(PR.lv), nxt = SY_CARDS.filter((c) => SY_LV.indexOf(c.e.lv) <= idx && s.c[c.k]).map((c) => s.c[c.k].d).sort((a, b) => a - b)[0];
       h += '<div class="prbox ok sydone"><p><b>🎉 All caught up!</b></p><p class="small">' + PR.done + " cards this session, " + PR.first + " right first time." + (nxt ? " Next review in " + syWhen(Math.max(60e3, nxt - Date.now())) + "." : "") + "</p>" +
@@ -145,16 +142,14 @@
     }
     const want = it.t === "s" ? it.e.syn : it.e.ant, fb = PR.fb;
     h += '<div class="sycard' + (PR.over ? " over" : "") + '"><span class="sytag ' + (it.t === "s" ? "syn" : "ant") + '">' + (it.t === "s" ? "≈ Sinónimo" : "≠ Antónimo") + "</span>" + (PR.wasNew ? '<span class="synew">New</span>' : "") +
-      '<p class="syword" lang="es">' + esc(it.e.w) + " " + sayBtn(it.e.w) + '</p><p class="syen">' + esc(it.e.en) + " · " + (SY_POS[it.e.pos] || it.e.pos) + "</p>" +
-      (PR.over ? '<div class="syback"><p class="syans ' + (fb.ok ? "ok" : "bad") + '">' + (fb.ok ? "✓ " : "") + '<b lang="es">' + esc(fb.ans) + "</b> " + sayBtn(fb.ans) + "</p>" +
-        (fb.others.length ? '<p class="small">' + (it.t === "s" ? "Other synonyms" : "Other antonyms") + ': <span lang="es">' + fb.others.map(esc).join(", ") + "</span></p>" : "") +
+      '<p class="syword" lang="es">' + esc(it.e.w) + " " + sayBtn(it.e.w) + '</p><p class="syen">' + esc(it.e.en) + "</p>" +
+      (PR.over ? '<div class="syback"><p class="syans ' + (fb.ok ? "ok" : "bad") + '" data-ps="a">' + (fb.ok ? "✓ " : "") + '<b lang="es">' + esc(fb.ans) + "</b> " + sayBtn(fb.ans) + "</p>" +
+        (fb.others.length ? psL("o", "También: " + fb.others.slice(0, 3).join(", ") + ".", "Also (" + (it.t === "s" ? "same meaning" : "opposite") + ")", { cls: "small" }) : "") +
         '<p class="small muted">' + (it.t === "s" ? "Antonyms" : "Synonyms") + ': <span lang="es">' + ((it.t === "s" ? it.e.ant : it.e.syn).map(esc).join(", ") || "—") + "</span></p></div>"
-        : '<p class="syask">' + (it.t === "s" ? "Say or type a word that means the <b>same</b>." : "Say or type a word that means the <b>opposite</b>.") + "</p>") + "</div>";
-    if (fb && !fb.ok && !PR.over) h += '<div class="prbox bad"><p><b>¡Casi!</b> <span class="muted">' + (fb.left === 1 ? "One more try, then I'll show you." : "Try again: " + fb.left + " tries left.") + "</span></p>" + fb.lines.map((l) => (/^🧩/.test(l) ? '<p class="adshape"><span aria-hidden="true">🧩</span> ' + esc(l.replace(/^🧩\s*/, "")).replace(/_+/g, (m) => '<i aria-label="' + m.length + ' letters">' + "_".repeat(m.length) + "</i>") + "</p>" : "<p>" + esc(l) + "</p>")).join("") + "</div>";
-    if (PR.over) {
-      h += '<div class="prbox ' + (fb.ok ? "ok" : "bad") + ' syres"><p><b>' + esc(fb.praise) + "</b></p>" + (fb.ok ? "" : '<p class="small muted">' + (fb.gaveUp ? "Here's the answer." : (fb.why ? esc(fb.why) + " " : "") + "Here's the answer, after three tries.") + "</p>") +
-        "</div>";
-    } else h += '<div class="row adbtns"><button class="btn small" data-act="sy-show">Show the answer</button></div>';
+        : psL("q", syQ(it), it.t === "s" ? "Tell me a word that means the same." : "Tell me a word that means the opposite.", { cls: "syask" })) + "</div>";
+    if (fb && !fb.ok && !PR.over) h += psFb({ ok: false, praise: ["¡Casi!", "Almost!"], left: fb.left, fix: fb.lines[0], clue: fb.lines[1], lead: fb.lead });
+    if (PR.over) h += psFb({ ok: fb.ok, show: !fb.ok, praise: fb.praise, why: [fb.gaveUp ? "" : fb.why] });
+    else h += '<div class="row adbtns"><button class="btn small" data-act="sy-show">Show the answer</button></div>';
     h += "</div>";
     if (PR.over) return h + '<div class="prnextbar"><button class="btn primary prnext" data-act="pr-next">Next <span aria-hidden="true">›</span></button></div>';
     return h + '<div class="t-live" id="t-live" hidden></div><form class="tform" id="pr-form">' + (CAN_MIC ? '<button class="micbtn" type="button" data-act="pr-mic" aria-label="Speak">' + MIC + "</button>" : "") + '<label class="sr" for="pr-input">Type your answer</label><input id="pr-input" autocomplete="off" autocapitalize="off" placeholder="' + (CAN_MIC ? "Say or type" : "Type") + ' one word"><button class="btn primary" type="submit">OK</button></form>';
