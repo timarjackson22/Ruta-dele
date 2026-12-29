@@ -130,7 +130,7 @@ CSS = """
 @media print {
   @page { size: A4 landscape; margin: 12mm }
   body.ch-print-a4 > *:not(main), body.ch-print-a4 main > *:not(#app), body.ch-print-a4 .noprint, body.ch-print-a4 .tabbar, body.ch-print-a4 #tutor, body.ch-print-a4 header.top, body.ch-print-a4 .crumb, body.ch-print-a4 .ui-title, body.ch-print-a4 .chquiz { display: none !important }
-  body.ch-print-a4 #app, body.ch-print-a4 main { margin: 0 !important; padding: 0 !important; max-width: none !important }
+  body.ch-print-a4 #app, html body.ch-print-a4 main { margin: 0 !important; padding: 0 !important; max-width: none !important }
   body.ch-print-a4 .chpages { overflow: visible; padding: 0 } body.ch-print-a4 .chpage-a4 { margin: 0 !important; padding: 0 !important }
   body.ch-print-a4 .chpg { zoom: .97 !important; width: 1054px; height: 720px; margin: 0; border-radius: 0; box-shadow: none; break-after: page; page-break-after: always }
   body.ch-print-a4 .chpg:last-child { break-after: auto; page-break-after: auto }
