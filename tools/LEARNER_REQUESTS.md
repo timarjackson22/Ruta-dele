@@ -148,3 +148,5 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 29 Dec 07:55 (v460): many more picture exercises in Quick drill, every word of the picture dictionary covered, and more pictures → eleven kinds of exercise, 12 new topics, 510 words, a rotation that brings up every word.
 - 29 Dec 08:07 (v460, three S24 logs): «It was listening and hearing well last night, not sure what's happening today» → single verb forms are matched by sound with the forms of the verb; no repeated «No te he oído bien»; the free daily AI requests are no longer spent on answers the exercise marks itself.
 - 29 Dec 09:08 (v461, two role-plays pasted): right answers were «corrected» wrongly by the quick AI check → an AI correction needs evidence the app sees itself; «ok» is not a wrong answer; Profe says what the task is; no machine-made English under his corrections.
+- 29 Dec 10:25 (v462): the task («Your turn») must be visible at every moment, also during corrections → a strip above the answer box that never scrolls away. Standing rule for every exercise.
+- 29 Dec 10:31 (v462, two S24 logs): a new face speaks with its own voice from the first sentence.

@@ -136,7 +136,11 @@
         if (NV.q.length) { if (nvOn()) nvOpen(); else NV.q.slice().forEach((it) => nvFail(it, "voice off")); } } }); }
   function nvClose() { const w = NV.ws; NV.ws = null; NV.ready = false; NV.gen = null; if (w) w.__end(); }
   function nvIdle() { clearTimeout(NV.idT); NV.idT = setTimeout(() => { if (!nvBusy() && !NV.gen) { nvClose(); } }, window.__vcOn ? 540e3 : 100e3); }
-  function nvSend() { if (!NV.ready || NV.gen || !NV.q.length) return; const it = NV.q.shift(); if (it.over) return nvSend(); NV.gen = it; NV.turns++; it.sent = performance.now();
+  /* v462 (S24 log 29 Dec 10:25:30: Ana was picked, the open connection still had Mateo's voice; it said the first line and only then changed):
+     a line is never sent to a connection that speaks with another voice, and picking a face changes the connection at once */
+  function nvSync() { try { if (NV.ws && !NV.gen && NV.sig !== nvSig()) { nvLog("another voice (" + nvVoice() + "): new connection"); nvClose(); if (nvOn()) { nvOpen(); nvIdle(); } } if (LVT.on && LVT.ws && LVT.sig !== nvSig()) { LVT.bye = 1; LVT.fresh = 1; lvBye(); } } catch (e) { nvLog("sync: " + (e && e.message)); } }
+  window.__nvSync = nvSync;
+  function nvSend() { if (NV.ws && !NV.gen && NV.q.length && NV.sig !== nvSig()) { nvSync(); return; } if (!NV.ready || NV.gen || !NV.q.length) return; const it = NV.q.shift(); if (it.over) return nvSend(); NV.gen = it; NV.turns++; it.sent = performance.now();
     const tx = nvWrap(it.txt); NV.ws.__tx(NV.form ? { clientContent: { turns: [{ role: "user", parts: [{ text: tx }] }], turnComplete: true } } : { realtimeInput: { text: tx } }); }
   function nvMsg(j) { const sc = j.serverContent, it = NV.gen; if (j.goAway) { NV.stale = 1; } if (!sc) { nvFresh(); return; }
     if (it) {
@@ -204,7 +208,7 @@
         '<div class="row" style="margin-top:8px"><label class="small" for="pv-nvv">Voice</label><select id="pv-nvv">' + Object.keys(W).map((k) => '<option value="' + k + '"' + (k === nvVoice() ? " selected" : "") + ">" + k + " · " + W[k] + "</option>").join("") + '</select><button class="btn small" data-act="pv-try">Listen</button></div>' +
         (NV.msg && !on && TS.nv !== "off" ? '<p class="small bad" style="margin:6px 0 0">Paused: ' + esc(NV.msg) + '. <button class="btn small" data-act="pv-nvretry">Try again now</button></p>' : "") + (NV.st.n ? '<p class="small muted" style="margin:6px 0 0">This session: ' + nvLine() + ".</p>" : "")
         : '<p class="small" style="margin:0">Get a free key at aistudio.google.com (no card), then paste it in Profe’s AI › Google Gemini.</p>') + "</div>"; }
-  document.addEventListener("change", (e) => { const id = e.target && e.target.id; if (id === "pv-nv") { TS.nv = e.target.checked ? "on" : "off"; window.__nv.reset(); if (TS.nv === "off") nvClose(); tsave(); try { pvFaceSync(); } catch (x) {} tRender(); } else if (id === "pv-nvv") { TS.nvVoice = TS.nvVoice || {}; TS.nvVoice[nvG()] = e.target.value; tsave(); } });
+  document.addEventListener("change", (e) => { const id = e.target && e.target.id; if (id === "pv-nv") { TS.nv = e.target.checked ? "on" : "off"; window.__nv.reset(); if (TS.nv === "off") nvClose(); tsave(); try { pvFaceSync(); } catch (x) {} tRender(); } else if (id === "pv-nvv") { TS.nvVoice = TS.nvVoice || {}; TS.nvVoice[nvG()] = e.target.value; tsave(); nvSync(); } });
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest('[data-act="pv-nvretry"]'); if (b) { window.__nv.reset(); try { pvFaceSync(); } catch (x) {} tRender(); } });
 
   /* ---------- 2. live conversation ---------- */
@@ -237,7 +241,7 @@
   function lvSetup() { const o = { model: "models/" + NV_MODEL, generationConfig: { responseModalities: ["AUDIO"], speechConfig: nvSpeech() }, systemInstruction: { parts: [{ text: lvBrief() }] }, tools: LV_TOOLS, inputAudioTranscription: {}, outputAudioTranscription: {} };
     if (!LVT.min) { const ms = Math.max(600, Math.min(2500, (TS.waitMs || 3000) - 1200)); /* learners pause: longer than the service's default, shorter than the app's own wait because the model also hears when a sentence is unfinished */
       o.realtimeInputConfig = { automaticActivityDetection: { silenceDurationMs: ms, prefixPaddingMs: 300 } }; o.contextWindowCompression = { slidingWindow: {} }; o.sessionResumption = LVT.handle ? { handle: LVT.handle } : {}; } return o; }
-  function lvOpen() { if (LVT.ws) return; LVT.ready = false; const t0 = Date.now(); const ws = LVT.ws = gemSock(lvSetup(), {
+  function lvOpen() { if (LVT.ws) return; LVT.ready = false; LVT.sig = nvSig(); const t0 = Date.now(); const ws = LVT.ws = gemSock(lvSetup(), {
     open: () => { LVT.ready = true; LVT.fails = 0; try { window.__nvKey(); } catch (e) {} /* v453: the same key works: his own voice for the exercises too */ lvLog("connected in " + (Date.now() - t0) + " ms (" + nvVoice() + ")"); if (LVT.on) lvState("listening"); },
     msg: (j) => { if (LVT.ws === ws) lvMsg(j); },
     close: (e) => { if (LVT.ws !== ws) return; LVT.ws = null; LVT.ready = false; const why = gemWhy(e); lvLog("connection closed (" + e.code + (e.reason ? ", " + String(e.reason).slice(0, 90) : "") + ") → " + why);

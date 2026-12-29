@@ -579,3 +579,8 @@ body.read-page #app .note2 .nl { font-size: 15px }
 :root[data-theme="dark"] #tutor .psgood, :root[data-theme="dark"] #tutor .psyou i { color: #7fd6a3 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #tutor .psgood, :root:not([data-theme="light"]) #tutor .psyou i { color: #7fd6a3 } }
 @media (max-width: 380px) { #tutor .t-enbtn { padding: 6px 8px; font-size: .86rem; gap: 5px } #tutor .hfchip { padding-left: 8px; padding-right: 8px } }
+/* v462: the task, always in view above the answer box */
+#tutor .psturn { flex: none; padding: 9px 16px 10px; background: color-mix(in srgb, var(--cobalt) 9%, var(--surface)); border-top: 1px solid color-mix(in srgb, var(--cobalt) 26%, transparent); box-shadow: inset 4px 0 0 var(--cobalt); max-height: 30vh; overflow-y: auto }
+#tutor .psturn[hidden] { display: none } #tutor .psturn p { margin: 0 } #tutor .psturn .psk { color: var(--cobalt) }
+#tutor .psturn .pst-t { font-size: 1.06rem; font-weight: 650; line-height: 1.35; color: var(--ink) } #tutor .psturn .pst-q { margin-top: 3px; font-size: .86rem; line-height: 1.35; color: var(--muted) }
+#tutor:has(.tform .micbtn.on) .psturn { background: color-mix(in srgb, #2e9e5b 13%, var(--surface)); border-top-color: color-mix(in srgb, #2e9e5b 40%, transparent); box-shadow: inset 4px 0 0 #2e9e5b } #tutor:has(.tform .micbtn.on) .psturn .psk { color: #1f7a45 }

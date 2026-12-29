@@ -39,6 +39,18 @@
   function psTop(k, n, note) { const pc = n ? Math.round(100 * Math.min(1, k / n)) : 0;
     return '<div class="row adexit pstop"><button class="btn small" data-act="pr-exit">‹ All practice</button>' + (n ? '<span class="psbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + Math.min(k, n) + '" aria-label="Progress"><i style="width:' + pc + '%"></i></span>' : '<span class="psbar0"></span>') + '<span class="small muted adstat">' + esc(note || (n ? Math.min(k + 1, n) + " of " + n : "")) + "</span></div>"; }
   /* the one feedback card. o = {ok, praise [es,en], left, said, good, fix, clue, ans, ansHtml, ansSay, ansEn, note, why[], look, lead, act} */
+  /* v462 (learner 29 Dec 10:25: «a lot of times the «your turn» clue is not visible, especially when the corrections are being done. Need it to
+     be visible so I know what I am responding to»): the task sits in a strip of its own right above the answer box. It never scrolls and
+     no card replaces it. After a miss it also shows the line of Profe's you are answering. Other exercises: the question comes into the
+     same strip whenever its card has scrolled out of sight (psTurnSync) */
+  function psTurn(st, again) { const on = psOn(); return '<div class="psturn" role="note"><p class="psk">' + (on ? "Your turn" : "Te toca") + (again ? " · " + (on ? "say it again" : "dilo otra vez") : "") + '</p><p class="pst-t">' + esc(st.hint) + "</p>" + (again ? '<p class="pst-q"><span>Profe:</span> <span lang="es">' + esc(st.say[0]) + "</span></p>" : "") + "</div>"; }
+  function psTurnSync() { const T = document.getElementById("tutor"), f = T && T.querySelector("#pr-form"), sc = T && T.querySelector(".tscroll.psw"); if (!f || !sc || T.querySelector(".psturn:not(.pst-auto)")) return;
+    const q = sc.querySelector(".psq, .sycard, .wbq"); let el = T.querySelector(".pst-auto"); if (!q) { if (el) el.remove(); return; }
+    const top = sc.querySelector(".pstop"), r = q.getBoundingClientRect(), a = Math.max(sc.getBoundingClientRect().top, top ? top.getBoundingClientRect().bottom : 0), t = q.querySelector(".prsay .ps-t, .prsay, .syword") || q, tr = t.getBoundingClientRect(), out = r.height > 0 && (tr.top < a - 6 || tr.bottom > sc.getBoundingClientRect().bottom + 6);
+    if (!out) { if (el) el.hidden = true; return; } const s = t.textContent.trim(), d = (q.querySelector(".adfocus, .small") || {}).textContent || ""; if (!s) return;
+    if (!el) { el = document.createElement("div"); el.className = "psturn pst-auto"; el.innerHTML = '<p class="psk"></p><p class="pst-t"></p>'; const nav = T.querySelector(".adnav") || T.querySelector("#t-live") || f; nav.parentNode.insertBefore(el, nav); }
+    if (el.children[0].textContent !== d) el.children[0].textContent = d; if (el.children[1].textContent !== s) el.children[1].textContent = s; el.hidden = false; }
+  { let raf = 0; document.addEventListener("scroll", (e) => { if (raf || !e.target || !e.target.classList || !e.target.classList.contains("psw")) return; raf = requestAnimationFrame(() => { raf = 0; try { psTurnSync(); } catch (x) {} }); }, true); }
   function psFb(o) {
     const why = (o.why || []).filter(Boolean), fixIn = o.fix && psOn(), fes = !fixIn && o.fixEs; if (o.fix && !fixIn && !fes) why.unshift(o.fix); if (fes) why.length = 0; /* v460: English off = the hint in Spanish, not an empty card */
     const dots = o.left ? '<span class="pstries" aria-label="' + o.left + (o.left === 1 ? " try left" : " tries left") + '">' + (o.left === 1 ? "Last try" : o.left + " tries left") + "</span>" : "";
