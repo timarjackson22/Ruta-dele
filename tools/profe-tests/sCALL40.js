@@ -13,7 +13,7 @@ const { open } = require("./h.js");
   const q2 = await p.evaluate(() => window.__qf("es para yo"));
   rec("…«para yo» at the end is still «para mí»", /m[ií]/.test(JSON.stringify(q2)), JSON.stringify(q2));
   const b = await p.evaluate(() => { const it = { dir: "en-es", src: "What was your first flat like?", ans: ["¿Cómo era tu primer apartamento?"] }; const D = { it, n: 1, tries: 0 }; const t = "cómo estuve tu primer apartamento"; return window.__trdT.brk(t, D, window.__ad.checkEs(t, it), 2).text; });
-  rec("Same meaning, other verb: «estuve also means 'I was', but it is «estar»; here we need «ser»»", /also means/.test(b) && /estar/.test(b) && /ser/.test(b) && !/we need the word for I was/i.test(b), b);
+  rec("Same meaning, other verb: «estuve also means 'I was', but it is «estar»; here we need «ser»»", /(also means|where something is or how it is now)/.test(b) && /estar/.test(b) && /ser/.test(b) && !/we need the word for I was/i.test(b), b);
   rec("A call can stop a background AI job (__natStopBg)", await p.evaluate(() => typeof window.__natStopBg === "function"));
   const said = async (text, ms) => { const n0 = (await H.tts()).length; await H.say(text); await H.wait(ms || 6000); return (await H.tts()).slice(n0).map((e) => e.text).join(" "); };
   const openCall = async () => { await p.evaluate(() => document.querySelector('[data-act="vc-open"]').click()); for (let i = 0; i < 80 && (await p.evaluate(() => (document.getElementById("vcall") || {}).dataset?.state)) !== "listening"; i++) await H.wait(250); };

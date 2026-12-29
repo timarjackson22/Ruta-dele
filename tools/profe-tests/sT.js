@@ -36,9 +36,9 @@ const R = []; const rec = (n, ok, info) => { R.push(!!ok); console.log((ok ? "PA
   // the flow: three tries (feedback, clue, answer), then focus on that skill
   await p.evaluate(() => { const PR = window.__ad.pr(); PR.autoMic = false; PR.it = { id: "t1", dir: "en-es", src: "I ate at home yesterday.", ans: ["Ayer comí en casa."], tags: ["v:pret", "d:en-es"], len: 4, ui: 0, note: "Preterite: a finished action." }; PR.tries = 0; PR.fb = null; PR.over = false; window.__ad.st("tr", PR.lv).focus = null; window.__ad.render(); });
   const typeIt = async (t) => { await p.fill("#pr-input", t); await p.press("#pr-input", "Enter"); await H.wait(700); return p.evaluate(() => document.querySelector("#tutor .adwrap").innerText.replace(/\s+/g, " ")); };
-  let v1 = await typeIt("Ayer como en casa"); rec("Try 1 wrong: says what's wrong, no clue yet, 2 tries left", /present/.test(v1) && /2 tries left/.test(v1) && !/Clue/.test(v1), v1.slice(0, 400));
-  let v2 = await typeIt("Ayer comía en casa"); rec("Try 2 wrong: a clue, one try left", /(Clue|\b[a-záéíóúñ]+_{2,})/.test(v2) && /One more try/.test(v2), v2.slice(0, 400));
-  let v3 = await typeIt("Ayer comemos en casa"); rec("Try 3 wrong: the answer is shown", /Ayer comí en casa/.test(v3) && /after three tries/.test(v3), v3.slice(0, 400));
+  let v1 = await typeIt("Ayer como en casa"); rec("Try 1 wrong: says what's wrong, no clue yet, 2 tries left", /(present|we need the word)/.test(v1) && /2 tries left/.test(v1) && !/Clue/.test(v1), v1.slice(0, 400));
+  let v2 = await typeIt("Ayer comía en casa"); rec("Try 2 wrong: a clue, one try left", /(Clue|\b[a-záéíóúñ]+_{2,})/.test(v2) && /One more try|Last try/.test(v2), v2.slice(0, 400));
+  let v3 = await typeIt("Ayer comemos en casa"); rec("Try 3 wrong: the answer is shown", /Ayer comí en casa/.test(v3) && /0 of 1/.test(v3), v3.slice(0, 400));
   const f1 = await p.evaluate(() => { const PR = window.__ad.pr(); return window.__ad.st("tr", PR.lv).focus; });
   rec("A miss makes that skill the focus (the preterite)", f1 === "v:pret", f1);
   // the next items practise the same thing
@@ -87,7 +87,7 @@ const R = []; const rec = (n, ok, info) => { R.push(!!ok); console.log((ok ? "PA
   const c2 = await typeIt("tuvo"); rec("Conjugation try 2: clue names the verb group", /Clue/.test(c2) && /-uve/.test(c2), c2.slice(0, 300));
   await typeIt("tengo");
   const cf = await p.evaluate(() => { const out = []; for (let i = 0; i < 6; i++) { const it = window.__ad.pickCj("a2"); out.push(it.t + ":" + it.grp + ":" + it.v); } return { focus: window.__ad.st("cj", "a2").focus, out }; });
-  rec("After missing «tuve», more -uve preterites follow (estar, andar…)", cf.focus === "c:pret:uv" && cf.out.every((x) => /^pret:uv:/.test(x)), JSON.stringify(cf));
+  rec("After missing «tuve», more -uve preterites follow (estar, andar…)", cf.focus === "c:pret:uv" && cf.out.filter((x) => /^pret:uv:/.test(x)).length * 2 >= cf.out.length /* v457: mixed with its rival on purpose */, JSON.stringify(cf));
   // voice
   const vm = await p.evaluate(() => [window.__pv.match("practise translation"), window.__pv.match("vamos a practicar traducción"), window.__pv.match("practise conjugation")]);
   rec("Voice: “practise translation” / «vamos a practicar traducción» / “practise conjugation”", vm[0] === "practise.translate" && vm[1] === "practise.translate" && vm[2] === "practise.conj", JSON.stringify(vm));

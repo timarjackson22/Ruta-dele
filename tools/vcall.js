@@ -1400,7 +1400,7 @@
   // interrupt by voice (headphones): listen while Profe talks; anything that isn't Profe's own words takes the turn
   function vcBargeOn() {
     if (VC.rec || !VC.on || VC.muted || document.hidden) return; const r = new SR(); VC.rec = r; r.lang = vcLang(); r.continuous = !IS_IOS; r.interimResults = true; const g = VC.gen;
-    r._barge = 1; r.onstart = () => { r._live = 1; }; r.onspeechstart = () => { if (!r._vcDead) { r.__spOn = true; r.__spAt = Date.now(); } }; r.onspeechend = () => { if (!r._vcDead) r.__spOn = false; }; /* v374: the turn that adopts this mic knows when speech began */
+    r._barge = 1; r.whileSpeaking = 1; /* v465: since v311 the guard waited for Profe's voice to end, so «interrupt by voice» opened its mic when there was nothing left to interrupt */ r.onstart = () => { r._live = 1; }; r.onspeechstart = () => { if (!r._vcDead) { r.__spOn = true; r.__spAt = Date.now(); } }; r.onspeechend = () => { if (!r._vcDead) r.__spOn = false; }; /* v374: the turn that adopts this mic knows when speech began */
     r.onresult = (e) => { if (r._vcDead) return; let t = ""; for (let i = 0; i < e.results.length; i++) t += e.results[i][0].transcript + " "; t = t.trim(); r._txt = t; r._t = Date.now(); r._nf = [...e.results].filter((x) => x.isFinal).length; r._ftxt = [...e.results].filter((x) => x.isFinal).map((x) => x[0].transcript).join(" ");
       // v302 (S24 log 18:27): Profe has finished and the learner answers before the turn's own mic opens (it waits ~1.2 s on
       // Android): their first words were heard here and then thrown away («estoy bien hoy» → «bien hoy»). Now they start the turn.

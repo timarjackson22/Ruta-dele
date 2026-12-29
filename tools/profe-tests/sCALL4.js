@@ -29,7 +29,7 @@ const { open, overlapMic } = require("./h.js");
   await H.say("stop"); await H.wait(4000);
   // the on-device call prompt is small, and says not to greet again
   const sys = await p.evaluate(() => window.__L.sys || "");
-  rec("The on-device call instructions are small (≤ 3,000 characters) and say not to greet again", sys.length > 500 && sys.length <= 3000 && /never greet again/.test(sys), sys.length);
+  rec("The on-device call instructions are small (≤ 3,000 characters) and say not to greet again", sys.length > 500 && sys.length <= 3000 && /never greet again/i.test(sys), sys.length);
   rec("A «¡Hola, Timar!» at the start of a mid-call reply is dropped", await p.evaluate(() => window.__dropHola("¡Hola, Timar! Me gusta mucho el mercado. ¿Qué compraste?") === "Me gusta mucho el mercado. ¿Qué compraste?"));
   const nm = await p.evaluate(() => [window.__vcNameFrom("mi nombre estimar"), window.__vcNameFrom("My name is to Mark")]);
   rec("Names: «mi nombre estimar» → Timar, «my name is to Mark» → Mark", nm[0] === "Timar" && nm[1] === "Mark", JSON.stringify(nm));

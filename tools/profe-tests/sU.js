@@ -7,11 +7,11 @@ const R = []; const rec = (n, ok, info) => { R.push(!!ok); console.log((ok ? "PA
   rec("No “AI on this phone” or “Looking at” text in the header", !/Looking at|on this phone|AI on/i.test(hd.head), hd.head);
   rec("Suggestion chips row (Voice chat, Explain, Quiz me…) removed", !hd.chips && !/Quiz me|Check my answers/.test(hd.html));
   rec("Settings tab is a gear with an accessible name", /⚙/.test(hd.gear || "") && /settings/i.test(hd.gearL || ""), hd.gear + " / " + hd.gearL);
-  rec("English toggle is a flag", /🇬🇧/.test(hd.en || ""), hd.en);
+  rec("English switch says what it is", /🇬🇧|English/.test(hd.en || ""), hd.en);
   rec("Hands-free toggle is a hand", hd.hf == null || /✋/.test(hd.hf), hd.hf);
   await p.click('[data-act="t-tab"][data-v="practice"]'); await H.wait(300);
   const pr = await p.evaluate(() => { return { opts: [...document.querySelectorAll("#tutor .papp span")].map((o) => o.textContent), lv: (document.querySelector('.prlv [aria-pressed="true"]') || {}).textContent }; });
-  rec("Practice home: six app icons (Vocabulary, Translate, Survival Kit, Verbs, Role-play, DELE oral)", pr.opts.length === 6 && /Vocabulary/.test(pr.opts.join()) && /Verbs/.test(pr.opts.join()) && /Role-play/.test(pr.opts.join()) && /DELE/.test(pr.opts.join()), JSON.stringify(pr.opts));
+  rec("Practice home: eight app icons (Vocabulary, Translate, Survival Kit, Verbs, Role-play, DELE oral)", pr.opts.length === 8 && /Vocabulary/.test(pr.opts.join()) && /Verbs/.test(pr.opts.join()) && /Role-play/.test(pr.opts.join()) && /DELE/.test(pr.opts.join()), JSON.stringify(pr.opts));
   rec("Practice level follows the page (A1 unit → A1)", pr.lv === "A1", pr.lv);
   await p.click('#tutor [data-act="pr-type"][data-v="rp"]'); await H.wait(300);
   const rp = await p.evaluate(() => [...document.querySelectorAll('#tutor [data-act="pr-rp"]')].length);

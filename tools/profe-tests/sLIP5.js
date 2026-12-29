@@ -7,7 +7,7 @@ const SENTS = ["¡Muy bien! También se puede decir: Esta es la ciudad donde nac
 const INIT = () => {
   const words = (t) => { const o = []; const re = /[\p{L}\d'’]+/gu; let m; while ((m = re.exec(t))) o.push(m.index); return o; };
   let A = 0, Z = 0;
-  let Q = 0; window.AndroidTTS = { speaking: () => window.__natSpeaking() }; window.__natSpeaking = () => { const n = performance.now(); return (n >= Q && Q > 0) || (n >= A && n < Z); };
+  let Q = 0; window.AndroidTTS = { speaking: () => window.__natSpeaking(), speakNext: () => 1 }; window.__natSpeaking = () => { const n = performance.now(); return (n >= Q && Q > 0) || (n >= A && n < Z); };
   const ss = { speaking: false, pending: false, _t: [], getVoices: () => [{ name: "es-us-x-sfb-network", lang: "es-US", localService: false, voiceURI: "g", default: true }],
     cancel() { ss._t.forEach(clearTimeout); ss._t = []; const u = ss._u; ss._u = null; ss.speaking = false; A = Z = 0; if (u) u.onerror && u.onerror({ error: "interrupted" }); },
     pause() {}, resume() {}, addEventListener() {}, removeEventListener() {},
@@ -26,7 +26,7 @@ const INIT = () => {
   await p.goto(URL + "#a1-u1"); await p.waitForTimeout(1500); await p.evaluate(() => window.__vc.open()); await p.waitForTimeout(3500); /* v258: calls open with a ~1.6 s «Calling…» ring before the greeting */
   const res = await p.evaluate(async (SENTS) => {
     const sleep = (ms) => new Promise((x) => setTimeout(x, ms)); speechSynthesis.cancel(); await sleep(300); window.__lipLog = [];
-    SENTS.forEach((s) => speechSynthesis.speak(new SpeechSynthesisUtterance(s)));
+    SENTS.forEach((s, i) => { const u = new SpeechSynthesisUtterance(s); if (i) u.__q = 1; /* v465: queued as the app does it (speakNext); a plain speak() replaces the sentence before it on Android (v410) */ speechSynthesis.speak(u); });
     const S = []; const t0 = performance.now(), total = SENTS.reduce((n, s) => n + s.length * 77 + 1150, 0) + 2500;
     while (performance.now() - t0 < total) { S.push([performance.now(), window.__vcMouthH()]); await sleep(30); }
     return window.__lipLog.map((L) => { const d = L.end - L.start, win = (a, z) => { let n = 0, mv = 0; for (let w = L.start + d * a; w < L.start + d * z - 200; w += 200) { const hs = S.filter(([t]) => t >= w && t < w + 200).map(([, h]) => h); if (hs.length < 2) continue; n++; if (Math.max(...hs) - Math.min(...hs) > 0.8) mv++; } return n ? +(mv / n).toFixed(2) : 1; };

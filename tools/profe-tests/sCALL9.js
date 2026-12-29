@@ -29,7 +29,7 @@ const { open } = require("./h.js");
   rec("«Jamaica es un país muy sí pero de dónde eres»: his words are cut off, the learner's question reaches Profe", /^s[ií] pero de d[oó]nde eres/i.test(lm), (lm || u.slice(-120)) + " · " + (await p.evaluate(() => window.__vitals().filter((x) => /\[call\]|\[you\]/.test(x)).slice(-6).join(" / "))));
   rec("A question about Profe gets his persona (one sentence, from the chosen variety)", /asked about you/.test(u) && /Soy de la Ciudad de Panamá, en Panamá/.test(u), u.slice(-260));
   const sys = await p.evaluate(() => window.__L.sys || "");
-  rec("The call brief carries «About you» and the steering rule (not resent every turn)", /About you: from la Ciudad de Panamá, Panamá/.test(sys) && /Each turn: respond to what the learner actually said/.test(sys), sys.slice(-400));
+  rec("The call brief carries «About you» and the steering rule (not resent every turn)", /About you:[^\n]*from la Ciudad de Panamá, Panamá/.test(sys) && /Each turn: react/.test(sys), sys.slice(-400));
   // 3. persona follows the accent
   const per = await p.evaluate(() => ["es-MX", "es-CO", "es-PA"].map((a) => window.__pvPersona(a).city));
   rec("Profe's home follows the chosen accent (Mexico → Guadalajara, Colombia → Medellín, Panama → Panamá)", per[0] === "Guadalajara" && per[1] === "Medellín" && /Panamá/.test(per[2]), JSON.stringify(per));

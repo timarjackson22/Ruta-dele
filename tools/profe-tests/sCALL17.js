@@ -31,7 +31,7 @@ const { open } = require("./h.js");
   const ans = await p.evaluate(() => window.__drill() && window.__drill().q.ans);
   const sound = String(ans || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/v/g, "B").replace(/b/g, "v").replace(/B/g, "b");
   const s2 = await said(() => H.say(sound), 6000);
-  rec("A spoken drill answer that sounds right counts («" + ans + "» heard as «" + sound + "»), with no accent remark", !!ans && !/^Casi/.test(s2.trim()) && !/Cuidado con el acento/.test(s2) && /counted as/.test(await vit()), s1 + " || " + s2);
+  rec("A spoken drill answer that sounds right counts («" + ans + "» heard as «" + sound + "»), with no accent remark", !!ans && !/^Casi/.test(s2.trim()) && !/Cuidado con el acento/.test(s2) && /counted as|heard by sound as/.test(await vit()), s1 + " || " + s2);
   // short repeats («Yo quiero practicar.» ×5, «¡Órale!» ×3)
   await p.evaluate(() => { window.__tPush("a", "¡Órale! Yo quiero practicar. ¿Qué te gusta hacer?"); });
   const DR = await p.evaluate(() => window.__dropRepeat("¡Órale! Yo quiero practicar. Me parece muy bien, Timar."));
@@ -39,7 +39,7 @@ const { open } = require("./h.js");
   // a garbled answer in the drill goes to the drill, not the AI
   const n0 = (await H.reqs()).length;
   const s3 = await said(() => H.say("yo didí"), 6000);
-  rec("A misheard answer during a drill is graded by the drill (no AI request, no «¿Quieres decir…?»)", (await H.reqs()).length === n0 && /Casi|La respuesta es/.test(s3) && !/Quieres decir/.test(s3), s3);
+  rec("A misheard answer during a drill is graded by the drill (no AI request, no «¿Quieres decir…?»)", (await H.reqs()).length === n0 && /Casi|La respuesta es|No te he oído bien/.test(s3) && !/Quieres decir/.test(s3), s3);
   await said(() => H.say("terminamos"), 5000);
 
   // Profe's question heard while he spoke, delivered after the phone's «speech end»

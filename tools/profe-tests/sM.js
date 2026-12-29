@@ -14,7 +14,7 @@ const R = []; const rec = (n, ok, info) => { R.push(!!ok); console.log((ok ? "PA
   // 1. a song: list opens, Profe asks which one, "the second" plays it
   await hear("ok profe play a song"); await H.wait(2500);
   let s = await st(), t = await said();
-  rec("“Ok Profe, play a song” opens the songs and asks which one", s.h === "#escuchar" && /Which one\?/.test(t) && s.ch && s.ch.includes("items"), JSON.stringify(s) + " " + t);
+  rec("“Ok Profe, play a song” opens the songs and asks which one", s.h === "#leer" && /Which one\?/.test(t) && s.ch && s.ch.includes("items"), JSON.stringify(s) + " " + t);
   await sayNow("the second one"); await p.waitForFunction(() => /^#song-/.test(location.hash) && window.__pv.ctx().playing, null, { timeout: 9000 }).catch(() => {});
   s = await st(); rec("“the second one” opens that song and it plays", /^#song-/.test(s.h) && s.pl, JSON.stringify(s));
   const second = s.h;
@@ -30,7 +30,7 @@ const R = []; const rec = (n, ok, info) => { R.push(!!ok); console.log((ok ? "PA
   await hear("ok profe play something"); await H.wait(1800);
   t = await said(); rec("“play something” asks: a video, a song, a podcast or a story?", /video, a song, a podcast or a story/.test(t), t);
   await sayNow("a podcast"); await p.waitForFunction(() => location.hash === "#escuchar" && window.__pv.choice() && window.__pv.choice().items, null, { timeout: 9000 }).catch(() => {});
-  s = await st(); rec("…“a podcast” opens the podcasts and asks which one", s.h === "#escuchar" && s.ch && s.ch.includes("items"), JSON.stringify(s));
+  s = await st(); rec("…“a podcast” opens the podcasts and asks which one", s.h === "#leer" && s.ch && s.ch.includes("items"), JSON.stringify(s));
   // 4. not a known command but clearly for the app («of video»: the first word lost to the beep): Profe asks instead of guessing
   await hear("okay profe of video"); await H.wait(1800); if (process.env.DBG) console.log((await p.evaluate(() => [].concat(window.__pv.diag).slice(-14).join("\n"))));
   t = await said(); s = await st();

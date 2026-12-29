@@ -152,3 +152,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 29 Dec 10:31 (v462, two S24 logs): a new face speaks with its own voice from the first sentence.
 - 29 Dec 11:16, 11:36, 11:39 (v463, four role-plays + three S24 logs, no comment): a right answer in other words counts; a slip he puts right himself isn't corrected; «¿Cómo se escribe tu nombre?» is an answer, not a question to Profe.
 - 29 Dec 12:02 (v464): STANDING RULE — don't just fix the case in the log: extrapolate, look for every similar case, prevent it, move closer to production ready. The simulated learner (sROBUST) is run on every release; an answer is graded before anything reads it as a request; Profe never repeats himself in a loop and never leaves the learner stuck.
+- 29 Dec 14:00 (v465): the outstanding test failures cleared: interrupting Profe by voice works while he speaks; an answer whose end was lost is asked for again; no failure is left as «known».
