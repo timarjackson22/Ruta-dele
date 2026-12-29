@@ -148,8 +148,8 @@
     const clue = "🧩 " + target.split(" ").map((w) => adGap(w, lvl)).join(" ");
     PR.fb = { ok: false, lines: [why, clue], left: 3 - PR.tries };
     try { logMsg("a", "¡Casi! " + why + " " + clue); } catch (e) {}
-    PR.fb.lead = lvl >= 2 ? PS_ES.clue2 : PS_ES.retry;
-    wbSay(null, true, null, [{ id: "v", t: "¡Casi!" }, psOn() && TS.speakEn !== false && why.length <= 110 && !/→/.test(why) ? { id: "x", t: why, es: false } : { hold: 1, id: "x" }, { id: "t", t: PR.fb.lead, with: ["c"] }]); tRender();
+    PR.fb.lead = lvl >= 2 ? PS_ES.clue2 : PS_ES.retry; PR.fb.fix = why; PR.fb.fixEs = L.mode === "ff" ? (wbHas(s, new Set([wbN(it.src)])) ? "Se parece al inglés, pero es un falso amigo." : "Todavía no.") : wbHas(s, new Set([wbN(it.src)])) ? "Esa es la palabra de partida. Cámbiala como en los ejemplos." : /^Close/.test(why) ? "¡Muy cerca! Mira el final." : "Todavía no. Piensa en los ejemplos."; const T0 = psTeach(PR.fb);
+    wbSay(null, true, null, [{ id: "v", t: "¡Casi!" }, ...(psOn() && /→/.test(why) ? [{ hold: 1, id: "x" }] : T0), { id: "t", t: PR.fb.lead, with: ["c"] }]); tRender();
   }
   function wbFinish(pass, gaveUp, tilde) {
     const it = PR.it, ease = pass ? (PR.tries <= 1 ? 3 : 2) : 1;
@@ -255,7 +255,7 @@
     }
     h += "</div>";
     /* v455: one card for each moment, in the words Profe says */
-    if (fb && !fb.ok && PR.step === "build") h += psFb({ ok: false, praise: ["¡Casi!", "Almost!"], left: fb.left, fix: fb.lines[0], clue: fb.lines[1], lead: fb.lead });
+    if (fb && !fb.ok && PR.step === "build") h += psFb({ ok: false, praise: ["¡Casi!", "Almost!"], left: fb.left, fix: fb.lines[0], fixEs: fb.fixEs, clue: fb.lines[1], lead: fb.lead });
     if (PR.step === "use" && !PR.over) h += psFb({ ok: fb.ok, show: !fb.ok, praise: fb.praise, html: psL("u", "", "", { html: esc(wbUseLine(it)).replace(/«([^»]+)»/g, '<b lang="es">$1</b>'), enl: 1, cls: "pstask" }) + (PR.ufb ? psL("u2", PR.ufb.line, "", { enl: 1, cls: "psfix" }) : "") });
     if (PR.over) { const u = PR.ufb, r = u.res; let x = "";
       if (u.ok) { x += psL("s", "Dijiste: " + u.said, "", { cls: "wbsaid" });

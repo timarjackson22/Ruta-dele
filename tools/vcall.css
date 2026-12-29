@@ -302,4 +302,5 @@ button.vc-hint:active { transform: scale(.96) }
 #vcall .vc-card.fbon .vc-fb { align-content: start; flex: 1 1 auto; max-height: none; font-size: 1rem; padding-bottom: 30px }
 #vcall .vc-fbr, #vcall .vc-fbx { transition: opacity .28s ease, transform .28s ease } #vcall .vc-fb .fbw { display: none } #vcall .vc-fb .fbnow { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .5) inset; animation: fbin .28s ease } @keyframes fbin { from { opacity: 0; transform: translateY(6px) } }
 @media (prefers-reduced-motion: reduce) { #vcall .vc-fb .fbnow { animation: none } }
+#vcall .vc-fben { display: block; opacity: .72; font-size: .86em; margin-top: 2px }
 /* ==/VCALL-CSS== */

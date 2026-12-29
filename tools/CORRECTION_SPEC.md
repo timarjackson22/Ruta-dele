@@ -82,3 +82,6 @@ Spanish on request), the Spanish words in the Spanish voice:
 - A clue names the rule or the meaning that is needed. It never gives part of a word.
 - An answer that means the same thing is right. The note says why it works (soler + infinitive, ir a + infinitive, mi CV).
 - «¿Cómo se dice X?» means one word: give that word with its article.
+
+## §9 A hint first, everywhere — v460 (replaces «Se dice» at once in §2 and the level-1 breakdown in §7)
+1. At the time, in the same turn. 2. What was right, in their own words (two words or more, never one that holds a known mistake). 3. One hint: a question or a rule that points at the place, true, and without any word of the answer. 4. «Dilo otra vez.» 5. Right → short praise, go on. Another miss → the answer, a short reason, they say it once, and go on whatever happens. «Siguiente» always goes on. Same steps in calls (step by step and live), role-plays, translation and verbs, in English or Spanish. Code: tools/hint.js.

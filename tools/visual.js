@@ -697,6 +697,7 @@
           vC(52, 52, 16, "#262a30") + vP("M52 36v-0M36 52h0", "", "#262a30", 1) + vC(52, 52, 8.4, "#f2c94c", "#c9a227", 1) + vC(52, 52, 3, "#c9a227") + vC(16, 58, 9, "#262a30") + vC(16, 58, 4.6, "#f2c94c", "#c9a227", 1) + vP("M34 46a18 18 0 0 1 36 0", "", "#2e7d32", 3)],
         ["el patinete", "scooter", vP("M8 58q6-6 12 0", "", "#3b3f47", 2) + vR(14, 55, 40, 5, "#4f8cff", "#2f5fd0", 2.5, 1.2) + vP("M52 58L60 14", "", "#3b3f47", 3.4) + vP("M52 14h16", "", "#3b3f47", 3.4) + vR(48, 12, 6, 4, "#2b2b2b", "", 1.5) + vR(66, 12, 6, 4, "#2b2b2b", "", 1.5) +
           vC(14, 63, 6, "#262a30") + vC(14, 63, 2.4, "#c9d2dc") + vC(60, 63, 6, "#262a30") + vC(60, 63, 2.4, "#c9d2dc"), "el scooter"]] },
+    /* ==VD-MORE-HERE== */
   ];
   // premium finish (v269): each flat colour becomes a soft top-lit gradient (lighter above, deeper below), outlines go quiet,
   // things in a grid sit on a gentle shadow. Colours given as url(#…) (hand-made gradients, e.g. the face) are kept as drawn.
@@ -720,7 +721,7 @@
     const out = defs + (shadow ? '<g filter="url(#vs' + n + ')">' + body + "</g>" : body); VDM.set(key, out); return out;
   }
   const vdIcon = (svg) => '<svg viewBox="0 0 80 80" aria-hidden="true">' + vdLux(svg, 1) + "</svg>";
-  const VD_GRP = [["body", "The body"], ["home", "At home"], ["food", "Food & the kitchen"], ["clothes", "Clothes"], ["things", "Things we use"], ["move", "Getting around"]];
+  const VD_GRP = [["body", "The body & feelings"], ["home", "At home"], ["food", "Food, drinks & the kitchen"], ["clothes", "Clothes"], ["things", "Things, colours & shapes"], ["move", "The city & getting around"], ["nature", "Animals & nature"], ["school", "School, sport & music"]];
   VDT.sort((a, b) => VD_GRP.findIndex((g) => g[0] === a.grp) - VD_GRP.findIndex((g) => g[0] === b.grp));
   const vdLat = () => (typeof S !== "undefined" && S.region === "latam");
   const vdWord = (it, i) => (vdLat() && it[i] ? it[i] : it[0]); // scene items: lat at [6]; grid items: lat at [3]
@@ -845,7 +846,7 @@
     else if (a === "vd-close") vdStop();
     else if (a === "vd-deck") { const c = document.querySelector("[data-vd]"), tp = c && VDT.find((x) => x.id === c.dataset.vd); if (!tp) return; const name = "🖼 " + tp.es; let D = SRD.decks.find((d) => d.name === name); if (!D) { D = dkNew(name); D.ic = "🖼"; }
       let n = 0; vdItems().forEach((w) => { if (dkAdd(D.id, w[0], w[1], "Picture dictionary · " + tp.es)) n++; }); srSave(); dkToast(n ? "Added " + n + " words to «" + esc(name) + "» · <a href=\"#repaso\">Flashcards</a>" : "These words are already in «" + esc(name) + "»"); }
-    else if (a === "vd-drill") { try { S.qdF = "pic"; save(); } catch (x) {} }
+    else if (a === "vd-drill") { try { S.qdF = "pic"; const c = document.querySelector("[data-vd]"); S.qpT = c ? c.dataset.vd : ""; save(); } catch (x) {} }
   });
   document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("vd-lab")) { e.preventDefault(); e.target.dispatchEvent(new MouseEvent("click", { bubbles: true })); } });
   // Flashcards: the whole picture dictionary as one built-in deck, a theme per topic (words follow the Spanish variety)
@@ -853,5 +854,6 @@
   // Quick drill › Pictures: words with their pictures, up to the chosen level (A1 → A1 topics; A2 and up → every topic)
   const vdPool = (lv) => { const out = []; VDT.forEach((t) => { if (lv === "a1" && t.lvl !== "a1") return; t.items.forEach((it, i) => out.push({ t: t.id, i, es: vdW(t, it), en: it[1] })); }); return out; };
   window.__vd = { rep: () => ({ rep: VDP.rep, left: VDP.left, round: VDP.round, i: VDP.i, on: VDP.on }), topics: () => VDT.map((t) => ({ id: t.id, n: t.items.length, kind: t.kind, grp: t.grp, en: t.en })), deck: (re) => { const d = SRD.decks.find((x) => new RegExp(re).test(x.name)); return d ? d.w.length : 0; }, lat: () => vdLat(),
+    all: () => VDT.flatMap((t) => t.items.map((it, i) => ({ t: t.id, i, es: vdW(t, it), en: it[1], k: t.kind, g: t.grp, lvl: t.lvl }))), at: (tid, i) => { const t = VDT.find((x) => x.id === tid); return [t.items[i][2], t.items[i][3]]; }, scene: (tid) => { const t = VDT.find((x) => x.id === tid); return '<svg viewBox="90 0 220 340" preserveAspectRatio="none" aria-hidden="true">' + vdLux(t.svg) + "</svg>"; },
     pool: vdPool, pic: (tid, i) => { const t = VDT.find((x) => x.id === tid); return t ? vdPic(t, i) : ""; }, lay: (tid) => { const t = VDT.find((x) => x.id === tid); return t ? vdLay(t) : []; }, n: vdN, seq: () => window.__vdSeq, st: () => ({ on: VDP.on, i: VDP.i, paused: VDP.paused, rate: VDP.rate }) };
   /* ==/VISUAL== */

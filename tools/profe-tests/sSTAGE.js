@@ -14,7 +14,7 @@ const { open } = require("./h.js"); const SH = process.env.SHOT;
   rec("the verdict is there at once; the rest waits for the voice", c.st.v === "now" && c.st.x === "wait" && c.st.t === "wait", JSON.stringify(c.st));
   // follow the voice: the lines open in order, each while its words are spoken
   const seq = await p.evaluate(async () => { const out = [], t0 = performance.now(); let last = ""; while (window.__ps.run() && performance.now() - t0 < 20000) { const s = window.__ps.st(), k = Object.keys(s).filter((x) => s[x] === "now").join(","), cur = window.__T.cur; if (k !== last) { out.push([k, cur ? cur.text.slice(0, 40) : ""]); last = k; } await new Promise((r) => setTimeout(r, 40)); } return out; });
-  rec("each line is lit while Profe says it (verdict → fix → try again)", seq.map((x) => x[0]).filter(Boolean).join(">").replace(/^v>v/, "v") === "x>t" || seq.map((x) => x[0]).filter(Boolean).join(">") === "v>x>t", JSON.stringify(seq));
+  rec("each line is lit while Profe says it (verdict → fix → try again)", seq.map((x) => x[0]).filter(Boolean).join(">").replace(/^v>v/, "v") === "x>t" || seq.map((x) => x[0]).filter(Boolean).join(">") === "v>x>t" || seq.map((x) => x[0]).filter(Boolean).join(">") === "v>g>x>t", JSON.stringify(seq));
   rec("what is lit is what is spoken", seq.filter((x) => x[0] === "x" && x[1]).every((x) => /casas|means|house|need/.test(x[1])) && seq.filter((x) => x[0] === "t").every((x) => /otra vez/.test(x[1])), JSON.stringify(seq));
   c = await cards(); rec("when he stops, everything is shown", !Object.values(c.st).includes("wait"), JSON.stringify(c.st));
   await typ(it.replace(/[.]/g, "")); await H.wait(500); c = await cards(); rec("right: one green card with the answer", c.n === 1 && await p.evaluate(() => !!document.querySelector("#tutor .psfb.ok .psans")), c.txt);
@@ -23,7 +23,7 @@ const { open } = require("./h.js"); const SH = process.env.SHOT;
   // 3 the English switch in practice
   const eng = () => p.evaluate(() => [...document.querySelectorAll("#tutor .psw .ps-en")].map((x) => x.textContent).join(" | "));
   rec("English on: his Spanish has its English", /Almost|close|Nearly/.test(await eng()) && /Try again/.test(await eng()), await eng());
-  await p.click('[data-act="t-en"]'); await H.wait(200); rec("English off: none of it; the explanation is under «Why?»", !(await eng()) && await p.evaluate(() => /we need the word/.test(document.querySelector("#tutor .psmore").textContent)), await eng());
+  await p.click('[data-act="t-en"]'); await H.wait(200); rec("English off: none of it; the hint is in Spanish (v460)", !(await eng()) && await p.evaluate(() => { const t = document.querySelector("#tutor .psfb").textContent; return /Esto está bien/.test(t) && !/we need the word/.test(t); }), await eng());
   await p.evaluate(() => { window.__T.log.length = 0; }); await typ("nos quedamos en casa y vimos casas"); await H.wait(4000); const sp = await p.evaluate(() => window.__T.log.map((x) => x.lang + ":" + x.text)); rec("English off: nothing is spoken in English", sp.length && sp.every((x) => /^es/.test(x)), JSON.stringify(sp));
   // 4 role-play
   await p.evaluate(() => { window.__startRp(window.__rpAll()[3].id); }); await H.wait(600); rec("role-play, English off: only his Spanish", !(await eng()), await eng());

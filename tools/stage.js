@@ -40,18 +40,21 @@
     return '<div class="row adexit pstop"><button class="btn small" data-act="pr-exit">‹ All practice</button>' + (n ? '<span class="psbar" role="progressbar" aria-valuemin="0" aria-valuemax="' + n + '" aria-valuenow="' + Math.min(k, n) + '" aria-label="Progress"><i style="width:' + pc + '%"></i></span>' : '<span class="psbar0"></span>') + '<span class="small muted adstat">' + esc(note || (n ? Math.min(k + 1, n) + " of " + n : "")) + "</span></div>"; }
   /* the one feedback card. o = {ok, praise [es,en], left, said, good, fix, clue, ans, ansHtml, ansSay, ansEn, note, why[], look, lead, act} */
   function psFb(o) {
-    const why = (o.why || []).filter(Boolean), fixIn = o.fix && psOn(); if (o.fix && !fixIn) why.unshift(o.fix);
+    const why = (o.why || []).filter(Boolean), fixIn = o.fix && psOn(), fes = !fixIn && o.fixEs; if (o.fix && !fixIn && !fes) why.unshift(o.fix); if (fes) why.length = 0; /* v460: English off = the hint in Spanish, not an empty card */
     const dots = o.left ? '<span class="pstries" aria-label="' + o.left + (o.left === 1 ? " try left" : " tries left") + '">' + (o.left === 1 ? "Last try" : o.left + " tries left") + "</span>" : "";
     return '<section class="prbox psfb ' + (o.ok ? "ok" : "bad") + (o.show ? " show" : "") + '"><div class="psh"><i class="psi" aria-hidden="true">' + (o.ok ? "✓" : o.show ? "→" : "↻") + "</i>" + psL("v", psEmo(o.praise[0]), o.praise[1]) + dots + "</div>" +
       (o.said ? '<p class="pssaid"><span class="psk">You said</span> <span>«' + esc(o.said) + "»</span></p>" : "") +
-      (o.good ? '<p class="psgood"><i aria-hidden="true">✓</i> ' + psTxt(o.good) + "</p>" : "") +
-      (fixIn ? psL("x", "", "", { html: psTxt(o.fix), enl: 1, cls: "psfix" }) : "") +
+      ((g) => (g ? psL("g", "", "", { html: '<i aria-hidden="true">✓</i> ' + psTxt(g), enl: g !== o.goodEs, cls: "psgood" }) : ""))(psOn() ? o.good : o.goodEs || "") +
+      (fixIn ? psL("x", "", "", { html: psTxt(o.fix), enl: 1, cls: "psfix" }) : fes ? psL("x", "", "", { html: psTxt(o.fixEs), cls: "psfix" }) : "") +
       (o.ans ? psL("a", o.ans, o.ansEn || "", { html: o.ansHtml, cls: "psans adans", after: o.ansSay === false ? "" : " " + sayBtn(o.ans), enl: o.ansSay === false }) : "") +
       (o.note ? '<p class="small prwhy">' + psTxt(o.note) + "</p>" : "") +
       (o.clue ? psShape(o.clue) : "") +
       (o.lead ? psL("t", o.lead, psKnown(o.lead), { cls: "pslead" }) : "") + (o.html || "") +
       (o.look ? '<p class="muted small pslook">Checking once more…</p>' : "") +
       (why.length ? '<details class="psmore" data-ps="end"' + (PS.open ? " open" : "") + "><summary>Why?</summary>" + why.map((l) => "<p>" + psTxt(l) + "</p>").join("") + "</details>" : "") + "</section>"; }
+  /* v460: what Profe says of a card after a miss: what is right, then the hint — in the language the learner chose */
+  function psTeach(F) { const on = psOn(), sp = on && TS.speakEn !== false, g = on ? F.good : F.goodEs, x = on ? F.fix : F.fixEs, ok = (t) => t && t.length <= 130 && (on ? sp : true), out = [];
+    if (ok(g)) out.push({ id: "g", t: g, es: !on }); if (ok(x)) out.push({ id: "x", t: x, es: !on }); const w = []; if (g && !ok(g)) w.push("g"); if (!ok(x)) w.push("x"); if (w.length) out.push({ hold: 1, id: w[w.length - 1], with: w }); return out; }
   document.addEventListener("toggle", (e) => { if (e.target && e.target.classList && e.target.classList.contains("psmore")) PS.open = e.target.open; }, true);
 
   // ---- speaking and following the voice ----

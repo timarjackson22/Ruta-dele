@@ -1106,7 +1106,7 @@
     else if (AD_SKIP.test(s) && s.split(" ").length <= 2) return adSkip();
     if (PR.over) return;
     logMsg("u", s);
-    try { const um = tCur.msgs[tCur.msgs.length - 1]; PR.um = um; if (PR.kind === "cj" || PR.it.dir === "en-es") checkMsg(um); } catch (e) {}
+    try { const um = tCur.msgs[tCur.msgs.length - 1]; PR.um = um; um.own = 1; if (PR.kind === "cj" || PR.it.dir === "en-es") checkMsg(um); } catch (e) {}
     const it = PR.it; let chk;
     if (PR.kind === "cj") { const ok = (" " + nrm(s) + " ").includes(" " + nrm(it.ans) + " ") || nrm(s) === nrm(it.ans) || (" " + sounds(s) + " ").includes(" " + sounds(it.ans) + " ");
       const accent = ok && !(" " + s.toLowerCase() + " ").includes(" " + it.ans.toLowerCase() + " ") && adAcc(s.toLowerCase()).includes(adAcc(it.ans.toLowerCase()));
@@ -1149,13 +1149,15 @@
     const [pes, pen] = tpick(TEACH.retry); logMsg("a", pes + " " + lines.join(" "));
     /* v455: one card, one thing to fix (the same word-by-word teacher as the call), said and shown together */
     Object.assign(PR.fb, adTeach(it, s, chk, lines, lvl)); PR.fb.praise = PR.kind === "tr" && it.dir === "en-es" && chk.issues && chk.issues.length > 3 && !PR.fb.good && !chk.unsure ? ["Todavía no.", "Not yet."] : psRetry(pes); PR.fb.lead = PR.fb.clue && lvl >= 2 ? PS_ES.clue : PS_ES.retry; const F = PR.fb;
-    psSay([{ id: "v", t: F.praise[0], with: ["g"] }, F.fix && psOn() && TS.speakEn !== false && F.fix.length <= 110 ? { id: "x", t: F.fix, es: false } : { hold: 1, id: "x" }, { id: "t", t: F.lead, with: ["c"] }], () => { if (PR && PR.autoMic && CAN_MIC && !PR.over) { window.__sttOver = PR.kind === "tr" && it.dir === "es-en" ? adEnLang() : null; listen(prAnswer); } }); tRender();
+    psSay([{ id: "v", t: F.praise[0] }, ...psTeach(F), { id: "t", t: F.lead, with: ["c"] }], () => { if (PR && PR.autoMic && CAN_MIC && !PR.over) { window.__sttOver = PR.kind === "tr" && it.dir === "es-en" ? adEnLang() : null; listen(prAnswer); } }); tRender();
   }
   /* what to put on the card after a miss: {good, fix, clue, why[]} — one right thing, ONE thing to fix, the clue; the rest under «Why?» */
   function adTeach(it, s, chk, lines, lvl) { const clue = lines.find((l) => /^🧩/.test(l)) || "", rest = lines.filter((l) => l !== clue); let good = "", fix = rest[0] || "", why = rest.slice(1);
     if (PR.kind === "tr" && it.dir === "en-es" && !chk.judged && chk.unsure !== "ai" && !/^(💡|🔎)/.test(fix)) { try { const old = window.__explEs; window.__explEs = 0; let b; try { b = trdBreak(s, { it }, chk, lvl); } finally { window.__explEs = old; }
         if (b && b.bad && b.bad.length) { fix = b.bad[0]; why = b.bad.slice(1).concat(rest.filter((l) => /💡/.test(l))); good = (b.good || []).slice(0, 1)[0] || ""; if (good && !/[.!]$/.test(good)) good += "."; } } catch (e) {} }
-    return { good, fix, clue, why }; }
+    /* v460: the same teacher in Spanish when English is off */
+    let goodEs = "", fixEs = ""; try { if (PR.kind === "cj") fixEs = hCj(it, s.split(/\s+/).pop()); else if (it.dir === "en-es") { if (chk.judged) fixEs = "Todavía no dice lo mismo."; else if (chk.unsure === "ai") fixEs = "Puede que también esté bien, pero no lo puedo comprobar. En la lección: «" + String(it.ans[0]).replace(/[.!]+$/, "") + "»."; else { const h = hEs(s, { it }, chk); goodEs = h.good; fixEs = h.fix; } } else fixEs = "Compara tu frase con la española, palabra por palabra."; } catch (e) {}
+    return { good, fix, clue, why, goodEs, fixEs }; }
   function adGap(w, lvl) { const m = String(w).match(/^([^\p{L}]*)([\p{L}'’]+)(.*)$/u); if (!m) return w; const core = m[2], k = lvl >= 2 ? Math.max(1, Math.ceil(core.length / 2)) : 1; return m[1] + core.slice(0, k) + "_".repeat(Math.max(1, core.length - k)) + m[3]; }
   function adShape(it, chk, lvl) { // the answer with the words you have right shown, and gaps for the rest
     try {
@@ -1267,7 +1269,7 @@
     const dirL = PR.kind === "cj" ? "Say the form" : it.dir === "en-es" ? "Say it in Spanish" : "Say it in English", foc = st.focus && (PR.kind === "cj" ? "c:" + it.t + ":" + it.grp === st.focus : (it.tags || []).includes(st.focus)) && adLabel(st.focus);
     h += '<div class="prbox adq psq"><p class="small muted adfocus">' + dirL + (foc ? ' <span class="psfoc">· ' + esc(foc) + "</span>" : "") + '</p><p class="prsay"><b' + psCls("q") + '><span class="ps-t"' + (PR.kind === "tr" && it.dir === "en-es" ? "" : ' lang="es"') + ">" + esc(adPrompt(it)) + "</span></b>" + (PR.kind === "cj" ? "" : it.dir === "es-en" ? " " + sayBtn(it.src) : "") + "</p></div>";
     const fb = PR.fb, SAID = (t) => t || (PR.att.length ? PR.att[PR.att.length - 1].said : "");
-    if (fb && !fb.ok && !PR.over) h += psFb({ ok: false, praise: fb.praise || ["¡Casi!", "Almost!"], left: fb.look ? 0 : fb.left, said: fb.said, good: fb.good, fix: fb.fix || (fb.clue ? "" : (fb.lines || []).filter((l) => !/^🧩/.test(l))[0]), clue: fb.clue, why: fb.why, lead: fb.lead });
+    if (fb && !fb.ok && !PR.over) h += psFb({ ok: false, praise: fb.praise || ["¡Casi!", "Almost!"], left: fb.look ? 0 : fb.left, said: fb.said, good: fb.good, goodEs: fb.goodEs, fixEs: fb.fixEs, fix: fb.fix || (fb.clue ? "" : (fb.lines || []).filter((l) => !/^🧩/.test(l))[0]), clue: fb.clue, why: fb.why, lead: fb.lead });
     if (PR.over && fb) { const N = fb.notes || [], note = N.find((n) => /^(💬|Second look|Accent|Also correct)/.test(n)) || (!fb.ok && !fb.gaveUp && PR.kind === "tr" ? N.find((n) => !/^Rule:/.test(n)) : "");
       h += psFb({ ok: fb.ok, show: !fb.ok, praise: fb.praise, said: fb.ok ? (fb.said && adAcc(String(fb.said).toLowerCase().replace(/[^\p{L}\d ]/gu, "")) !== adAcc(String(fb.model).toLowerCase().replace(/[^\p{L}\d ]/gu, "")) ? fb.said : "") : fb.gaveUp ? "" : SAID(fb.said), ans: fb.model, ansHtml: fb.diff || "", ansSay: PR.kind === "cj" || it.dir === "en-es" ? undefined : false, note, look: fb.look,
         why: N.filter((n) => n !== note).concat(!fb.ok && PR.kind === "tr" && it.ans.length > 1 ? ["Also right: " + it.ans.slice(1, 3).map((x) => "«" + x + "»").join(" · ")] : []) }); }

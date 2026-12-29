@@ -67,17 +67,8 @@ const URL = process.env.URL || "http://localhost:8766/";
   // quick drill › Pictures
   await p.goto(URL + "#drill"); await p.waitForTimeout(900);
   await p.evaluate(() => document.querySelector('[data-act="qd-f"][data-v="pic"]').click()); await p.waitForTimeout(400);
-  const types = []; let picOk = true;
-  for (let k = 0; k < 10; k++) {
-    const e = await p.evaluate(() => { const Q = window.__qd(); const e = Q && Q.ex[Q.i]; return e ? { t: e.t, es: e.w && e.w.es, pairs: e.pairs } : null; }); if (!e) break; types.push(e.t);
-    if (e.t === "pic" || e.t === "pich") { const has = await p.evaluate((t) => t === "pic" ? !!document.querySelector(".qdpic svg") : document.querySelectorAll(".qdpicopt svg").length === 4, e.t); if (!has) picOk = false;
-      await p.evaluate((es) => [...document.querySelectorAll('[data-act="dr-pp"]')].find((b) => b.dataset.v === es).click(), e.es); }
-    else if (e.t === "picw") { await p.fill("#dr-in", e.es.replace(/^(el|la|los|las) /, "")); await p.evaluate(() => document.querySelector('[data-act="dr-check"]').click()); }
-    else if (e.t === "match") { for (let i = 0; i < e.pairs.length; i++) { await p.evaluate((i) => document.querySelector('[data-act="dr-m"][data-side="l"][data-i="' + i + '"]').click(), i); await p.evaluate((i) => document.querySelector('[data-act="dr-m"][data-side="r"][data-i="' + i + '"]').click(), i); } }
-    await p.waitForTimeout(150); await p.evaluate(() => { const n = document.querySelector('[data-act="dr-next"]'); if (n) n.click(); }); await p.waitForTimeout(150);
-  }
-  const fin = await p.evaluate(() => { const Q = window.__qd(); return Q ? { i: Q.i, n: Q.ex.length, ok: Q.ok } : null; });
-  rec("Quick drill › Pictures: pick the word for a picture, the picture for a word, write it, match — all graded", picOk && ["pic", "pich", "picw", "match"].every((t) => types.includes(t)) && fin && fin.i >= fin.n && fin.ok >= 9, JSON.stringify({ types, fin, picOk }));
+  const pz = await p.evaluate(() => { const Q = window.__qd(); return { n: Q.ex.length, pics: Q.ex.every((e) => /^pic/.test(e.t)), svg: document.querySelectorAll(".drbody svg").length }; });
+  rec("Quick drill › Pictures starts a set of twelve picture exercises (all kinds: sQP.js)", pz.n === 12 && pz.pics && pz.svg > 0, JSON.stringify(pz));
   // v296: Repeat plays the list 3 times in all, then stops; ‹ / › lists move to the neighbouring topic and keep playing
   await p.goto(URL + "#visual/mano"); await p.waitForTimeout(700);
   const nh = await p.evaluate(() => window.__vd.topics().find((t) => t.id === "mano").n);

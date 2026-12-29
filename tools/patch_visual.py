@@ -6,7 +6,7 @@ s = open(P, encoding="utf-8").read()
 def rep(a, b):
     global s
     assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
-js = open(os.path.join(T, "visual.js"), encoding="utf-8").read(); css = open(os.path.join(T, "visual.css"), encoding="utf-8").read()
+js = open(os.path.join(T, "visual.js"), encoding="utf-8").read().replace("    /* ==VD-MORE-HERE== */\n", open(os.path.join(T, "visual_more.js"), encoding="utf-8").read()); css = open(os.path.join(T, "visual.css"), encoding="utf-8").read()
 s = re.sub(r"  /\* ==VISUAL== .*?/\* ==/VISUAL== \*/\n", "", s, flags=re.S)
 rep("  /* ==CURRIC== */", js + "  /* ==CURRIC== */")
 m = re.search(r"/\* ==VISUAL-CSS== .*?/\* ==/VISUAL-CSS== \*/\n", s, flags=re.S)

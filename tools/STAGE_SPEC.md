@@ -22,3 +22,6 @@ Learner, 28 Dec 2026: «there is a lot of words, corrections, suggestions and al
 6. Header = way out + progress (`psTop`). One row of quiet buttons at the bottom. No picture behind an exercise.
 7. Call: `#vc-en` = the English of the sentence being said; `#vc-q` = what Profe just asked, kept while the learner answers; the feedback rows open one by one with the voice (`fbSync`) and the running caption steps aside (`.fbon`).
 Test: `node tools/profe-tests/sSTAGE.js`.
+
+## v460
+With English off the card shows and says the Spanish hint (`fixEs`, `goodEs`); it is never an empty «¡Casi!». «What was right» is its own spoken line (`g`), before the hint.

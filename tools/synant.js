@@ -113,8 +113,8 @@
     const clue = "🧩 " + c.split(" ").map((w) => adGap(w, lvl)).join(" ") + " (" + c.replace(/\s/g, "").length + " letters)";
     PR.fb = { ok: false, said: s, lines: [line, clue], left: 3 - PR.tries };
     try { logMsg("a", "¡Casi! " + line + " " + clue); } catch (e) {}
-    PR.fb.lead = lvl >= 2 ? PS_ES.clue2 : PS_ES.retry; const sf = psOn() && TS.speakEn !== false && line.length <= 110;
-    psSay([{ id: "v", t: "¡Casi!" }, sf ? { id: "x", t: line, es: false } : { hold: 1, id: "x" }, { id: "t", t: PR.fb.lead, with: ["c"] }], () => { if (PR && PR.kind === "sy" && PR.autoMic && CAN_MIC && !PR.over) listen(prAnswer); }); tRender();
+    PR.fb.lead = lvl >= 2 ? PS_ES.clue2 : PS_ES.retry; const kd = it.t === "s" ? "un sinónimo" : "un antónimo"; PR.fb.fix = line; PR.fb.fixEs = syFind(s, [it.e.w], it.e.pos) ? "Esa es la misma palabra. Busco " + kd + "." : ((o) => (o ? "«" + o + "» es " + (it.t === "s" ? "un antónimo" : "un sinónimo") + ". Busco " + kd + "." : "«" + s + "» no está en mi lista de " + (it.t === "s" ? "sinónimos" : "antónimos") + "."))(syFind(s, other, it.e.pos));
+    psSay([{ id: "v", t: "¡Casi!" }, ...psTeach(PR.fb), { id: "t", t: PR.fb.lead, with: ["c"] }], () => { if (PR && PR.kind === "sy" && PR.autoMic && CAN_MIC && !PR.over) listen(prAnswer); }); tRender();
   }
   function syFinish(pass, hit, gaveUp, why) {
     const it = PR.it, want = it.t === "s" ? it.e.syn : it.e.ant, g = pass ? (PR.tries <= 1 ? 3 : PR.tries === 2 ? 2 : 1) : 1; // v282: how hard it was = how many tries it took
@@ -150,7 +150,7 @@
         (fb.others.length ? psL("o", "También: " + fb.others.slice(0, 3).join(", ") + ".", "Also (" + (it.t === "s" ? "same meaning" : "opposite") + ")", { cls: "small" }) : "") +
         '<p class="small muted">' + (it.t === "s" ? "Antonyms" : "Synonyms") + ': <span lang="es">' + ((it.t === "s" ? it.e.ant : it.e.syn).map(esc).join(", ") || "—") + "</span></p></div>"
         : psL("q", syQ(it), it.t === "s" ? "Tell me a word that means the same." : "Tell me a word that means the opposite.", { cls: "syask" })) + "</div>";
-    if (fb && !fb.ok && !PR.over) h += psFb({ ok: false, praise: ["¡Casi!", "Almost!"], left: fb.left, fix: fb.lines[0], clue: fb.lines[1], lead: fb.lead });
+    if (fb && !fb.ok && !PR.over) h += psFb({ ok: false, praise: ["¡Casi!", "Almost!"], left: fb.left, fix: fb.lines[0], fixEs: fb.fixEs, clue: fb.lines[1], lead: fb.lead });
     if (PR.over) h += psFb({ ok: fb.ok, show: !fb.ok, praise: fb.praise, why: [fb.gaveUp ? "" : fb.why] });
     else h += '<div class="row adbtns"><button class="btn small" data-act="sy-show">Show the answer</button></div>';
     h += "</div>";

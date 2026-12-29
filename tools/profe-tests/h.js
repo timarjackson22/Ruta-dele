@@ -31,6 +31,7 @@ const MOCKS = () => {
   };
   // ---- speech recogniser (SttBridge.java) ----
   window.__varyOff = 1; // v414: Profe varies his wording; older suites expect the first phrase of each list
+  window.__hintOff = 1; // v460: older suites expect «Dijiste… Se dice…» at once; sCALL66 checks the hints
   window.__explEs = 1; // v397: older suites expect the Spanish feedback lines; sCALL30 turns English explanations on
   window.__eotFast = 1; // v377: calls wait as long as role-plays (3 s+); tests keep the old short waits unless a test turns this off
   const R = (window.__R = { log: [], on: false, wins: [], sid: 0 });

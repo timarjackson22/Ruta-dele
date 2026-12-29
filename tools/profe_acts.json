@@ -222,7 +222,10 @@
  "dr-next": "drill.do",
  "dr-pick": "drill.do",
  "dr-play": "drill.do",
+ "dr-pf": "drill.do",
+ "dr-pg": "drill.do",
  "dr-pp": "drill.do",
+ "dr-py": "drill.do",
  "dr-skip": "drill.do",
  "dr-un": "drill.do",
  "ex-again": {
@@ -797,6 +800,10 @@
   "voice": "pending",
   "why": "finished role-play: go to the next situation"
  },
+ "pr-fixnext": {
+  "voice": "complete",
+  "why": "say «siguiente» while Profe waits for the corrected sentence"
+ },
  "pr-skip": {
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
@@ -905,6 +912,10 @@
  "qd-f": {
   "voice": "unsuitable",
   "why": "skill focus chips on the Quick drill"
+ },
+ "qd-pt": {
+  "voice": "unsuitable",
+  "why": "picture-topic chips on the Quick drill: a tap"
  },
  "qd-lv": {
   "voice": "unsuitable",
