@@ -25,7 +25,7 @@ const { open } = require("./h.js");
   await listening(); await H.wait(2600); fb = await fbNow();
   rec("…the panel slides up and away once Profe has moved on (listening)", fb && fb.hidden, JSON.stringify(fb));
   await set(FEET);
-  await listening(); n0 = (await H.tts()).length; await H.say("me duelen los pies"); await H.wait(1800);
+  await p.evaluate(() => { window.__coach.trd().tries = 1; }); /* v454: the explanation only comes after a miss */ await listening(); n0 = (await H.tts()).length; await H.say("me duelen los pies"); await H.wait(1800);
   fb = await fbNow();
   rec("All right: a distinct «All correct» row", fb && !fb.hidden && fb.all && /All correct/.test(fb.html), JSON.stringify(fb));
   await H.wait(8000); a = (await H.tts()).slice(n0);

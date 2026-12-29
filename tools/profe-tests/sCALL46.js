@@ -31,6 +31,7 @@ const { open } = require("./h.js");
   t = await brk("están quedando en el hotel en la ciudad", HOTEL);
   rec("«están quedando»: quedarse needs «se» (never «we need the word for 'himself, herself'» or 'housing')", /quedarse.*needs «se»/.test(t) && !/himself|housing/.test(t), t);
   rec("…«el hotel» for «a hotel»: «un hotel», not «el hotel» (never «English can leave out the»)", /«un hotel» here, not «el hotel»/.test(t) && !/leave out 'the'/.test(t), t);
+  for (const s of ["están quedando en un hotel del centro", "están alojando en un hotel del centro", "alojan en un hotel del centro", "quedándoles en un hotel del centro"]) { t = await brk(s, HOTEL); rec("v456: «" + s + "» lost its «se», so it is not right", !/^OK/.test(t), t); }
   t = await brk("quedándoles están quedándoles en un hotel en la ciudad", HOTEL, 2);
   rec("«quedándoles»: the pronoun is wrong, quedarse takes «se» («quedándose»)", /quedándoles» ends in «les».*quedándose/.test(t), t);
   rec("…no invented «la centro»", !/la centro/.test(t), t);

@@ -1184,7 +1184,7 @@
        listening, or after 14 s at most. */
   let FBT = null, FBW = null;
   function vcFbOut(ms) { if (window.__fbKeep) return; const el = document.getElementById("vc-fb"); if (!el || el.hidden || el.classList.contains("vc-fb-out")) return; clearTimeout(FBT);
-    FBT = setTimeout(() => { fbSync(Infinity); el.classList.add("vc-fb-out"); fbCard(0); setTimeout(() => { if (el.classList.contains("vc-fb-out")) { el.hidden = true; el.innerHTML = ""; el.classList.remove("vc-fb-out"); } }, 750); }, Math.max(0, ms || 0)); }
+    FBT = setTimeout(() => { fbSync(Infinity); el.classList.add("vc-fb-out"); fbCard(0); setTimeout(() => { if (el.classList.contains("vc-fb-out")) { el.hidden = true; el.innerHTML = ""; el.classList.remove("vc-fb-out"); } }, 750); }, Math.max(el.querySelector(".vc-fball") ? 2200 - (Date.now() - (el.__at || 0)) : 0, ms || 0)); }
   window.__vcFbOut = vcFbOut;
   /* v455: each row of the panel opens when Profe says it and the one being said is lit; the running caption steps aside meanwhile, so the
      same words are never on the screen twice */
@@ -1194,11 +1194,11 @@
     R.forEach((r, i) => { const key = el.__k[i] || ""; if (said == null || !key || said.includes(key)) last = Math.max(last, i); });
     if (last > (el.__last == null ? -1 : el.__last)) { el.__last = last; R.forEach((r, i) => { r.classList.toggle("fbw", i > last); r.classList.toggle("fbnow", i === last && said != null); }); try { R[last].scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} } }
   function vcFb(fb) { const el = document.getElementById("vc-fb"); if (!el) return; clearTimeout(FBT); clearInterval(FBW); el.classList.remove("vc-fb-out");
-    if (!fb || (!fb.right && !(fb.fixes || []).length)) { el.hidden = true; el.innerHTML = ""; fbCard(0); return; }
+    if (!fb || (!fb.all /* v456: a short «¡Eso es! All correct.» has nothing after it, and its row never showed */ && !fb.right && !(fb.fixes || []).length)) { el.hidden = true; el.innerHTML = ""; fbCard(0); return; }
     const q = (t) => esc(String(t)).replace(/«([^»]+)»/g, "<q>«$1»</q>");
     el.innerHTML = (fb.all ? '<div class="vc-fbr vc-fball"><i aria-hidden="true">✓</i><span><b>All correct</b>' + (fb.right ? " · " + q(fb.right.replace(/\.\s*$/, "")) : "") + "</span></div>"
       : fb.right ? '<div class="vc-fbr"><i aria-hidden="true">✓</i><span><b>You got right</b> · ' + q(fb.right.replace(/\.\s*$/, "")) + "</span></div>" : "") + (fb.fixes || []).map((x, k) => '<div class="vc-fbx"><i aria-hidden="true">' + (k + 1) + "</i><span><b>To fix</b> · " + q(x.replace(/\.\s*$/, "")) + "</span></div>").join("");
-    el.hidden = false; el.__k = (fb.all ? [fb.right ? fbK(fb.right).slice(0, 9) : ""] : fb.right ? [fbK(fb.right).slice(0, 9)] : []).concat((fb.fixes || []).map((x) => fbK(x).slice(0, 12))); el.__last = null; [...el.children].forEach((r) => r.classList.add("fbw")); if (fb.now) fbSync(Infinity); /* live conversation: the correction arrives with or after the words, so it is simply shown beside the caption */ else if (VC.cc) fbCard(1); const t0 = Date.now(); let spoke = false;
+    el.hidden = false; el.__at = Date.now(); el.__k = (fb.all ? [fb.right ? fbK(fb.right).slice(0, 9) : ""] : fb.right ? [fbK(fb.right).slice(0, 9)] : []).concat((fb.fixes || []).map((x) => fbK(x).slice(0, 12))); el.__last = null; [...el.children].forEach((r) => r.classList.add("fbw")); if (fb.now) fbSync(Infinity); /* live conversation: the correction arrives with or after the words, so it is simply shown beside the caption */ else if (VC.cc) fbCard(1); const t0 = Date.now(); let spoke = false;
     FBW = setInterval(() => { if (el.hidden) { clearInterval(FBW); return; } const st = VC.st; if (st === "speaking") spoke = true; if ((spoke && st === "listening") || Date.now() - t0 > (spoke ? 13000 : 6000)) fbSync(Infinity);
       if ((spoke && st === "listening") || Date.now() - t0 > 14000) { clearInterval(FBW); vcFbOut(st === "listening" ? 1200 : 0); } }, 250); }
   window.__vcFb = (fb) => { try { vcFb(fb); } catch (e) {} };
@@ -1745,8 +1745,12 @@
         if (!VC.on || g0 !== VC.gen) return;
         /* v450 (S24 24 Dec 05:58:22: the phone heard «puedes repetir» clearly (0.96), Whisper wrote «¿Puedo repetir?» (0.55)): a weak second hearing doesn't replace a clear first one */
         if (w && !(VC.cut || VC.cutTail) && ph0.conf >= 0.9 && !ph0.unsure && (window.__whConf || 1) < 0.62) { try { window.__vlog("call", "the phone was surer than Whisper: kept «" + String(text).slice(0, 50) + "»"); } catch (e) {} w = null; }
+        /* v454 (S24 21:31:52: «qué había decidido» came back as «¿Qué habéis decidido?»): no «vosotros» for a learner of Latin American Spanish unless the phone heard it too */
+        { const vo = /(?:^|[^a-záéíóúñ])(?:vosotr[oa]s|hab[eé]is|sois|[a-z]{2,}[áé]is)(?![a-záéíóúñ])/i; let la = false; try { la = window.__store().region !== "es"; } catch (e) {} if (w && la && vo.test(w) && !vo.test(text)) { try { window.__vlog("call", "Whisper wrote «vosotros» forms: the phone's words kept"); } catch (e) {} w = null; } }
         /* v452 (S24 28 Dec 13:36:20: «esta mañana me levanté a las seis», heard clearly, came back from Whisper as Profe's own English sentence) */
-        if (w && window.__isEnTurn && window.__isEnTurn(w) && !window.__isEnTurn(text) && window.__whLang && window.__whLang(text) === "es") { try { window.__vlog("call", "Whisper wrote English for a Spanish answer: the phone's words kept"); } catch (e) {} w = null; }
+        /* v454 (S24 21:35:39: «Can you explain the difference between el doctor and el médico?» was dropped for the phone's «que han ido explain de DeForest between…»): when the phone's words are not clean Spanish, English was spoken — unless it is Profe's own sentence */
+        const enReal = (() => { try { const X = window.__raLex && window.__raLex(), tk = (x) => String(x).toLowerCase().match(/[a-záéíóúüñ']+/g) || []; const en = X && X.en ? tk(text).filter((x) => x.length > 3 && X.en.has(x) && !(X.es && X.es.has(x))).length : 0; const own = tk((VC.lastPro || "") + " " + ((window.__tc && window.__tc() && window.__tc().trd && window.__tc().trd.it && window.__tc().trd.it.src) || "")), W = tk(w); return en >= 1 && W.filter((x) => own.includes(x)).length < W.length * 0.6; } catch (e) { return false; } })();
+        if (w && window.__isEnTurn && window.__isEnTurn(w) && !enReal && !window.__isEnTurn(text) && window.__whLang && window.__whLang(text) === "es") { try { window.__vlog("call", "Whisper wrote English for a Spanish answer: the phone's words kept"); } catch (e) {} w = null; }
         if (w) { const nz = (x) => String(x).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim();
           if (nz(w) !== nz(text)) { try { window.__vlog("call", "heard by Whisper: «" + w.slice(0, 70) + "» (phone «" + String(text).slice(0, 50) + "»)"); } catch (e) {} try { vcCap(w, ""); } catch (e) {} }
           VC.cut = 0; VC.cutTail = 0; VC.cutMs = 0; text = w; if (VC.tm) VC.tm.wh = (VC.tm.wh || 0) + 1; } } }

@@ -28,7 +28,7 @@ const { open } = require("./h.js");
   rec("«quiero practicar congregaciones» → «conjugaciones»", /practicar conjugaciones/.test(K), K);
   // perfect named + no «another way» repeat
   await listening(); await H.say("quiero practicar traduciendo oraciones"); await H.wait(9000);
-  await p.evaluate(() => { window.__coach.set({ src: "Traduce el verbo: we have played (jugar)", ans: ["hemos jugado"], tags: ["v:perf"], ask: "Traduce el verbo: we have played (jugar)" }); const D = window.__coach.trd(); D.tries = 0; D.retry = 0; D.done = 0; });
+  await p.evaluate(() => { window.__coach.set({ src: "Traduce el verbo: we have played (jugar)", ans: ["hemos jugado"], tags: ["v:perf"], ask: "Traduce el verbo: we have played (jugar)" }); const D = window.__coach.trd(); D.tries = 1; /* v454: explained only after a miss */ D.retry = 0; D.done = 0; });
   await listening(); const n0 = (await H.tts()).length; await H.say("hemos jugado"); await H.wait(9000);
   const t1 = (await H.tts()).slice(n0).map((e) => e.text).join(" | ");
   rec("«hemos jugado» right: named as the present perfect of «jugar» (not «hemos — the present … of haber»), no «Another way to say it: hemos jugado»", /present perfect/.test(t1) && /jugar/.test(t1) && !/Another way/.test(t1) && !/of haber/.test(t1), t1);

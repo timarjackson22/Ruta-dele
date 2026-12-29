@@ -135,6 +135,7 @@
        perfect-tense lesson twice): a question about where or how much a form is used is a real question — the AI answers it (it sees
        the item), then the same sentence */
     if (CO_TEACH.test(q) && /(latino?am[eé]ric|latin ?am[eé]ric|espa[nñ]a|spain|m[eé]xico|se usa(n)?( mucho| m[aá]s)?|usan mucho|m[aá]s com[uú]n|m[aá]s usad|diferencia entre|difference between|which is more|used (a lot|more)|in (latin america|spain))/.test(q)) { D.side = 1; try { window.__vlog("call", "coach: a question about usage → answered, not the canned lesson"); } catch (e) {} return "\u0000side"; }
+    if (CO_TEACH.test(q) && /(diferencia|difference)/.test(q) && !coWant(q)) { D.side = 1; return "\u0000side"; } /* v454 (S24 21:35:16: «puedes explicar la diferencia» got the lesson on the present) */
     if (CO_TEACH.test(q) && nw <= 16) {
       const w = coWant(q) || {}; let k = w.topic; const iv = coItemVerb(D.it);
       const tgT = (() => { const tg = (D.it && D.it.tags) || []; return tg.includes("g:si") ? "si" : ["subjRa", "subj", "cond", "fut", "plusc", "perf", "impf", "pret", "imp", "pres"].find((t) => tg.includes("v:" + t)) || (D.it && D.it.t) || null; })(); /* v389: the item's own point first */
