@@ -505,6 +505,8 @@
   function adMoreAlts(a, en) { const out = []; if (/\bused to\b/i.test(String(en || "")) && /^antes,? \S+(?:aba|ía)[a-záéíóú]*(?![a-záéíóúñ])/i.test(String(a))) out.push(String(a).replace(/^antes,? (\S)/i, (m, c) => c.toUpperCase())); try { const A = String(a), E = String(en || ""), El = E.toLowerCase(), push = (x) => { /* v453: «antes» is optional for 'used to' */ x = String(x).replace(/\s+/g, " ").replace(/^\s+/, ""); if (x && x !== A && !out.includes(x)) out.push(x.charAt(0).toUpperCase() + x.slice(1)); };
       const toks = []; A.replace(/[a-záéíóúñü]+/gi, (m, i) => { toks.push({ w: m, i }); return m; });
       const lw = toks.map((t) => t.w.toLowerCase());
+      /* v463 (S24 29 Dec 11:32: «¿Cómo deletreas tu nombre?» was told that Spanish uses another verb) */
+      { const m = /^(¿?[Cc]ómo) (?:se (?:escribe|deletrea)|escribes|deletreas) ((?:tu|el|la|su) .+)$/.exec(A); if (m) ["se escribe", "se deletrea"].concat(/^tu /.test(m[2]) ? ["escribes", "deletreas"] : []).forEach((v) => push(m[1] + " " + v + " " + m[2])); }
       /* v447 (voice lesson 22 Dec): «on Saturdays» = «los sábados» = «todos los sábados»; «couldn't / didn't want to»: the preterite and the
          imperfect are both good Spanish, with a small difference the note explains; «because we had walked» also takes the plain preterite;
          «no pude dormir» = «no pude dormirme» */

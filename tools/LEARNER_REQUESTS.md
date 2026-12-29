@@ -150,3 +150,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 29 Dec 09:08 (v461, two role-plays pasted): right answers were «corrected» wrongly by the quick AI check → an AI correction needs evidence the app sees itself; «ok» is not a wrong answer; Profe says what the task is; no machine-made English under his corrections.
 - 29 Dec 10:25 (v462): the task («Your turn») must be visible at every moment, also during corrections → a strip above the answer box that never scrolls away. Standing rule for every exercise.
 - 29 Dec 10:31 (v462, two S24 logs): a new face speaks with its own voice from the first sentence.
+- 29 Dec 11:16, 11:36, 11:39 (v463, four role-plays + three S24 logs, no comment): a right answer in other words counts; a slip he puts right himself isn't corrected; «¿Cómo se escribe tu nombre?» is an answer, not a question to Profe.

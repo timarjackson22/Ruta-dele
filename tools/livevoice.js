@@ -53,7 +53,7 @@
     ws.__tx = (o) => { try { if (ws.readyState === 1) { ws.send(JSON.stringify(o)); return true; } } catch (e) {} return false; };
     return ws; }
   // why a connection ended → what to do about it
-  function gemWhy(e) { const r = String(e.reason || "").toLowerCase(); return /api key|api_key|unauthenticated|permission/.test(r) ? "key" : /quota|exhaust|rate|limit|429/.test(r) ? "limit" : /not found|not supported|unsupported|is not available/.test(r) ? "model" : e.code === 1007 || /invalid|unknown name|argument/.test(r) ? "setup" : "net"; }
+  function gemWhy(e) { const r = String(e.reason || "").toLowerCase(); return /api key|api_key|unauthenticated|permission/.test(r) ? "key" : /session not found|not found or expired|expired/.test(r) ? "old" : /quota|exhaust|\brate\b|rate.?limit|limit|429/.test(r) ? "limit" : /not found|not supported|unsupported|is not available/.test(r) ? "model" : e.code === 1007 || /invalid|unknown name|argument/.test(r) ? "setup" : "net"; }
   const nvSpeech = () => ({ voiceConfig: { prebuiltVoiceConfig: { voiceName: nvVoice() } } });
 
   /* ---------- the player: PCM in, sound + loudness + resonances + word events out ---------- */
@@ -246,6 +246,9 @@
     msg: (j) => { if (LVT.ws === ws) lvMsg(j); },
     close: (e) => { if (LVT.ws !== ws) return; LVT.ws = null; LVT.ready = false; const why = gemWhy(e); lvLog("connection closed (" + e.code + (e.reason ? ", " + String(e.reason).slice(0, 90) : "") + ") → " + why);
       if (why === "setup" && !LVT.min && !e.was) { LVT.min = 1; if (LVT.on) return lvOpen(); }
+      /* v463 (S24 29 Dec 11:35: after the exercise the old session had expired on Google's side; «free limit reached» was said, and live conversation was off for
+         15 min — «Bidi*Generate*Content» holds the letters «rate»): start a new session with what was said so far */
+      if (why === "old") { LVT.handle = ""; LVT.old = (LVT.old || 0) + 1; if (LVT.on && LVT.old < 3) return lvOpen(); }
       if (LVT.handle && !e.was) LVT.handle = "";
       if (why === "key") { try { window.__keyBad("gemini", e.reason); } catch (x) {} return lvGiveUp("Google refused the saved key", 2 * 3600e3, 1); }
       if (why === "limit") return lvGiveUp("the free limit was reached", 15 * 60e3, 1); if (why === "model") return lvGiveUp("this key can’t use " + NV_MODEL, 6 * 3600e3, 1);
@@ -284,7 +287,10 @@
      with «un buen chapuzón», «recargar energías», «senderismo»): the learner's trouble is counted here; two of the last six turns, or saying it outright, make
      Profe simpler and slower, with a new brief between two turns (the service can't change a brief that is running) */
   const LV_TR = /(?:puedes|podr[ií]as|me)\s+(?:lo\s+)?repet|repite|rep[ií]te|otra vez|no (?:te |lo |la |le )?(?:comprend|entiend|entend)|qu[eé] significa|no s[eé] qu[eé]|(?:don'?t|do not|didn'?t) (?:understand|get)|can you repeat|say (?:that|it) again|in english|en ingl[eé]s/i, LV_FAST = /habla?s?.{0,24}r[aá]pid|muy r[aá]pid|m[aá]s (?:despacio|lento|simple|f[aá]cil|sencill)|despacio|too fast|slow(?:er|ly)|simpler|easier|palabras? (?:muy )?dif[ií]cil|hablas? (?:muy )?much|muchas palabras/i;
-  function lvEase(t) { const s = String(t || ""), H = (LVT.tr = (LVT.tr || []).concat(LV_TR.test(s) ? 1 : 0).slice(-6)), out = LV_FAST.test(s) || /palabras?.{0,12}no (?:comprend|entiend)/i.test(s), n = H.reduce((a, b) => a + b, 0); if (!out && n < 2) return; if ((LVT.ease || 0) >= 2 && !out) return;
+  function lvEase(t) { const s = String(t || ""), H = (LVT.tr = (LVT.tr || []).concat(LV_TR.test(s) ? 1 : 0).slice(-6)), pro = (() => { try { return String(lvCall().VC.lastPro || ""); } catch (e) { return ""; } })(),
+    /* v463 (S24 29 Dec 11:27: «¿Qué música prefieres para descansar?» — «Más lento. Y más suave.» made Profe simpler and slower): «más lento» as the answer
+       to his question about something else is an answer; about his speech it names him, the words or a favour */
+    about = /^(?:(?:es|un poco|algo|m[aá]s|y|muy|lento|lenta|suave|despacio|f[aá]cil|sencill[oa]|simple|r[aá]pid[oa]|tranquil[oa])[ .,]*)+$/i.test(s.trim()) && /\?/.test(pro) && !/habl|despacio|r[aá]pid|entiend|entend|comprend|repet/i.test(pro), out = (LV_FAST.test(s) && !about) || /palabras?.{0,12}no (?:comprend|entiend)/i.test(s), n = H.reduce((a, b) => a + b, 0); if (!out && n < 2) return; if ((LVT.ease || 0) >= 2 && !out) return;
     LVT.ease = Math.min(3, (LVT.ease || 0) + 1); LVT.tr = []; LVT.bye = 1; LVT.fresh = 1; lvLog("simpler and slower from here (step " + LVT.ease + (out ? ", he asked" : ", " + n + " of the last turns were trouble") + ")"); }
   window.__lvEase = (t) => { lvEase(t); return LVT.ease || 0; };
   // how he speaks at this level: hard limits, because «level A1» alone was not enough

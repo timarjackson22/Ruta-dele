@@ -314,8 +314,9 @@
     if (!EN) return out("«" + w + "» en inglés es '" + g + "'" + (r ? ", del verbo «" + r.v + "»" : "") + ". ") + (D.it.ask || "Ahora la frase.");
     return out("«" + w + "» means '" + g + "'." + (r ? " It comes from «" + r.v + "»" + (b && !g.includes(b + ",") ? ", 'to " + b + "'" : "") + (who ? ", with «" + who + "»" : "") + "." : "") + inS + " " + back()); }
   function coSay(D, text, q) {
-    if (CO_MEANRE.test(text)) { const mw = coMean(D, text); if (mw) return mw; } /* v450 */
+    if (CO_MEANRE.test(text) && !trdIsTry(text)) { const mw = coMean(D, text); if (mw) return mw; } /* v450 */
     const pend = D.askWord && Date.now() - D.askWord < 90000;
+    if (trdIsTry(text)) return null; /* v463 */
     if (!D.it || (!CO_SAYRE.test(text) && !pend)) return null;
     if (pend && !CO_SAYRE.test(text) && String(text).split(/\s+/).length > 5) { D.askWord = 0; return null; } // a sentence instead of the word: an attempt, not the word
     const EN = typeof trdEn === "function" ? trdEn() : true, src = String(D.it.say || D.it.src || "").replace(/\s*\([^)]*\)/g, ""), EW = [...new Set((src.match(/[a-z']{2,}/gi) || []).filter((w) => !/^(the|and|are|you|was|were|what|this|that|with|for|have|has|did|does|will|would|i'm|it's|they|their|there|a|an|to|of|in|on|at|is|it|my|i|me|we|he|she|his|her|its|our)$/i.test(w)))];

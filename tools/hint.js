@@ -21,6 +21,7 @@
   function hVerb(w) { try { return fxRead(String(w || "").toLowerCase()).filter((r) => r.t && r.t !== "inf"); } catch (e) { return []; } }
   /* {es, en}: a hint for one mistake {from, to, why, hes, hen} */
   function hintFor(f, text) {
+    if (f.own && f.hes) return { es: f.hes, en: f.hen };
     const fr = String(f.from || "").trim(), to = /leave it out|remove/i.test(f.to || "") ? "" : String(f.to || "").trim(), w = String(f.why || f.en || ""), q = "«" + fr + "»", said = String(text || f.wrong || fr), C = [], add = (es, en) => C.push({ es, en });
     const lf = fr.toLowerCase(), lt = to.toLowerCase(), F = hTok(fr), O = hTok(to), one = F.length === 1 && O.length === 1, noun = (/^«([^»]+)» is (?:feminine|masculine|plural|singular)/.exec(w) || [])[1];
     const SER = /^(soy|eres|es|somos|son|era|eras|eran|éramos|fui|fue|ser)$/, EST = /^(estoy|est[aá]s?|estamos|est[aá]n|estaba[sn]?|estuve|estuvo|estar)$/, SMW = /^(a|al|de|del|en|con|por|para|sobre|que|y|o)$/;
@@ -101,7 +102,8 @@
   var FX_FILL = /^(?:ah+|eh+|em+|um+|uh+|mm+|hm+|ehm+|oh+|ay+|este+m)$/;
   var FX_GOV = { a: "ir venir llegar volver regresar empezar comenzar ayudar aprender ver conocer visitar llamar jugar invitar enseñar salir subir entrar asistir acostumbrar buscar esperar", al: "ir venir llegar volver regresar jugar salir subir entrar asistir", de: "depender acordar salir tratar acabar dejar hablar venir ser terminar disfrutar olvidar enamorar quejar bajar", del: "depender acordar salir hablar venir ser disfrutar bajar", con: "soñar casar hablar contar estar trabajar vivir quedar", en: "pensar vivir entrar confiar trabajar quedar estar estudiar", que: "creer pensar decir parecer tener haber esperar saber querer suponer" };
   var FX_PAIR = [["bien", "bueno buena buenos buenas buen"], ["mal", "malo mala malos malas"], ["muy", "mucho mucha muchos muchas"]];
-  function fxClean(t) { return String(t || "").split(/\s+/).filter((w) => !FX_FILL.test(hTok(w).join(""))).join(" "); }
+  /* v463: «sí a está deliciosa» is «sí, ah, está deliciosa» */
+  function fxClean(t) { return String(t || "").split(/\s+/).filter((w) => !FX_FILL.test(hTok(w).join(""))).join(" ").replace(/^(s[ií]|no),? a(?= (?:es|esta|está|estaba|estuvo|fue|fuera|era|son|tengo|quiero|voy|me|muy)(?![a-záéíóúñ]))/i, "$1"); }
   function fxLem(w) { const out = new Set(); try { verbReadings(w).forEach((r) => out.add(hTok(r.v).join(""))); } catch (e) {} try { (window.__adReadings ? window.__adReadings(w) || [] : []).forEach((r) => r && r.v && out.add(hTok(r.v).join(""))); } catch (e) {} try { const l = window.__verbLemma && window.__verbLemma(w, true); if (l) String(l).split(/[ ,\/]+/).forEach((x) => out.add(hTok(x).join(""))); } catch (e) {} if (/(?:ar|er|ir|ír)$/.test(w)) out.add(hTok(w).join("")); return out; }
   var FX_GF = null; /* every form of those verbs («sueño» is a noun in the dictionary) */
   function fxGovL(w) { if (!FX_GF) { try { if (!VI) return []; FX_GF = new Map(); [...new Set(Object.values(FX_GOV).join(" ").split(" "))].forEach((v) => { try { const r = VI.find((x) => x[0] === v), C = CONJ.conjugate(v, r ? r[2] : ""); Object.keys(TNAMES).forEach((t) => (C[t] || []).forEach((f) => { if (f) FX_GF.set(f.toLowerCase(), (FX_GF.get(f.toLowerCase()) || []).concat(hTok(v).join(""))); })); } catch (e) {} }); } catch (e) { return []; } } return FX_GF.get(w) || []; }
@@ -124,7 +126,9 @@
     if (/^(?:he|has|ha|hemos|han|había|habías|habían|habíamos)$/.test(p1) && /(?:do|to|so|cho)$/.test(b) && !/(?:do|to|so|cho)$/.test(a)) return b;
     if (ev && /\?/.test(ev.say || "") && W(ev.say).some((w) => k(w) === k(a)) && /^(?:hola |buen[oa]s? |días |tardes |noches |ah |ok )*(?:s[ií]|no) /.test(T.join(" ") + " ") && B.some((r) => r.pi === 0 && A.some((q) => q.t === r.t && q.pi === 2))) return b;
     return null; }
-  function fxFit(x, text, ev) { const W = (s) => (String(s || "").toLowerCase().match(/[a-záéíóúüñ]+|\d+/g) || []), k = (w) => hTok(w).join(""); const A0 = W(x.from), B0 = W(x.to), T = W(text); if (!A0.length || A0.map(k).join(" ") === B0.map(k).join(" ")) return null;
+  /* v463: a correction that leaves «a está», «de fue» was made on words the phone got wrong: not usable */
+  function fxFit(x, text, ev) { const y = fxFit0(x, text, ev); if (!y) return null; const T = fxClean(text).toLowerCase(), t = T.replace(String(y.from).toLowerCase(), String(y.to).toLowerCase()); return /(?:^| )(?:a|de|en|con|por) (?:está|están|estaba|es|fue|era|son|fueron|estuvo|tiene|tengo|quiero|voy)(?= |$)/.test(t) && t !== T ? null : y; }
+  function fxFit0(x, text, ev) { const W = (s) => (String(s || "").toLowerCase().match(/[a-záéíóúüñ]+|\d+/g) || []), k = (w) => hTok(w).join(""); const A0 = W(x.from), B0 = W(x.to), T = W(text); if (!A0.length || A0.map(k).join(" ") === B0.map(k).join(" ")) return null;
     let i = 0, j = 0; while (i < A0.length && i < B0.length && k(A0[i]) === k(B0[i])) i++; while (j < A0.length - i && j < B0.length - i && k(A0[A0.length - 1 - j]) === k(B0[B0.length - 1 - j])) j++;
     const A = A0.slice(i, A0.length - j); let B = B0.slice(i, B0.length - j); if (A.some((w) => FX_FILL.test(k(w)))) return null;
     let at = -1; for (let n = 0; n + A0.length <= T.length; n++) if (A0.every((w, m) => k(T[n + m]) === k(w))) { at = n; break; } if (at < 0) return null;
