@@ -1,0 +1,134 @@
+@id relojes
+@lvl c1
+@t La casa de los relojes parados
+@en The House of Stopped Clocks
+@genre Literary mystery
+@place Valparaíso, Chile
+@voice m
+@blurb Tomás hereda la casa de una tía a la que apenas conoció. Hay diecinueve relojes, todos parados a horas distintas. Y uno que sigue andando. || Tomás inherits the house of an aunt he barely knew. There are nineteen clocks, all stopped at different times. And one that is still running.
+@style A melancholic, elegant literary narration by Tomás, 45, a translator: reflective, ironic, unhurried, with long sentences that need breath and shape. The aunt's letters are tender and wry.
+@cast S | Tomás | m | 45, translator, always about to decide something
+@cast D | Tía Delfina | F | In her letters
+@cast G | Don Gaspar | M | Watchmaker, almost retired
+@cast W | Irene | f | The voice from Lisbon
+
+# Herencia | Inheritance | mar
+N De mi tía Delfina heredé una casa que no quería, en una ciudad que no conocía, y una costumbre que tardé en reconocer como mía: la de dejar las cosas para luego. || From my aunt Delfina I inherited a house I didn't want, in a city I didn't know, and a habit I was slow to recognise as my own: that of leaving things for later.
+
+N La casa se sostenía en lo alto de un cerro de Valparaíso por pura obstinación. Estaba forrada de planchas de zinc que el viento del Pacífico había ido despintando, y desde el balcón se veía el puerto entero, con sus grúas quietas como animales que beben. || The house stayed up at the top of a hill in Valparaíso out of sheer stubbornness. It was clad in sheets of zinc whose paint the Pacific wind had been wearing away, and from the balcony you could see the whole port, its cranes as still as animals drinking.
+N Llegué un jueves de junio con una maleta pequeña, la intención de vender en cuatro días y una respuesta pendiente. || I arrived on a Thursday in June with a small suitcase, the intention of selling within four days and an answer I still owed.
+
+N La respuesta se la debía a Irene. Me había pedido que me fuera con ella a Lisboa, y yo, que me gano la vida encontrando la palabra exacta en dos idiomas, llevaba tres semanas contestando “ya veremos” en los dos. || I owed the answer to Irene. She had asked me to go with her to Lisbon, and I, who make my living finding the exact word in two languages, had spent three weeks answering “we'll see” in both.
+
+N Lo primero que me llamó la atención fue el silencio. No era el silencio de las casas vacías, que siempre crujen un poco, sino uno más denso, casi deliberado. || The first thing that struck me was the silence. It wasn't the silence of empty houses, which always creak a little, but something denser, almost deliberate.
+N~ Tardé en comprender de dónde venía. En el recibidor había tres relojes de pared; en el comedor, cinco; en la escalera, uno por cada rellano. Ninguno andaba. || It took me a while to understand where it came from. There were three wall clocks in the hall; in the dining room, five; on the stairs, one on each landing. None of them was running.
+N Conté diecinueve. Y lo inquietante no era que estuvieran parados, sino que cada uno se hubiera detenido a una hora distinta, como si en aquella casa el tiempo no se hubiera acabado de golpe, sino por partes. || I counted nineteen. And the unsettling thing wasn't that they had stopped, but that each one had halted at a different time, as if in that house time had not run out all at once, but in instalments.
+w: heredar = to inherit; sostenerse = to stay up; la obstinación = stubbornness; forrado = clad, lined; la grúa = crane; pendiente = outstanding, owed; crujir = to creak; el rellano = landing; inquietante = unsettling; de golpe = all at once
+? ¿Qué tienen en común el narrador y su tía? | *La costumbre de aplazar las decisiones | El amor por los relojes | El oficio de traductor
+? ¿Qué ironía contiene la frase sobre Irene? | *Vive de encontrar la palabra exacta y no sabe responder | No habla portugués | Irene no quiere que vaya
+? ¿Qué le resulta inquietante de los relojes? | *Que se hayan parado a horas distintas | Que hagan mucho ruido | Que falte uno
+
+# El relojero | The watchmaker | ciudad
+N Como toda persona que no quiere enfrentarse a un problema, busqué a un especialista. || Like anyone who doesn't want to face a problem, I looked for a specialist.
+
+N Don Gaspar tenía su taller al pie del ascensor Reina Victoria y las manos más tranquilas que he visto en mi vida. Subió conmigo, abrió la tapa del primer reloj y soltó un suspiro que no supe interpretar. || Don Gaspar had his workshop at the foot of the Reina Victoria funicular and the calmest hands I have ever seen. He came up with me, opened the case of the first clock and let out a sigh I couldn't interpret.
+G —Este no está estropeado —dijo. || “This one isn't broken,” he said.
+N Abrió el segundo. Tampoco. Ni el tercero. Recorrió la casa entera con una linterna del tamaño de un cigarrillo y, al llegar al último, se sentó en un escalón a limpiarse las gafas. || He opened the second. Nor that one. Nor the third. He went through the whole house with a torch the size of a cigarette and, when he got to the last one, sat down on a step to clean his glasses.
+
+G —No hay ni una pieza rota. A estos relojes los pararon. || “There isn't a single broken part. Somebody stopped these clocks.”
+S —¿Quién? || “Who?”
+G¬ —Alguien que sabía hacerlo. Sin forzar nada, sujetando el péndulo con dos dedos, hasta que se rinde. —Hizo el gesto en el aire—. Se lo enseñé yo. || “Someone who knew how. Without forcing anything, holding the pendulum with two fingers, until it gives up.” He made the gesture in the air. “I taught her myself.”
+
+N Resultó que mi tía había bajado a su taller una vez al año, más o menos, durante cuatro décadas. Compraba siempre un reloj usado, preguntaba siempre lo mismo, y él jamás se atrevió a preguntarle para qué. || It turned out that my aunt had gone down to his workshop once a year, more or less, for four decades. She always bought a second-hand clock, always asked the same thing, and he never dared ask her what for.
+G —En mi oficio se aprende que la gente no trae relojes. Trae otra cosa y la llama reloj. || “In my trade you learn that people don't bring clocks. They bring something else and call it a clock.”
+
+N Ya en la puerta, se volvió. || At the door, he turned round.
+G~ —Hay uno que no me ha enseñado usted. Se lo vendí hace dos años. Pequeño, de viaje, con la esfera verde. || “There's one you haven't shown me. I sold it to her two years ago. Small, a travelling clock, with a green face.”
+S —Aquí solo hay diecinueve. || “There are only nineteen here.”
+G —Entonces le falta el veinte —dijo, poniéndose el sombrero—. Y si yo fuera usted, no lo buscaría con los ojos. || “Then you're missing number twenty,” he said, putting on his hat. “And if I were you, I wouldn't look for it with my eyes.”
+w: enfrentarse a = to face; el suspiro = sigh; estropeado = broken, out of order; sujetar = to hold; rendirse = to give up; atreverse a = to dare; la esfera = clock face, dial; resultar que = to turn out that
+? ¿Qué descubre don Gaspar? | *Que alguien paró los relojes a propósito | Que son muy valiosos | Que les faltan piezas
+? “Trae otra cosa y la llama reloj” significa que… | *detrás del objeto hay una preocupación personal | la gente se equivoca de tienda | los relojes son falsos
+? ¿Qué quiere decir con “no lo buscaría con los ojos”? | *Que debe escuchar | Que debe rendirse | Que el reloj no existe
+
+# Cartas sin sello | Letters without stamps | noche
+N Esa noche no dormí. A las dos y cuarto, por pura desesperación, descolgué el reloj del recibidor para ver si tenía alguna marca por detrás. || That night I didn't sleep. At a quarter past two, out of sheer desperation, I took down the clock in the hall to see whether it had any mark on the back.
+N Tenía un sobre. || It had an envelope.
+N No llevaba sello ni dirección; solo una fecha y una hora, la misma que señalaban las agujas: “Tres de marzo de mil novecientos setenta y uno. Las cinco menos diez de la tarde”. || It had no stamp and no address; only a date and a time, the same one the hands were pointing to: “Third of March, nineteen seventy-one. Ten to five in the afternoon”.
+
+D~ “A las cinco menos diez salía el barco para Barcelona. Tenía el billete en el guante. Me quedé mirándolo desde el muelle hasta que fue del tamaño de una uña. No me lo impidió nadie. Eso es lo que quisiera dejar escrito: que no me lo impidió nadie.” || “At ten to five the ship for Barcelona was leaving. I had the ticket in my glove. I stood watching it from the quay until it was the size of a fingernail. Nobody stopped me. That is what I would like to leave in writing: that nobody stopped me.”
+
+N Descolgué el segundo. Otro sobre. Un catorce de agosto, las nueve en punto de la noche. || I took down the second. Another envelope. A fourteenth of August, nine o'clock sharp at night.
+D “A las nueve me preguntó Aníbal si quería casarme con él. Le dije que me dejara pensarlo. Lo pensé tan bien que, cuando terminé, ya tenía dos hijos con otra.” || “At nine Aníbal asked me if I wanted to marry him. I told him to let me think it over. I thought it over so well that, by the time I'd finished, he already had two children with someone else.”
+
+N Leí los diecinueve, sentado en el suelo, rodeado de relojes boca abajo como un ladrón torpe. || I read all nineteen, sitting on the floor, surrounded by clocks lying face down, like a clumsy thief.
+N Cada carta contaba un momento en que mi tía pudo haber hecho algo y no lo hizo. Un viaje. Una disculpa. Una llamada a mi padre, su hermano, un domingo cualquiera, a la una y veinte. || Each letter told of a moment when my aunt could have done something and didn't. A journey. An apology. A call to my father, her brother, on an ordinary Sunday, at twenty past one.
+N~ Aquella me costó acabarla. Yo recordaba ese domingo. Mi padre había puesto un plato de más. || That one I found hard to finish. I remembered that Sunday. My father had set an extra place.
+w: el sello = stamp; las agujas = hands (of a clock); el muelle = quay; la uña = fingernail; impedir = to prevent; en punto = sharp, on the dot; torpe = clumsy; la disculpa = apology; de más = extra, too many
+? ¿Qué contiene cada sobre? | *El relato de una oportunidad que Delfina dejó pasar | Dinero para Tomás | La factura de cada reloj
+? ¿Qué subraya Delfina en la primera carta? | *Que la decisión de no irse fue solo suya | Que su familia se lo prohibió | Que perdió el billete
+? ¿Por qué le afecta tanto la carta del domingo? | *Porque él recuerda que su padre la esperaba | Porque ese día nació él | Porque su padre estaba enfermo
+
+# Museo de lo que no fue | Museum of what never was | mar
+N Durante dos días viví en aquella casa como quien visita un museo: sin tocar nada y sintiéndome observado. || For two days I lived in that house as one visits a museum: touching nothing and feeling watched.
+
+N Me indignaba. Me indignaba, sobre todo, la minuciosidad. Hay que tener mucho valor, pensaba, para catalogar la propia cobardía con semejante esmero. || It made me indignant. What made me most indignant was the thoroughness. It takes a great deal of courage, I thought, to catalogue one's own cowardice with such care.
+N Y, sin embargo, conforme releía las cartas, algo no terminaba de encajar. No había en ellas lamento. Ni siquiera reproche. Había, por extraño que parezca, curiosidad: la de un naturalista ante una especie que se repite. || And yet, as I reread the letters, something didn't quite fit. There was no lament in them. Not even reproach. There was, strange as it may seem, curiosity: that of a naturalist before a species that keeps recurring.
+
+N La tarde del sábado llamó Irene. || On Saturday afternoon Irene called.
+W —¿Has vendido la casa? || “Have you sold the house?”
+S —Estoy en ello. || “I'm working on it.”
+W¬ —Tomás, el vuelo es el miércoles a las siete y diez. No te lo digo para presionarte. Te lo digo porque es la hora a la que sale. || “Tomás, the flight is on Wednesday at ten past seven. I'm not telling you to put pressure on you. I'm telling you because that's when it leaves.”
+N Me oí decir que lo hablaríamos con calma. Se oyó, al otro lado, una pausa brevísima, el ruido de alguien que deja de sostener algo. || I heard myself say that we'd talk it over calmly. On the other end there was the briefest of pauses, the sound of someone letting go of something.
+W~ —Claro —dijo—. Con calma. || “Of course,” she said. “Calmly.”
+
+N~ Colgué. Y entonces, con el teléfono aún tibio en la mano, miré el reloj de mi muñeca. Eran las seis menos veinte. || I hung up. And then, with the phone still warm in my hand, I looked at the watch on my wrist. It was twenty to six.
+N Sin saber por qué, pensé que era una hora bonita para parar un reloj. || Without knowing why, I thought it was a pretty time at which to stop a clock.
+N¬ Me dio tanto miedo aquella idea que salí al balcón a respirar. || The thought frightened me so much that I went out onto the balcony to breathe.
+w: la minuciosidad = thoroughness; la cobardía = cowardice; el esmero = great care; conforme = as (while); encajar = to fit; el reproche = reproach; sostener = to hold (up); tibio = warm, lukewarm; la muñeca = wrist
+? ¿Qué actitud descubre Tomás en las cartas? | *Curiosidad más que lamento | Rabia contra la familia | Deseo de venganza
+? ¿Qué sugiere “el ruido de alguien que deja de sostener algo”? | *Que Irene está perdiendo la esperanza | Que a Irene se le cae el teléfono | Que Irene está cansada del trabajo
+? ¿Por qué le da miedo su propia idea? | *Porque se ve repitiendo la vida de su tía | Porque teme caerse del balcón | Porque va a perder el avión
+
+# El número veinte | Number twenty | noche
+N El viento cayó de madrugada, y con él se callaron las planchas de zinc, las gaviotas y los perros del cerro. || The wind dropped in the small hours, and with it the zinc sheets, the gulls and the dogs of the hill fell silent.
+N~ Fue entonces cuando lo oí. Un latido diminuto, regular, casi avergonzado. || That was when I heard it. A tiny heartbeat, regular, almost embarrassed.
+
+N Lo seguí descalzo por la escalera. Se perdía en el comedor, volvía en la cocina, crecía junto a la despensa. Aparté unos frascos de duraznos en conserva que llevaban allí, según la etiqueta, desde un verano muy optimista. || I followed it barefoot down the stairs. It faded in the dining room, came back in the kitchen, grew louder by the pantry. I moved aside some jars of preserved peaches that had been there, according to the label, since a very optimistic summer.
+N Detrás había una caja de zapatos. Dentro, un reloj de viaje con la esfera verde. Andaba. || Behind them was a shoebox. Inside, a travelling clock with a green face. It was running.
+
+N El sobre que lo acompañaba llevaba mi nombre. || The envelope beside it had my name on it.
+D “Querido Tomás: Si estás leyendo esto, has escuchado, que es más de lo que hice yo en setenta años. Supongo que habrás leído las demás cartas y que me tendrás lástima. No me la tengas. No paré esos relojes para llorar. Los paré para aprenderme las horas.” || “Dear Tomás: If you are reading this, you have listened, which is more than I did in seventy years. I suppose you will have read the other letters and that you feel sorry for me. Don't. I didn't stop those clocks in order to weep. I stopped them in order to learn the times by heart.”
+D “Una descubre, cuando tiene suficientes, que la hora de no atreverse es siempre la misma. Cambia la luz, cambian los nombres. Pero dentro suena igual: suena a ‘ya veremos’.” || “One discovers, once one has enough of them, that the hour of not daring is always the same. The light changes, the names change. But inside it sounds the same: it sounds like ‘we'll see’.”
+
+N~ Tuve que sentarme en el suelo de la cocina. || I had to sit down on the kitchen floor.
+D “El verde lo compré con setenta y nueve años, la mañana en que tomé un avión por primera vez. Fui a Barcelona. Llegué cuarenta y ocho años tarde y no me esperaba nadie. Comí sola frente al mar, me manché la blusa y fui inmensamente feliz. Ese no lo he parado. Dale cuerda, si no te importa. Y luego haz el favor de no quedarte ahí sentado.” || “I bought the green one at seventy-nine, the morning I took a plane for the first time. I went to Barcelona. I arrived forty-eight years late and nobody was waiting for me. I had lunch alone facing the sea, stained my blouse and was immensely happy. That one I have not stopped. Wind it up, if you don't mind. And then do me the favour of not staying there sitting down.”
+w: la gaviota = seagull; el latido = heartbeat; descalzo = barefoot; la despensa = pantry; el frasco = jar; el durazno = peach (Latin America); la lástima = pity; mancharse = to stain (one's clothes); dar cuerda = to wind up (a clock)
+? ¿Para qué paró Delfina los relojes? | *Para reconocer el momento en que uno no se atreve | Para olvidar su pasado | Porque le molestaba el ruido
+? ¿Qué frase de Tomás aparece en la carta de su tía? | *“Ya veremos” | “Estoy en ello” | “Con calma”
+? ¿Por qué el reloj verde sigue andando? | *Porque marca la vez en que sí se atrevió | Porque es nuevo | Porque lo escondió para venderlo
+
+# Las siete y diez | Ten past seven | ciudad
+N Quisiera contar que corrí. La verdad es que primero hice café. || I would like to say that I ran. The truth is that first I made coffee.
+
+N Se hereda una nariz, una deuda, una manera de torcer la boca. Nadie me había advertido de que también se hereda un titubeo. Pero lo que se hereda, pensé mientras hervía el agua, no obliga; solo tienta. || One inherits a nose, a debt, a way of twisting one's mouth. Nobody had warned me that one can also inherit a hesitation. But what is inherited, I thought as the water boiled, does not compel; it only tempts.
+
+N Don Gaspar abrió el taller a las nueve y me encontró en la puerta. || Don Gaspar opened his workshop at nine and found me at the door.
+S —Lo encontré —dije. || “I found it,” I said.
+G —Ya lo sé —contestó, señalando mis pies. Llevaba un zapato de cada par—. Se le nota. || “I know,” he replied, pointing at my feet. I was wearing two odd shoes. “It shows.”
+S —Quiero que ponga en marcha los otros diecinueve. || “I want you to start up the other nineteen.”
+N El viejo tardó en responder. || The old man took his time to reply.
+G~ —¿Todos a la misma hora? || “All at the same time?”
+S —No. Cada uno desde donde se quedó. || “No. Each from where it left off.”
+
+N No vendí la casa. Se la dejé a la escuela del cerro, que la usa para dar clases de música. Dicen que los niños tardan una semana en acostumbrarse y que luego ya no saben tocar sin ese desorden de campanas de fondo. || I didn't sell the house. I left it to the school on the hill, which uses it for music lessons. They say the children take a week to get used to it and that afterwards they can't play without that disorder of chimes in the background.
+
+N El miércoles llegué al aeropuerto con dos horas de adelanto, cosa que no había hecho nunca. Irene estaba de espaldas, mirando los paneles, con la postura de quien ya no espera a nadie y ha decidido irse bien. || On Wednesday I got to the airport two hours early, which I had never done before. Irene had her back to me, looking at the boards, with the bearing of someone who is no longer waiting for anybody and has decided to leave well.
+N~ Pude haberla mirado un rato más. Era una imagen muy hermosa, y yo tengo debilidad por las imágenes. || I could have watched her a while longer. It was a very beautiful picture, and I have a weakness for pictures.
+N En el bolsillo del abrigo, contra las costillas, me latía un reloj verde. || In my coat pocket, against my ribs, a green clock was beating.
+S! —¡Irene! —grité, en mitad del aeropuerto, con una voz que no me conocía. || “Irene!” I shouted, in the middle of the airport, in a voice I didn't know I had.
+N Eran las cinco y cuatro minutos de la tarde. No lo olvidaré, porque a esa hora, por una vez, no se paró nada. || It was four minutes past five in the afternoon. I won't forget it, because at that hour, for once, nothing stopped.
+w: la deuda = debt; torcer = to twist; advertir de = to warn about; el titubeo = hesitation; tentar = to tempt; poner en marcha = to start up; con adelanto = early, ahead of time; de espaldas = with one's back turned; la costilla = rib
+? ¿Qué diferencia establece entre heredar y estar obligado? | *Lo heredado tienta, pero no obliga | Lo heredado siempre obliga | Solo se heredan las deudas
+? ¿Por qué quiere que cada reloj arranque desde donde se quedó? | *Para retomar la vida sin borrar lo que pasó | Para que suenen juntos | Para venderlos más caros
+? ¿Qué cambia en Tomás al final? | *Actúa en el momento, sin aplazarlo | Decide quedarse en Valparaíso | Aprende el oficio de relojero

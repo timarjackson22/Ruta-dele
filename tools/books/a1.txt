@@ -1,0 +1,179 @@
+@id ladron
+@lvl a1
+@t El gato del quinto piso
+@en The Cat on the Fifth Floor
+@genre Comic mystery
+@place Ciudad de Panamá
+@voice f
+@blurb Cada noche, un gato entra por la ventana de Lucía con un regalo extraño. Una cuchara. Una foto. Un salero. ¿Qué quiere decir el gato? || Every night, a cat comes in through Lucía's window with a strange present. A spoon. A photo. A salt shaker. What is the cat trying to say?
+@style A light, funny, warm story told by Lucía, 29, curious and a little ironic. Read slowly and very clearly for beginners.
+@cast L | Lucía | f | 29, new in the building
+@cast T | Tito | b | 8, knows everything
+@cast E | Doña Elvira | F | 74, makes soup, has opinions
+@cast R | Don Ramón | M | 76, elegant and stubborn
+
+# Un visitante en la ventana | A visitor at the window | noche
+N Me llamo Lucía y tengo veintinueve años. || My name is Lucía and I'm twenty-nine.
+N Soy de un pueblo pequeño, pero ahora vivo en la Ciudad de Panamá. || I'm from a small town, but now I live in Panama City.
+
+N Mi apartamento está en el quinto piso de un edificio viejo y amarillo. || My apartment is on the fifth floor of an old yellow building.
+N No hay ascensor. Hay ochenta y seis escalones, mucho calor y una ventana grande. || There's no lift. There are eighty-six steps, a lot of heat and one big window.
+
+N Trabajo en una farmacia. Por la noche ceno sola, leo un poco y miro la ciudad. || I work in a pharmacy. At night I have dinner alone, read a little and look at the city.
+N No conozco a mis vecinos. Ellos dicen “buenos días”, yo digo “buenos días”, y ya está. || I don't know my neighbours. They say “good morning”, I say “good morning”, and that's it.
+
+N Hoy es martes. Son las once de la noche. La ventana está abierta. || Today is Tuesday. It's eleven at night. The window is open.
+N~ De repente, hay un ruido en la cocina. || Suddenly, there's a noise in the kitchen.
+
+N~ Voy despacio. Un paso. Otro paso. Tengo un zapato en la mano. || I go slowly. One step. Another step. I have a shoe in my hand.
+N! ¡Y veo dos ojos verdes! || And I see two green eyes!
+
+N Es un gato. Un gato gris, muy gordo, con una cinta roja en el cuello. || It's a cat. A grey cat, very fat, with a red ribbon round its neck.
+L —¿Quién eres tú? —pregunto. || “Who are you?” I ask.
+
+N El gato no contesta. Claro, es un gato. || The cat doesn't answer. Of course, it's a cat.
+N Pero abre la boca y pone algo en el suelo, delante de mis pies. || But it opens its mouth and puts something on the floor, in front of my feet.
+
+N Es una cuchara. Una cuchara de sopa. || It's a spoon. A soup spoon.
+N Después, el gato salta a la ventana, me mira un segundo y se va. || Then the cat jumps up to the window, looks at me for a second and leaves.
+N¬ Yo estoy en la cocina, a las once de la noche, con un zapato y una cuchara. || I'm in the kitchen, at eleven at night, with a shoe and a spoon.
+w: el edificio = building; el escalón = step; el vecino = neighbour; el ruido = noise; la cinta = ribbon; el cuello = neck; la cuchara = spoon; el suelo = floor
+? ¿Dónde vive Lucía? | *En el quinto piso de un edificio viejo | En una casa nueva en el campo | Al lado de una farmacia
+? ¿Qué tiene Lucía en la mano cuando va a la cocina? | *Un zapato | Un libro | Un cuchillo
+? ¿Qué trae el gato? | *Una cuchara de sopa | Una cinta roja | Un pescado
+
+# El niño que lo sabe todo | The boy who knows everything | ciudad
+N Es miércoles por la mañana. Bajo las escaleras con la cuchara en el bolso. || It's Wednesday morning. I go down the stairs with the spoon in my bag.
+
+N En el segundo piso hay un niño. Come un mango y tiene la cara amarilla. || On the second floor there's a boy. He's eating a mango and his face is yellow.
+L —Hola. ¿Cómo te llamas? || “Hello. What's your name?”
+T —Tito. Tengo ocho años y vivo aquí. Tú eres la señora del quinto. || “Tito. I'm eight and I live here. You're the lady from the fifth floor.”
+
+N ¿Señora? ¡Tengo veintinueve años! || Lady? I'm twenty-nine!
+
+L —Tito, ¿conoces un gato gris, muy gordo, con una cinta roja? || “Tito, do you know a grey cat, very fat, with a red ribbon?”
+T! —¡Claro! Se llama Ladrón. || “Of course! He's called Ladrón, Thief.”
+L —¿Ladrón? ¿Por qué? || “Thief? Why?”
+T —Porque entra en las casas y se lleva cosas. Calcetines, galletas… El lunes tiene un calcetín de mi papá. El martes, una cuchara. || “Because he goes into people's homes and takes things. Socks, biscuits… On Monday he has one of my dad's socks. On Tuesday, a spoon.”
+
+N Abro el bolso y le enseño la cuchara. || I open my bag and show him the spoon.
+T! —¡Es de doña Elvira! La señora del tercero. Hace sopa todos los días. || “It's Doña Elvira's! The lady on the third floor. She makes soup every day.”
+L —¿Y es simpática? || “And is she nice?”
+
+N Tito mira a la derecha. Mira a la izquierda. Habla muy bajo. || Tito looks right. He looks left. He speaks very quietly.
+T~ —Es simpática… a veces. Pero no debes hablar de don Ramón. || “She's nice… sometimes. But you mustn't talk about Don Ramón.”
+L —¿Quién es don Ramón? || “Who's Don Ramón?”
+
+N Pero Tito ya no está. Solo hay un hueso de mango en la escalera. || But Tito isn't there any more. There's only a mango stone on the stairs.
+w: bajar = to go down; el bolso = handbag; la cara = face; llevarse = to take away; el calcetín = sock; la galleta = biscuit, cookie; enseñar = to show (also: to teach); el hueso = stone (of a fruit); bone
+? ¿Por qué el gato se llama Ladrón? | *Porque se lleva cosas de las casas | Porque es de un policía | Porque duerme de día
+? ¿De quién es la cuchara? | *De doña Elvira | Del papá de Tito | De don Ramón
+? ¿De qué no debe hablar Lucía con doña Elvira? | *De don Ramón | De la sopa | Del gato
+
+# La sopa de doña Elvira | Doña Elvira's soup | cafe
+N La puerta del tercero es azul. Llamo una vez. Llamo dos veces. || The door on the third floor is blue. I knock once. I knock twice.
+E¬ —¿Quién es? —dice una voz seria. || “Who is it?” says a serious voice.
+L —Soy Lucía, la vecina del quinto. Tengo su cuchara. || “I'm Lucía, your neighbour from the fifth floor. I have your spoon.”
+
+N La puerta se abre. Doña Elvira es baja, delgada y tiene el pelo blanco. || The door opens. Doña Elvira is short and thin and has white hair.
+N Mira la cuchara. Me mira a mí. Mira la cuchara otra vez. || She looks at the spoon. She looks at me. She looks at the spoon again.
+E —Pasa. Tienes cara de hambre. || “Come in. You look hungry.”
+
+N Su cocina es pequeña y huele muy bien. En la mesa hay pan, limón y una olla enorme. || Her kitchen is small and smells very good. On the table there's bread, lemon and an enormous pot.
+N Como un plato de sopa. Después, como otro. Es la mejor sopa de mi vida. || I eat a bowl of soup. Then I eat another. It's the best soup of my life.
+
+L! —¡Está riquísima! || “It's delicious!”
+E —Lo sé. Lleva pollo, ñame, culantro y paciencia. || “I know. It has chicken, yam, culantro and patience.”
+L —¿Y el gato es suyo? || “And is the cat yours?”
+E! —¿Mío? ¡No! Ese animal es del señor del primero. || “Mine? No! That animal belongs to the man on the first floor.”
+L —¿De don Ramón? || “Don Ramón?”
+
+N~ Silencio. Doña Elvira pone la cuchara en la mesa, muy despacio. || Silence. Doña Elvira puts the spoon on the table, very slowly.
+E¬ —En esta casa no decimos ese nombre. || “In this house we don't say that name.”
+L —Perdón. ¿Por qué no? || “I'm sorry. Why not?”
+E! —Porque ese hombre dice que a mi sopa le falta sal. ¡Sal! || “Because that man says my soup needs salt. Salt!”
+
+N No sé qué decir. Miro mi plato. La sopa está perfecta. || I don't know what to say. I look at my bowl. The soup is perfect.
+L —¿Y no habla con él? || “And you don't speak to him?”
+E¬ —No. Desde hace diez años. || “No. Not for ten years.”
+w: la voz = voice; delgado = thin; oler = to smell; la olla = pot; riquísimo = delicious; llevar = to have (as an ingredient); to carry; la sal = salt; faltar = to be missing
+? ¿Cómo es la cocina de doña Elvira? | *Pequeña, y huele muy bien | Grande y moderna | Pequeña y muy fría
+? ¿Qué dice don Ramón de la sopa? | *Que le falta sal | Que está fría | Que es la mejor de todas
+? ¿Cuánto tiempo llevan sin hablar? | *Diez años | Diez días | Un año
+
+# La foto | The photo | lluvia
+N Es jueves y llueve mucho. En Panamá, cuando llueve, llueve de verdad. || It's Thursday and it's raining a lot. In Panama, when it rains, it really rains.
+
+N A las once de la noche estoy en la cocina. Esta vez no tengo un zapato. Tengo un plato con sardinas. || At eleven at night I'm in the kitchen. This time I don't have a shoe. I have a plate of sardines.
+N Espero cinco minutos. Diez minutos. || I wait five minutes. Ten minutes.
+N! ¡Ahí está! Ladrón entra por la ventana, mojado y contento. || There he is! Ladrón comes in through the window, wet and happy.
+
+L —Buenas noches, señor. ¿Qué me trae hoy? || “Good evening, sir. What have you brought me today?”
+N El gato abre la boca. Es un papel. No, no es un papel. Es una foto vieja, en blanco y negro. || The cat opens its mouth. It's a piece of paper. No, it's not paper. It's an old photo, in black and white.
+
+N En la foto hay dos jóvenes. Bailan en una plaza, con mucha gente y muchas luces. || In the photo there are two young people. They're dancing in a square, with lots of people and lots of lights.
+N Ella es baja y delgada. Él es alto y lleva un sombrero. Los dos se ríen. || She's short and thin. He's tall and is wearing a hat. They're both laughing.
+N~ Detrás de la foto hay unas palabras: “Elvira y Ramón. Siempre.” || On the back of the photo there are some words: “Elvira and Ramón. Always.”
+
+N Miro la foto mucho tiempo. La lluvia canta en la ventana. || I look at the photo for a long time. The rain sings on the window.
+L~ —Ladrón —digo—, tú no eres un ladrón. Tú eres un cartero. || “Ladrón,” I say, “you're not a thief. You're a postman.”
+N El gato come la última sardina y cierra los ojos. || The cat eats the last sardine and closes its eyes.
+w: llover = to rain; mojado = wet; la sardina = sardine; la plaza = square; la luz = light; el sombrero = hat; reírse = to laugh; el cartero = postman
+? ¿Qué tiempo hace el jueves? | *Llueve mucho | Hace sol | Hace viento
+? ¿Quiénes son los jóvenes de la foto? | *Elvira y Ramón | Los padres de Tito | Lucía y un amigo
+? ¿Por qué dice Lucía que el gato es un cartero? | *Porque lleva mensajes de una casa a otra | Porque come sardinas | Porque trabaja de noche
+
+# El señor del primero | The man on the first floor | ciudad
+N El viernes, a las seis de la tarde, llamo a la puerta de don Ramón. || On Friday, at six in the evening, I knock on Don Ramón's door.
+
+N Don Ramón lleva una camisa blanca y unos zapatos muy limpios. En su sala hay música, libros y un sillón para el gato. || Don Ramón is wearing a white shirt and very clean shoes. In his living room there's music, books and an armchair for the cat.
+R —Usted es la señorita del quinto —dice—. Mi gato habla muy bien de usted. || “You're the young lady from the fifth floor,” he says. “My cat speaks very highly of you.”
+
+N Me gusta don Ramón. Él sí dice “señorita”. || I like Don Ramón. He does say “young lady”.
+N Le doy la foto. Él la mira y no dice nada. Sus manos son grandes y ahora tiemblan un poco. || I give him the photo. He looks at it and says nothing. His hands are big, and now they shake a little.
+
+R~ —Es el carnaval de Las Tablas —dice—. Ella baila muy bien. Yo bailo muy mal. || “It's the carnival in Las Tablas,” he says. “She dances very well. I dance very badly.”
+L —¿Y por qué no habla con ella? || “And why don't you talk to her?”
+R¬ —Porque está enojada. || “Because she's angry.”
+L —¿Por la sopa? || “Because of the soup?”
+R! —¡Es que le falta sal! Un poquito. Solo un poquito. || “It does need salt! A little bit. Just a little bit.”
+
+N Cierro los ojos. Diez años. Por un poquito de sal. || I close my eyes. Ten years. Over a little bit of salt.
+L —Don Ramón, ¿usted quiere comer esa sopa otra vez? || “Don Ramón, do you want to eat that soup again?”
+N~ El viejo mira la ventana. Fuera, las luces de la ciudad empiezan a brillar. || The old man looks at the window. Outside, the lights of the city are beginning to shine.
+R~ —Todos los días, señorita. Todos los días. || “Every day, young lady. Every day.”
+w: limpio = clean; la sala = living room; el sillón = armchair; temblar = to shake, to tremble; enojado = angry; un poquito = a little bit; fuera = outside; brillar = to shine
+? ¿Cómo es la casa de don Ramón? | *Con música, libros y un sillón para el gato | Vacía y oscura | Con muchas ollas
+? ¿Dónde bailan Elvira y Ramón en la foto? | *En el carnaval de Las Tablas | En una boda en el edificio | En el restaurante de Elvira
+? ¿Qué quiere don Ramón? | *Comer otra vez la sopa de Elvira | Comprar otro gato | Vivir en el quinto piso
+
+# Una mesa para tres | A table for three | cafe
+N Tengo un plan. No es un plan muy inteligente, pero es un plan. || I have a plan. It isn't a very clever plan, but it's a plan.
+
+N El domingo invito a doña Elvira a comer a mi casa. “Yo pongo la mesa y usted trae la sopa”, le digo. || On Sunday I invite Doña Elvira to lunch at my place. “I'll set the table and you bring the soup,” I tell her.
+N También invito a don Ramón. “Hay una sorpresa”, le digo. || I also invite Don Ramón. “There's a surprise,” I tell him.
+N Es la una. Ochenta y seis escalones después, los dos están en mi puerta. || It's one o'clock. Eighty-six steps later, they're both at my door.
+
+E! —¿Usted? || “You?”
+R! —¿Usted? || “You?”
+L —Yo —digo—. Pasen, por favor. La sopa se enfría. || “Me,” I say. “Come in, please. The soup is getting cold.”
+
+N Comemos. Nadie habla. Solo se oyen las cucharas. || We eat. Nobody speaks. You can only hear the spoons.
+N~ Entonces Ladrón salta a la mesa. Tiene algo en la boca. Lo pone, con mucho cuidado, al lado del plato de doña Elvira. || Then Ladrón jumps onto the table. He has something in his mouth. He puts it, very carefully, next to Doña Elvira's bowl.
+N Es un salero. || It's a salt shaker.
+
+N Doña Elvira mira el salero. Mira a don Ramón. Toma la sal, pone un poquito en su sopa y la prueba. || Doña Elvira looks at the salt shaker. She looks at Don Ramón. She takes the salt, puts a little in her soup and tastes it.
+N~ Nadie respira. || Nobody breathes.
+E¬ —Bueno —dice por fin—. Está… un poquito mejor. || “Well,” she says at last. “It's… a little bit better.”
+N! ¡Y don Ramón se ríe! Y doña Elvira se ríe también, como en la foto. || And Don Ramón laughs! And Doña Elvira laughs too, like in the photo.
+
+N Más tarde, bajo a tirar la basura. En la escalera está Tito, con Ladrón y una lata de sardinas. || Later, I go down to take out the rubbish. Tito is on the stairs, with Ladrón and a tin of sardines.
+T —Muy bien, Ladrón —dice—. Primero la cuchara, después la foto y hoy la sal. ¡Eres el mejor! || “Well done, Ladrón,” he says. “First the spoon, then the photo and today the salt. You're the best!”
+N Me quedo muy quieta. || I stand very still.
+L —Tito… ¿el plan es tuyo? || “Tito… is the plan yours?”
+N El niño come una sardina, le da otra al gato y sonríe. || The boy eats a sardine, gives another one to the cat and smiles.
+T~ —Yo solo tengo ocho años, señora. || “I'm only eight, lady.”
+w: poner la mesa = to set the table; enfriarse = to get cold; nadie = nobody; el salero = salt shaker; probar = to taste, to try; respirar = to breathe; la basura = rubbish, trash; la lata = tin, can
+? ¿Qué pone el gato en la mesa? | *Un salero | Una cuchara | Una foto
+? ¿Qué piensa doña Elvira de la sopa con sal? | *Que está un poquito mejor | Que está muy mala | Que está fría
+? ¿De quién es el plan, en realidad? | *De Tito | De Lucía | De don Ramón

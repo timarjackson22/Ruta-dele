@@ -1,0 +1,134 @@
+@id erratas
+@lvl c2
+@t Fe de erratas
+@en Errata
+@genre Literary confession
+@place Ciudad de México
+@voice m
+@blurb Durante treinta años, un corrector cambió en secreto una sola palabra de cada libro que pasó por sus manos. Alguien se dio cuenta. Y en este también falta una por descubrir. || For thirty years, a proofreader secretly changed a single word in every book that passed through his hands. Someone noticed. And in this one, too, there is a word waiting to be found.
+@style A confession by Evaristo Luna, 71, proofreader: cultivated, sly, vain and secretly moved. Dry wit, exact diction, relish for words, perfect timing before each joke.
+@cast U | Evaristo Luna | M | 71, proofreader and confessed offender
+@cast X | Carta anónima | f | A reader with excellent eyesight
+@cast Z | El licenciado Ibarra | m | Owner of the publishing house
+
+# De mi delito | On my crime | noche
+N Empezaré por la confesión, que es lo que en las novelas se deja para el final y en la vida, para nunca. Durante treinta y un años corregí libros ajenos en la editorial Ibarra e Hijos, de la Ciudad de México, y en cada uno de ellos, sin una sola excepción, cambié una palabra. || I shall begin with the confession, which in novels is left for the end and in life, for never. For thirty-one years I corrected other people's books at the publishing house of Ibarra & Sons, in Mexico City, and in each and every one of them, without a single exception, I changed one word.
+
+N Una. No dos, que habría sido soberbia; ni media, que habría sido una errata. || One. Not two, which would have been arrogance; nor half, which would have been a misprint.
+N No hablo de comas. Las comas me pagaban por moverlas. Hablo de sustituir, con nocturnidad y buena letra, un adjetivo honrado por otro que lo fuera un poco menos; de poner “casi” donde el autor, que era un hombre seguro de sí mismo, había puesto “siempre”. || I am not speaking of commas. I was paid to move commas. I am speaking of replacing, under cover of night and in a neat hand, one honest adjective with another slightly less so; of putting “almost” where the author, a man sure of himself, had put “always”.
+
+N El lector querrá saber por qué. Los jueces también lo preguntan, y por lo general se conforman con cualquier respuesta que lleve sujeto y verbo. || The reader will want to know why. Judges ask too, and are generally satisfied with any answer containing a subject and a verb.
+N Podría alegar que me aburría. Podría alegar que el corrector es el único lector al que se le paga por no dejar huella, y que nadie resiste treinta y un años sin huella. Las dos cosas serían ciertas, y ninguna, verdad. || I could plead that I was bored. I could plead that the proofreader is the only reader who is paid to leave no trace, and that nobody can stand thirty-one years without a trace. Both things would be accurate, and neither would be true.
+
+N~ Nunca supe a ciencia incierta en qué momento la travesura se volvió oficio. Sé, eso sí, cuándo dejó de ser secreta. || I never knew for uncertain at what point the prank became a profession. I do know, however, when it stopped being secret.
+N Fue un lunes de lluvia, de esos en que la ciudad parece escrita a lápiz. En mi escritorio, entre las galeradas, alguien había dejado un sobre sin remite. || It was a rainy Monday, one of those when the city seems written in pencil. On my desk, among the galley proofs, someone had left an envelope with no return address.
+N Dentro había una tira de papel con el encabezado que cualquiera de mi gremio reconocería a oscuras: “Fe de erratas”. Y debajo, una sola línea. || Inside was a strip of paper with the heading that anyone in my guild would recognise in the dark: “Errata”. And beneath it, a single line.
+X¬ “Página ciento doce. Donde dice ‘perdonó’, debe decir ‘olvidó’. ¿O me equivoco, señor Luna?” || “Page one hundred and twelve. Where it says ‘forgave’, it should say ‘forgot’. Or am I mistaken, Mr Luna?”
+w: el delito = crime, offence; ajeno = someone else's; la editorial = publishing house; la soberbia = arrogance; la errata = misprint; la nocturnidad = cover of night (legal term); alegar = to plead, to claim; la huella = trace, footprint; la travesura = prank; la galerada = galley proof; el remite = return address; el gremio = guild, trade
+? ¿Por qué cambiaba el narrador solo una palabra por libro? | *Dos le parecían soberbia y media, un simple error | Porque se lo ordenaba el editor | Porque no tenía tiempo para más
+? ¿Qué matiz introduce “ciertas, y ninguna, verdad”? | *Que los motivos son exactos, pero no explican lo esencial | Que ha mentido en ambas | Que no recuerda la razón
+? ¿Qué revela la nota anónima? | *Que alguien ha descubierto su secreto | Que lo van a despedir | Que el libro tiene muchas erratas
+
+# Una lectora | A reader | cafe
+N Quien no haya vivido treinta años sin que nadie repare en su existencia no puede hacerse cargo de la felicidad, francamente indecorosa, con que leí aquella acusación. || No one who hasn't lived thirty years without a soul noticing their existence can appreciate the happiness, frankly indecent, with which I read that accusation.
+
+N Porque tenía razón. En la página ciento doce de una novela de éxito, un marido “olvidaba” a su mujer y yo, que venía de un entierro y andaba generoso, hice que la “perdonara”. || Because she was right. On page one hundred and twelve of a successful novel, a husband “forgot” his wife and I, who had come from a funeral and was feeling generous, had him “forgive” her.
+N La crítica había elogiado precisamente aquel verbo. El autor, en las entrevistas, lo explicaba. || The critics had praised precisely that verb. The author, in interviews, would explain it.
+
+N Las notas siguieron llegando, una por semana, siempre en lunes. || The notes kept coming, one a week, always on a Monday.
+X “Página cuarenta y siete. Donde dice ‘la patria’, debe decir ‘la abuela’. Aquí, he de reconocerlo, el libro sale ganando.” || “Page forty-seven. Where it says ‘the homeland’, it should say ‘the grandmother’. Here, I must admit, the book comes out ahead.”
+X! “Página trescientos. ‘Inevitable’ por ‘evitable’. Es usted un canalla.” || “Page three hundred. ‘Inevitable’ for ‘avoidable’. You are a scoundrel.”
+
+N Me sorprendí peinándome los domingos por la noche. || I caught myself combing my hair on Sunday nights.
+N Fui sacando conclusiones, que es la forma que tenemos los tímidos de cortejar. Leía deprisa y releía despacio. Tenía acceso a los originales, puesto que comparaba. Y tenía sentido del humor, cosa que en la editorial reducía la lista de sospechosos a nadie. || I began drawing conclusions, which is the way we shy people court. She read fast and reread slowly. She had access to the manuscripts, since she was making comparisons. And she had a sense of humour, which, at the publishing house, reduced the list of suspects to nobody.
+
+N~ Un lunes, por fin, me atreví a contestar. Dejé en el mismo sitio una tira idéntica: “Donde dice ‘señor Luna’, puede decir ‘Evaristo’”. || One Monday, at last, I dared to answer. I left in the same place an identical strip: “Where it says ‘Mr Luna’, it may say ‘Evaristo’”.
+N Pasó una semana. Pasaron dos. Al tercer lunes encontré el sobre, y me temblaron las manos como si fuera yo el manuscrito. || A week went by. Two went by. On the third Monday I found the envelope, and my hands shook as if I were the manuscript.
+X¬ “Evaristo: donde dice ‘juego’, debe decir ‘robo’. Una de esas palabras era mía.” || “Evaristo: where it says ‘game’, it should say ‘theft’. One of those words was mine.”
+w: reparar en = to notice; hacerse cargo de = to appreciate, to grasp; indecoroso = indecent, unseemly; el entierro = funeral; elogiar = to praise; salir ganando = to come out ahead; el canalla = scoundrel; cortejar = to court; el original = manuscript; el sospechoso = suspect
+? ¿Qué ironía encierra que el autor “explicara” el verbo? | *Explica como propia una palabra que no escribió | No le gustaba su novela | Denunció al corrector
+? ¿Qué sugiere “me sorprendí peinándome los domingos por la noche”? | *Que se ha ilusionado con la desconocida | Que tiene insomnio | Que lo han ascendido
+? ¿Qué giro introduce la última nota? | *La lectora es también una de las víctimas | La lectora quiere trabajar con él | La lectora se despide para siempre
+
+# La palabra robada | The stolen word | lluvia
+N He conocido a hombres a los que se les acusó de cosas atroces y que durmieron a pierna suelta. Yo no pegué ojo por una palabra que no recordaba. || I have known men accused of atrocious things who slept like logs. I didn't sleep a wink over a word I couldn't remember.
+
+N Bajé al archivo. Los archivos de las editoriales son cementerios con mejor letra: allí yacen, atados con cordel, los originales de todos los que alguna vez creyeron que un libro cambiaría algo. || I went down to the archive. Publishers' archives are cemeteries with better handwriting: there, tied up with string, lie the manuscripts of all those who once believed that a book would change something.
+N Habían pasado por mis manos, a lo largo de mi carrera, veintiséis autoras. Fui cotejando sus páginas con los libros impresos, una por una, durante once noches, con la aplicación de quien busca un cadáver y teme encontrarlo. || Over the course of my career twenty-six women authors had passed through my hands. I compared their pages with the printed books, one by one, for eleven nights, with the diligence of a man looking for a corpse and fearing he will find it.
+
+N Apareció la undécima. Un librito de poemas de mil novecientos noventa y cuatro, tirada de trescientos ejemplares, autora de veintidós años: Jacinta Robles. No publicó nada más. || It turned up on the eleventh. A little book of poems from nineteen ninety-four, a print run of three hundred copies, the author twenty-two years old: Jacinta Robles. She never published anything else.
+N El último verso, en el original, terminaba con la palabra “todavía”. En el libro terminaba con la palabra “nunca”. || The last line, in the manuscript, ended with the word “still”. In the book it ended with the word “never”.
+
+N~ Lo recordé entonces, con esa nitidez con que se recuerda lo que uno ha preferido no saber. || I remembered then, with the clarity with which one remembers what one has preferred not to know.
+N Aquella semana me había dejado mi mujer. Aquel “todavía”, tan joven, tan descarado, tan lleno de futuro, me había parecido una insolencia. Y lo corregí. || That week my wife had left me. That “still”, so young, so brazen, so full of future, had struck me as an insolence. And I corrected it.
+N¬ Treinta y un años diciéndome que era un juego de estilo. Y resultaba que, al menos una vez, había sido simplemente un hombre amargado con una pluma roja y una muchacha a mano. || Thirty-one years telling myself it was a game of style. And it turned out that, at least once, I had simply been an embittered man with a red pen and a girl within reach.
+w: atroz = atrocious; dormir a pierna suelta = to sleep like a log; no pegar ojo = not to sleep a wink; yacer = to lie; el cordel = string; cotejar = to compare, to collate; la tirada = print run; el ejemplar = copy; la nitidez = clarity; descarado = brazen; amargado = embittered
+? ¿Qué palabra cambió en el poema de Jacinta? | *“Todavía” por “nunca” | “Nunca” por “siempre” | “Amor” por “olvido”
+? ¿Por qué lo hizo? | *Por la amargura de su propia separación | Por razones de estilo | Por orden del editor
+? ¿Qué efecto tiene la comparación de los archivos con cementerios? | *Sugiere ilusiones enterradas, con humor negro | Describe un lugar peligroso | Elogia el orden del archivo
+
+# El licenciado | The boss | ciudad
+N Decidí confesar. Pedí audiencia al licenciado Ibarra, tercero de su nombre, que dirigía la editorial como quien cuida un acuario: mirando mucho y tocando poco. || I decided to confess. I requested an audience with Licenciado Ibarra, third of his name, who ran the publishing house the way one looks after an aquarium: watching a great deal and touching very little.
+
+U —Licenciado —le dije—, he adulterado seiscientos cuarenta y dos libros. || “Sir,” I said to him, “I have tampered with six hundred and forty-two books.”
+N Se lo expliqué con método, por orden cronológico. Me escuchó con los ojos entornados. Al acabar, se levantó, cerró la puerta y sirvió dos copas de un coñac que hasta entonces solo había visto llegar en Navidad. || I explained it to him methodically, in chronological order. He listened with half-closed eyes. When I finished, he got up, closed the door and poured two glasses of a cognac I had hitherto only seen arrive at Christmas.
+
+Z —¿Incluido el Premio Nacional? || “Including the National Prize?”
+U —“Donde decía ‘cansancio’, dice ‘asombro’”. || “‘Where it said weariness, it says wonder’.”
+Z~ —Madre mía —murmuró—. Es la frase que grabaron en la medalla. || “Good heavens,” he murmured. “That's the phrase they engraved on the medal.”
+
+N Dio unos pasos, consultó a los peces, que en este caso eran los retratos de su padre y de su abuelo, y habló por fin con esa franqueza que solo da el pánico. || He took a few steps, consulted the fish, which in this case were the portraits of his father and grandfather, and spoke at last with the frankness that only panic can bestow.
+Z —Mire, Luna. Si esto se sabe, me demandan los vivos y me demandan los herederos de los muertos. Así que le propongo una solución de estilo: donde usted dice “confesión”, yo no he oído nada. || “Look, Luna. If this gets out, the living will sue me and so will the heirs of the dead. So I propose a stylistic solution: where you say ‘confession’, I have heard nothing.”
+U —¿Y los autores? || “And the authors?”
+Z¬ —¿Se ha quejado alguno? || “Has any of them complained?”
+N Pensé en Jacinta Robles. || I thought of Jacinta Robles.
+U~ —Una —dije—. Pero ha tardado media vida. || “One,” I said. “But it has taken her half a lifetime.”
+
+N Salí de allí absuelto, que es la peor de las condenas para quien ha ido expresamente a que lo castiguen. || I left there acquitted, which is the worst of sentences for one who has gone expressly to be punished.
+w: adulterar = to tamper with; entornado = half-closed; el asombro = wonder, amazement; grabar = to engrave; la franqueza = frankness; demandar = to sue; el heredero = heir; absuelto = acquitted; la condena = sentence; castigar = to punish
+? ¿Por qué prefiere Ibarra no haber oído nada? | *Teme las demandas y el escándalo | No cree al corrector | Es amigo de Jacinta
+? ¿Qué quiere decir “consultó a los peces”? | *Miró los retratos de sus antepasados en busca de consejo | Dio de comer a los peces | Llamó a sus abogados
+? ¿Por qué la absolución es una condena? | *Porque él buscaba ser castigado | Porque pierde su empleo | Porque debe pagar una multa
+
+# Donde dice | Where it says | cafe
+N La dirección estaba en la ficha del archivo, y nadie se muda tanto como para que no lo recuerde una portera. || The address was on the archive card, and nobody moves house so often that a concierge can't remember it.
+N Jacinta Robles tenía una imprenta diminuta en la colonia Portales. Hacía tarjetas de boda, menús y, supuse, tiras de papel con fe de erratas. || Jacinta Robles had a tiny printing shop in the Portales district. She made wedding cards, menus and, I supposed, strips of paper with errata.
+N Me reconoció antes de que yo abriera la boca. Los correctores tenemos cara de estar buscando algo en la cara de los demás. || She recognised me before I opened my mouth. We proofreaders have the face of people looking for something in other people's faces.
+
+X —Viene usted a pedirme perdón —dijo, sin dejar de cortar papel. || “You've come to ask my forgiveness,” she said, without pausing in her paper-cutting.
+U —Vengo a devolverle una palabra. || “I've come to give you back a word.”
+N Puse sobre el mostrador el librito. Había tachado “nunca” con la misma tinta roja de entonces, y encima, con mi mejor letra, había escrito “todavía”. || I put the little book on the counter. I had crossed out “never” with the same red ink as back then, and above it, in my best handwriting, had written “still”.
+
+N~ Lo miró largo rato. La guillotina, a su espalda, goteaba aceite como un reloj lento. || She looked at it for a long while. Behind her the guillotine dripped oil like a slow clock.
+X —¿Sabe qué es lo peor? —dijo—. Que me gustaba más la suya. Era más triste, más adulta. Me felicitaron por ella. Y cada vez que me felicitaban, yo entendía que mi palabra era una tontería. Dejé de escribir por elegancia, señor Luna. No quería volver a poner “todavía” en ninguna parte. || “Do you know what the worst of it is?” she said. “I liked yours better. It was sadder, more grown-up. People congratulated me on it. And every time they did, I understood that my word was foolish. I gave up writing out of elegance, Mr Luna. I didn't want to put ‘still’ anywhere ever again.”
+
+N No hay en el idioma, que conozco razonablemente, una palabra que sirva para contestar a eso. Tuve la decencia de no buscarla. || There is not in the language, which I know reasonably well, a word that will serve to answer that. I had the decency not to look for it.
+U~ —¿Y por qué me escribió? —pregunté al cabo—. ¿Por qué ahora? || “And why did you write to me?” I asked at length. “Why now?”
+N Jacinta abrió un cajón. Dentro había un manuscrito grueso, atado con cordel. || Jacinta opened a drawer. Inside was a thick manuscript, tied with string.
+X —Porque necesito un corrector —dijo—. Uno que sepa lo que pesa una palabra. Y usted, por desgracia, es el único que lo ha aprendido conmigo. || “Because I need a proofreader,” she said. “One who knows how much a word weighs. And you, unfortunately, are the only one who has learnt it at my expense.”
+w: la ficha = record card; mudarse = to move house; la portera = concierge; la imprenta = printing shop; el mostrador = counter; tachar = to cross out; gotear = to drip; felicitar = to congratulate; al cabo = at length; el cajón = drawer; por desgracia = unfortunately
+? ¿Cuál fue el verdadero daño que sufrió Jacinta? | *Creyó que su propia voz no valía y dejó de escribir | Perdió dinero | Nadie leyó su libro
+? ¿Qué quiere decir “Dejé de escribir por elegancia”? | *Que se avergonzó de su esperanza | Que se dedicó a la moda | Que quiso escribir mejor
+? ¿Qué le pide a Evaristo? | *Que corrija su nuevo manuscrito | Que se entregue a la policía | Que publique sus poemas antiguos
+
+# Debe decir | It should say | noche
+N Lo corregí en cuarenta noches. No diré de qué trata, porque está a punto de salir y porque los finales, como los pasteles, se hunden si uno abre el horno. || I corrected it in forty nights. I shan't say what it is about, because it is about to come out and because endings, like cakes, collapse if you open the oven.
+
+N Diré que es magnífico, y que lo leí con el lápiz en la mano y la mano en el bolsillo. || I shall say that it is magnificent, and that I read it with the pencil in my hand and my hand in my pocket.
+N Moví once comas. Restituí un acento. Señalé, con toda clase de respetos, un gerundio. || I moved eleven commas. I restored an accent. I pointed out, with all due respect, a gerund.
+N~ Y cuando llegué a la última línea me quedé un buen rato delante de ella, como se queda uno delante de una puerta que ya ha abierto una vez sin permiso. || And when I reached the last line I stood before it for a good while, as one stands before a door one has already opened once without permission.
+N Terminaba en “todavía”. || It ended in “still”.
+N¬ No toqué nada. Es, sin duda, la mejor corrección de mi vida. || I touched nothing. It is, without a doubt, the best correction of my life.
+
+N Se preguntará el lector qué fue de los otros seiscientos cuarenta y un libros. Ahí siguen, en las bibliotecas, en las mesillas, en las citas de los discursos, con su pequeña moneda falsa entre las buenas. || The reader will wonder what became of the other six hundred and forty-one books. They are still there, in libraries, on bedside tables, in the quotations of speeches, with their one small false coin among the good ones.
+N He empezado a devolver las palabras una a una. Mando los lunes una tira de papel. Hay quien contesta con abogados y hay quien contesta con vino. || I have begun to give the words back one by one. On Mondays I send out a strip of paper. Some reply with lawyers and some reply with wine.
+
+N Queda este libro, que es el primero que escribo y el último que corrijo. || There remains this book, which is the first I have written and the last I shall correct.
+N Y como sería indigno de un hombre de costumbres abandonar la suya sin despedirse, he de advertir que aquí también, en alguna de estas páginas, he cambiado una palabra. || And since it would be unworthy of a man of habit to abandon his without a farewell, I must give notice that here too, somewhere in these pages, I have changed one word.
+N~ Está a la vista. Pertenece a una frase hecha que usted ha oído mil veces, y que esta vez, si iba distraído, habrá oído mil y una. || It is in plain sight. It belongs to a set phrase that you have heard a thousand times and which this time, if you were not paying attention, you will have heard a thousand and one.
+N Búsquela sin prisa. Al fin y al cabo, corregir no es más que una manera testaruda de prestar atención, y prestar atención, según he aprendido tarde, se parece muchísimo a querer. || Look for it without hurrying. After all, correcting is nothing more than a stubborn way of paying attention, and paying attention, as I have learnt late in life, is very much like loving.
+N~ ¿No la ha encontrado? Mejor. Eso quiere decir que me está leyendo todavía. || You haven't found it? So much the better. It means that you are reading me still.
+w: hundirse = to collapse, to sink; restituir = to restore; la mesilla = bedside table; la cita = quotation; indigno = unworthy; la frase hecha = set phrase; distraído = distracted, not paying attention; testarudo = stubborn; al fin y al cabo = after all; prestar atención = to pay attention
+? ¿Por qué no tocar nada es “la mejor corrección” de su vida? | *Porque respeta por fin la palabra de Jacinta | Porque estaba cansado | Porque el libro no tenía erratas
+? ¿Qué relación establece entre corregir y querer? | *Los dos consisten en prestar atención | Los dos exigen cambiar al otro | Los dos cansan con el tiempo
+? El narrador dice que ha cambiado una palabra de una frase hecha. ¿Cuál es? | *“A ciencia incierta”, en lugar de “a ciencia cierta” | “A pierna suelta”, en lugar de “a pierna quieta” | “Al fin y al cabo”, en lugar de “al fin y al final”

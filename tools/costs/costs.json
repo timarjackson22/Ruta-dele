@@ -326,7 +326,7 @@
   {
    "id": "tts",
    "name": "Profe's voices",
-   "today": "Whatever voices the phone has installed (some phones have no Spanish voice; quality varies). Since v451, with the learner's own free Gemini key, everything Profe says is performed by Gemini 4 Live (one natural voice for Spanish and English), with the phone's voice as the fallback; texts read aloud keep the phone's voices.",
+   "today": "Whatever voices the phone has installed (some phones have no Spanish voice; quality varies). Since v451, with the learner's own free Gemini key, everything Profe says is performed by Gemini 4 Live (one natural voice for Spanish and English), with the phone's voice as the fallback; texts read aloud keep the phone's voices. Since v466 the Library books are read by a Gemini narrator with the same learner key (about 12 minutes of speech per book), else by the phone's voices.",
    "gap": "Robotic or missing voices; learners hear different accents on different phones.",
    "driver": "per million characters spoken (lesson audio can be generated once and cached)",
    "tiers": [

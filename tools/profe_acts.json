@@ -47,17 +47,81 @@
   "voice": "unsuitable",
   "why": "shows what a badge earned today means (tap target)"
  },
+ "bk-aa": {
+  "voice": "pending",
+  "why": "book reader: reading settings (by touch; the page is a text being read)"
+ },
+ "bk-add": {
+  "voice": "pending",
+  "why": "book reader: save a tapped word (by touch; the page is a text being read)"
+ },
+ "bk-ans": {
+  "voice": "pending",
+  "why": "book reader: answer a question about the chapter (by touch; the page is a text being read)"
+ },
  "bk-auto": {
   "voice": "unsuitable",
   "why": "Settings › Backup: automatic backup on/off (a privacy setting, by tap)"
+ },
+ "bk-back": {
+  "voice": "pending",
+  "why": "book reader: back to the sentence being read (by touch; the page is a text being read)"
+ },
+ "bk-deck": {
+  "voice": "pending",
+  "why": "book reader: save the chapter's words (by touch; the page is a text being read)"
+ },
+ "bk-from": {
+  "voice": "pending",
+  "why": "book reader: listen from the tapped sentence (by touch)"
+ },
+ "bk-listen": {
+  "voice": "pending",
+  "why": "book reader: start the audiobook (by touch; the page is a text being read)"
+ },
+ "bk-next": {
+  "voice": "pending",
+  "why": "book reader: next sentence (by touch; the page is a text being read)"
+ },
+ "bk-nextch": {
+  "voice": "pending",
+  "why": "book reader: next chapter (by touch; the page is a text being read)"
  },
  "bk-nothanks": {
   "voice": "unsuitable",
   "why": "one-time Home card after a fresh install: dismiss the restore offer"
  },
+ "bk-opt": {
+  "voice": "pending",
+  "why": "book reader: a reading setting (by touch; the page is a text being read)"
+ },
+ "bk-play": {
+  "voice": "pending",
+  "why": "book reader: audiobook play / pause (by touch; the page is a text being read)"
+ },
+ "bk-prev": {
+  "voice": "pending",
+  "why": "book reader: previous sentence (by touch; the page is a text being read)"
+ },
+ "bk-rate": {
+  "voice": "pending",
+  "why": "book reader: audiobook speed (by touch; the page is a text being read)"
+ },
  "bk-save": {
   "voice": "unsuitable",
   "why": "bookmark save"
+ },
+ "bk-stage": {
+  "voice": "pending",
+  "why": "book reader: listening view (by touch; the page is a text being read)"
+ },
+ "bk-sten": {
+  "voice": "pending",
+  "why": "book reader: English in the listening view (by touch; the page is a text being read)"
+ },
+ "bk-word": {
+  "voice": "pending",
+  "why": "book reader: hear one word (by touch; the page is a text being read)"
  },
  "ch-bm": {
   "voice": "pending",
@@ -220,10 +284,10 @@
   "why": "quick drill: answering drills by voice is the next step (Profe's own drills already work by voice)"
  },
  "dr-next": "drill.do",
- "dr-pick": "drill.do",
- "dr-play": "drill.do",
  "dr-pf": "drill.do",
  "dr-pg": "drill.do",
+ "dr-pick": "drill.do",
+ "dr-play": "drill.do",
  "dr-pp": "drill.do",
  "dr-py": "drill.do",
  "dr-skip": "drill.do",
@@ -768,6 +832,10 @@
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
  },
+ "pr-fixnext": {
+  "voice": "complete",
+  "why": "say «siguiente» while Profe waits for the corrected sentence"
+ },
  "pr-lvl": {
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
@@ -800,10 +868,6 @@
   "voice": "pending",
   "why": "finished role-play: go to the next situation"
  },
- "pr-fixnext": {
-  "voice": "complete",
-  "why": "say «siguiente» while Profe waits for the corrected sentence"
- },
  "pr-skip": {
   "voice": "complete",
   "why": "Profe's practice drills are already voice-driven (they listen for answers)"
@@ -832,10 +896,6 @@
   "voice": "unsuitable",
   "why": "pronunciation of a word: tap targets"
  },
- "pv-vg": {
-  "voice": "unsuitable",
-  "why": "pronunciation of a word: tap targets"
- },
  "pv-col": {
   "voice": "unsuitable",
   "why": "pronunciation of a word: tap targets"
@@ -856,7 +916,15 @@
   "voice": "pending",
   "why": "download Spanish speech recognition: could be offered by voice"
  },
+ "pv-nvretry": {
+  "voice": "unsuitable",
+  "why": "one-time choice or a retry button for Google's voice (v451)"
+ },
  "pv-try": {
+  "voice": "unsuitable",
+  "why": "pronunciation of a word: tap targets"
+ },
+ "pv-vg": {
   "voice": "unsuitable",
   "why": "pronunciation of a word: tap targets"
  },
@@ -913,13 +981,13 @@
   "voice": "unsuitable",
   "why": "skill focus chips on the Quick drill"
  },
- "qd-pt": {
-  "voice": "unsuitable",
-  "why": "picture-topic chips on the Quick drill: a tap"
- },
  "qd-lv": {
   "voice": "unsuitable",
   "why": "level chips on the Quick drill; «quick drill» opens it and the level is a tap"
+ },
+ "qd-pt": {
+  "voice": "unsuitable",
+  "why": "picture-topic chips on the Quick drill: a tap"
  },
  "ra-next": {
   "voice": "pending",
@@ -1256,6 +1324,10 @@
   "voice": "unsuitable",
   "why": "Profe › Settings › Clear listening: forget the Groq key"
  },
+ "t-keyagain": {
+  "voice": "unsuitable",
+  "why": "Profe › Settings: try a refused key again"
+ },
  "t-mic": {
   "voice": "unsuitable",
   "why": "Profe panel buttons: Profe is driven by talking to it directly"
@@ -1334,10 +1406,6 @@
  "t-voice": {
   "voice": "unsuitable",
   "why": "Profe panel buttons: Profe is driven by talking to it directly"
- },
- "t-keyagain": {
-  "voice": "unsuitable",
-  "why": "Profe › Settings: try a refused key again"
  },
  "t-whtest": {
   "voice": "unsuitable",
@@ -1548,10 +1616,6 @@
   "voice": "pending",
   "why": "video page controls: pause/resume covered; captions and words by touch"
  },
- "vc-en": {
-  "voice": "unsuitable",
-  "why": "captions toggle on the call screen"
- },
  "vc-cc": {
   "voice": "unsuitable",
   "why": "captions toggle on the call screen"
@@ -1587,6 +1651,14 @@
  "vc-kb": {
   "voice": "complete",
   "why": "call: type instead of speaking (the alternative to the voice itself)"
+ },
+ "vc-livego": {
+  "voice": "unsuitable",
+  "why": "one-time choice or a retry button for Google's voice (v451)"
+ },
+ "vc-liveno": {
+  "voice": "unsuitable",
+  "why": "one-time choice or a retry button for Google's voice (v451)"
  },
  "vc-mute": {
   "voice": "unsuitable",
@@ -1871,17 +1943,5 @@
  "wod-save": {
   "voice": "unsuitable",
   "why": "save the word of the day (a tap target on Home)"
- },
- "vc-livego": {
-  "voice": "unsuitable",
-  "why": "one-time choice or a retry button for Google's voice (v451)"
- },
- "vc-liveno": {
-  "voice": "unsuitable",
-  "why": "one-time choice or a retry button for Google's voice (v451)"
- },
- "pv-nvretry": {
-  "voice": "unsuitable",
-  "why": "one-time choice or a retry button for Google's voice (v451)"
  }
 }
