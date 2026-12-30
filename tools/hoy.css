@@ -2,8 +2,8 @@
    Embedded as <style id="hoy-css"> just before rl-frame by tools/patch_hoycss.py (re-runnable). */
 
 /* ---- quest map ---- */
-.qmap-page { --qm-card: var(--card, #fff); --qm-ink: var(--ink, #1c1c1e); --qm-sub: rgba(60, 60, 67, .62); --qm-line: rgba(60, 60, 67, .16); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif }
-html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 235, 245, .6); --qm-line: rgba(235, 235, 245, .18) }
+.qmap-page { --qm-card: var(--card, #fff); --qm-ink: var(--ink, #1c1c1e); --qm-sub: rgba(60, 60, 67, .8); --qm-line: rgba(60, 60, 67, .16); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif }
+html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 235, 245, .74); --qm-line: rgba(235, 235, 245, .18) }
 .qm-hero { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 24px; background: var(--qm-card); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 30px rgba(0,0,0,.06) }
 .qm-ringw { position: relative; flex: none; width: 78px; height: 78px }
 .qm-ringw svg { width: 100%; height: 100%; display: block }
@@ -23,15 +23,15 @@ html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 2
 .qn-ok { position: absolute; right: -5px; bottom: -5px; width: 22px; height: 22px; border-radius: 50%; background: #34c759; color: #fff; display: grid; place-items: center; font-size: 13px; font-weight: 900; box-shadow: 0 0 0 3px var(--bg, #f2f2f7) }
 .qn.next .qn-ic { box-shadow: 0 3px 8px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.25) }
 .qn-card { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; padding: 12px 14px; border-radius: 18px; background: var(--qm-card); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 18px rgba(0,0,0,.05); position: relative }
-.qn.now .qn-card { box-shadow: 0 0 0 2px #0a84ff, 0 10px 26px rgba(10,132,255,.18) }
+.qn.now .qn-card { box-shadow: 0 0 0 2px #0071e3, 0 10px 26px rgba(10,132,255,.18) }
 .qn.done .qn-card { background: color-mix(in srgb, var(--qm-card) 70%, transparent); box-shadow: none }
 .qn-step { font-size: 12px; font-weight: 600; color: var(--qm-sub) }
-.qn.now .qn-step { color: #0a84ff }
+.qn.now .qn-step { color: #0071e3 }
 .qn.done .qn-step { color: #248a3d }
 .qn-card b { font-size: 17px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25 }
 .qn-card small { font-size: 14px; color: var(--qm-sub); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .qn-res { position: absolute; right: 12px; top: 12px; font-size: 13px; font-weight: 700; color: #248a3d; background: rgba(52,199,89,.14); padding: 2px 9px; border-radius: 999px }
-.qn-go { flex: none; padding: 8px 14px; border-radius: 999px; background: #0a84ff; color: #fff; font-size: 15px; font-weight: 600 }
+.qn-go { flex: none; padding: 8px 14px; border-radius: 999px; background: #0071e3; color: #fff; font-size: 15px; font-weight: 600 }
 .qn-chev { flex: none; width: 10px; height: 16px; opacity: .3 }
 .qn.goal .qn-ic { --c1: #ffd60a; --c2: #ff9f0a }
 .qn.goal:not(.done) .qn-ic { filter: saturate(.3); opacity: .7; box-shadow: none }
@@ -41,7 +41,7 @@ html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 2
 /* ---- «Step done · Next: …» ---- */
 .hoyfin { display: flex; flex-direction: column; align-items: center; gap: 8px; margin: 14px auto 6px; padding: 14px 16px; max-width: 520px; border-radius: 20px; background: var(--card, #fff); box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 10px 26px rgba(0,0,0,.07); text-align: center }
 .hoyfin .hf-h { margin: 0; font-weight: 700; color: #248a3d }
-.hoyfin .hoynext { font-size: 17px; font-weight: 600; padding: 14px 22px; border-radius: 14px; width: 100%; max-width: 420px; justify-content: center; text-align: center; background: #0a84ff; border-color: #0a84ff; color: #fff; text-decoration: none }
+.hoyfin .hoynext { font-size: 17px; font-weight: 600; padding: 14px 22px; border-radius: 14px; width: 100%; max-width: 420px; justify-content: center; text-align: center; background: #0071e3; border-color: #0071e3; color: #fff; text-decoration: none }
 .hoyfin .hf-back { color: inherit; opacity: .7 }
 .prnextbar.hoybar2 { padding-top: 0 }
 .prnextbar.hoybar2 .hoyfin { margin: 0 auto; box-shadow: 0 -6px 18px rgba(0,0,0,.08) }
@@ -50,19 +50,19 @@ html[data-theme="dark"] .qmap-page, body.dark .qmap-page { --qm-sub: rgba(235, 2
 /* ---- v305: today's tracker (one bar under the top bar; replaces the pill and the separate progress bar) ---- */
 #hoytrk { position: absolute; z-index: 30; left: 12px; right: 12px; top: 8px; max-width: 640px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 8px; border-radius: 18px; background: color-mix(in srgb, var(--card, #fff) 82%, transparent); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0 0 .5px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.08); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; color: var(--ink, #1c1c1e) }
 #hoytrk a { text-decoration: none !important }
-#hoytrk .ht-map { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #0a84ff; background: rgba(10,132,255,.12) }
+#hoytrk .ht-map { flex: none; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #0071e3; background: rgba(10,132,255,.12) }
 #hoytrk .ht-map svg { width: 20px; height: 20px }
 #hoytrk .ht-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px }
 #hoytrk .ht-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 13px; line-height: 1.1 }
 #hoytrk .ht-l { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-#hoytrk .ht-n { flex: none; font-size: 0; font-weight: 600; color: #0a84ff }
+#hoytrk .ht-n { flex: none; font-size: 0; font-weight: 600; color: #0071e3 }
 #hoytrk .ht-n::after { content: attr(data-n); font-size: 13px; font-variant-numeric: tabular-nums }
 #hoytrk .ht-seg { display: flex; gap: 3px; height: 6px }
 #hoytrk .ht-seg i { position: relative; flex: 1; border-radius: 3px; background: rgba(120,120,128,.2); overflow: hidden }
 #hoytrk .ht-seg i.d { background: #34c759 }
 #hoytrk .ht-seg i.c { background: rgba(10,132,255,.22); flex: 2.4 }
-#hoytrk .ht-seg i b { position: absolute; inset: 0 auto 0 0; background: #0a84ff; border-radius: 3px; transition: width .35s ease }
-#hoytrk .ht-next { flex: none; padding: 10px 14px; border-radius: 12px; background: #0a84ff; color: #fff !important; font-size: 15px; font-weight: 600; white-space: nowrap }
+#hoytrk .ht-seg i b { position: absolute; inset: 0 auto 0 0; background: #0071e3; border-radius: 3px; transition: width .35s ease }
+#hoytrk .ht-next { flex: none; padding: 10px 14px; border-radius: 12px; background: #0071e3; color: #fff !important; font-size: 15px; font-weight: 600; white-space: nowrap }
 #hoytrk.slim { top: 0; left: 0; right: 0; max-width: none; border-radius: 0; padding: calc(4px + env(safe-area-inset-top, 0px)) 14px 5px; z-index: 2147482000; pointer-events: none; box-shadow: 0 .5px 0 rgba(0,0,0,.1) }
 #hoytrk.slim .ht-mid { gap: 4px } #hoytrk.slim .ht-row { font-size: 11.5px } #hoytrk.slim .ht-n::after { font-size: 11.5px } #hoytrk.slim .ht-seg { height: 4px }
 body.hoy-trk #app { padding-top: calc(var(--hoytrk, 60px) + 2px) }
@@ -102,7 +102,7 @@ body.hoy-trk #hoypill, body.hoy-trk #hoyprog:not(.ht-n) { display: none }
 #hcoach.m-enc .hc-bar i { background: linear-gradient(90deg, #ff9f0a, #ffc04d) } #hcoach.m-sup .hc-bar i { background: linear-gradient(90deg, #af52de, #c98ae8) }
 .hc-bar b { position: relative; display: block; text-align: center; font-size: 12px; line-height: 18px }
 .hc-l { margin: 10px 0 0; font-size: 15px; line-height: 1.4 }
-#hcoach .hc-next { display: flex; margin: 14px auto 0; width: 100%; justify-content: center; font-size: 17px; font-weight: 600; padding: 14px 18px; border-radius: 14px; background: #0a84ff; border-color: #0a84ff; color: #fff; text-decoration: none }
+#hcoach .hc-next { display: flex; margin: 14px auto 0; width: 100%; justify-content: center; font-size: 17px; font-weight: 600; padding: 14px 18px; border-radius: 14px; background: #0071e3; border-color: #0071e3; color: #fff; text-decoration: none }
 
 /* ---- v308: answer feedback in drills = a bottom sheet (Quick drill, Check yourself). After Check the result slides up from
    the bottom edge with a full-width Continue; nothing covers it (tab bar, menu arrow, Profe button and the frosted band hide);
@@ -160,9 +160,9 @@ body.dr-sheet .drill { padding-bottom: calc(var(--drsheet, 180px) + 16px) !impor
 .sk-mstate { margin: 8px 0 0; color: var(--muted, #5b6b80) } .sk-mstate.on { color: #1f7a35; font-weight: 600 } .sk-mstate.miss { color: #b3261e }
 /* v326: Home «Today» — session card, two tiles, topics row */
 .td { margin: 6px 0 22px }
-.td-hero { display: block; position: relative; overflow: hidden; padding: 18px 18px 16px; border-radius: 26px; color: #fff; text-decoration: none; background: radial-gradient(120% 140% at 0% 0%, #4c8dff 0%, #2f5fe8 45%, #4a2fd1 100%); box-shadow: 0 14px 34px rgba(47, 95, 232, .32), inset 0 1px 0 rgba(255, 255, 255, .25) }
+.td-hero { display: block; position: relative; overflow: hidden; padding: 18px 18px 16px; border-radius: 26px; color: #fff; text-decoration: none; background: radial-gradient(120% 140% at 0% 0%, #2f6bea 0%, #2f5fe8 45%, #4a2fd1 100%); box-shadow: 0 14px 34px rgba(47, 95, 232, .32), inset 0 1px 0 rgba(255, 255, 255, .25) }
 .td-hero::after { content: ""; position: absolute; right: -60px; top: -70px; width: 220px; height: 220px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 65%); pointer-events: none }
-.td-hero.done { background: radial-gradient(120% 140% at 0% 0%, #ffd66b 0%, #ffad33 45%, #f0731f 100%); box-shadow: 0 14px 34px rgba(240, 115, 31, .32), inset 0 1px 0 rgba(255, 255, 255, .35) }
+.td-hero.done { background: radial-gradient(120% 140% at 0% 0%, #c77700 0%, #b45309 45%, #933a0a 100%); box-shadow: 0 14px 34px rgba(240, 115, 31, .32), inset 0 1px 0 rgba(255, 255, 255, .35) }
 .td-top { display: flex; align-items: center; gap: 14px }
 .td-ring { position: relative; flex: 0 0 76px; width: 76px; height: 76px }
 .td-ring > svg { width: 100%; height: 100%; transform: rotate(-90deg) }
@@ -250,7 +250,7 @@ a.td-btn { text-decoration: none }
 #hoytask .hk-bar { max-width: 640px; margin: 0 auto; height: 6px; border-radius: 3px; background: rgba(16, 35, 63, .1); overflow: hidden }
 #hoytask .hk-bar i { display: block; height: 100%; border-radius: 3px; background: linear-gradient(90deg, #34c759, #1f9d43); transition: width .4s ease }
 body.hoy-task #app { margin-top: var(--hoytask, 36px) }
-@media (prefers-color-scheme: dark) { #hoytask { background: rgba(28, 30, 36, .94); color: #eef2f8 } #hoytask .hk-l b { color: #fff } }
+html[data-theme="dark"] #hoytask { background: rgba(28, 30, 36, .94); color: #eef2f8 } html[data-theme="dark"] #hoytask .hk-l b { color: #fff }
 
 /* ===== v344: Lessons hub — one card per level, and a calmer water effect on Lessons and its level pages ===== */
 body.calm-hub #liquid-bg i { opacity: .38; animation-duration: 80s, 80s; animation-duration: 80s }
@@ -526,7 +526,7 @@ body.read-page #app .note2 .nl { font-size: 15px }
 .nb-add { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 12px; }
 .nb-add input { flex: 1 1 160px; min-width: 0; }
 .nb-old { white-space: normal; }
-@media (prefers-color-scheme: dark) { .nb-track { filter: brightness(.75); } .nb-seg { color: rgba(255,255,255,.7); } .nb-det { border-color: rgba(255,255,255,.12); } }
+html[data-theme="dark"] .nb-track { filter: brightness(.75); } html[data-theme="dark"] .nb-seg { color: rgba(255,255,255,.7); } html[data-theme="dark"] .nb-det { border-color: rgba(255,255,255,.12); }
 /* v424 Profe-as-a-tab CSS removed in v429: the floating Profe button is back on every page (learner's request). */
 .tabbar .tb-profe, .nb-profe { display: none !important }
 }
@@ -584,3 +584,54 @@ body.read-page #app .note2 .nl { font-size: 15px }
 #tutor .psturn[hidden] { display: none } #tutor .psturn p { margin: 0 } #tutor .psturn .psk { color: var(--cobalt) }
 #tutor .psturn .pst-t { font-size: 1.06rem; font-weight: 650; line-height: 1.35; color: var(--ink) } #tutor .psturn .pst-q { margin-top: 3px; font-size: .86rem; line-height: 1.35; color: var(--muted) }
 #tutor:has(.tform .micbtn.on) .psturn { background: color-mix(in srgb, #2e9e5b 13%, var(--surface)); border-top-color: color-mix(in srgb, #2e9e5b 40%, transparent); box-shadow: inset 4px 0 0 #2e9e5b } #tutor:has(.tform .micbtn.on) .psturn .psk { color: #1f7a45 }
+
+/* ==READABLE (v469)== every text at least 4.5 : 1 against what is behind it, in light, dark and Auto (tools/profe-tests/sSHOW.js measures it on every screen as the Android app draws it) */
+.td-txt small, .td-txt > span, .cbeye, .cbwhere, .kcard small, .stile small, .syn .syn-kind small, .qptop .qdchip small { opacity: 1 }
+.rvgo { background: color-mix(in srgb, var(--a) 64%, #000) }
+:is(.vchip, .qdchip)[aria-pressed="true"] :is(.muted, small) { color: inherit }
+.home4 .hm-fire b { color: #b9400f } .home4 .hm-pts b { color: #8f5b00 }
+.kcard, .stile { text-shadow: 0 1px 2px rgba(0, 0, 0, .28) }
+.rm-chip { color: color-mix(in srgb, var(--lc) 70%, var(--ink)) }
+.tbl th { font-size: max(.72rem, 11.5px) } .cg-en { font-size: max(.78em, 11.5px) !important } .fr-t, .ui-page .tag { font-size: max(.68rem, 11.5px) }
+html[data-theme="dark"] :is(.lp-ring b, .hm-chip:first-child b, .rm-chip) { color: color-mix(in srgb, var(--lc, var(--hc)) 45%, #fff) } html[data-theme="dark"] .lp.cur .lp-ring b { color: #fff }
+html[data-theme="dark"] .home4 .hm-chip:first-child b { color: color-mix(in srgb, var(--hc) 45%, #fff) } html[data-theme="dark"] .home4 .hm-fire b { color: #ff9a6b } html[data-theme="dark"] .home4 .hm-pts b { color: #ffc45c } html[data-theme="dark"] .qn-card > .qn-step { color: #7cb8ff }
+html[data-theme="dark"] .cn { color: #8fb4ff } html[data-theme="dark"] .cl { color: #ff9a8f } html[data-theme="dark"] .cd { color: #7fd6a3 }
+html[data-theme="dark"] :is(.syn .syn-az button, .syn .syn-h) { color: #aab2ff } html[data-theme="dark"] .syn .syn-az button:active { background: #2a3160 }
+html[data-theme="dark"] .fr-t:is(.t-pret, .t-impf, .t-perf, .t-pqp) { color: #f0b468 } html[data-theme="dark"] .fr-t:is(.t-fut, .t-cond) { color: #7fd6a3 } html[data-theme="dark"] .fr-t:is(.t-subj, .t-impsub) { color: #cfa4f2 } html[data-theme="dark"] .fr-t.t-imp { color: #f49abf } html[data-theme="dark"] .fr-kick { color: #ff9a6b }
+table:has(th:nth-child(5)) th { font-size: 11px }
+.kcard, .stile { background: linear-gradient(0deg, rgba(0, 0, 0, .3), rgba(0, 0, 0, .12) 55%, transparent 80%), linear-gradient(150deg, var(--c1), var(--c2)) !important }
+.rm-badge { background: var(--lc) } #ltext .rl-chero { background: linear-gradient(110deg, #c03a2b, #b8326f 55%, #6b3fc4) }
+.cbcard { background: linear-gradient(135deg, color-mix(in srgb, var(--cb) 90%, #000), color-mix(in srgb, var(--cb) 66%, #000)) } .cbcard.cbwod { background: linear-gradient(135deg, #b95f00, #9c4300) }
+/* the colour wash begins under the top bar instead of at a hard edge */
+.lite #liquid-bg { -webkit-mask-image: linear-gradient(#0000 calc(var(--hdrH, 52px) - 6px), #000 calc(var(--hdrH, 52px) + 110px)); mask-image: linear-gradient(#0000 calc(var(--hdrH, 52px) - 6px), #000 calc(var(--hdrH, 52px) + 110px)) }
+/* the back link names its page in full when no title shares the bar */
+body:not(.ttl) .nb-back { max-width: 64% }
+/* lists inside Profe: headings never sit on the painted houses (the picture stays on his home and in the chat) */
+#tutor .tscroll:not(.psw):has(.prback, [data-act="pr-exit"], .pvsets):not(:has(.prapps)) { background-image: linear-gradient(color-mix(in srgb, var(--bg) 93%, transparent), color-mix(in srgb, var(--bg) 93%, transparent)), var(--pbg) }
+#tutor .prback { align-self: flex-start; width: auto; max-width: max-content }
+#tutor .sytag.syn { background: #1f7a50 } #tutor .sytag.ant { background: #b8432a } #tutor .synew { color: #3d55b8 }
+/* colour names that were used but never defined: in dark mode their light fallback showed (the «Ok Profe…» examples were white on white) */
+:root { --card: var(--surface); --chip: color-mix(in srgb, var(--ink) 8%, var(--surface)); --cobalt-soft: color-mix(in srgb, var(--cobalt) 13%, var(--surface)); --ink2: var(--muted); --ink-2: var(--muted); --ok: #1f7a4d; --terra: #b4471f; --gold: #d69e2e; --accent: #1d6f5f }
+:root[data-theme="dark"] { --ok: #7fd6a3; --terra: #ff9a6b; --gold: #e6b450; --accent: #5cc4ad }
+.nb-seg { font-size: 11px; color: rgba(0, 0, 0, .72) } html[data-theme="dark"] .nb-seg { color: rgba(0, 0, 0, .8) }
+/* light: small print that was too pale */
+.vd-it small { color: #5a6276 !important } .srtag.n { color: #245cb8 } .chlv { color: #7a4100 } .wbl-ex b { color: #1a62c0 !important }
+#ltext { --mut2: #5b6880 } #ltext .rl-bub .rl-time { color: #56656e } #ltext .rl-shop .rl-qty, #ltext .rl-shophead small { color: #55637e } #ltext .rl-ch { color: #137a52 } #ltext .rl-need .rl-ch { color: #137a52 } #ltext .rl-fin, #ltext .rl-orn { color: #7d5d28 } #ltext .rl-hhead b { color: #75572c } #ltext .rl-mh small { color: #6a5842 } #ltext .rl-rhead small { opacity: .9 } #ltext :is(.rl-wx, .rl-rhead) small { opacity: 1 }
+/* dark: pages whose colours were made for white paper */
+html[data-theme="dark"] .gcard, html[data-theme="dark"] .ghead[class*="c-"] { background: color-mix(in srgb, var(--gk) 32%, var(--surface)) }
+html[data-theme="dark"] .gcard :is(.gk, h2, .gn), html[data-theme="dark"] .ghead[class*="c-"] :is(h1, .eyebrow) { color: color-mix(in srgb, var(--gk) 38%, #fff) } html[data-theme="dark"] .gcard .gx { color: color-mix(in srgb, var(--ink) 78%, transparent) } html[data-theme="dark"] .ghead[class*="c-"] .es-w { color: #a9c1ee }
+html[data-theme="dark"] .gart.gm { color: #a9c1ee } html[data-theme="dark"] .gart.gf { color: #f4a3bf } html[data-theme="dark"] .chlv { color: #ffc983 } html[data-theme="dark"] .exxtra { color: #ffd68a } html[data-theme="dark"] .srtag.n { background: #1d3357; color: #a9c8ff } html[data-theme="dark"] .srtag.l { background: #44201f; color: #ff9a8f } html[data-theme="dark"] .rgpill:is(.v0, .v1) { color: #ff9a8f } html[data-theme="dark"] .wbl-ex b { color: #8fc0ff !important }
+html[data-theme="dark"] #ltext .rl-bub .rl-time { color: #aebbc2 } html[data-theme="dark"] #ltext .rl-bub.me .rl-time { color: #cfe6df }
+html[data-theme="dark"] #ltext .rl-shop .rl-qty, html[data-theme="dark"] #ltext .rl-shophead small { color: #b3bfd6 } html[data-theme="dark"] #ltext .rl-shop .rl-ch { color: #a9c1ee } html[data-theme="dark"] #ltext .rl-ch { color: #7fd6a3 } html[data-theme="dark"] #ltext .rl-ni .rl-qty, html[data-theme="dark"] #ltext .rl-rh { color: #ff9a6b }
+html[data-theme="dark"] #ltext .rl-mast small, html[data-theme="dark"] #ltext .rl-by { color: #c3bbab } html[data-theme="dark"] #ltext .rl-by { border-color: #4a453c } html[data-theme="dark"] #ltext .rl-tl span { color: #e6cf9f } html[data-theme="dark"] #ltext .rl-tl i { box-shadow: 0 0 0 3px #2b261c } html[data-theme="dark"] #ltext .rl-hhead b { color: #e0bf84 } html[data-theme="dark"] #ltext .rl-hhead small { color: #d6cbb4 }
+html[data-theme="dark"] #ltext .rl-menu:not(.rl-barber) .rl-mh, html[data-theme="dark"] #ltext .rl-menu .rl-mhead .sl p.es { color: #ffb48f } html[data-theme="dark"] #ltext .rl-mh small, html[data-theme="dark"] #ltext .rl-mhead .sl + .sl p.es { color: #d9c9ae } html[data-theme="dark"] #ltext :is(.rl-fin, .rl-orn) { color: #dcbc80 }
+/* a grammar page's introduction had caught the small-capitals style of the list headings (same class name) */
+.ghead[class*="c-"] { text-transform: none; letter-spacing: normal; font-size: 1rem; font-weight: 400; color: var(--ink) } .ghead[class*="c-"] h1 { font-family: var(--display); font-size: 2rem; font-weight: 700 } .ghead[class*="c-"] .eyebrow { font-weight: 650 }
+#ltext .rl-wxbar { background: color-mix(in srgb, var(--wx) 72%, #000) } #ltext .rl-yellow .rl-wxbar { background: var(--wx) } #ltext .rl-barber .rl-mh small { color: inherit; opacity: 1 }
+html[data-theme="dark"] .reflbanner { background: #3a2026; color: #ffb3b3 } html[data-theme="dark"] .reflbanner small { color: #e8d3d3 } html[data-theme="dark"] #ltext .rl-bub .rl-from { filter: brightness(1.55) saturate(.85) }
+/* larger text: a tile grows instead of its title running over the icon; the Lessons route and the pinned links stay inside the screen */
+.kcard, .stile { padding-top: 58px } .rm-head > *, .rm-st > * { min-width: 0 } .rm-lv, .rm-head, .rm-st { max-width: 100%; box-sizing: border-box }
+/* menus and shopping lists stay inside the page at the largest text size */
+#ltext > * , #ltext .story { min-width: 0; max-width: 100% } #ltext .story .para, #ltext .story .sl, #ltext .story p, #ltext .rl-mi2 .sent { min-width: 0; overflow-wrap: break-word } #ltext .story:is(.rl-menu, .rl-shop) { font-size: 1.16rem } #ltext :is(.rl-mi2 p.es, .rl-row p.es, .rl-row .rl-price) { font-size: calc(1.16rem / max(1, var(--fs, 1)) * 1.06) } #ltext .rl-price, #ltext .rl-qty { overflow-wrap: normal } #ltext .rl-row { grid-template-columns: minmax(2.7rem, max-content) minmax(0, 1fr) auto } #ltext .rl-row .en { color: var(--muted) }
+html body.rlf #litem .lhead .lh-jump button { font-size: 14px !important } html body.rlf #litem .lhead .lh-jump button span { color: #66666c }
+/* ==/READABLE== */

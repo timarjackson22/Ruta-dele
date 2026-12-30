@@ -38,9 +38,9 @@
     const who = {}; b.cast.forEach((x, i) => (who[x[0]] = [x[1], i])); let h = "", open = 0, en = [];
     const close = () => { if (open) h += "</p>" + (en.length ? '<p class="bk-en">' + esc(en.join(" ")) + "</p>" : ""); en = []; open = 0; };
     c.l.forEach((l, i) => { if (l[4]) { close(); const sp = l[0] !== "N" && /^[—“]/.test(l[2]) ? who[l[0]] : null; h += '<p class="bk-p' + (sp ? " sp a" + sp[1] : "") + (i === 0 ? " first" : "") + '">' + (sp ? '<span class="bk-who">' + esc(sp[0]) + "</span>" : ""); open = 1; } h += '<span class="bk-l" data-i="' + i + '">' + bkToks(l[2]) + "</span> "; en.push(l[3]); }); close();
-    app.innerHTML = '<div class="bkr" data-bk="' + id + '" style="--k1:' + BK_C[id][0] + ";--k2:" + BK_C[id][1] + '"><div class="bk-paper" aria-hidden="true"></div><div class="bk-ban">' + bkSvg(id, BK_VB[id]) + "</div>" +
-      '<div class="bk-head"><p class="bk-num">Capítulo ' + n + '</p><h1 lang="es">' + esc(c.t) + '</h1><p class="bk-sub">' + esc(c.en) + '</p></div><article class="bk-text" lang="es">' + h + "</article>" + bkEnd(b, c, n) + "</div>" + bkPlayer();
-    document.body.classList.add("bk-on"); bkLook(); bkUI(); BK.vbK = "";
+    app.innerHTML = '<div class="bkr" data-bk="' + id + '" style="--k1:' + BK_C[id][0] + ";--k2:" + BK_C[id][1] + '"><div class="bk-paper" aria-hidden="true"></div><div class="bk-pane"><div class="bk-ban">' + bkSvg(id, BK_VB[id]) + "</div>" +
+      '<div class="bk-head"><p class="bk-num">Capítulo ' + n + '</p><h1 lang="es">' + esc(c.t) + '</h1><p class="bk-sub">' + esc(c.en) + '</p></div></div><article class="bk-text" lang="es">' + h + "</article>" + bkEnd(b, c, n) + "</div>" + bkPlayer();
+    document.body.classList.add("bk-on"); { const K = document.querySelector(".bk-pane"), hd = document.querySelector("header.top"); if (K && hd) { scrollTo(0, 0); K.style.setProperty("--bkPull", "0px"); K.style.position = "static"; const d = hd.getBoundingClientRect().bottom - 1 - K.getBoundingClientRect().top; K.style.position = ""; K.style.setProperty("--bkPull", Math.min(0, Math.round(d)) + "px"); } } bkLook(); bkUI(); BK.vbK = "";
     document.querySelectorAll(".bk-text .bk-l").forEach((e, i) => { e._it = { en: c.l[i][3] }; e._gx = bkGx; }); const w0 = () => bkWarm(Math.max(0, BK.i));
     try { window.__loadLex && window.__loadLex().then(() => { document.querySelectorAll(".bk-text .bk-l").forEach((e) => { e._cue = null; }); w0(); }).catch(() => {}); } catch (e) {} w0();
     if (BK.i > 0) setTimeout(() => { if (BK.b === b && BK.c === n - 1) { bkMark(BK.i); bkFollow(true); } }, 60);
@@ -59,15 +59,15 @@
   function bkMark(i) { document.querySelectorAll(".bk-l.on").forEach((x) => x.classList.remove("on")); document.querySelectorAll(".bw.on").forEach((x) => x.classList.remove("on")); const e = document.querySelector('.bk-l[data-i="' + i + '"]'); if (e) e.classList.add("on"); const s = bkS(BK.b.id); if (i >= 0 && s.l !== i) { s.l = i; clearTimeout(BK.sv); BK.sv = setTimeout(save, 1200); } }
   /* v467: while the voice reads, the text glides up and out of the screen, as in Read & Listen: the reading line moves on evenly with the words
      (across a line as well as from line to line) and stays about a third of the way down. A finger on the page stops it until «Back to the voice». */
-  const bkCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches, bkTop = () => { const h = document.querySelector("header.top"); return h ? Math.max(0, h.getBoundingClientRect().bottom) : 56; };
-  const bkWant = () => { const t = bkTop(), pl = document.getElementById("bk-player"); return t + ((pl ? pl.getBoundingClientRect().top : innerHeight) - t) * 0.34; };
+  const bkCalm = () => matchMedia("(prefers-reduced-motion: reduce)").matches, bkTop = () => { const h = document.querySelector("header.top"), k = document.querySelector(".bk-pane"), y = h ? Math.max(0, h.getBoundingClientRect().bottom) : 56; return k && getComputedStyle(k).position === "sticky" ? y + k.offsetHeight : y; };
+  const bkWant = () => { const t = bkTop() + 22 /* room for the Verbatim bubble */, pl = document.getElementById("bk-player"); return t + ((pl ? pl.getBoundingClientRect().top : innerHeight) - t) * 0.34; };
   function bkGlide(t) { const B = BK.gl; if (!B) return; if (!document.querySelector(".bkr") || !BK.on || BK.paused || BK.free || document.hidden || bkCalm()) { BK.gl = null; return; }
     const dt = Math.min(0.06, B.t ? (t - B.t) / 1000 : 0.016); B.t = t; const L = document.querySelector(".bk-text .bk-l.on"), w = L && (L.querySelector(".bw.on") || L.querySelector(".bw"));
     if (w && !BK.drag && t >= (B.hold || 0) && getSelection().isCollapsed) { const r = w.getClientRects()[0], P = L.parentElement.getBoundingClientRect(), lh = parseFloat(getComputedStyle(L).lineHeight) || 34, d = r.top + lh * Math.max(0, Math.min(1, (r.right - P.left) / Math.max(1, P.width))) - bkWant();
       if (B.y == null || Math.abs(B.y - scrollY) > 2) B.y = scrollY; const mx = document.documentElement.scrollHeight - innerHeight, v = Math.max(-150, Math.min(150, d * 1.1)); /* px a second: gentle, speed-limited */
       if (Math.abs(d) > 1) { B.y = Math.max(0, Math.min(mx, B.y + v * dt)); scrollTo(0, B.y); } }
     requestAnimationFrame(bkGlide); }
-  function bkFollow(jump) { if (BK.free) return; const e = document.querySelector(".bk-text .bk-l.on"); if (!e) return; const r = e.getBoundingClientRect(), play = BK.on && !BK.paused && !bkCalm(), H = innerHeight, far = play ? r.top < 40 || r.top > H * 0.86 : r.top < 90 || r.bottom > H - 190;
+  function bkFollow(jump) { if (BK.free) return; const e = document.querySelector(".bk-text .bk-l.on"); if (!e) return; const r = e.getBoundingClientRect(), play = BK.on && !BK.paused && !bkCalm(), H = innerHeight, T0 = bkTop(), far = play ? r.top < T0 - 20 || r.top > H * 0.86 : r.top < T0 + 10 || r.bottom > H - 190;
     if (jump || far) { const y = Math.max(0, scrollY + r.top - bkWant()), sm = !jump && !bkCalm(); scrollTo({ top: y, behavior: sm ? "smooth" : "auto" }); if (BK.gl) { BK.gl.y = null; BK.gl.hold = performance.now() + (sm ? 650 : 0); } else BK.hold = performance.now() + (sm ? 650 : 0); }
     if (play && !BK.gl) { BK.gl = { hold: BK.hold || 0 }; BK.hold = 0; requestAnimationFrame(bkGlide); } }
 

@@ -49,7 +49,7 @@
 .ui-page.wb .wbe-n { margin: 8px 0 0; font-size: .85rem; padding: 7px 10px; border-radius: 10px; background: rgba(255, 196, 0, .12) }
 body.wb-on .tabbar, body.wb-on #tabpeek, body.wb-on .tutor-fab { display: none !important }
 body.wb-on .ui-page.wb { padding-bottom: 120px }
-@media (prefers-color-scheme: dark) { .ui-page.wb .wbe-n { background: rgba(255, 196, 0, .1) } .ui-page.wb .wbl-bar { background: rgba(255, 255, 255, .1) } }
+html[data-theme="dark"] .ui-page.wb .wbe-n { background: rgba(255, 196, 0, .1) } html[data-theme="dark"] .ui-page.wb .wbl-bar { background: rgba(255, 255, 255, .1) }
 /* Profe's practice */
 #tutor .pa-wb { --pa1: #f59e0b; --pa2: #c2410c; }
 #tutor .wbwrap .wbpick { display: grid; gap: 2px; width: 100%; text-align: left; padding: 12px 14px; margin: 0 0 8px; border: 0; border-radius: 14px; background: var(--surface, #fff); box-shadow: 0 1px 2px rgba(16, 35, 63, .06), 0 3px 10px rgba(16, 35, 63, .06); font: inherit; color: inherit; cursor: pointer }

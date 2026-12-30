@@ -48,7 +48,7 @@ s = s.replace("</style>", """.cst-chips { display: flex; gap: 6px; overflow-x: a
 .cst-tbl { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums } .cst-tbl th, .cst-tbl td { text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--line) } .cst-tbl th:first-child, .cst-tbl td:first-child { text-align: left }
 .cst-gap { border-top: 1px solid var(--line); padding-top: 12px; margin-top: 14px } .cst-gap h2 { margin: 0 0 4px; font-size: 1.1rem }
 .cst-tier { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin: 8px 0; background: var(--surface) }
-.cst-th { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap } .cst-tag { font-size: .7rem; font-weight: 800; color: #fff; background: var(--cobalt); border-radius: 999px; padding: 2px 8px; white-space: nowrap }
+.cst-th { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap } .cst-tag { font-size: .7rem; font-weight: 800; color: var(--on-cobalt); background: var(--cobalt); border-radius: 999px; padding: 2px 8px; white-space: nowrap }
 .cst-yr { margin: 4px 0 0; font-weight: 800; font-size: 1.05rem; font-variant-numeric: tabular-nums } .cst-all { margin: 2px 0 6px }
 .cst-mx { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 4px 12px } .cst-m { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 6px }
 .cst-m > .small { grid-column: 1 / -1 } .cst-imp { display: block; height: 6px; border-radius: 999px; background: var(--line); overflow: hidden } .cst-imp i { display: block; height: 100%; background: var(--cobalt) } .cst-iv { font-size: .8rem; font-variant-numeric: tabular-nums }

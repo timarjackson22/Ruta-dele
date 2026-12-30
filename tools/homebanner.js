@@ -15,7 +15,7 @@
     if (S.last && LV[S.last.l]) { const L = LV[S.last.l], u = L.units[S.last.i], done = unitState(L.id, S.last.i).done;
       if (u) out.push({ k: "lesson", eye: (done ? "Next up" : "Continue your lesson") + " · " + L.name, t: done && L.units[S.last.i + 1] ? L.units[S.last.i + 1].t : u.t, where: "Unit " + (done && L.units[S.last.i + 1] ? S.last.i + 2 : S.last.i + 1) + " of " + L.units.length, pct: levelPct(L.id), pctL: levelPct(L.id) + "% of " + L.name, min: 30, go: done ? "Start" : "Resume", href: "#" + L.id + "-u" + ((done && L.units[S.last.i + 1] ? S.last.i + 1 : S.last.i) + 1), c: "#2f7cf0" }); }
     // 3. flashcards due
-    { const w = wodToday(); if (w) out.splice(Math.min(1, out.length), 0, { k: "wod", eye: "Palabra del día · Word of the day", t: w.es, where: w.en, w, c: "#e07b00", min: 1, go: "" }); }
+    { const w = wodToday(); if (w) out.splice(Math.min(1, out.length), 0, { k: "wod", eye: "Palabra del día · Word of the day", t: w.es, where: w.en, w, c: "#b85c00", min: 1, go: "" }); }
     const due = dueCount(); if (due) out.push({ k: "cards", eye: "Flashcards due", t: due + " card" + (due === 1 ? "" : "s") + " ready to review", where: "Spaced repetition: review before you forget", pct: null, min: Math.max(2, Math.ceil(due * 0.2)), go: "Review", href: "#repaso", c: "#f07b16" });
     // 4. media in progress
     if (S.lastLi && LI[S.lastLi.id]) out.push({ k: "listen", eye: "Listening", t: S.lastLi.t, where: (S.lastLi.lvl ? String(S.lastLi.lvl).toUpperCase() + " · " : "") + "pick up where you stopped", pct: null, min: 10, go: "Resume", href: "#" + S.lastLi.id, c: "#1f63e0" });

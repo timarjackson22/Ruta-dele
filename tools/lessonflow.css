@@ -45,7 +45,7 @@ body.paged #tabpeek { display: none !important } /* v424: it sat on the pager's 
 body.mastery-on #nb-ra { display: none !important }
 /* top-bar tools on lessons; Profe's floating button tucked away during lessons and drills */
 .nb-tools { display: inline-flex; gap: 6px; margin-left: auto; align-items: center } .nb-tools button { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--ink); display: grid; place-items: center; cursor: pointer; padding: 0 }
-.nb-tools svg { width: 20px; height: 20px } .nb-tools .nb-profe { font-weight: 800; color: #fff; background: var(--cobalt); border-color: transparent } .nb-tools button[aria-pressed="true"] { border-color: var(--cobalt) }
+.nb-tools svg { width: 20px; height: 20px } .nb-tools .nb-profe { font-weight: 800; color: var(--on-cobalt); background: var(--cobalt); border-color: transparent } .nb-tools button[aria-pressed="true"] { border-color: var(--cobalt) }
 body.lf-quiet #tutor-fab, body.lf-quiet .tutor-fab { display: none !important }
 body.lf-quiet.tabs-peek #tutor-fab:not([hidden]) { display: inline-flex !important } /* Profe comes back with the bottom menu */
 /* Mastery exercises full screen */

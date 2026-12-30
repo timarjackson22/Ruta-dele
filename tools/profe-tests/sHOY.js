@@ -42,7 +42,7 @@ const URL = process.env.URL || "http://localhost:8766/";
   await p.evaluate(() => document.querySelector("#hcoach [data-act='hc-close']").click());
   await p.evaluate(() => { location.hash = "#inicio"; }); await p.waitForTimeout(700); trk = await getTrk(); await p.screenshot({ path: "/tmp/hoy-trk.png" });
   rec("v317: no tracker inside a task (flashcards)", !globalThis.__inTask0, "");
-  rec("Today's tracker on a tab page (Home): a segment per step, «Step n of N · <first step not done>», n/10, map + blue Next, just under the top of the page, scrolls with it", trk && trk.segs === trk.plan && /Step \d+ of \d+ · /.test(trk.lbl) && trk.ul === "none" && /10, 132, 255/.test(trk.nbg) && trk.map && trk.top >= trk.hb - 1 && trk.top < trk.hb + 20 && trk.pos === "absolute" && !trk.pill, JSON.stringify(trk));
+  rec("Today's tracker on a tab page (Home): a segment per step, «Step n of N · <first step not done>», n/10, map + blue Next, just under the top of the page, scrolls with it", trk && trk.segs === trk.plan && /Step \d+ of \d+ · /.test(trk.lbl) && trk.ul === "none" && /0, 113, 227/.test(trk.nbg) && trk.map && trk.top >= trk.hb - 1 && trk.top < trk.hb + 20 && trk.pos === "absolute" && !trk.pill, JSON.stringify(trk));
   // a struggling result gets the supportive mood
   const sup = await p.evaluate(() => { window.__hoyCoach("tr", { ok: 2, n: 10, weak: "ser y estar" }); const c = document.getElementById("hcoach"); const r = { cls: c.className, t: c.textContent }; c.remove(); return r; });
   rec("A hard set (2/10) gets the supportive mood and names the focus", /m-sup/.test(sup.cls) && /ser y estar/.test(sup.t), JSON.stringify(sup));

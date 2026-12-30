@@ -157,3 +157,4 @@ check its line here and say in the commit how it is kept. Newest requests are at
 - 29 Dec 2026 20:44 (v466): one interesting, level-appropriate book per level in the Library, with best-in-class writing, reading screen and audio; the reading must have the right voice, modulation and pronunciation. → Library › Books (six original stories, acted by one narrator with the Gemini key, sLIB).
 - 29 Dec 2026 21:43 (v467): Profe's own voices read the books; Verbatim in the books; the text glides up and out of the screen as in Read & Listen; questions and word list at the end of a chapter fold away.
 - 29 Dec 2026 22:34 (v468): the Verbatim bubble must follow the page colour whenever it changes (it vanished on the dark book page).
+- 29 Dec 2026 22:35 (v469): quality audit of everything (systems, material, formatting, look: Apple-like). Books: the picture and the chapter name stay fixed at the top in a slim band while the text glides up, as in Read & Listen.

@@ -122,7 +122,7 @@ body.vc-open .tabbar, body.vc-open .tutor-fab, body.vc-open #tabpeek { visibilit
 .vcr-btns { display: flex; gap: 10px; margin-top: 14px; }
 .vcr-btns button { flex: 1; min-height: 46px; border-radius: 14px; border: 1px solid var(--line, #d0d7e2); background: transparent; color: inherit; font: inherit; font-weight: 600; }
 .vcr-btns .primary { background: #2563eb; border-color: #2563eb; color: #fff; }
-@media (prefers-color-scheme: dark) { .vcr-card { background: #141b29; color: #e8edf6; } .vcr-btns button { border-color: #2a3446; } }
+html[data-theme="dark"] .vcr-card { background: #141b29; color: #e8edf6; } html[data-theme="dark"] .vcr-btns button { border-color: #2a3446; }
 /* v379 (FR-19): type instead of speaking */
 .vc-type { display: flex; gap: 8px; align-items: center; margin: 0 auto 10px; width: min(560px, 100%); }
 .vc-type[hidden] { display: none; }

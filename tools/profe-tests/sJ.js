@@ -9,6 +9,7 @@ const YT = `(() => { window.__yt = { log: [] };
   window.YT = { Player, PlayerState: { ENDED: 0, PLAYING: 1, PAUSED: 2 } }; })();`;
 (async () => {
   const H = await open({ hash: "#inicio", noOpen: true, init: YT }); const p = H.p;
+  await p.addStyleTag({ content: ".home4 .cbctl .cbbtn { display: grid !important }" }); /* the arrows are hidden since the banner is swiped; their logic (also used by voice) is still tested */
   await p.waitForFunction(() => !!window.__cb, null, { timeout: 8000 });
   // seed real progress: a lesson, flashcards, a story, mistakes → several slides
   await p.evaluate(() => { const k = Object.keys(localStorage).find((x) => { try { return "last" in JSON.parse(localStorage.getItem(x)) || "goal" in JSON.parse(localStorage.getItem(x)); } catch (e) { return false; } }); });
@@ -31,7 +32,7 @@ const YT = `(() => { window.__yt = { log: [] };
     await p.evaluate(() => { document.activeElement && document.activeElement.blur(); window.__cb.state.hold = 0; window.__cb.state.paused = false; }); await p.mouse.move(5, 5);
     const a0 = await p.evaluate(() => window.__cb.state.i); await H.wait(7600); const a1 = await p.evaluate(() => window.__cb.state.i);
     rec("Rotates by itself after about 7 seconds", a1 !== a0, a0 + "→" + a1);
-    await p.focus('#cbslides .cbslide:not([hidden]) .cbcard'); const b0 = await p.evaluate(() => window.__cb.state.i); await H.wait(7600); const b1 = await p.evaluate(() => window.__cb.state.i);
+    await p.focus('#cbslides .cbslide:not([hidden]) :is(a, button)'); const b0 = await p.evaluate(() => window.__cb.state.i); await H.wait(7600); const b1 = await p.evaluate(() => window.__cb.state.i);
     rec("Pauses while focus is in the banner", b0 === b1, b0 + "→" + b1);
     await p.evaluate(() => document.activeElement.blur());
     // a tap in progress keeps its destination
