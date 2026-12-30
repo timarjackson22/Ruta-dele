@@ -111,9 +111,9 @@
     const more = () => { if (!asked) { asked = true; nx = bkNextIt() || null; if (nx) nx.gap = bkGap(it, nx); } return nx; };
     const start = () => { if (g !== BK.gen) return; BK.cur = it; BK.i = it.i; BK.wait = 0; bkMark(it.i); bkFollow(); bkWarm(it.i + 1); bkTrack(u, it, g); bkUI(); const n = more(); // the next passage is prepared while this one is heard, so nothing breaks the story
       if (n && !n.sent && (nat || (u.__bkQ = window.AndroidTTS && window.AndroidTTS.speakNext && n.gap <= 60))) { n.sent = 1; bkSpeak(n, g); } };
-    u.onstart = start; if (it.sent && !nat) u.__q = 1;
+    u.onstart = () => { BK.idle = 0; start(); }; if (it.sent && !nat) u.__q = 1;
     const end = () => { if (ended || g !== BK.gen) return; ended = true; if (it.last && it.i >= bkCh().l.length - 1) return bkFinish(); const n = more(); if (n && !n.sent) { BK.wait = Date.now(); BK.tm = setTimeout(() => bkSpeak(n, g), n.gap); } };
-    u.onend = end; u.onerror = (e) => { if (g !== BK.gen) return; if (e && /interrupted|cancel/.test(e.error || "")) return bkPause(); end(); };
+    u.onend = () => { BK.idle = 0; end(); }; u.onerror = (e) => { if (g !== BK.gen) return; if (e && /interrupted|cancel/.test(e.error || "")) return bkPause(); end(); };
     BK.u = u; try { speechSynthesis.speak(u); } catch (e) { bkPause(); } }
   function bkPause() { BK.gen++; clearTimeout(BK.tm); const was = BK.on && !BK.paused; BK.paused = true; if (was) try { speechSynthesis.cancel(); } catch (e) {} bkAmb(false); bkVbX(); document.querySelectorAll(".bw.on").forEach((x) => x.classList.remove("on")); bkUI(); }
   function bkStop() { if (BK.on) bkPause(); BK.on = false; BK.cur = null; }

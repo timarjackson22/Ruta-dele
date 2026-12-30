@@ -534,6 +534,11 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Verbatim follows the page colour in the books — v468 (learner 29 Dec 22:34: «when the background is changed to dark, the verbatim isn't showing up… adjust the color whenever the background adjusts»)
+- Cause: the Android app draws with `html.lite`, whose `.lite .cue { background: var(--ink) }` beat `.bk-cue`: the bubble took the app's ink and its text the book page's colour, dark on dark (and light on light with the app in dark mode). The book's bubble rules now start with `body.bk-on`. Anything reused from the engine on a page with its own colours must be checked with `html.lite`, both app themes and every page colour: a desktop browser never shows this.
+- The «no voice for 5 s» check of the book player sampled every 0.7 s and could hit only the gaps between sentences, pausing the book by itself; each sentence's start and end now resets it.
+- sLIB (26) measures the contrast of the bubble, its arrow and the page's text on all page colours × light / dark × page / listening view.
+
 ## Books read by Profe, with Verbatim and the glide; a folded chapter end — v467 (learner 29 Dec 21:43: «want the Profe voices to narrate the books, they are better. Verbatim should be available… words glide slowly up and out the screen… exercises and word list at the end collapsible»)
 - Who reads: `bkLookK()` — Profe's own voice (`window.__nvFor(look)`, tools/livevoice.js), or another of his six faces picked in Aa › Who reads (`S.bkO.nar`; "" = his own). The brief makes him Profe telling a story and still acting the characters. Phone voices: Profe's own phone voice tells it. When the phone reads although his voice is wanted, a toast (once a visit) and the sheet say why (`bkNvWhy`).
 - Verbatim (`bkVb`, `.bk-cue`; the shared switch `UI.cues`; button in the player, also in the listening view): the engine of Read & Listen, now open to other pages: `cueAlign` reads `.bw` words, a line's own English `_it`, and the story's word senses `_gx` (`bkGx`: chapter words, then `BK_GX`); `cueTarget(sent, word)` = the word or phrase to show, or null.
