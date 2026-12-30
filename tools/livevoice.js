@@ -17,6 +17,8 @@
   const nvG = () => PV_PORTRAITS[nvLook()].g;
   /* v466: a book has its own narrator: his voice, his brief and his example lines come with the utterance (`u.__bk`, tools/books.js) */
   const nvVoice = () => { if (NV.bk) return NV.bk.v; const g = nvG(), c = TS.nvVoice && TS.nvVoice[g]; return c && NV_VOICES[g][c] ? c : NV_LOOK[nvLook()] || (g === "f" ? "Sulafat" : "Achird"); };
+  // v467: the voice of one of Profe's six faces (his own, or another one picked to read a book)
+  window.__nvFor = (k) => { if (!PV_PORTRAITS[k]) k = nvLook(); const g = PV_PORTRAITS[k].g, c = k === nvLook() && TS.nvVoice && TS.nvVoice[g]; return c && NV_VOICES[g][c] ? c : NV_LOOK[k] || (g === "f" ? "Sulafat" : "Achird"); };
   const nvCan = () => !!(window.WebSocket && (window.AudioContext || window.webkitAudioContext) && window.__gemHas && window.__gemHas()) && !(navigator.webdriver && !window.__nvTest);
   /* v453 (Tab 28 Dec 17:20: the old key was refused, the natural voice paused for 2 h; the learner put in a good key at 17:22 and the whole call still had the
      phone's two voices): a pause belongs to the key it was about — another key, or one that has just worked, starts afresh */

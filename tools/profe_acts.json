@@ -79,6 +79,10 @@
   "voice": "pending",
   "why": "book reader: start the audiobook (by touch; the page is a text being read)"
  },
+ "bk-nar": {
+  "voice": "pending",
+  "why": "book reader: who reads the book (by touch; the page is a text being read)"
+ },
  "bk-next": {
   "voice": "pending",
   "why": "book reader: next sentence (by touch; the page is a text being read)"
@@ -118,6 +122,10 @@
  "bk-sten": {
   "voice": "pending",
   "why": "book reader: English in the listening view (by touch; the page is a text being read)"
+ },
+ "bk-vb": {
+  "voice": "pending",
+  "why": "book reader: Verbatim on / off (by touch; the page is a text being read)"
  },
  "bk-word": {
   "voice": "pending",
