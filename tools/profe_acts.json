@@ -1951,5 +1951,13 @@
  "wod-save": {
   "voice": "unsuitable",
   "why": "save the word of the day (a tap target on Home)"
+ },
+ "pr-rpcat": {
+  "voice": "pending",
+  "why": "a filter of the role-play list; «Next situation» and today's session need no list"
+ },
+ "rp-unit": {
+  "voice": "complete",
+  "why": "opens a lesson tested by a role-play; nav.lesson opens any lesson by voice"
  }
 }

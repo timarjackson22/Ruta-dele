@@ -210,4 +210,5 @@ _ACTS.update(ACTS); ACTS = _ACTS
 REG = {"version": 1, "actions": A, "routes": ROUTES, "acts": ACTS}
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "/dev/stdout"
+    assert not out.endswith(".html"), "this writes the registry itself, not the page: run tools/sync_profe.py"  # v471
     open(out, "w").write(json.dumps(REG, ensure_ascii=False))

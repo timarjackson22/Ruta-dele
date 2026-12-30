@@ -7,6 +7,10 @@ Step line format (one string per Profe turn):
   "Profe says (es) | Profe says (en) | your task (English hint) | accept | model answer | Profe's reply (es) | reply (en) [| reject]"
   accept: keyword groups separated by " ; ", alternatives by ","; every group needs one match (accent-free stems, as the
           checker strips accents; short words match whole words).
+  v471: rp_day/<lvl>.txt holds the day-to-day situations (34+ a level): "# cat | title | English | end es | end en | tip", then
+          "<1|2|3> " + a step line (1 easy, 2 medium, 3 hard: every scene mixes them). rp_day/extra.txt: one hard turn for every older
+          A1–B1 scene. rp_fix.py: the flow audit of the older scenes. A hard turn at B1+ with 3+ groups is open («o»: n parts of the
+          task may be said another way). Every scene carries the units of its level it makes the learner produce (`u`, rp_units.py).
   reject: "word, word = why" (an answer that contradicts the task).
 EXT[id] = steps            → inserted before the role-play's last turn
 EXT[id] = (index, steps)   → inserted before that turn (0-based, in the original role-play)
@@ -29,7 +33,10 @@ def strip(x):
     return "".join(c for c in unicodedata.normalize("NFD", x.lower()) if unicodedata.category(c) != "Mn")
 
 FAILS = []
-def step(line, where):
+def slack(d, lv, groups):
+    """how many parts of a hard, open question may be missing (the answer is long and free)"""
+    return 0 if d != 3 or lv[0] == "a" or len(groups) < 3 else 2 if len(groups) >= 5 else 1
+def step(line, where, d=0, lv="a1"):
     f = [x.strip() for x in line.split(" | ")]
     assert len(f) in (7, 8), (where, len(f), line[:80])
     es, en, hint, acc, model, oke, okn = f[:7]
@@ -51,7 +58,10 @@ def step(line, where):
         if " " in k or (len(k) <= 3 and k.isalpha()): return (" " + k) in m
         return k in m
     bad = [g for g in groups if not any(has(k) for k in g)]
-    if bad: FAILS.append((where, model, bad))
+    o = slack(d, lv, groups)
+    if len(bad) > o: FAILS.append((where, model, bad))
+    if d: st["d"] = d
+    if o: st["o"] = o
     return st
 
 def load(name):
@@ -78,6 +88,62 @@ for lv in LV:
         r = {"id": n["id"], "lvl": lv, "t": n["t"], "en": n["en"], "cat": n["cat"], "steps": [step(l, n["id"]) for l in n["steps"]], "end": list(n["end"])}
         assert 8 <= len(r["steps"]) <= 10, (n["id"], len(r["steps"]))
         out.append(r); new_n += 1
+
+# v471 ---------------------------------------------------------------------------------------------------------------------
+sys.path.insert(0, HERE)
+from rp_fix import FIX
+from rp_units import U, units
+DAY = os.path.join(HERE, "rp_day")
+idx = {r["id"][3:]: r for r in out}
+for k, f in FIX.items():
+    r = idx[k]; S = r["steps"]
+    for n, ch in f.get("s", {}).items():
+        if "line" in ch: S[n] = step(ch["line"], r["id"] + " fix")
+        else: S[n] = dict(S[n], **{a: list(b) for a, b in ch.items()})
+    if "o" in f:
+        assert sorted(f["o"]) == list(range(len(S))), k
+        r["steps"] = [S[n] for n in f["o"]]
+    if "drop" in f: r["steps"] = [x for n, x in enumerate(r["steps"]) if n not in f["drop"]]
+    if "end" in f: r["end"] = list(f["end"])
+def load_of(st): return len(re.findall(r"\w+", st["model"])) + 2 * len(st["accept"])
+for r in out:                                   # the older scenes: how hard each turn is, inside its scene
+    S = r["steps"]; rank = sorted(range(len(S)), key=lambda q: load_of(S[q])); n = len(S)
+    hard = 0 if r["lvl"] in ("a1", "a2", "b1") else 3
+    for p, q in enumerate(rank): S[q]["d"] = 3 if p >= n - hard else 1 if p < n * 0.45 else 2
+seen = set()
+for l in open(os.path.join(DAY, "extra.txt"), encoding="utf-8"):
+    l = l.rstrip("\n")
+    if not l or l[0] == ";": continue
+    k, line = l.split(" | ", 1); k, _, at = k.partition("@"); r = idx[k]; assert k not in seen, k; seen.add(k)
+    r["steps"].insert(int(at) if at else len(r["steps"]) - 1, step(line, r["id"] + " extra", 3, r["lvl"]))
+assert len(seen) == sum(r["lvl"] in ("a1", "a2", "b1") for r in out), "every older A1–B1 scene needs its hard turn"
+day_n = 0
+for lv in LV:
+    c = max(int(r["id"].split("-")[-1]) for r in out if r["lvl"] == lv); r = None; R = []; T = {x["t"] for x in out if x["lvl"] == lv}
+    for l in open(os.path.join(DAY, lv + ".txt"), encoding="utf-8"):
+        l = l.rstrip("\n")
+        if not l: continue
+        if l.startswith("# "):
+            cat, t, en, e1, e2, tip = l[2:].split(" | "); c += 1; assert t not in T, (lv, t); T.add(t)
+            r = {"id": "rp-%s-%02d" % (lv, c), "lvl": lv, "t": t, "en": en, "cat": cat, "steps": [], "end": [e1, e2], "tip": tip}; R.append(r)
+        else: r["steps"].append(step(l[2:], r["id"], int(l[0]), lv))
+    for r in R:
+        D = [s["d"] for s in r["steps"]]; assert 8 <= len(D) <= 10 and min(D.count(1), D.count(2), D.count(3)) >= 2, (r["id"], D)
+    out += R; day_n += len(R)
+out.sort(key=lambda r: LV.index(r["lvl"]))      # stable: the older ones first in each level
+MIN = 5
+from collections import Counter as _C
+for lv in LV:
+    R = [r for r in out if r["lvl"] == lv]; assert len(R) >= 60, (lv, len(R))
+    cov = {u: sum(any(u in units(lv, s["model"]) for s in r["steps"]) for r in R) for u, _ in U[lv]}
+    print(lv, len(R), "role-plays · scenes that make you produce each unit:", cov)
+    assert min(cov.values()) >= MIN, (lv, cov)
+    for r in R:                                 # `u` of a turn: the (at most 2) most particular units its answer uses; of a scene: its 4 most used
+        h = _C()
+        for s_ in r["steps"]:
+            k = sorted(units(lv, s_["model"]), key=lambda u: cov[u])[:2]; h.update(k)
+            if k: s_["u"] = k
+        r["u"] = [u for u, _ in sorted(h.items(), key=lambda x: (-x[1], cov[x[0]]))][:4]
 if FAILS:
     for f in FAILS: print("MODEL FAILS ITS OWN CHECK:", f)
     sys.exit(1)
@@ -87,4 +153,4 @@ s2 = s[:i] + js + s[i + end:]
 if s2 != s:
     open(P, "w", encoding="utf-8").write(s2)
 from collections import Counter
-print("role-plays:", len(out), "· extended", ext_n, "· new", new_n, "· turns", dict(sorted(Counter(len(r["steps"]) for r in out).items())))
+print("role-plays:", len(out), "· extended", ext_n, "· new", new_n, "· day to day", day_n, "· turns", dict(sorted(Counter(len(r["steps"]) for r in out).items())))
