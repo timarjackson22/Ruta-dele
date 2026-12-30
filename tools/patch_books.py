@@ -1,4 +1,4 @@
-"""Library › Books (#libros, #libros/<book>, #libros/<book>/<chapter>). Embeds the stories (tools/books/*.txt), covers (tools/books/art.js),
+"""Library › Books (#libros, #libros/<book>, #libros/<book>/<chapter>). Embeds the stories (tools/books/*.txt), covers (tools/books/art.js), chapter pictures (tools/books/art_ch.js),
 tools/books.js and tools/books.css, adds the routes and the Library tile. Re-runnable.   Usage: python3 tools/patch_books.py index.html"""
 import re, sys, os, json
 P = sys.argv[1] if len(sys.argv) > 1 else "index.html"; T = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(T, "books")); sys.dont_write_bytecode = True
@@ -8,7 +8,7 @@ def rep(a, b):
     global s
     assert s.count(a) == 1, (a[:80], s.count(a)); s = s.replace(a, b)
 rd = lambda *p: open(os.path.join(T, *p), encoding="utf-8").read()
-js = rd("books.js").replace("  /* ==BOOKS-DATA== */\n", "  const BOOKS = " + json.dumps(build.books(), ensure_ascii=False, separators=(",", ":")) + ";\n").replace("  /* ==BOOKS-ART== */\n", rd("books", "art.js"))
+js = rd("books.js").replace("  /* ==BOOKS-DATA== */\n", "  const BOOKS = " + json.dumps(build.books(), ensure_ascii=False, separators=(",", ":")) + ";\n").replace("  /* ==BOOKS-ART== */\n", rd("books", "art.js") + rd("books", "art_ch.js"))
 m = re.search(r"  /\* ==BOOKS== .*?/\* ==/BOOKS== \*/\n", s, flags=re.S)
 if m: s = s[:m.start()] + js + s[m.end():]
 else: i = s.index("  /* ==VISUAL== "); s = s[:i] + js + s[i:]  # before the picture dictionary (its patch keeps itself last before CURRIC)

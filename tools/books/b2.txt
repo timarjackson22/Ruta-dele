@@ -13,137 +13,289 @@
 @cast H | La abuela Remedios | F | 86, remembers what suits her
 
 # El encargo | The commission | ciudad
-N En mi oficio hay una regla que nadie escribe y todos aprenden: nunca te enamores de un cuadro antes de haberle visto las tripas. || In my trade there is a rule nobody writes down and everybody learns: never fall in love with a painting before you've seen its guts.
+N En mi oficio hay una regla que nadie escribe y todos aprenden: nunca te enamores de un cuadro antes de haberle visto las tripas. || In my trade there's a rule that nobody writes down and everybody learns: never fall in love with a painting before you've seen its insides.
+N Yo la había cumplido durante quince años. Tardé veintiún días en romperla, y de paso rompí también mi carrera, la reputación de un hombre muy elegante y una mentira de sesenta y seis años. || I had obeyed it for fifteen years. It took me twenty-one days to break it, and along the way I also broke my career, the reputation of a very elegant man and a sixty-six-year-old lie.
 
-N El cuadro llegó un martes, envuelto en mantas como un enfermo. Era un paisaje del siglo diecisiete: un pueblo sobre una colina, un río y, encima, un cielo azul que ocupaba casi media tela. || The painting arrived on a Tuesday, wrapped in blankets like a patient. It was a seventeenth-century landscape: a village on a hill, a river and, above it, a blue sky that took up almost half the canvas.
-B —Atribuido a un discípulo de El Greco —dijo Bruno Salvatierra, acariciando el marco—. Se subasta dentro de tres semanas. Solo necesito que lo limpies. || “Attributed to a pupil of El Greco,” said Bruno Salvatierra, stroking the frame. “It's being auctioned in three weeks. I just need you to clean it.”
+N Me llamo Inés y soy restauradora. Mi trabajo consiste en que nadie note que he trabajado. Limpio, consolido, relleno los huecos y desaparezco. Un buen restaurador es como un buen camarero: si te acuerdas de su cara, algo ha salido mal. || My name is Inés and I'm a restorer. My job is to make sure nobody notices I've done any work. I clean, I consolidate, I fill in the gaps and I disappear. A good restorer is like a good waiter: if you remember their face, something has gone wrong.
+N Tengo un taller en Lavapiés, en un bajo que antes fue una carbonería. En los días húmedos, las paredes todavía sudan un polvo negro. Me gusta. Me recuerda que todo lo que se tapa acaba saliendo. || I have a workshop in Lavapiés, on a ground floor that used to be a coal merchant's. On damp days the walls still sweat a black dust. I like it. It reminds me that everything that gets covered up comes out in the end.
+N Antes quería ser pintora. A los veinte años un profesor miró mis cuadros durante un minuto entero y dijo: “Correctos”. No volví a pintar. Hay palabras que cierran una puerta sin hacer ruido. || I used to want to be a painter. When I was twenty, a professor looked at my paintings for a whole minute and said: “Correct.” I never painted again. There are words that close a door without making a sound.
 
+N El cuadro llegó un martes de octubre, envuelto en mantas como un enfermo. Lo traían dos hombres que no hablaban y, detrás de ellos, Bruno Salvatierra, que no callaba. || The painting arrived on a Tuesday in October, wrapped in blankets like a patient. It was carried in by two men who didn't speak and, behind them, Bruno Salvatierra, who never stopped.
+B! —¡Inés, querida! Qué sitio tan encantador. ¿Siempre huele así? || “Inés, my dear! What a charming place. Does it always smell like this?”
+I —Es disolvente. Si se marea, puede esperar fuera. || “It's solvent. If you feel dizzy, you can wait outside.”
+N Bruno tenía la mejor galería de la calle Serrano y los mejores trajes de Madrid. También tenía fama de pagar tarde, pero aquella vez dejó un sobre encima de la mesa antes de que yo abriera la boca. Era un sobre grueso. Debí haberme preocupado entonces. || Bruno had the best gallery on Calle Serrano and the best suits in Madrid. He also had a reputation for paying late, but that time he left an envelope on the table before I had opened my mouth. It was a thick envelope. I should have started worrying then.
+
+N Quitamos las mantas. Era un paisaje del siglo diecisiete: un pueblo sobre una colina, un río y, encima, un cielo azul que ocupaba casi media tela. || We took off the blankets. It was a seventeenth-century landscape: a town on a hill, a river and, above them, a blue sky that took up almost half the canvas.
+N Bruno no miraba el cuadro. Me miraba a mí mirándolo. Lo noté y no le di importancia, porque los ricos suelen mirar así a la gente que trabaja con las manos. || Bruno wasn't looking at the painting. He was looking at me looking at it. I noticed and thought nothing of it, because the rich tend to look that way at people who work with their hands.
+B —Atribuido a un discípulo de El Greco —dijo, acariciando el marco—. Se subasta dentro de tres semanas. Solo necesito que lo limpies. || “Attributed to a pupil of El Greco,” he said, stroking the frame. “It's being auctioned in three weeks. I just need you to clean it.”
 N Dijo “solo” como lo dicen los que nunca han limpiado nada. || He said “just” the way people do who have never cleaned anything.
-N Bruno tenía la mejor galería de la calle Serrano y los mejores trajes de Madrid. También tenía fama de pagar tarde, pero aquella vez había dejado un sobre encima de la mesa antes de que yo abriera la boca. || Bruno had the best gallery on Calle Serrano and the best suits in Madrid. He also had a reputation for paying late, but this time he had left an envelope on the table before I opened my mouth.
-
 I —¿Qué se sabe de su historia? —pregunté. || “What do we know about its history?” I asked.
-B —Lo justo. Una familia de Toledo, un convento, la guerra… Lo de siempre. || “Just enough. A Toledo family, a convent, the war… The usual.”
+B —Lo justo. Una familia de Toledo, un convento, la guerra… Lo de siempre. || “Enough. A family from Toledo, a convent, the war… The usual.”
 I —“Lo de siempre” no es una procedencia. || “‘The usual’ isn't a provenance.”
-B¬ —Inés, cariño —sonrió—, si hubiera querido una detective, habría llamado a una detective. || “Inés, darling,” he smiled, “if I'd wanted a detective, I'd have called a detective.”
+B¬ —Inés, cariño —sonrió—, si hubiera querido una detective, habría llamado a una detective. || “Inés, darling,” he smiled, “if I had wanted a detective, I would have called a detective.”
 
-N Cuando se fue, encendí la lámpara y me acerqué al cielo. Había algo raro en aquel azul. || When he left, I switched on the lamp and moved closer to the sky. There was something odd about that blue.
-N~ No era un mal azul. Era demasiado bueno. Parecía pintado por alguien que tenía mucho interés en que nadie mirase debajo. || It wasn't a bad blue. It was too good. It looked as if it had been painted by someone who was very keen that nobody should look underneath.
-w: el encargo = commission, job; las tripas = guts, insides; envuelto = wrapped; la tela = canvas; el discípulo = pupil; el marco = frame; subastar = to auction; tener fama de = to have a reputation for; la procedencia = provenance, origin
-? ¿Qué quiere Bruno que haga Inés? | *Que limpie el cuadro sin hacer preguntas | Que investigue su origen | Que pinte una copia
-? ¿Qué detalle hace sospechar a Inés? | *El azul del cielo es demasiado perfecto | El marco es moderno | Falta la firma
+N Se puso los guantes, despacio, dedo a dedo. Ya en la puerta, se volvió, como si acabara de recordar una tontería. || He put on his gloves, slowly, finger by finger. At the door he turned round, as if he had just remembered some trifle.
+B —Ah, y el cielo, con cuidado. Es lo mejor del cuadro. Yo que tú apenas lo tocaría. || “Oh, and go carefully with the sky. It's the best thing in the painting. If I were you I'd hardly touch it.”
+N En quince años, ningún cliente me había dicho qué parte no debía limpiar. || In fifteen years, no client had ever told me which part I shouldn't clean.
+N Normalmente ocurre lo contrario: quieren que toque todo, que brille, que parezca nuevo. Este señor pagaba por adelantado y me pedía prudencia. Dos milagros en una sola tarde. || Usually it's the opposite: they want me to touch everything, to make it shine, to make it look new. This gentleman paid in advance and asked me to be careful. Two miracles in a single afternoon.
+
+N Cuando se fue, puse el sobre en un cajón, me hice un té y di tres vueltas alrededor del cuadro sin mirarlo de frente. Es una manía mía. A los cuadros, como a los gatos, hay que dejar que se acerquen ellos. || When he had gone, I put the envelope in a drawer, made myself some tea and walked round the painting three times without looking straight at it. It's a habit of mine. With paintings, as with cats, you have to let them come to you.
+N El pueblo estaba bien. El río era mediocre. Los árboles los había pintado alguien que tenía hambre o prisa. || The town was fine. The river was mediocre. The trees had been painted by someone who was hungry or in a hurry.
+N Entonces apagué la luz del techo, encendí la lámpara y me acerqué al cielo. || Then I switched off the ceiling light, turned on the lamp and moved in close to the sky.
+N Un cielo antiguo está lleno de accidentes: grietas, suciedad, una mosca que se equivocó de siglo. Aquel no. Aquel cielo estaba terminado. Cada pincelada sabía exactamente adónde iba. || An old sky is full of accidents: cracks, dirt, a fly that got the wrong century. Not this one. This sky was finished. Every brushstroke knew exactly where it was going.
+N~ No era un mal azul. Era demasiado bueno. Parecía pintado por alguien que tenía mucho interés en que nadie mirase debajo. || It wasn't a bad blue. It was too good. It looked as though it had been painted by someone very keen that nobody should look underneath.
+
+N Pasé la yema del dedo a un milímetro de la tela, sin tocarla. Hay quien se ríe de mí por hacer eso. Pero la pintura, cuando es gruesa, da una sombra, y las sombras no saben mentir. || I passed my fingertip a millimetre above the canvas, without touching it. Some people laugh at me for doing that. But paint, when it's thick, casts a shadow, and shadows don't know how to lie.
+N Había una línea. Una curva larga y suave que no pertenecía a ninguna nube. || There was a line. A long, gentle curve that didn't belong to any cloud.
+N Pensé que era un defecto de la tela. Pensé que era el cansancio. Apagué la lámpara, conté hasta diez y volví a encenderla desde el otro lado. || I thought it was a flaw in the canvas. I thought it was tiredness. I turned off the lamp, counted to ten and turned it on again from the other side.
+N Seguía allí. || It was still there.
+N La seguí con el dedo en el aire. Bajaba, giraba, volvía a subir. || I followed it with my finger in the air. It went down, turned, came up again.
+N~ Aparté la mano como si quemara. || I snatched my hand away as if it burned.
+N~ Era la forma de una mejilla. || It was the shape of a cheek.
+w: el oficio = trade, craft; las tripas = guts, insides; el hueco = gap; el paisaje = landscape; la tela = canvas; el marco = frame; subastar = to auction; tener fama de = to have a reputation for; la procedencia = origin, provenance; la manía = habit, quirk; la pincelada = brushstroke; la mejilla = cheek
+? ¿Por qué dejó Inés de pintar? | *Porque un profesor dijo que sus cuadros eran “correctos” | Porque ganaba más como restauradora | Porque era alérgica a los disolventes
+? ¿Qué comentario de Bruno resulta extraño? | *Que apenas toque el cielo | Que el marco es muy caro | Que el taller huele bien
 ? “Si hubiera querido una detective…” Bruno quiere decir que… | *no le gusta que ella investigue | piensa contratar a otra persona | le parece una idea divertida
 
 # Rayos X | X-rays | noche
+N Hay dos clases de personas a las que se puede llamar a las diez de la noche para pedirles una máquina de rayos X: los médicos y los amigos que te deben algo. || There are two kinds of people you can call at ten at night to ask for an X-ray machine: doctors, and friends who owe you something.
 N Kamal dirigía el laboratorio de imagen de la universidad y me debía un favor. Varios, en realidad. || Kamal ran the university's imaging laboratory and owed me a favour. Several, in fact.
-K —Son las diez de la noche —protestó al abrirme la puerta—. La gente normal está cenando. || “It's ten at night,” he protested as he opened the door. “Normal people are having dinner.”
+K —La gente normal está cenando —protestó al abrirme la puerta. || “Normal people are having dinner,” he protested as he opened the door to me.
 I —La gente normal no tiene una máquina como la tuya. || “Normal people don't have a machine like yours.”
+N Eché un vistazo al pasillo. Estaba vacío. Había venido en taxi, con el cuadro atado al asiento de atrás como un niño, y durante todo el trayecto había tenido la impresión de que unos faros nos seguían. || I glanced down the corridor. It was empty. I had come by taxi, with the painting strapped into the back seat like a child, and all the way there I had had the impression that a pair of headlights was following us.
+K —¿Sabe el dueño que has sacado el cuadro del taller? || “Does the owner know you've taken the painting out of the workshop?”
+N Me quité el abrigo con mucha atención. || I took off my coat with great care.
+K¬ —Inés. || “Inés.”
+I —Me dijo que lo limpiara. No me dijo dónde. || “He told me to clean it. He didn't tell me where.”
 
-N Colocamos el cuadro en la mesa y apagamos las luces. En la pantalla empezó a dibujarse el fantasma del paisaje: los blancos eran negros; las torres, huesos. || We placed the painting on the table and turned off the lights. On the screen the ghost of the landscape began to appear: the whites were black; the towers, bones.
-K —Esto es lo normal —murmuró Kamal—. Correcciones, una torre que cambió de sitio… Espera. || “This is all normal,” muttered Kamal. “Corrections, a tower that was moved… Wait.”
+N Kamal suspiró, buscó las llaves y se terminó el bocadillo de pie. Tiene veintinueve años y la paciencia de un hombre de ochenta. Una vez le pregunté por qué había elegido los rayos X. Me dijo que en su familia todos hablaban a la vez, y que le gustaba la idea de enterarse de las cosas en silencio. || Kamal sighed, looked for his keys and finished his sandwich standing up. He's twenty-nine and has the patience of a man of eighty. I once asked him why he had chosen X-rays. He told me that in his family everyone talked at once, and that he liked the idea of finding things out in silence.
+K —¿Y qué crees que vas a encontrar? —me preguntó mientras se lavaba las manos. || “And what do you think you're going to find?” he asked me while he washed his hands.
+I —Nada. Espero no encontrar nada, limpiar el dichoso río y cobrar. || “Nothing. I'm hoping to find nothing, clean the wretched river and get paid.”
+K —Mientes fatal —dijo. || “You're a terrible liar,” he said.
+
+N Colocamos el cuadro en la mesa y apagamos las luces. La máquina empezó a moverse con un zumbido, línea a línea, como quien lee un libro muy despacio. || We laid the painting on the table and switched off the lights. The machine began to move with a hum, line by line, like someone reading a book very slowly.
+N En la pantalla fue dibujándose el fantasma del paisaje: los blancos eran negros; las torres, huesos. || On the screen the ghost of the landscape took shape: the whites were black; the towers, bones.
+K —Esto es lo normal —murmuró Kamal—. Aquí corrigió una torre. Aquí se arrepintió de un árbol. A mí me caen bien los que se arrepienten. || “This is all normal,” murmured Kamal. “He corrected a tower here. Here he had second thoughts about a tree. I like the ones who have second thoughts.”
+N Pasaron la colina, los tejados, el campanario. Yo miraba la parte de arriba de la pantalla, que seguía vacía, y me di cuenta de que llevaba un rato sin respirar. || The hill went by, the roofs, the bell tower. I was watching the top of the screen, which was still empty, and I realised I hadn't breathed for a while.
+K —Oye, ¿qué estás esperando que…? || “Hey, what exactly are you expecting to…?”
+N No terminó la frase. || He didn't finish the sentence.
 N~ La imagen había llegado al cielo. Y en el cielo había alguien. || The image had reached the sky. And in the sky there was someone.
 
-N Era una mujer joven, de frente, pintada con una seguridad extraordinaria. Tenía la barbilla alta y una ceja ligeramente levantada, como si acabara de oír una mentira y le hiciera gracia. || It was a young woman, facing us, painted with extraordinary confidence. Her chin was raised and one eyebrow slightly lifted, as if she had just heard a lie and found it amusing.
-N En el cuello llevaba una medalla con forma de media luna, partida por una esquina. || Round her neck she wore a medal in the shape of a half moon, chipped at one corner.
+N Primero salió la mejilla, la misma curva que yo había seguido con el dedo. Después, el pelo recogido, una oreja, la boca. Y por último los ojos, que en los rayos X son siempre dos agujeros, pero que en aquella mujer, no sé cómo, seguían mirando. || First came the cheek, the same curve I had followed with my finger. Then the hair, tied back, an ear, the mouth. And finally the eyes, which in X-rays are always two holes but which, in that woman, I don't know how, were still looking.
+N Era joven, estaba de frente y la habían pintado con una seguridad extraordinaria. Tenía la barbilla alta y una ceja ligeramente levantada, como si acabara de oír una mentira y le hiciera gracia. || She was young, facing us, and painted with extraordinary assurance. Her chin was up and one eyebrow slightly raised, as if she had just heard a lie and found it amusing.
+N~ Se me olvidó que era un trabajo. Pensé: quien pintó esto no era “correcto”. || I forgot it was a job. I thought: whoever painted this wasn't “correct”.
+N No pedía permiso. Había puesto la luz donde le había dado la gana y había dejado la boca casi sin terminar, porque sabía que con eso bastaba. Hacía años que un cuadro no me daba rabia, y aquel me la dio. || They weren't asking permission. They had put the light where they pleased and left the mouth almost unfinished, because they knew that was enough. It had been years since a painting made me angry, and that one did.
 
-K —Un retrato reutilizado —dijo Kamal—. Las telas eran caras; pintaban encima. No es tan raro. || “A reused portrait,” said Kamal. “Canvas was expensive; they painted over it. It's not that unusual.”
-N~ No contesté. Me había llevado la mano al cuello sin darme cuenta. || I didn't answer. I had put my hand to my neck without realising.
-N Debajo de la camisa, colgada de una cadena que no me quito ni para dormir, estaba la medalla que me regaló mi abuela cuando cumplí dieciocho años. || Under my shirt, on a chain I don't take off even to sleep, was the medal my grandmother gave me when I turned eighteen.
-N¬ Tiene forma de media luna. Le falta una esquina. || It has the shape of a half moon. One corner is missing.
+K —Un retrato reutilizado —dijo Kamal, recuperando la voz—. Las telas eran caras; pintaban encima. No es tan raro. || “A reused portrait,” said Kamal, finding his voice again. “Canvas was expensive; they painted over things. It isn't that strange.”
+I —Es raro que alguien tape lo mejor que ha hecho en su vida con un río mediocre. || “It's strange for someone to cover up the best thing they've ever done with a mediocre river.”
+K —A lo mejor no le gustaba la modelo. || “Maybe he didn't like the model.”
+N Amplió la imagen. El cuello, el borde del vestido. Y ahí, justo encima de la tela, colgaba una medalla con forma de media luna, partida por una esquina. || He enlarged the image. The neck, the edge of the dress. And there, just above the fabric, hung a medal shaped like a half-moon, chipped at one corner.
+K —Mira, esto puede ayudarnos a datarla. Una joya así es muy poco común. Si encontramos otra igual… || “Look, this could help us date her. A piece of jewellery like that is very unusual. If we find another one the same…”
+N Siguió hablando. Yo ya no lo oía. || He went on talking. I could no longer hear him.
+N~ Me había llevado la mano al cuello sin darme cuenta. || I had put my hand to my neck without realising.
 
-K~ —Inés —dijo Kamal, mirando primero la pantalla y luego a mí—. Esa mujer levanta la ceja igual que tú. || “Inés,” said Kamal, looking first at the screen and then at me. “That woman raises her eyebrow just like you do.”
-w: deber un favor = to owe a favour; dirigir = to run, to direct; la pantalla = screen; la barbilla = chin; la ceja = eyebrow; hacer gracia = to amuse; partido = broken, chipped; el retrato = portrait; la cadena = chain; darse cuenta = to realise
-? ¿Qué aparece debajo del cielo? | *El retrato de una mujer joven | Otro paisaje más antiguo | La firma de El Greco
+N Debajo de la camisa, colgada de una cadena que no me quito ni para dormir, llevo la medalla que me regaló mi abuela cuando cumplí dieciocho años. Recuerdo el día. Le pregunté de dónde había salido y me contestó: “De donde salen las cosas, niña. De otra persona”. || Under my shirt, on a chain that I don't take off even to sleep, I wear the medal my grandmother gave me when I turned eighteen. I remember the day. I asked her where it had come from and she answered: “From where things come from, child. From someone else.”
+N¬ Tiene forma de media luna. Le falta una esquina. || It's shaped like a half-moon. One corner is missing.
+N Me la saqué por el cuello de la camisa y la dejé caer sobre la mesa, junto a la pantalla. El metal hizo un ruido pequeñísimo. || I drew it out of my shirt collar and let it drop onto the table, next to the screen. The metal made the tiniest of sounds.
+N Kamal miró la medalla. Miró la imagen. Volvió a mirar la medalla. Durante un minuto entero, la única que supo qué decir fue la máquina, que seguía zumbando. || Kamal looked at the medal. He looked at the image. He looked at the medal again. For a whole minute, the only one that knew what to say was the machine, which went on humming.
+N Yo buscaba una explicación aburrida. Suele haber una. Las explicaciones aburridas han salvado muchas noches de mi vida. || I was looking for a boring explanation. There usually is one. Boring explanations have saved many nights of my life.
+K~ —Inés —dijo por fin, y ahora no miraba la joya, sino mi cara—. Esa mujer levanta la ceja igual que tú. || “Inés,” he said at last, and now he wasn't looking at the jewel but at my face. “That woman raises her eyebrow just like you do.”
+w: suspirar = to sigh; enterarse de = to find out; el zumbido = hum, buzz; la pantalla = screen; arrepentirse = to regret, to have second thoughts; el agujero = hole; la barbilla = chin; la ceja = eyebrow; hacer gracia = to amuse; la joya = jewel; la cadena = chain; partido = broken, chipped
+? ¿Por qué se sorprende Inés de que taparan el retrato? | *Porque es mucho mejor que el paisaje | Porque la tela era muy grande | Porque el río es más antiguo
 ? ¿Qué explicación da Kamal al principio? | *Que se reutilizaban las telas porque eran caras | Que el cuadro es falso | Que la máquina está rota
 ? ¿Por qué se lleva Inés la mano al cuello? | *Porque ella tiene la misma medalla | Porque le duele | Porque hace frío en el laboratorio
 
 # Pigmentos | Pigments | lluvia
-N Hay una pregunta que lo resuelve casi todo en mi trabajo, y no es “¿quién?”, sino “¿con qué?”. || There is one question that solves almost everything in my work, and it isn't “who?” but “with what?”.
-N Las personas mienten; los pigmentos, no. A la mañana siguiente tomé una muestra del cielo, no mayor que un grano de sal, y la puse bajo el microscopio. || People lie; pigments don't. The next morning I took a sample of the sky, no bigger than a grain of salt, and put it under the microscope.
+N Quedaban dieciocho días para la subasta, y yo tenía la cara de una desconocida metida en la cabeza. || There were eighteen days left until the auction, and I couldn't get a stranger's face out of my head.
+N Me repetí todo lo que se puede repetir una persona razonable. Que una medalla se copia. Que una ceja no es una prueba. Que las familias están llenas de parecidos y los museos también. Me lo repetí en la ducha, en el metro y delante de tres cafés. No funcionó. || I told myself everything a reasonable person can tell herself. That medals get copied. That an eyebrow isn't proof. That families are full of resemblances, and so are museums. I told myself so in the shower, on the metro and over three coffees. It didn't work.
+N Tampoco había pegado ojo. A las cuatro de la mañana me levanté y me puse delante del espejo del baño a levantar la ceja, primero una y luego la otra. Solo sé hacerlo con la izquierda. La mujer del cuadro, también. || I hadn't slept a wink either. At four in the morning I got up and stood in front of the bathroom mirror raising my eyebrow, first one and then the other. I can only do it with the left. So could the woman in the painting.
 
-N El azul era una mezcla excelente. Lo habría engañado a cualquiera. A mí me había engañado durante dos días. || The blue was an excellent mixture. It would have fooled anyone. It had fooled me for two days.
-N Pero contenía un blanco que no se fabricó hasta el siglo veinte. || But it contained a white that wasn't manufactured until the twentieth century.
-N¬ De modo que el paisaje “del siglo diecisiete” no podía ser anterior a mil novecientos veinte. Y la mujer que había debajo, tampoco. || So the “seventeenth-century” landscape couldn't be earlier than nineteen twenty. And neither could the woman underneath it.
+N Hay una pregunta que lo resuelve casi todo en mi trabajo, y no es “¿quién?”, sino “¿con qué?”. || There's a question that solves almost everything in my work, and it isn't “who?”, but “what with?”.
+N Las personas mienten; los pigmentos, no. Un pintor del siglo diecisiete solo podía usar lo que existía en el siglo diecisiete: tierras, plomo, una piedra azul que venía de Afganistán y costaba más que el oro. Así que tomé una muestra del cielo, no mayor que un grano de sal, y la puse bajo el microscopio. || People lie; pigments don't. A seventeenth-century painter could only use what existed in the seventeenth century: earths, lead, a blue stone that came from Afghanistan and cost more than gold. So I took a sample of the sky, no bigger than a grain of salt, and put it under the microscope.
+N Era un trabajo precioso. Azul molido a mano, capas finísimas, incluso un poco de suciedad falsa donde debía haber suciedad verdadera. Habría engañado a cualquiera. A mí me había engañado durante dos días. || It was beautiful work. Hand-ground blue, the thinnest of layers, even a little fake dirt where there should have been real dirt. It would have fooled anyone. It had fooled me for two days.
+N Pero debajo del azul, mezclado con él como una nota equivocada, había un blanco. Un blanco limpio, brillante, perfecto. || But beneath the blue, mixed into it like a wrong note, there was a white. A clean, bright, perfect white.
+N Lo conocía muy bien. Es el que uso yo para pintar las paredes del taller. || I knew it very well. It's the one I use to paint the walls of my workshop.
+N¬ No se fabricó hasta el siglo veinte. || It wasn't manufactured until the twentieth century.
+N Repetí la prueba. Cambié la muestra, limpié la lente y volví a empezar. Repetí la prueba por segunda vez. El blanco seguía ahí, tan tranquilo, como un señor con reloj de pulsera en una película de romanos. || I repeated the test. I changed the sample, cleaned the lens and started again. I repeated the test a second time. The white was still there, quite unconcerned, like a man with a wristwatch in a film about ancient Rome.
 
-N Debí haber llamado a Bruno en ese mismo instante. En lugar de eso, me quedé mirando la lluvia y pensando en mi abuela. || I should have called Bruno at that very moment. Instead, I sat watching the rain and thinking about my grandmother.
-N Remedios Alcázar había trabajado toda su vida en una tienda de marcos de Toledo. Eso era, al menos, lo que se contaba en mi familia. || Remedios Alcázar had worked all her life in a framing shop in Toledo. That, at least, was the family story.
-N Nunca nos explicó por qué tenía las manos manchadas de azul en todas las fotografías. || She never explained to us why her hands were stained blue in every photograph.
+N Me aparté del microscopio y me senté. De modo que el paisaje “del siglo diecisiete” no podía ser anterior a mil novecientos veinte. Y la mujer que había debajo, probablemente tampoco. || I moved away from the microscope and sat down. So the “seventeenth-century” landscape could not be earlier than nineteen twenty. And the woman underneath probably couldn't either.
+N No había discípulo de El Greco. No había convento. Había alguien, no hacía tanto, en un cuarto cualquiera, con mucho talento y una lata de blanco moderno. || There was no pupil of El Greco. There was no convent. There was somebody, not so long ago, in some room or other, with a great deal of talent and a tin of modern white.
+N Y ese alguien había pintado primero a una mujer y después, encima, un cielo para que no se la viera. La pregunta ya no era cuándo. Era por qué. || And that somebody had first painted a woman and then, on top of her, a sky so that she couldn't be seen. The question was no longer when. It was why.
 
-N Sonó el teléfono. || The phone rang.
-B —Me han dicho que anoche sacaste mi cuadro a pasear —dijo Bruno. Su voz seguía siendo amable, pero ya no sonreía—. Espero que no hayas encontrado nada que nos complique la vida. || “I'm told you took my painting out for a walk last night,” said Bruno. His voice was still pleasant, but he was no longer smiling. “I hope you haven't found anything that might complicate our lives.”
+N Debí haber llamado a Bruno en ese mismo instante. Es lo que manda el reglamento, y yo soy una persona de reglamento. En lugar de eso, me quedé mirando la lluvia y pensando en mi abuela. || I should have called Bruno there and then. That's what the rules say, and I'm a person who follows rules. Instead, I sat watching the rain and thinking about my grandmother.
+N Remedios Alcázar había trabajado toda su vida en una tienda de marcos de Toledo, con mi abuelo. Eso era, al menos, lo que se contaba en mi familia. Él cortaba la madera. Ella llevaba las cuentas. || Remedios Alcázar had worked all her life in a picture-frame shop in Toledo, with my grandfather. That, at least, was the family story. He cut the wood. She did the accounts.
+N Era una mujer que contestaba a las preguntas con refranes y que nunca había querido venir conmigo a un museo. “Me canso”, decía. Yo creía que le aburrían los cuadros. || She was a woman who answered questions with proverbs and who had never wanted to come to a museum with me. “I get tired,” she would say. I thought paintings bored her.
+N Bajé del armario la caja de las fotos. Mi abuela en la puerta de la tienda. Mi abuela con mi madre en brazos. Mi abuela en una boda, con sombrero, seria como un juez. || I took the box of photos down from the wardrobe. My grandmother at the shop door. My grandmother with my mother in her arms. My grandmother at a wedding, in a hat, as solemn as a judge.
+N Las había visto mil veces. Pero uno ve lo que espera ver, y yo esperaba ver a mi abuela. Aquella tarde miré las fotos como miro un cuadro: empezando por las esquinas. || I had seen them a thousand times. But we see what we expect to see, and I expected to see my grandmother. That afternoon I looked at the photos the way I look at a painting: starting with the corners.
+N~ En todas escondía las manos. Detrás de la espalda, en los bolsillos, bajo el pañuelo. En todas, menos en una. || In all of them she was hiding her hands. Behind her back, in her pockets, under a scarf. In all of them but one.
+N~ En esa tenía los dedos manchados hasta los nudillos. || In that one her fingers were stained up to the knuckles.
+N La foto era en blanco y negro. Pero yo habría jurado de qué color eran las manchas. || The photo was in black and white. But I could have sworn what colour the stains were.
+
+N Sonó el teléfono. Di tal salto que las fotos acabaron en el suelo. || The phone rang. I jumped so hard that the photos ended up on the floor.
+N Dejé que sonara cuatro veces. En la pantalla ponía “Salvatierra”. || I let it ring four times. The screen said “Salvatierra”.
+B —Me han dicho que anoche sacaste mi cuadro a pasear —dijo Bruno. Su voz seguía siendo amable, pero ya no sonreía—. Espero que no hayas encontrado nada que nos complique la vida. || “I'm told you took my painting for a walk last night,” said Bruno. His voice was still friendly, but it was no longer smiling. “I hope you haven't found anything that might complicate our lives.”
+N Miré hacia la ventana. En la calle, bajo la lluvia, había un coche con las luces apagadas. || I looked towards the window. In the street, in the rain, there was a car with its lights off.
 I —¿Quién te lo ha dicho? || “Who told you?”
-B¬ —Madrid es un pueblo, Inés. Y en los pueblos conviene llevarse bien con los vecinos. || “Madrid is a village, Inés. And in villages it pays to get on with the neighbours.”
-w: la muestra = sample; el grano = grain; engañar = to deceive, to fool; fabricar = to manufacture; anterior a = earlier than; en lugar de = instead of; manchado = stained; llevarse bien = to get on well; convenir = to be advisable
+B¬ —Madrid es un pueblo, Inés. Y en los pueblos conviene llevarse bien con los vecinos. || “Madrid is a village, Inés. And in a village it's a good idea to get on well with the neighbours.”
+I —Solo estoy haciendo mi trabajo. || “I'm just doing my job.”
+B —No, cariño. Tu trabajo es limpiar. —Hizo una pausa, y oí el ruido de un mechero—. Por cierto, ¿qué tal está tu abuela? Me han dicho que tiene una vista preciosa del río. || “No, darling. Your job is to clean.” He paused, and I heard the click of a lighter. “By the way, how is your grandmother? I hear she has a lovely view of the river.”
+N~ Yo nunca le había hablado de mi abuela. || I had never told him about my grandmother.
+w: el parecido = resemblance; el plomo = lead; la muestra = sample; moler = to grind; la suciedad = dirt; engañar = to deceive, to fool; el pañuelo = scarf, handkerchief; manchado = stained; el nudillo = knuckle; jurar = to swear; llevarse bien = to get on well; el mechero = lighter
 ? ¿Cómo sabe Inés que el paisaje es falso? | *Contiene un pigmento moderno | Se lo dice Bruno | La tela es demasiado grande
-? ¿Qué detalle de las fotos de la abuela resulta sospechoso? | *Las manos manchadas de azul | La medalla partida | La tienda de marcos
-? ¿Qué hay detrás de las palabras de Bruno sobre “los vecinos”? | *Una amenaza educada | Una invitación a cenar | Un consejo sobre su casa
+? ¿Qué descubre al mirar las fotos “empezando por las esquinas”? | *Que su abuela siempre escondía las manos | Que su abuelo no aparece | Que faltan fotos de la boda
+? ¿Por qué resulta inquietante la pregunta final de Bruno? | *Porque Inés nunca le había hablado de su abuela | Porque la abuela está enferma | Porque quiere comprar su casa
 
 # La visita | The visit | cafe
 N Mi abuela vivía en una residencia de Toledo con vistas al río y una paciencia limitada. || My grandmother lived in a care home in Toledo with a view of the river and limited patience.
-H —Vienes con cara de lunes y es sábado —dijo en cuanto me vio—. ¿Quién se ha muerto? || “You've got a Monday face and it's Saturday,” she said the moment she saw me. “Who's died?”
+N Fui el sábado, en el primer tren. No le había avisado. En la recepción pregunté, como quien no quiere la cosa, si había tenido visitas. || I went on Saturday, on the first train. I hadn't told her I was coming. At reception I asked, as casually as I could, whether she had had any visitors.
+N —Un señor muy elegante —me dijo la enfermera—. Hace un mes. Le trajo bombones. || “A very elegant gentleman,” the nurse told me. “A month ago. He brought her chocolates.”
+N La encontré en el comedor, ganando a las cartas a un coronel retirado. || I found her in the dining room, beating a retired colonel at cards.
+H —Vienes con cara de lunes y es sábado —dijo en cuanto me vio—. ¿Quién se ha muerto? || “You've got a Monday face on and it's Saturday,” she said as soon as she saw me. “Who's died?”
 I —Nadie, abuela. Quiero enseñarte una cosa. || “Nobody, Grandma. I want to show you something.”
+H —Pues espera, que este señor me debe tres euros. || “Then wait, this gentleman owes me three euros.”
+N El coronel pagó con mucha dignidad, en monedas de veinte céntimos. Mi abuela las contó. Dos veces. || The colonel paid with great dignity, in twenty-cent coins. My grandmother counted them. Twice.
 
-N Puse la radiografía sobre la mesa, entre el café y las galletas. || I put the X-ray on the table, between the coffee and the biscuits.
-N Se puso las gafas. La vi recorrer la imagen de arriba abajo, sin prisa. Cuando llegó a la medalla, levantó una ceja. La misma ceja. || She put on her glasses. I watched her go over the image from top to bottom, without hurrying. When she got to the medal, she raised an eyebrow. The same eyebrow.
-H~ —Vaya —dijo—. Creía que te habías quemado, hija mía. || “Well, well,” she said. “I thought you'd been burnt, my girl.”
-N Tardé un momento en comprender que no me hablaba a mí. Le hablaba al retrato. || It took me a moment to understand that she wasn't talking to me. She was talking to the portrait.
+N Nos sentamos junto a la ventana. Pedí dos cafés. Dejé que se enfriara el mío. Había ensayado en el tren once maneras de empezar y las once me parecían ridículas. || We sat down by the window. I ordered two coffees. I let mine go cold. On the train I had rehearsed eleven ways to begin, and all eleven seemed ridiculous.
+H —Estás más delgada —dijo—. Y no me lo digas: es por un hombre o es por un cuadro. || “You're thinner,” she said. “And don't tell me: it's either a man or a painting.”
+I —Es por un cuadro. || “It's a painting.”
+H —Menos mal. || “Thank goodness for that.”
+N Al final puse la radiografía sobre la mesa, entre el café y las galletas, y no dije nada. || In the end I put the X-ray on the table, between the coffee and the biscuits, and said nothing.
+N Se puso las gafas. La vi recorrer la imagen de arriba abajo, sin prisa: la frente, la boca, la barbilla alta. Cuando llegó a la medalla, levantó una ceja. || She put on her glasses. I watched her go over the image from top to bottom, without hurrying: the forehead, the mouth, the raised chin. When she got to the medal, she raised an eyebrow.
+N~ La misma ceja. || The same eyebrow.
+H~ —Vaya —dijo—. Creía que te habías quemado, hija mía. || “Well, well,” she said. “I thought you had been burnt, my girl.”
+N Tardé un momento en comprender que no me hablaba a mí. Le hablaba al retrato. || It took me a moment to realise she wasn't talking to me. She was talking to the portrait.
 
 I —¿Eres tú? || “Is it you?”
-H —Era yo. Con veinte años y muy mala idea. || “It was me. At twenty, and up to no good.”
+H —Era yo. Con veinte años y muy mala idea. || “It was me. Twenty years old and up to no good.”
 I —¿Quién lo pintó? || “Who painted it?”
-N Mi abuela mojó una galleta en el café, se la comió entera y se limpió los dedos, uno por uno. || My grandmother dipped a biscuit in her coffee, ate the whole thing and wiped her fingers, one by one.
-H¬ —Yo —dijo—. ¿Quién va a ser? ¿Tú crees que me iban a pagar un pintor? || “I did,” she said. “Who else? Do you think anyone was going to pay for a painter for me?”
+N Mi abuela mojó una galleta en el café, se la comió entera y se limpió los dedos, uno por uno. Me fijé en sus manos como si no las hubiera visto nunca. Eran pequeñas, fuertes. No temblaban. || My grandmother dunked a biscuit in her coffee, ate the whole thing and wiped her fingers, one by one. I looked at her hands as if I had never seen them before. They were small and strong. They didn't tremble.
+H¬ —Yo —dijo—. ¿Quién va a ser? ¿Tú crees que me iban a pagar un pintor? || “I did,” she said. “Who else? Do you think anybody was going to pay a painter for me?”
+N Fuera, una campana dio las cinco. El coronel pidió otra baraja. El mundo siguió igual, lo cual me pareció una falta de respeto. || Outside, a bell struck five. The colonel asked for another pack of cards. The world went on as before, which struck me as a lack of respect.
+N Busqué algo que decir. Me salió una pregunta de restauradora: || I searched for something to say. What came out was a restorer's question:
+I —¿Con qué blanco? || “What white did you use?”
+H —Con el de pintar la cocina —contestó, encantada—. Sabía yo que por ahí me pillaría alguien. Has tardado. || “The one we used to paint the kitchen,” she answered, delighted. “I knew that's how somebody would catch me. You took your time.”
 
-N Fuera, una campana dio las cinco. || Outside, a bell struck five.
-H —Pinté cuarenta y un cuadros antiguos entre el cincuenta y nueve y el setenta y tres —continuó, como quien habla de haber hecho punto—. Los marcos los hacía tu abuelo. Eran muy buenos marcos. || “I painted forty-one old paintings between fifty-nine and seventy-three,” she went on, as if talking about knitting. “Your grandfather made the frames. They were very good frames.”
+H —Pinté cuarenta y un cuadros antiguos entre el sesenta y el setenta y tres —continuó, como quien habla de haber hecho punto—. Vírgenes, santos, algún bodegón. Los marcos los hacía tu abuelo. Eran muy buenos marcos. || “I painted forty-one old paintings between nineteen sixty and seventy-three,” she went on, like someone talking about her knitting. “Virgins, saints, the odd still life. Your grandfather made the frames. They were very good frames.”
 I! —¡Abuela! ¿Me estás diciendo que eras falsificadora? || “Grandma! Are you telling me you were a forger?”
-H —Baja la voz, que aquí la gente duerme la siesta. Yo no era falsificadora. Yo era pintora. Lo que pasa es que en aquella época no vendían cuadros firmados por la hija de un panadero. || “Keep your voice down, people here are having their nap. I wasn't a forger. I was a painter. The thing is, in those days nobody sold paintings signed by a baker's daughter.”
-w: la residencia = care home; recorrer = to go over, to travel through; quemarse = to be burnt; tardar en = to take time to; tener mala idea = to be up to no good, to be mischievous; mojar = to dip, to wet; hacer punto = to knit; falsificador = forger; firmar = to sign
+N En la mesa de al lado, dos señoras dejaron de respirar para oír mejor. || At the next table, two ladies stopped breathing so as to hear better.
+H —Baja la voz, que aquí la gente duerme la siesta. Yo no era falsificadora. Yo era pintora. Lo que pasa es que en aquella época no vendían cuadros firmados por la hija de un panadero. || “Lower your voice, people are having their siesta. I wasn't a forger. I was a painter. It's just that in those days they didn't sell paintings signed by a baker's daughter.”
+I —¿Y mamá lo sabía? || “And did Mum know?”
+H —Tu madre preguntaba mucho por las manos. Le dije que era tinta de los recibos. || “Your mother was always asking about my hands. I told her it was ink from the receipts.”
+I —¿Y no te daba miedo? || “And weren't you afraid?”
+H —Miedo me daba morirme sin haber pintado. Lo otro era papeleo. —Se encogió de hombros—. La primera vez que vi un cuadro mío en un museo, con su cartelito y su siglo, me tuve que sentar. Un señor me dio aire con el periódico. Creyó que era por el calor. || “What frightened me was dying without having painted. The rest was paperwork.” She shrugged. “The first time I saw one of my paintings in a museum, with its little label and its century, I had to sit down. A gentleman fanned me with his newspaper. He thought it was the heat.”
+
+N Quería enfadarme. Llevaba quince años persiguiendo falsificaciones y la mejor de todas me había hecho las trenzas. Pero lo que sentía, y me costó reconocerlo, se parecía bastante a la envidia. || I wanted to be angry. I had spent fifteen years chasing forgeries, and the best forger of them all had braided my hair. But what I felt, and it cost me to admit it, was rather like envy.
+I —¿Y nadie se dio cuenta nunca? —pregunté. || “And nobody ever noticed?” I asked.
+H —Nadie. Y mira que se lo puse fácil. —Me señaló el cuello con la cucharilla—. En todos hay una luna. Pequeñita. En una esquina, en un botón, en el ojo de un caballo. Donde nadie mira. || “Nobody. And I certainly made it easy for them.” She pointed at my neck with her teaspoon. “There's a moon in every one of them. A tiny one. In a corner, on a button, in a horse's eye. Where nobody looks.”
+N~ Pensé en todos los museos en los que había estado. Pensé en todas las esquinas. || I thought about all the museums I had been in. I thought about all the corners.
+N Pensé en una exposición de Sevilla, hacía seis años. En un ángel con un botón raro. Lo había comentado con un colega, y los dos nos habíamos reído. || I thought of an exhibition in Seville, six years earlier. Of an angel with an odd button. I had mentioned it to a colleague, and we had both laughed.
+I —¿Y por qué me regalaste la medalla? || “And why did you give me the medal?”
+H~ —Porque tú sí miras —dijo—. Tarde o temprano ibas a venir con esa cara. || “Because you do look,” she said. “Sooner or later you were going to turn up with that face.”
+
+N Entonces recordé los bombones. || Then I remembered the chocolates.
+I —Abuela, el señor elegante que vino a verte… ¿qué quería? || “Grandma, the elegant gentleman who came to see you… what did he want?”
+N Por primera vez en toda la tarde, dejó de sonreír. || For the first time that whole afternoon, she stopped smiling.
+H¬ —Quería que le contara por qué tapé el retrato —dijo—. Y yo, que soy una vieja presumida, se lo conté. || “He wanted me to tell him why I covered up the portrait,” she said. “And I, being a vain old woman, told him.”
+w: la residencia = care home; el bombón = chocolate; ensayar = to rehearse; mojar = to dip, to wet; la baraja = pack of cards; hacer punto = to knit; el bodegón = still life; el falsificador = forger; el recibo = receipt; la trenza = braid, plait; la envidia = envy; presumido = vain
 ? ¿A quién dice la abuela “creía que te habías quemado”? | *Al retrato | A Inés | A su marido
-? ¿Quién pintó el retrato? | *La propia Remedios | El abuelo de Inés | Un discípulo de El Greco
+? ¿Qué escondía Remedios en todos sus cuadros? | *Una luna pequeña | Su firma completa | El retrato de su marido
 ? ¿Cómo justifica la abuela lo que hizo? | *Nadie habría comprado cuadros firmados por ella | Necesitaba dinero para la residencia | Fue idea de Bruno
 
 # Lo que se tapa | What gets covered up | noche
-H —El retrato fue el único que hice con mi nombre —me contó—. Lo llevé a un concurso, a Madrid, en el sesenta. El jurado dijo que era magnífico y preguntó qué hombre me había ayudado. || “The portrait was the only one I did under my own name,” she told me. “I took it to a competition in Madrid, in nineteen sixty. The jury said it was magnificent and asked which man had helped me.”
+H —El retrato fue el único que hice con mi nombre —me contó—. Lo llevé a un concurso, a Madrid, en el sesenta. Fui en un camión de harina de mi padre. Llegué blanca como un fantasma. || “The portrait was the only one I did under my own name,” she told me. “I took it to a competition, in Madrid, in nineteen sixty. I went in one of my father's flour lorries. I arrived as white as a ghost.”
+N Hablaba mirando el río. El sol se había ido de la mesa y ninguna de las dos había encendido la lámpara. || She spoke looking at the river. The sun had left the table and neither of us had switched on the lamp.
+H —Eran cinco señores detrás de una mesa. Lo miraron mucho rato. Uno se levantó y todo. Dijeron que era magnífico. —Dobló la servilleta en cuatro—. Y luego me preguntaron qué hombre me había ayudado. || “There were five gentlemen behind a table. They looked at it for a long time. One of them even stood up. They said it was magnificent.” She folded her napkin in four. “And then they asked me which man had helped me.”
+N Movió la mano en el aire, muy despacio, como si todavía sostuviera un pincel. || She moved her hand in the air, very slowly, as if she were still holding a brush.
 N Lo contó sin rencor, y precisamente por eso me dolió más. || She told it without bitterness, and that was precisely why it hurt me more.
-H~ —Volví a casa y me tapé con un cielo. Si no querían verme a mí, que vieran un Greco. || “I went home and covered myself up with a sky. If they didn't want to see me, let them see a Greco.”
+I —¿Y qué les dijiste? || “And what did you say to them?”
+H¬ —Que ninguno. Se rieron. Muy educados, eso sí. || “That none had. They laughed. Very politely, I'll grant them that.”
+H —Uno me explicó, con mucho cariño, que no debía avergonzarme. Que era muy bonito que mi novio me quisiera tanto como para regalarme su cuadro. Tu abuelo, que en su vida pintó ni una puerta, todavía se reía de aquello en el hospital. || “One of them explained to me, very kindly, that I needn't be ashamed. That it was lovely that my young man should love me enough to give me his painting. Your grandfather, who never in his life painted so much as a door, was still laughing about that in hospital.”
+H~ —Volví a casa y me tapé con un cielo. Si no querían verme a mí, que vieran un Greco. Tres meses después lo vendimos. ¿Y sabes quién lo compró? Uno de los cinco. || “I went home and covered myself with a sky. If they didn't want to see me, let them see a Greco. Three months later we sold it. And do you know who bought it? One of the five.”
 
-N Conduje de vuelta a Madrid con la radio apagada. Me faltaban diez días para entregar el cuadro y no se me ocurría ninguna salida limpia. || I drove back to Madrid with the radio off. I had ten days left to hand over the painting and I couldn't think of a clean way out.
-N Si decía la verdad, mi abuela acabaría en los periódicos con ochenta y seis años. Si me callaba, un coleccionista pagaría dos millones por una mentira, y yo la habría firmado. || If I told the truth, my grandmother would end up in the newspapers at eighty-six. If I kept quiet, a collector would pay two million for a lie, and I would have signed it.
+N Volví a Madrid en el último tren. Me faltaban diez días para entregar el cuadro y no se me ocurría ninguna salida limpia. || I went back to Madrid on the last train. I had ten days left before I had to deliver the painting, and I couldn't think of any clean way out.
+N Si decía la verdad, mi abuela acabaría en los periódicos con ochenta y seis años, y quizá en algo peor que los periódicos. Si me callaba, un coleccionista pagaría dos millones por una mentira, y yo la habría firmado. || If I told the truth, my grandmother would end up in the newspapers at eighty-six, and perhaps in something worse than the newspapers. If I kept quiet, a collector would pay two million for a lie, and I would have signed it.
+N En la ventanilla del tren, mi cara flotaba sobre el paisaje negro. Parecía un retrato que alguien estuviera tapando. || In the train window, my face floated over the black landscape. It looked like a portrait that somebody was painting over.
+N Pensé en denunciarlo todo. Pensé en devolver el sobre y decir que estaba enferma. Pensé incluso en quemar el cuadro, y me di tanto asco que tuve que levantarme y caminar por el pasillo del tren hasta Atocha. || I thought about reporting the whole thing. I thought about returning the envelope and saying I was ill. I even thought about burning the painting, and I was so disgusted with myself that I had to get up and walk the corridor of the train all the way to Atocha.
 
-N Bruno me esperaba en el taller. No sé cómo había entrado. || Bruno was waiting for me in the workshop. I don't know how he had got in.
-B —Voy a ahorrarte el discurso —dijo—. Sé lo que hay debajo. Lo sé desde que lo compré. || “I'll spare you the speech,” he said. “I know what's underneath. I've known since I bought it.”
-I —Entonces, ¿por qué me lo trajiste a mí? || “Then why did you bring it to me?”
-B¬ —Porque nadie iba a tener más interés que tú en dejar ese cielo donde está. —Señaló mi cuello con un gesto casi elegante—. Bonita medalla. || “Because nobody would have a better reason than you to leave that sky where it is.” He pointed at my neck with an almost elegant gesture. “Pretty medal.”
-
+N Eran más de las once cuando llegué al taller. La puerta no estaba cerrada con llave. Yo siempre cierro con llave. || It was after eleven when I got to the workshop. The door wasn't locked. I always lock it.
+N Dentro, la lámpara estaba encendida. Bruno me esperaba sentado en mi taburete, con las piernas cruzadas y el abrigo sobre los hombros, delante del cuadro. || Inside, the lamp was on. Bruno was waiting for me, sitting on my stool, legs crossed and his coat around his shoulders, in front of the painting.
+I —¿Cómo has entrado? || “How did you get in?”
+B —Con educación —dijo—. Siéntate, por favor. Voy a ahorrarte el discurso. Sé lo que hay debajo. Lo sé desde que lo compré. || “Politely,” he said. “Do sit down. I'm going to spare you the speech. I know what's underneath. I've known since I bought it.”
+N No me senté. || I didn't sit down.
+I —Entonces, ¿por qué me lo trajiste a mí? Hay cinco restauradores en esta ciudad que no habrían visto nada. || “Then why did you bring it to me? There are five restorers in this city who wouldn't have seen a thing.”
+B¬ —Precisamente. Alguno podía verlo por casualidad y contarlo. Tú, en cambio… —Señaló mi cuello con un gesto casi elegante—. Bonita medalla. || “Precisely. One of them might have seen it by chance and talked. You, on the other hand…” He pointed at my neck with an almost elegant gesture. “Pretty medal.”
 N~ Así que no me había elegido por ser la mejor. Me había elegido por ser la nieta. || So he hadn't chosen me for being the best. He had chosen me for being the granddaughter.
-B —Tú limpias, yo vendo y la señora Remedios sigue jugando a las cartas junto al río. Todos contentos. || “You clean, I sell and Señora Remedios goes on playing cards beside the river. Everybody's happy.”
-N Cogió el abrigo. Desde la puerta añadió que, por supuesto, había incluido una pequeña comisión para mí. || He picked up his coat. From the door he added that, of course, he had included a small commission for me.
-w: el concurso = competition; el rencor = bitterness, resentment; tapar = to cover up; entregar = to hand over; ocurrírsele a uno = to occur to someone; ahorrar = to save, to spare; el gesto = gesture; la nieta = granddaughter
+N Me sorprendió lo que me dolió aquello. De todo lo que había oído ese día, fue la única cosa que consiguió hacerme daño a mí, y no a otra persona. || I was surprised how much that hurt. Of everything I had heard that day, it was the only thing that managed to wound me, and not somebody else.
+N Fuera pasó una moto. El azul, a la luz de la lámpara, parecía más profundo que nunca. || A motorbike went by outside. In the lamplight, the blue seemed deeper than ever.
+I —Es usted un miserable —dije. Me salió el usted, no sé por qué. || “You are a despicable man,” I said. It came out very formal, I don't know why.
+B —Soy un marchante —contestó él, sin ofenderse—. Se confunde mucho. || “I'm a dealer,” he replied, taking no offence. “People often mix the two up.”
+
+B —Tú limpias, yo vendo y la señora Remedios sigue jugando a las cartas junto al río. Todos contentos. || “You clean, I sell and Señora Remedios goes on playing cards by the river. Everybody's happy.”
+I —¿Y si no? || “And if not?”
+B —Si no, me veré obligado a recordar una conversación muy interesante que tuve con ella. Cuarenta y un cuadros, Inés. Algunos están en sitios donde no tienen ningún sentido del humor. || “If not, I'll be obliged to remember a very interesting conversation I had with her. Forty-one paintings, Inés. Some of them are in places with no sense of humour whatsoever.”
+N Los hombres como Bruno no amenazan: informan. || Men like Bruno don't threaten: they inform.
+N Se levantó, se abrochó el abrigo y pasó un dedo por el marco, buscando polvo. No lo encontró. || He got up, buttoned his coat and ran a finger along the frame, looking for dust. He didn't find any.
+B —Es curioso —añadió, mirando el cielo—. Tanto talento, y lo usó para esconderse. || “It's a curious thing,” he added, looking at the sky. “All that talent, and she used it to hide.”
+N Desde la puerta me informó de que, por supuesto, había incluido una pequeña comisión para mí. || From the door he informed me that, naturally, he had included a small commission for me.
+
+N Me quedé sola con el cuadro. Podía haber llorado, pero soy una persona práctica: ordené los pinceles por tamaños. || I was left alone with the painting. I could have cried, but I'm a practical person: I sorted my brushes by size.
+N Después acerqué la lámpara al azul, muy cerca, hasta que casi sentí el calor en la mejilla. || Then I moved the lamp close to the blue, very close, until I could almost feel the heat on my cheek.
+I~ —¿Y tú? —le pregunté en voz baja—. ¿Tú qué quieres? || “And you?” I asked her quietly. “What do you want?”
+N Me di cuenta entonces de que nadie se lo había preguntado nunca. Ni el jurado, ni Bruno. || I realised then that nobody had ever asked her. Not the jury, not Bruno.
+N~ Ni yo. || Not me.
+N Era casi medianoche. Marqué el número de la residencia. || It was almost midnight. I dialled the number of the care home.
+w: el concurso = competition; la harina = flour; la servilleta = napkin; el rencor = bitterness, resentment; entregar = to hand over, to deliver; ocurrírsele (a uno) = to occur to; el coleccionista = collector; el taburete = stool; ahorrar = to save, to spare; la nieta = granddaughter; abrocharse = to button up; el jurado = jury
 ? ¿Qué ocurrió en el concurso? | *No creyeron que una mujer lo hubiera pintado sola | Ganó el primer premio | Descubrieron que era falso
 ? ¿Por qué eligió Bruno a Inés? | *Porque era la nieta de la falsificadora y tendría que callar | Porque era la más barata | Porque la recomendó Kamal
-? ¿Cuál es el dilema de Inés? | *Proteger a su abuela o decir la verdad | Vender el cuadro o quedárselo | Seguir en Madrid o ir a Toledo
+? ¿De qué se da cuenta Inés al final? | *De que nadie le ha preguntado a su abuela qué quiere | De que Bruno tiene razón | De que el retrato es de otra persona
 
 # El cielo abierto | The open sky | ciudad
-N Llamé a mi abuela esa misma noche y se lo conté todo. Esperaba miedo. Lo que oí fue una carcajada. || I called my grandmother that same night and told her everything. I expected fear. What I heard was a roar of laughter.
+N Se lo conté todo: los dos millones, la amenaza, la comisión. Esperaba miedo. Lo que oí fue una carcajada tan fuerte que despertó al coronel. || I told her everything: the two million, the threat, the commission. I was expecting fear. What I heard was a roar of laughter so loud that it woke the colonel.
 H! —¿Dos millones? —dijo cuando pudo respirar—. ¡En mi época me daban cuatro mil pesetas y un jamón! || “Two million?” she said when she could breathe. “In my day they gave me four thousand pesetas and a ham!”
-I —Abuela, esto es serio. || “Grandma, this is serious.”
-H —Claro que es serio, hija. Llevo sesenta y seis años detrás de un cielo. ¿Tú sabes lo que cansa? —Hizo una pausa—. Límpialo. || “Of course it's serious, love. I've been behind a sky for sixty-six years. Do you know how tiring that is?” She paused. “Clean it.”
+I —Abuela, esto es serio. Puede denunciarte. || “Grandma, this is serious. He could report you.”
+H —Que me denuncie. A mi edad, un juicio es una excursión. —Hizo una pausa, y cuando volvió a hablar ya no bromeaba—. Llevo sesenta y seis años detrás de un cielo, hija. ¿Tú sabes lo que cansa? || “Let him. At my age, a trial is a day out.” She paused, and when she spoke again she was no longer joking. “I've been behind a sky for sixty-six years, my girl. Do you know how tiring that is?”
+N~ No supe qué decir. Yo llevaba dieciocho detrás de una palabra. || I didn't know what to say. I had spent eighteen behind a word.
+H~ —Límpialo —dijo. || “Clean it,” she said.
 I —¿Cómo que lo limpie? || “What do you mean, clean it?”
-H~ —Es lo que te han pedido, ¿no? Pues límpialo. Entero. || “It's what they asked you to do, isn't it? Well, clean it. All of it.”
+H —Es lo que te han pedido, ¿no? Pues límpialo. Entero. || “It's what they asked you to do, isn't it? Well, clean it. All of it.”
 
-N Tardé nueve días. Quitar una capa de pintura sin herir la de abajo es como despertar a alguien sin asustarlo. || It took me nine days. Removing one layer of paint without hurting the one below is like waking someone without frightening them.
-N Fui retirando el azul centímetro a centímetro. Primero apareció la frente. Después, la ceja. || I took the blue away centimetre by centimetre. First the forehead appeared. Then the eyebrow.
-N~ El último día, cuando ya no quedaba cielo, encontré en una esquina lo que ni los rayos X habían mostrado: “Remedios Alcázar me pinté. Mil novecientos sesenta”. || On the last day, when there was no sky left, I found in one corner what not even the X-rays had shown: “I, Remedios Alcázar, painted myself. Nineteen sixty”.
+N Tardé nueve días. Quitar una capa de pintura sin herir la de abajo es como despertar a alguien sin asustarlo. Se hace con algodón, con paciencia y con la respiración contenida. || It took me nine days. Removing a layer of paint without wounding the one beneath is like waking someone up without frightening them. You do it with cotton wool, with patience and with bated breath.
+N Fui retirando el azul centímetro a centímetro. Primero apareció la frente. Después, la ceja. Al cuarto día me miró un ojo, y a partir de entonces trabajé acompañada. || I removed the blue centimetre by centimetre. First the forehead appeared. Then the eyebrow. On the fourth day an eye looked at me, and from then on I had company while I worked.
+N Con el quinto llegaron las dudas. ¿Y si me equivocaba? ¿Y si debajo no quedaba nada? Hay un momento, en toda limpieza, en que ya no se puede volver atrás, y lo malo es que no avisa. Yo lo reconocí tarde, cuando vi el algodón azul en la papelera: un montoncito de cielo que no iba a volver. || With the fifth came the doubts. What if I was wrong? What if there was nothing left underneath? In every cleaning there comes a moment when there's no going back, and the trouble is that it doesn't announce itself. I recognised it late, when I saw the blue cotton wool in the bin: a little heap of sky that wasn't coming back.
+N Bruno llamaba todas las tardes. || Bruno rang every afternoon.
+B —¿Cómo va mi cielo? || “How's my sky getting on?”
+I —Cada vez más limpio —contestaba yo. Y era la pura verdad. || “Cleaner and cleaner,” I would answer. And it was the plain truth.
+N Kamal venía por las noches, con bocadillos. Se sentaba en el suelo y miraba sin decir nada, que es su manera de aplaudir. || Kamal came at night, with sandwiches. He would sit on the floor and watch without saying a word, which is his way of applauding.
+K —Se parece a ti —me dijo una noche—. Cuando te atreves. || “She looks like you,” he said to me one night. “When you dare.”
+N~ El último día, cuando ya no quedaba cielo, encontré en una esquina lo que ni los rayos X habían mostrado. Unas letras finas, orgullosas: “Remedios Alcázar me pinté. Mil novecientos sesenta”. || On the last day, when there was no sky left, I found in one corner what not even the X-rays had shown. Fine, proud letters: “I, Remedios Alcázar, painted myself. Nineteen sixty.”
+N Entonces sí. Entonces lloré, con cuidado de no mojar el cuadro. || And then I did. Then I cried, taking care not to wet the painting.
 
-N Bruno llegó a la presentación con un traje nuevo y dos coleccionistas. Yo había invitado, además, a cuatro periodistas, a la policía de patrimonio y a una señora en silla de ruedas. || Bruno arrived at the presentation with a new suit and two collectors. I had also invited four journalists, the heritage police and a lady in a wheelchair.
-N Cuando retiré la tela, nadie dijo nada. Bruno se quedó del color de la pared. || When I drew back the cloth, nobody said a word. Bruno turned the colour of the wall.
+N La presentación fue un jueves, en la galería de la calle Serrano. Bruno llevaba un traje nuevo y dos coleccionistas. Había flores, vino blanco y un cuadro tapado con una tela. || The unveiling was on a Thursday, at the gallery on Calle Serrano. Bruno had a new suit and two collectors. There were flowers, white wine and a painting covered with a cloth.
+N Yo había invitado, por mi cuenta, a cuatro periodistas, a la policía de patrimonio y a una señora en silla de ruedas. || I had invited, on my own account, four journalists, the heritage police and a lady in a wheelchair.
+B —¿Quién es toda esta gente? —me dijo Bruno al oído, sin perder la sonrisa. || “Who are all these people?” Bruno said in my ear, without losing his smile.
+I —Vecinos —contesté—. Madrid es un pueblo. || “Neighbours,” I answered. “Madrid is a village.”
+N Me temblaban las rodillas. Busqué a mi abuela entre las caras. Se había pintado los labios de rojo y tenía la barbilla alta. || My knees were shaking. I looked for my grandmother among the faces. She had put on red lipstick and her chin was up.
+N Me hizo un gesto con la mano, corto, impaciente. El mismo que hacía cuando yo era pequeña y no me atrevía a saltar a la piscina. || She made a sign to me with her hand, brief, impatient. The same one she used to make when I was little and didn't dare jump into the swimming pool.
+N~ Tiré de la tela. || I pulled off the cloth.
+
+N Nadie dijo nada. Donde todos esperaban un cielo había una muchacha de veinte años que los miraba de frente, como si acabara de oír una mentira y le hiciera gracia. || Nobody said a word. Where everyone was expecting a sky there was a girl of twenty, looking them straight in the face, as if she had just heard a lie and found it amusing.
+N Alguien miró el cuadro. Luego miró a la señora de la silla de ruedas. Luego, uno por uno, la miraron todos. || Someone looked at the painting. Then they looked at the lady in the wheelchair. Then, one by one, everybody looked at her.
+N Bruno se quedó del color de la pared. || Bruno turned the colour of the wall.
 B! —¿Qué has hecho? —susurró. || “What have you done?” he whispered.
-I¬ —Lo que me pediste —contesté—. Lo he limpiado. || “What you asked me to,” I answered. “I cleaned it.”
+I¬ —Lo que me pediste —contesté—. Lo he limpiado. || “What you asked me to,” I replied. “I've cleaned it.”
+N Un periodista joven se agachó junto a la silla. || A young journalist crouched down beside the wheelchair.
+N —Señora, ¿quién la ayudó a pintarlo? || “Madam, who helped you paint it?”
+N Mi abuela levantó la ceja. Llevaba sesenta y seis años preparando esa respuesta. || My grandmother raised her eyebrow. She had been preparing that answer for sixty-six years.
+H —Nadie, hijo —dijo—. Y apúntalo bien, que la última vez no lo apuntaron. || “Nobody, son,” she said. “And write it down properly, because last time they didn't.”
 
-N Hoy el cuadro cuelga en un museo, en la sala de pintura española del siglo veinte. No vale dos millones. Vale bastante más, según con quién se hable. || Today the painting hangs in a museum, in the room of twentieth-century Spanish painting. It isn't worth two million. It's worth rather more, depending on who you talk to.
-N De los otros cuarenta, mi abuela no ha querido dar la lista. || As for the other forty, my grandmother has refused to give anyone the list.
-H —Que miren —dice, levantando la ceja—. Que para eso les pagan. || “Let them look,” she says, raising her eyebrow. “That's what they're paid for.”
-w: la carcajada = roar of laughter; la capa = layer; herir = to wound; asustar = to frighten; retirar = to remove, to draw back; el patrimonio = heritage; la silla de ruedas = wheelchair; susurrar = to whisper; colgar = to hang
-? ¿Cómo reacciona la abuela al oír el precio? | *Se ríe a carcajadas | Se asusta | Pide su parte
+N Hoy el cuadro cuelga en un museo, en la sala de pintura española del siglo veinte. No vale dos millones. Vale bastante más, según con quién se hable. Bruno tiene ahora una galería más pequeña, en otra ciudad, y muchos abogados. || Today the painting hangs in a museum, in the room of twentieth-century Spanish painting. It isn't worth two million. It's worth a good deal more, depending on who you talk to. Bruno now has a smaller gallery, in another city, and a lot of lawyers.
+N A mi abuela la policía le tomó declaración durante tres horas. Salió de allí con dos invitaciones a cenar. De los otros cuarenta cuadros no quiso decir ni una palabra: se había olvidado, a su edad, qué pena. || The police took a statement from my grandmother for three hours. She came out with two dinner invitations. About the other forty paintings she wouldn't say a single word: she had forgotten, at her age, what a shame.
+N Yo he vuelto a pintar. No soy correcta en absoluto. || I've started painting again. I'm not at all correct.
+N El domingo pasado llevé a mi abuela a otro museo, uno muy importante. No diré cuál. Un guía explicaba a treinta turistas la mirada de un santo del siglo dieciséis. Yo me fijé en la hebilla del zapato. || Last Sunday I took my grandmother to another museum, a very important one. I won't say which. A guide was explaining the gaze of a sixteenth-century saint to thirty tourists. I noticed the buckle on his shoe.
+N~ Tenía forma de media luna. || It was shaped like a half-moon.
+I! —¡Abuela! —susurré. || “Grandma!” I whispered.
+H —Que miren —dijo ella, levantando la ceja—. Que para eso han pagado. || “Let them look,” she said, raising her eyebrow. “That's what they've paid for.”
+w: la amenaza = threat; la carcajada = roar of laughter; denunciar = to report (to the police); el juicio = trial; la capa = layer; el algodón = cotton (wool); orgulloso = proud; el patrimonio = heritage; la silla de ruedas = wheelchair; tirar de = to pull; susurrar = to whisper; la hebilla = buckle
+? ¿Qué quiere decir la abuela con “llevo sesenta y seis años detrás de un cielo”? | *Que está cansada de esconderse | Que quiere viajar en avión | Que le gusta pintar paisajes
 ? ¿Qué doble sentido tiene “Lo he limpiado”? | *Cumplió el encargo, pero quitando también la falsificación | Limpió solo el marco | Vació la galería
-? ¿Qué sugiere el final sobre los otros cuarenta cuadros? | *Que siguen colgados por ahí como si fueran auténticos | Que se quemaron todos | Que los tiene Bruno
+? ¿Qué sugiere la hebilla del santo? | *Que ese cuadro también lo pintó Remedios | Que el santo era pobre | Que el guía se equivoca de siglo

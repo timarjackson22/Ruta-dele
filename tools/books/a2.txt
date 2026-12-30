@@ -6,156 +6,338 @@
 @place Kingston · Panamá · Cartagena
 @voice f
 @blurb Marina llegó a Cartagena con una maleta que no era suya. Dentro había una trompeta, un traje blanco y una invitación de boda para el día siguiente. || Marina arrived in Cartagena with a suitcase that wasn't hers. Inside there was a trumpet, a white suit and an invitation to a wedding the next day.
-@style A lively travel comedy told by Marina, 31, a Jamaican woman who studies Spanish and laughs at herself. Clear, bright, friendly; quicker when she is in trouble.
+@style A lively travel comedy told by Marina, 31, a Jamaican woman who studies Spanish, is terrified of making mistakes and learns to laugh at herself. Clear, bright, friendly; quicker when she is in trouble.
 @cast M | Marina | f | 31, from Kingston, learning Spanish
 @cast O | Óscar | m | 35, trumpet player without a trumpet
 @cast C | La señora Candelaria | F | 68, sells fruit and knows the city
-@cast D | El taxista | m | drives fast, talks faster
+@cast D | El taxista | m | Wilson, kind, talks without stopping
 
 # Una maleta negra | A black suitcase | ciudad
-N Todo empezó en el aeropuerto de Panamá, a las cinco de la mañana. || It all began at the airport in Panama, at five in the morning.
+N Esta es la historia de cómo robé una trompeta. Fue sin querer, pero la robé. || This is the story of how I stole a trumpet. I didn't mean to, but I stole it.
 
-N Yo venía de Kingston y viajaba a Cartagena para pasar una semana de vacaciones. || I was coming from Kingston and travelling to Cartagena for a week's holiday.
-N Estudiaba español desde hacía dos años y por fin iba a usarlo. || I had been studying Spanish for two years and I was finally going to use it.
-N Tenía sueño, tenía hambre y tenía una maleta negra. || I was sleepy, I was hungry and I had a black suitcase.
-N¬ Ese fue mi primer error. Todo el mundo tiene una maleta negra. || That was my first mistake. Everybody has a black suitcase.
+N Todo empezó en el aeropuerto de Panamá, a las cinco de la mañana. Yo venía de Kingston y viajaba a Cartagena para pasar una semana de vacaciones. || It all began at the airport in Panama, at five in the morning. I was coming from Kingston and travelling to Cartagena for a week's holiday.
+N Me llamo Marina. En esa época estudiaba español desde hacía dos años, pero tenía un secreto: nunca lo hablaba. Leía, escribía, escuchaba canciones… y cuando alguien me decía “hola”, yo miraba el suelo. || My name is Marina. At that time I had been studying Spanish for two years, but I had a secret: I never spoke it. I read, I wrote, I listened to songs… and when somebody said “hola” to me, I looked at the floor.
+N En mi clase de Kingston, la profesora preguntaba: “¿Quién quiere leer?”. Todos levantaban la mano. Yo levantaba el libro, para esconder la cara. || In my class in Kingston, the teacher would ask: “Who wants to read?” Everybody raised their hand. I raised my book, to hide my face.
+N¬ Tenía miedo de cometer un error. Un solo error. || I was afraid of making a mistake. Just one mistake.
 
-N Cuando llegué a Cartagena, el sol ya estaba alto. Tomé la primera maleta negra que vi, salí corriendo y subí a un taxi. || When I got to Cartagena, the sun was already high. I grabbed the first black suitcase I saw, ran out and got into a taxi.
-D! —¿Es su primera vez en Cartagena? —me preguntó el taxista—. ¡Le va a encantar! ¿De dónde es? ¿Le gusta la salsa? ¿Ya desayunó? || “Is it your first time in Cartagena?” the taxi driver asked me. “You're going to love it! Where are you from? Do you like salsa? Have you had breakfast?”
-N Entendí las cuatro preguntas. Estaba tan contenta que contesté las cuatro al mismo tiempo. || I understood all four questions. I was so happy that I answered all four at once.
-M! —¡Sí, de Jamaica, mucho y no! || “Yes, from Jamaica, a lot and no!”
+N Por eso llevaba un cuaderno. En la primera página escribí: “Frases para no morir de hambre”. Había ochenta y cuatro frases, todas perfectas. || That's why I carried a notebook. On the first page I wrote: “Phrases for not starving to death”. There were eighty-four sentences, all of them perfect.
+N La número uno era “Buenos días”. La número cincuenta era “¿A qué hora cierran?”. La número ochenta y cuatro era “Gracias, ya me voy”. || Number one was “Good morning”. Number fifty was “What time do you close?” Number eighty-four was “Thank you, I'm leaving now”.
+N Mi madre se reía de mí. “Marina”, me decía, “para hablar perfecto hay que estar muerto. Los muertos no cometen errores”. || My mother used to laugh at me. “Marina,” she would say, “to speak perfectly you have to be dead. The dead don't make mistakes.”
+N También llevaba una maleta negra. Mi madre me dijo por teléfono: “Ponle una cinta roja, Marina. Todo el mundo tiene una maleta negra”. || I also had a black suitcase. My mother told me on the phone: “Put a red ribbon on it, Marina. Everybody has a black suitcase.”
+N No le puse la cinta. Recuerden ese detalle. || I didn't put the ribbon on. Remember that detail.
+
+N En el avión me senté al lado de una niña de seis años. || On the plane I sat next to a six-year-old girl.
+N —¿Tú hablas español? —me preguntó. || “Do you speak Spanish?” she asked me.
+N Yo moví la cabeza: no. || I shook my head: no.
+N —¿Entonces por qué entiendes? —dijo ella. || “Then why do you understand?” she said.
+N Era una pregunta excelente. Pensé en ella durante todo el vuelo, y por eso no dormí nada. || It was an excellent question. I thought about it for the whole flight, and that's why I didn't sleep at all.
+
+N Cuando llegué a Cartagena, el sol ya estaba alto y yo estaba muerta de sueño. Tomé la primera maleta negra que vi, salí corriendo y subí a un taxi. || When I got to Cartagena, the sun was already high and I was dead tired. I took the first black suitcase I saw, ran out and got into a taxi.
+D! —¡Bienvenida! ¿Es su primera vez en Cartagena? ¡Le va a encantar! ¿De dónde es? ¿Le gusta la salsa? ¿Ya desayunó? || “Welcome! Is it your first time in Cartagena? You're going to love it! Where are you from? Do you like salsa? Have you had breakfast?”
+N Eran cuatro preguntas. ¡Y las entendí todas! Pero no encontré mi cuaderno, me puse roja y quise pedir perdón. || That was four questions. And I understood them all! But I couldn't find my notebook, I went red and I wanted to apologise.
+M —Lo siento —dije—. Es que… estoy muy embarazada. || “I'm sorry,” I said. “It's just that… I'm very embarazada.”
+
+N El taxista paró el carro en medio de la calle. || The taxi driver stopped the car in the middle of the street.
+D! —¿Embarazada? ¡Felicidades! —gritó. || “Pregnant? Congratulations!” he shouted.
+N Yo sonreí. Pensé: qué simpático es este hombre. Y él condujo el resto del camino a diez kilómetros por hora. || I smiled. I thought: what a nice man. And he drove the rest of the way at ten kilometres an hour.
+N Una bicicleta nos pasó. Después nos pasó un burro. || A bicycle overtook us. Then a donkey overtook us.
+D —Tranquila, tranquila —me decía él—. ¿Tiene calor? ¿Quiere agua? ¿Es niño o niña? || “Easy, easy,” he kept telling me. “Are you hot? Do you want some water? Is it a boy or a girl?”
+N No entendí la última pregunta. Le dije que sí. || I didn't understand the last question. I said yes to him.
 
 N El hotel era pequeño y tenía flores rosadas en el balcón. Subí a mi habitación, me quité los zapatos y abrí la maleta. || The hotel was small and had pink flowers on the balcony. I went up to my room, took off my shoes and opened the suitcase.
+N Cuando bajé del taxi, el taxista corrió a abrirme la puerta. No me dejó llevar la maleta. || When I got out of the taxi, the driver ran to open the door for me. He wouldn't let me carry the suitcase.
+D! —¡Usted no puede cargar peso! —me dijo, muy serio. || “You mustn't carry anything heavy!” he told me, very seriously.
+N Qué país tan amable, pensé. || What a kind country, I thought.
 N Busqué mi vestido amarillo. No estaba. || I looked for my yellow dress. It wasn't there.
 N Busqué mi cepillo de dientes. Tampoco estaba. || I looked for my toothbrush. That wasn't there either.
-N~ En la maleta había un traje blanco de hombre, unos zapatos del número cuarenta y cuatro y una trompeta. || In the suitcase there was a man's white suit, a pair of size forty-four shoes and a trumpet.
-M¬ —Esto —dije en voz alta— no es mío. || “This,” I said out loud, “isn't mine.”
-w: la maleta = suitcase; el sueño = sleepiness; dream; el error = mistake; encantar = to love (something); quitarse = to take off; el cepillo de dientes = toothbrush; el traje = suit; tampoco = not either
-? ¿Para qué viajaba Marina a Cartagena? | *Para pasar unas vacaciones | Para ir a una boda | Para trabajar en un hotel
-? ¿Cuál fue su primer error? | *Tener una maleta igual a muchas otras | Llegar tarde al avión | No hablar con el taxista
-? ¿Qué había en la maleta? | *Un traje, unos zapatos y una trompeta | Un vestido amarillo | Libros de español
+N Busqué mi cuaderno y mis libros. Nada. Saqué toda la ropa, una cosa detrás de otra, y con cada cosa tenía más frío, y eso que hacía treinta y cinco grados. || I looked for my notebook and my books. Nothing. I took out all the clothes, one thing after another, and with each thing I felt colder, even though it was thirty-five degrees.
+N~ Dentro había un traje blanco de hombre, unos zapatos del número cuarenta y cuatro y una caja larga, vieja, de cuero marrón. || Inside there was a man's white suit, a pair of size forty-four shoes and a long, old, brown leather case.
+
+N Abrí la caja muy despacio. || I opened the case very slowly.
+N Algo dorado brilló con la luz de la ventana. || Something golden shone in the light from the window.
+N~ Era una trompeta. || It was a trumpet.
+N No la toqué. Cerré la caja y me senté en el suelo, lejos de ella. La trompeta me parecía un animal peligroso. || I didn't touch it. I closed the case and sat down on the floor, far away from it. The trumpet looked like a dangerous animal to me.
+
+N Abajo, en la calle, una mujer se reía y un vendedor cantaba. La vida seguía. Y yo tenía en mi habitación la vida de otra persona. || Down in the street, a woman was laughing and a seller was singing. Life went on. And I had another person's life in my room.
+
+N Porque yo tenía otro secreto, uno más viejo que el español. Hacía quince años, yo tocaba la trompeta. || Because I had another secret, one older than my Spanish. Fifteen years earlier, I used to play the trumpet.
+N¬ Y la dejé por un error. Por un solo error. || And I gave it up because of a mistake. Just one mistake.
+w: sin querer = without meaning to; la época = time, period; cometer un error = to make a mistake; el cuaderno = notebook; la cinta = ribbon; embarazada = pregnant; quitarse = to take off; el cepillo de dientes = toothbrush; el traje = suit; tampoco = not either; el cuero = leather
+? ¿Por qué Marina no hablaba español? | *Porque tenía miedo de cometer errores | Porque no entendía nada | Porque no tenía cuaderno
+? ¿Por qué el taxista condujo tan despacio? | *Pensó que Marina iba a tener un bebé | Había mucho tráfico | No conocía el camino
+? ¿Qué secreto guardaba Marina sobre la trompeta? | *Que ella la tocaba hacía años | Que la trompeta era de su padre | Que quería venderla
 
 # La invitación | The invitation | mar
-N Primero me puse nerviosa. Después me senté en la cama y pensé. || First I got nervous. Then I sat down on the bed and thought.
-N Llamé al aeropuerto, pero nadie contestó. Llamé otra vez. Escuché música durante veinte minutos y luego se cortó. || I rang the airport, but nobody answered. I rang again. I listened to music for twenty minutes and then it cut off.
+N Primero me puse nerviosa. Después me puse más nerviosa. || First I got nervous. Then I got more nervous.
+N Llamé al aeropuerto y preparé la frase número treinta y siete: “Buenos días, tengo un problema con mi equipaje”. Nadie contestó. Escuché música durante veinte minutos y luego se cortó. || I rang the airport and got sentence number thirty-seven ready: “Good morning, I have a problem with my luggage.” Nobody answered. I listened to music for twenty minutes and then it cut off.
+N Llamé otra vez. La misma música. Al final ya me sabía la canción de memoria. || I rang again. The same music. By the end I knew the song by heart.
 
-N En el traje no había ningún nombre. Pero en el bolsillo encontré un sobre. || There was no name in the suit. But in the pocket I found an envelope.
-N Lo abrí con cuidado. Era una invitación de boda. || I opened it carefully. It was a wedding invitation.
+N La maleta seguía abierta sobre la cama. Me pareció que me miraba. || The suitcase was still open on the bed. It seemed to me that it was looking at me.
+N En la maleta no había ningún nombre. Entonces busqué en el traje. En un bolsillo encontré un caramelo de menta. En el otro, un sobre blanco. || There was no name on the suitcase. So I looked in the suit. In one pocket I found a mint sweet. In the other, a white envelope.
+N Un caramelo no es una gran pista, pero me dio una idea de Óscar: una persona amable, con buena boca. || A sweet isn't much of a clue, but it gave me an idea of its owner: a kind person, with fresh breath.
+N Yo no abro las cartas de otras personas. Es una regla muy importante para mí. || I don't open other people's letters. It's a very important rule of mine.
+N La abrí cinco segundos después. || I opened it five seconds later.
 
 N “Rosalía y Efraín se casan el sábado a las cinco de la tarde, en la iglesia de San Pedro. Música: Óscar y su trompeta.” || “Rosalía and Efraín are getting married on Saturday at five in the afternoon, in the church of San Pedro. Music: Óscar and his trumpet.”
+N Y abajo, escrito a mano: “Hermano, sin ti no hay boda. No llegues tarde. Efraín”. || And below, written by hand: “Brother, without you there's no wedding. Don't be late. Efraín.”
+
+N La leí tres veces. En el dibujo de la invitación había dos pájaros y una trompeta pequeña. || I read it three times. In the drawing on the invitation there were two birds and a little trumpet.
+N No decía “música: una banda”. No decía “música: un amigo”. Decía su nombre. Nadie más podía hacer ese trabajo. || It didn't say “music: a band”. It didn't say “music: a friend”. It said his name. Nobody else could do that job.
+
 N Miré el calendario de mi teléfono. Era viernes. || I looked at the calendar on my phone. It was Friday.
 N! ¡La boda era al día siguiente, y yo tenía la trompeta! || The wedding was the next day, and I had the trumpet!
 
-N Me imaginé a los novios en la puerta de la iglesia, sin música. Me imaginé a Óscar en otra habitación, con mi vestido amarillo en la mano. || I pictured the couple at the church door, with no music. I pictured Óscar in another room, with my yellow dress in his hand.
-N Cerré la maleta, me puse los zapatos y bajé a la calle. || I closed the suitcase, put my shoes on and went down to the street.
+N Me imaginé a los novios en la puerta de la iglesia, sin música. Me imaginé a Óscar en otra habitación, con mi vestido amarillo en la mano y cara de tragedia. || I pictured the couple at the church door, with no music. I pictured Óscar in another room, with my yellow dress in his hand and a tragic look on his face.
+N ¿Y si él pensaba que se la robé? ¿Y si la policía buscaba a una jamaicana con una trompeta? No había muchas. || What if he thought I had stolen it? What if the police were looking for a Jamaican woman with a trumpet? There weren't many.
+N Yo podía dejar la maleta en la recepción del hotel y olvidarme del asunto. Era lo más fácil. No tenía que hablar con nadie. || I could leave the suitcase at the hotel reception and forget the whole thing. It was the easiest option. I wouldn't have to talk to anybody.
+N Me gustaba esa idea. Era una idea muy de Marina. || I liked that idea. It was a very Marina idea.
+N Pensé en la playa. Pensé en mi libro, en mi sombrero, en una semana tranquila y sola. Para eso venía, ¿no? || I thought about the beach. I thought about my book, my hat, a quiet week on my own. That's what I had come for, wasn't it?
+N~ Me puse los zapatos. Llegué hasta la puerta. Y volví a leer: “Sin ti no hay boda”. || I put my shoes on. I got as far as the door. And I read it again: “Without you there's no wedding.”
+N Suspiré, tomé la maleta y bajé a la calle. || I sighed, picked up the suitcase and went down to the street.
+N La recepcionista me vio pasar con la maleta. || The receptionist saw me go by with the suitcase.
+N —¿Ya se va, señorita? || “Leaving already, miss?”
+M —No —contesté—. Creo que acabo de llegar. || “No,” I answered. “I think I've only just arrived.”
 
-N Hacía un calor terrible. En la esquina, una señora vendía fruta. Llevaba un vestido de muchos colores y una cesta en la cabeza. || It was terribly hot. On the corner, a lady was selling fruit. She was wearing a dress of many colours and carrying a basket on her head.
+N Hacía un calor terrible. En la esquina, una señora vendía fruta. Llevaba un vestido de muchos colores y una cesta en la cabeza, y caminaba como una reina. || It was terribly hot. On the corner, a lady was selling fruit. She was wearing a dress of many colours and carrying a basket on her head, and she walked like a queen.
+N Los carros paraban para dejarla pasar. Un policía la saludó. Un perro también, a su manera. || Cars stopped to let her pass. A policeman greeted her. So did a dog, in its own way.
+N Preparé mi frase. La repetí tres veces en mi cabeza. Respiré. || I got my sentence ready. I repeated it three times in my head. I took a breath.
 M —Perdone, señora. Busco a un hombre que se llama Óscar y que toca la trompeta. || “Excuse me. I'm looking for a man called Óscar who plays the trumpet.”
 C —Mija, en Cartagena hay más trompetas que semáforos. || “My dear, in Cartagena there are more trumpets than traffic lights.”
-N Entonces le enseñé la invitación. La señora la leyó, me miró de arriba abajo y me dio un trozo de sandía. || Then I showed her the invitation. The lady read it, looked me up and down and gave me a piece of watermelon.
-C —Come y siéntate. Esto va a ser largo. || “Eat and sit down. This is going to take a while.”
-w: el bolsillo = pocket; el sobre = envelope; la boda = wedding; casarse = to get married; los novios = the couple, bride and groom; la esquina = corner; el semáforo = traffic light; la sandía = watermelon
-? ¿Dónde estaba la invitación? | *En el bolsillo del traje | Dentro de la trompeta | En la recepción del hotel
-? ¿Cuándo era la boda? | *El sábado, al día siguiente | El viernes por la noche | El domingo
+
+N Esa respuesta no estaba en mi cuaderno. No supe qué decir. || That answer wasn't in my notebook. I didn't know what to say.
+N Miré al cielo. Miré la fruta. Sentí el mismo calor en la cara que en la clase de Kingston. || I looked at the sky. I looked at the fruit. I felt the same heat in my face as in the class in Kingston.
+N Un “gracias, ya me voy” esperaba en mi boca. Era la frase ochenta y cuatro, y era muy cómoda. || A “thank you, I'm leaving now” was waiting in my mouth. It was sentence eighty-four, and it was very comfortable.
+N Pero la señora no se reía de mí. Esperaba. Tenía todo el tiempo del mundo. || But the lady wasn't laughing at me. She was waiting. She had all the time in the world.
+N Entonces le enseñé la invitación. La señora la leyó, me miró de arriba abajo y vio mi cara, la maleta y mis zapatos, que eran uno negro y uno azul. || So I showed her the invitation. The lady read it, looked me up and down and saw my face, the suitcase and my shoes, one of which was black and the other blue.
+C —¿Quieres encontrar a este hombre antes de mañana a las cinco? || “You want to find this man before five o'clock tomorrow?”
+M —Sí. || “Yes.”
+C —¿En una ciudad de un millón de personas? || “In a city of a million people?”
+M~ —Sí… || “Yes…”
+N Ella cortó un trozo de sandía, me lo puso en la mano y dejó la cesta en el suelo. || She cut a piece of watermelon, put it in my hand and set her basket down on the ground.
+C —Entonces come —dijo—. Esto va a ser largo. || “Then eat,” she said. “This is going to take a while.”
+N Comí. La sandía estaba fría y dulce, y el agua me bajó por el brazo hasta el codo. Era la mejor sandía de mi vida. || I ate. The watermelon was cold and sweet, and the juice ran down my arm to my elbow. It was the best watermelon of my life.
+C —¿Cómo te llamas? —preguntó ella. || “What's your name?” she asked.
+M —Marina. || “Marina.”
+C —Muy bien, Marina. Yo hablo con la gente y tú llevas la maleta. Después cambiamos. || “Very well, Marina. I'll talk to people and you'll carry the suitcase. Then we'll swap.”
+N Yo no sabía todavía que lo decía en serio. || I didn't know yet that she meant it.
+w: el equipaje = luggage; el bolsillo = pocket; el sobre = envelope; la regla = rule; la boda = wedding; los novios = the couple, bride and groom; suspirar = to sigh; la esquina = corner; la cesta = basket; el semáforo = traffic light; la sandía = watermelon
+? ¿Qué escribió Efraín a mano en la invitación? | *Que sin Óscar no había boda | Que la boda era el domingo | Que no necesitaba música
+? ¿Cuál era la solución más fácil para Marina? | *Dejar la maleta en la recepción | Tocar ella en la boda | Volver a Kingston
 ? ¿Qué quería decir la señora con “más trompetas que semáforos”? | *Que había muchos músicos en la ciudad | Que no le gustaba la música | Que el tráfico era malo
 
 # La señora Candelaria | Señora Candelaria | ciudad
-N La señora de la fruta se llamaba Candelaria y conocía a todo el mundo. || The fruit lady was called Candelaria and she knew everybody.
+N La señora de la fruta se llamaba Candelaria y conocía a todo el mundo. Y todo el mundo le tenía un poco de miedo. || The fruit lady was called Candelaria and she knew everybody. And everybody was a little afraid of her.
 
-N Primero me llevó a una barbería. El barbero conocía a tres Óscares. Uno era dentista, otro tenía doce años y el tercero estaba en Bogotá. || First she took me to a barber's. The barber knew three Óscars. One was a dentist, another was twelve and the third was in Bogotá.
-N Después fuimos a una tienda de instrumentos. El dueño miró la trompeta con mucho amor. || Then we went to a musical instrument shop. The owner looked at the trumpet with great love.
-N —Esta trompeta es muy vieja y muy buena —dijo—. Su dueño debe de estar llorando. || “This trumpet is very old and very good,” he said. “Its owner must be crying.”
+N Primero me llevó a una barbería. || First she took me to a barber's.
+C —En una barbería se sabe todo —me explicó—. Los hombres hablan cuando no pueden moverse. || “In a barber's, they know everything,” she explained. “Men talk when they can't move.”
+N Había cinco hombres dentro. Cuando entró Candelaria, los cinco dejaron de hablar y se sentaron mejor, como niños en la escuela. || There were five men inside. When Candelaria came in, all five stopped talking and sat up straight, like children at school.
+C —Buenas tardes. Buscamos a un Óscar. || “Good afternoon. We're looking for an Óscar.”
+N El barbero conocía a tres Óscares. Uno era dentista, otro tenía doce años y el tercero vivía en Bogotá porque no soportaba el calor. || The barber knew three Óscars. One was a dentist, another was twelve and the third lived in Bogotá because he couldn't stand the heat.
+N —¿Y este Óscar cómo es? —me preguntó. || “And what's this Óscar like?” he asked me.
+N Yo saqué uno de los zapatos del número cuarenta y cuatro. || I took out one of the size forty-four shoes.
+M —Es… grande —dije. || “He's… big,” I said.
+N Los cinco hombres miraron el zapato con mucho respeto. || The five men looked at the shoe with great respect.
 
-N Caminamos toda la tarde. Me dolían los pies y la maleta pesaba cada vez más. || We walked all afternoon. My feet hurt and the suitcase got heavier and heavier.
+N Después fuimos a una tienda de instrumentos. El dueño abrió la caja y se quedó sin palabras. Pasó un dedo por el metal, con mucho cuidado. || Then we went to a musical instrument shop. The owner opened the case and was lost for words. He ran a finger along the metal, very carefully.
+N —Esta trompeta tiene más de cincuenta años —dijo—. Mire: aquí hay dos letras, “J. M.”. Y alguien la limpia todos los días. Su dueño debe de estar llorando. || “This trumpet is more than fifty years old,” he said. “Look: there are two letters here, ‘J. M.’. And somebody cleans it every day. Its owner must be crying.”
+N Después me la ofreció. || Then he held it out to me.
+N —¿Quiere probarla? || “Would you like to try it?”
+M! —¡No! —contesté, demasiado rápido. || “No!” I answered, too quickly.
+N Candelaria me miró, pero no dijo nada. Ella guardaba las preguntas como guardaba las monedas: para después. || Candelaria looked at me, but said nothing. She kept questions the way she kept coins: for later.
+N En la calle, me puso la mano en el hombro. || Out in the street, she put her hand on my shoulder.
+C —Ahora me toca a mí llevar la maleta —dijo—. Y a ti te toca hablar. || “Now it's my turn to carry the suitcase,” she said. “And it's your turn to talk.”
+M! —¿A mí? ¡Pero yo no puedo! || “Me? But I can't!”
+C —Claro que no puedes —contestó ella—. Por eso vamos a practicar. || “Of course you can't,” she replied. “That's why we're going to practise.”
+
+N Caminamos toda la tarde. Me dolían los pies y la maleta pesaba cada vez más. Preguntamos en dos bares, en una escuela de baile y en una iglesia. || We walked all afternoon. My feet hurt and the suitcase got heavier and heavier. We asked in two bars, at a dance school and in a church.
+N Yo decía mi frase, la gente me contestaba muy rápido y yo entendía la mitad. Pero con la mitad era suficiente. || I would say my sentence, people would answer me very fast and I would understand half. But half was enough.
+N En la escuela de baile, la profesora no conocía a Óscar, pero me hizo bailar una cumbia entera con la maleta en la mano. En la iglesia, el cura nos dio agua fría y buena suerte. || At the dance school, the teacher didn't know Óscar, but she made me dance a whole cumbia with the suitcase in my hand. In the church, the priest gave us cold water and wished us good luck.
 N Pero también vi las murallas, las puertas de colores y a unos niños que jugaban al fútbol con una naranja. || But I also saw the city walls, the coloured doors and some children playing football with an orange.
-N Y hablé. Hablé con todos. Nunca hablé tanto español en mi vida. || And I talked. I talked to everyone. I've never spoken so much Spanish in my life.
+N Vi a un hombre dormido en una hamaca con un loro en la barriga. El loro no dormía. El loro nos miró y dijo: “¡Buenas!”. || I saw a man asleep in a hammock with a parrot on his belly. The parrot wasn't asleep. The parrot looked at us and said: “Hello there!”
+N Hasta el loro hablaba español sin miedo. || Even the parrot spoke Spanish without fear.
+N Y hablé. Al principio abría el cuaderno antes de cada frase. A las cuatro de la tarde quise abrirlo… || And I talked. At first I opened my notebook before every sentence. At four in the afternoon I went to open it…
+N¬ …y no estaba. Mi cuaderno estaba en la otra maleta. || …and it wasn't there. My notebook was in the other suitcase.
 
-M —¿Por qué me ayuda? —le pregunté a Candelaria—. Usted no me conoce. || “Why are you helping me?” I asked Candelaria. “You don't know me.”
-N Ella puso la cesta en el suelo y se secó la cara. || She put her basket on the ground and wiped her face.
-C~ —Hace muchos años perdí una carta en un autobús —dijo—. Era una carta importante. Un muchacho la encontró y caminó dos horas para dármela. || “Many years ago I lost a letter on a bus,” she said. “It was an important letter. A young man found it and walked two hours to give it to me.”
-M —¿Y qué pasó con el muchacho? || “And what happened to the young man?”
+M! —¡No puedo hablar sin mi cuaderno! || “I can't talk without my notebook!”
+C —Mija —dijo Candelaria—, llevas tres horas hablando sin tu cuaderno. || “My dear,” said Candelaria, “you've been talking without your notebook for three hours.”
+N Era verdad. Abrí la boca y la cerré otra vez. || It was true. I opened my mouth and closed it again.
+N Pensé en el barbero, en el loro, en la cumbia. ¿Cuántos errores cometí esa tarde? Muchos, seguro. ¿Y qué pasó? Nada. Nadie se murió. || I thought about the barber, the parrot, the cumbia. How many mistakes did I make that afternoon? Plenty, for sure. And what happened? Nothing. Nobody died.
+
+N Nos sentamos a descansar cerca del mar. El viento olía a sal y a pescado frito. || We sat down to rest near the sea. The wind smelled of salt and fried fish.
+N Me quité los zapatos, el negro y el azul, y puse los pies en la arena. || I took off my shoes, the black one and the blue one, and put my feet in the sand.
+M —¿Por qué me ayuda? —le pregunté—. Usted no me conoce. || “Why are you helping me?” I asked her. “You don't know me.”
+N Ella se secó la cara y miró las olas. || She wiped her face and looked at the waves.
+C~ —Hace cuarenta y seis años perdí una carta en un autobús. Era para otro hombre, uno que vivía lejos. Un muchacho la encontró y caminó dos horas, con lluvia, para dármela. || “Forty-six years ago I lost a letter on a bus. It was for another man, one who lived far away. A young man found it and walked two hours, in the rain, to give it to me.”
+M —¿Y qué pasó con la carta? || “And what happened to the letter?”
+C —No la mandé nunca. || “I never sent it.”
+M —¿Y con el muchacho? || “And the young man?”
 C! —Me casé con él. || “I married him.”
+N Se levantó y se puso la cesta en la cabeza. || She stood up and put the basket on her head.
+C —A veces, lo que pierdes sabe mejor que tú adónde va. || “Sometimes the thing you lose knows better than you do where it's going.”
 
-N Eran las siete. El cielo estaba naranja y todavía no sabíamos nada de Óscar. || It was seven o'clock. The sky was orange and we still knew nothing about Óscar.
+N Eran las siete. El cielo estaba naranja y todavía no sabíamos nada de Óscar. Faltaban veintidós horas para la boda. || It was seven o'clock. The sky was orange and we still knew nothing about Óscar. There were twenty-two hours to go until the wedding.
 N Entonces sonó mi teléfono. Era un número desconocido. || Then my phone rang. It was an unknown number.
-O! —¿Hola? —dijo un hombre—. ¿Es usted la dueña de un vestido amarillo? || “Hello?” said a man. “Are you the owner of a yellow dress?”
-w: el dueño = owner; llorar = to cry; doler = to hurt; pesar = to weigh, to be heavy; la muralla = city wall; secarse = to dry, to wipe; el muchacho = young man; sonar = to ring
-? ¿A cuántos Óscares conocía el barbero? | *A tres | A uno | A ninguno
+O —¿Hola? —dijo un hombre. Tenía la voz cansada—. ¿Es usted la dueña de un vestido amarillo? || “Hello?” said a man. He sounded tired. “Are you the owner of a yellow dress?”
+w: soportar = to stand, to bear; el dueño = owner; guardar = to keep; la moneda = coin; doler = to hurt; pesar = to weigh, to be heavy; la muralla = city wall; la ola = wave; el muchacho = young man; desconocido = unknown
+? ¿Qué descubrió el dueño de la tienda en la trompeta? | *Dos letras: J. M. | El nombre de Óscar | Una dirección
+? ¿De qué se dio cuenta Marina junto a Candelaria? | *De que podía hablar sin su cuaderno | De que Candelaria era música | De que la boda era el domingo
 ? ¿Por qué ayudaba Candelaria a Marina? | *Porque una vez alguien la ayudó a ella | Porque quería comprar la trompeta | Porque era la madre de Óscar
-? ¿Quién llamó al final? | *El hombre que tenía la maleta de Marina | El taxista | El dueño de la tienda
 
 # Una llamada con problemas | A call with problems | noche
-O! —Encontré su número en un cuaderno —dijo el hombre—. En la primera página dice: “Frases para no morir de hambre”. || “I found your number in a notebook,” the man said. “On the first page it says: ‘Phrases for not starving to death’.”
-N Me puse roja. Era mi cuaderno de español. || I went red. It was my Spanish notebook.
+O —Encontré su número en un cuaderno —dijo el hombre—. En la primera página dice: “Frases para no morir de hambre”. || “I found your number in a notebook,” the man said. “On the first page it says: ‘Phrases for not starving to death’.”
+N Me puse roja hasta las orejas. || I went red to the tips of my ears.
+O —La número doce me gusta mucho —añadió—. “Por favor, ¿este pescado tiene cara?” || “I like number twelve a lot,” he added. “‘Please, does this fish have a face?’”
 M! —¡Óscar! ¿Usted es Óscar? ¡Tengo su trompeta! || “Óscar! Are you Óscar? I have your trumpet!”
 
-N Hubo un silencio. Luego escuché un grito de alegría tan fuerte que Candelaria lo oyó también. || There was a silence. Then I heard a shout of joy so loud that Candelaria heard it too.
-O! —¡Gracias a Dios! ¿Dónde está usted? || “Thank God! Where are you?”
+N~ Hubo un silencio muy largo. || There was a very long silence.
+N Luego escuché un grito de alegría tan fuerte que Candelaria lo oyó también, y dos perros empezaron a ladrar. || Then I heard a shout of joy so loud that Candelaria heard it too, and two dogs began to bark.
+N La gente de la plaza nos miraba. Candelaria les explicó todo a gritos, y en un minuto la plaza entera sabía nuestra historia. || The people in the square were looking at us. Candelaria shouted the whole explanation to them, and within a minute the entire square knew our story.
+O! —¡Gracias a Dios! ¿Está bien? ¿Está seca? ¿Está… sola? || “Thank God! Is it all right? Is it dry? Is it… alone?”
+M —Está perfecta. Está en su caja. Nadie la tocó. || “It's perfect. It's in its case. Nobody has touched it.”
+O —¿Y dónde está usted? || “And where are you?”
 M —En Cartagena, cerca de la torre del reloj. ¿Y usted? || “In Cartagena, near the clock tower. And you?”
 O¬ —En Barranquilla. || “In Barranquilla.”
-N Barranquilla está a dos horas de Cartagena. || Barranquilla is two hours from Cartagena.
+N Candelaria cerró los ojos. Barranquilla está a dos horas de Cartagena. || Candelaria closed her eyes. Barranquilla is two hours from Cartagena.
 
-O —Mi hermana vive aquí —explicó—. Vine a buscarla para ir juntos a la boda. Pero mi carro se rompió hace una hora. || “My sister lives here,” he explained. “I came to pick her up so we could go to the wedding together. But my car broke down an hour ago.”
+O —Mi hermana vive aquí —explicó Óscar—. Vine directo del aeropuerto, para ir juntos a la boda. Abrí la maleta y… bueno, el vestido es muy bonito, pero no es mi número. || “My sister lives here,” Óscar explained. “I came straight from the airport, so we could go to the wedding together. I opened the suitcase and… well, the dress is very pretty, but it isn't my size.”
+O —Llamé al aeropuerto, pero solo escuché una canción. Una canción horrible. || “I rang the airport, but all I heard was a song. A horrible song.”
+M —La conozco —dije—. Tiene tres partes. || “I know it,” I said. “It has three parts.”
+O —Al final abrí su cuaderno y busqué un nombre. Perdone, yo no leo los cuadernos de otras personas. Es una regla. || “In the end I opened your notebook and looked for a name. Forgive me, I don't read other people's notebooks. It's a rule.”
+M —Yo tampoco abro las cartas de otras personas —dije. || “I don't open other people's letters either,” I said.
+N Nos quedamos callados un segundo. Después nos reímos los dos. || We were silent for a second. Then we both laughed.
+M —¡Pues venga! ¡Venga ahora mismo! || “Then come! Come right now!”
+O¬ —Mi carro se rompió hace una hora. Está en el taller. Mejor dicho, está en trozos en el taller. || “My car broke down an hour ago. It's at the garage. Or rather, it's in pieces at the garage.”
 M —¿Y el autobús? || “And the bus?”
 O¬ —El último ya salió. El primero de mañana llega a las cuatro y media, si no hay tráfico. || “The last one has already left. The first one tomorrow gets in at half past four, if there's no traffic.”
 C¬ —En esa carretera siempre hay tráfico —dijo Candelaria. || “There's always traffic on that road,” said Candelaria.
+N Hice la cuenta con los dedos. Dos horas de ida y dos de vuelta. Si salíamos temprano, era posible. Muy justo, pero posible. || I worked it out on my fingers. Two hours there and two hours back. If we left early, it was possible. Very tight, but possible.
+N Pero yo no era de esas personas. Yo estaba de vacaciones. || But I wasn't one of those people. I was on holiday.
+M —Seguro que hay otra trompeta en Cartagena —dije en voz baja. || “I'm sure there's another trumpet in Cartagena,” I said quietly.
 
-N La boda empezaba a las cinco. Nadie habló durante un momento. || The wedding started at five. Nobody spoke for a moment.
-O~ —Efraín es mi mejor amigo —dijo Óscar en voz baja—. Cuando mi padre murió, él vino todos los días a mi casa. Le prometí tocar en su boda. || “Efraín is my best friend,” Óscar said quietly. “When my father died, he came to my house every day. I promised him I'd play at his wedding.”
+N La boda empezaba a las cinco. Nadie habló durante un momento. Se oía el mar. || The wedding started at five. Nobody spoke for a moment. You could hear the sea.
+O —No es solo la boda —dijo Óscar, y su voz cambió—. ¿Vio las letras de la trompeta? || “It isn't only the wedding,” said Óscar, and his voice changed. “Did you see the letters on the trumpet?”
+M —“J. M.” || “‘J. M.’”
+O~ —Joaquín Mendoza. Mi padre. Tocó con ella toda su vida. Cuando él murió, yo no quería hablar con nadie. Y Efraín vino a mi casa todos los días, durante un año. No decía nada. Se sentaba conmigo y ya está. || “Joaquín Mendoza. My father. He played it all his life. When he died, I didn't want to talk to anyone. And Efraín came to my house every day, for a year. He didn't say anything. He just sat with me.”
+O~ —Un día le prometí una cosa: “Cuando te cases, mi padre va a tocar en tu boda”. || “One day I promised him something: ‘When you get married, my father is going to play at your wedding.’”
+N~ Candelaria se quitó las gafas y las limpió con el vestido. Las limpió mucho tiempo. || Candelaria took off her glasses and cleaned them on her dress. She cleaned them for a long time.
+O —Pero no se preocupe —siguió él—. Usted ya hizo mucho. Disfrute de sus vacaciones. || “But don't worry,” he went on. “You've already done a lot. Enjoy your holiday.”
+N Era la salida perfecta. La puerta estaba abierta. “Gracias, ya me voy.” || It was the perfect way out. The door was open. “Thank you, I'm leaving now.”
+N Podía decirla en ese mismo momento. Podía volver al hotel, dormir diez horas y contar esta historia en Kingston como una cosa graciosa. || I could say it that very moment. I could go back to the hotel, sleep ten hours and tell this story in Kingston as something funny.
 
-N Yo miré la maleta. Miré a Candelaria. Y entonces recordé al taxista que hacía cuatro preguntas al mismo tiempo. || I looked at the suitcase. I looked at Candelaria. And then I remembered the taxi driver who asked four questions at once.
-M! —No se mueva de ahí —dije—. Vamos nosotras. || “Don't move from there,” I said. “We're coming to you.”
-w: el cuaderno = notebook; el grito = shout; la alegría = joy; la torre = tower; el reloj = clock, watch; romperse = to break down; la carretera = road, highway; prometer = to promise
-? ¿Cómo encontró Óscar el número de Marina? | *Estaba en su cuaderno de español | Se lo dio el hotel | Estaba en la invitación
-? ¿Por qué no podía Óscar volver a Cartagena? | *Se rompió su carro y no había autobús | No tenía dinero | Estaba enfermo
-? ¿Por qué era tan importante la boda para Óscar? | *Efraín lo ayudó en un momento difícil | Era la boda de su hermana | Le pagaban mucho dinero
+N Yo miré la caja de cuero marrón. Ya no me parecía un animal peligroso. || I looked at the brown leather case. It no longer looked like a dangerous animal to me.
+N Pensé en mi vida. Yo era una persona que nunca llegaba tarde, que nunca hablaba con extraños, que tenía ochenta y cuatro frases perfectas. || I thought about my life. I was a person who was never late, who never spoke to strangers, who had eighty-four perfect sentences.
+N~ Y nadie, nunca, escribió mi nombre en una invitación con las palabras “sin ti no hay boda”. || And nobody, ever, wrote my name on an invitation with the words “without you there's no wedding”.
+N Ninguna de esas frases servía para este momento. Así que inventé una. || None of those sentences was any use at this moment. So I made one up.
+M! —No se mueva de ahí —dije—. ¡Nosotras vamos! || “Don't move from there,” I said. “We're coming!”
+O —¿Quiénes son “nosotras”? || “Who's ‘we’?”
+N Miré a Candelaria. Ella ya estaba en la calle, con un brazo en el aire. || I looked at Candelaria. She was already in the street, with one arm in the air.
+N Un taxi paró delante de nosotras. Dentro había una cara conocida. || A taxi stopped in front of us. There was a familiar face inside.
+D! —¡La señora embarazada! —gritó el taxista—. ¿Ya viene el bebé? || “The pregnant lady!” shouted the taxi driver. “Is the baby coming?”
+w: la oreja = ear; añadir = to add; el grito = shout; la alegría = joy; ladrar = to bark; seco = dry; romperse = to break down; el taller = garage, workshop; la carretera = road, highway; prometer = to promise; el extraño = stranger; servir = to be of use
+? ¿Quién era “J. M.”? | *El padre de Óscar | El dueño de la tienda | El novio
+? ¿Qué hizo Efraín por Óscar? | *Lo acompañó todos los días cuando estaba triste | Le compró la trompeta | Le enseñó a tocar
+? ¿Por qué no podía Óscar volver a tiempo a Cartagena? | *Se rompió su carro y el autobús llegaba muy justo | No tenía dinero | Estaba enfermo
 
 # La carretera | The road | lluvia
-N El taxista se llamaba Wilson. Llegó en cinco minutos y no paró de hablar en dos horas. || The taxi driver was called Wilson. He arrived in five minutes and didn't stop talking for two hours.
-D! —¡Una trompeta, una boda y una jamaicana! —decía—. ¡Mi esposa no me va a creer! || “A trumpet, a wedding and a Jamaican!” he kept saying. “My wife isn't going to believe me!”
+N El taxista se llamaba Wilson. Llegó a las seis de la mañana del sábado, con café, pan y un cojín para mi espalda. || The taxi driver was called Wilson. He came at six on Saturday morning, with coffee, bread and a cushion for my back.
+D —Mi esposa dice que usted no debe viajar en su estado —me dijo—. Pero yo voy a conducir como un ángel. || “My wife says you shouldn't travel in your condition,” he told me. “But I'm going to drive like an angel.”
+M —¿En mi estado? || “In my condition?”
+N Candelaria empezó a reírse y no pudo parar en diez minutos. No me explicó nada. || Candelaria started to laugh and couldn't stop for ten minutes. She didn't explain anything to me.
+N Yo tenía sueño, tenía frío y tenía la trompeta sobre las piernas. No la solté ni un momento. || I was sleepy, I was cold and I had the trumpet on my lap. I didn't let go of it for a moment.
+C —Duerme un poco —me dijo Candelaria. || “Sleep a little,” Candelaria said to me.
+M —No puedo. ¿Y si alguien se lleva la maleta equivocada? || “I can't. What if someone takes the wrong suitcase?”
+N Wilson nos contó su vida. Tenía cuatro hijos, un perro que se llamaba Taxi y una suegra que conducía mejor que él. || Wilson told us the story of his life. He had four children, a dog called Taxi and a mother-in-law who drove better than he did.
 
-N Salimos a las seis de la mañana del sábado. A las siete empezó a llover. A las siete y media, el camino era un río. || We left at six on Saturday morning. At seven it began to rain. By half past seven, the road was a river.
-N Había un camión en medio de la carretera y una fila enorme de carros. Nadie se movía. || There was a lorry in the middle of the road and an enormous line of cars. Nobody was moving.
-D¬ —Esto va para largo —dijo Wilson, y por primera vez se calló. || “This is going to take ages,” said Wilson, and for the first time he fell silent.
+D! —¡Una trompeta, una boda y una jamaicana! —decía Wilson—. ¡Esto no lo va a creer nadie! || “A trumpet, a wedding and a Jamaican!” Wilson kept saying. “Nobody is going to believe this!”
+N A las siete empezó a llover. A las siete y media, el camino era un río. Y a las ocho, Wilson paró el carro. || At seven it began to rain. By half past seven, the road was a river. And at eight, Wilson stopped the car.
+N Había un camión enorme atravesado en medio de la carretera, y delante de nosotros, una fila de carros que no terminaba nunca. || There was a huge lorry right across the middle of the road, and in front of us, a never-ending line of cars.
+D¬ —Esto va para largo —dijo, y por primera vez se calló. || “This is going to take ages,” he said, and for the first time he fell silent.
 
-N Pasó una hora. Pasaron dos. Los niños del carro de al lado lloraban. Un hombre tocaba el claxon sin parar. || One hour went by. Two went by. The children in the next car were crying. A man was honking his horn non-stop.
-N~ Entonces Candelaria me miró. || Then Candelaria looked at me.
-C —¿Tú sabes tocar? || “Do you know how to play?”
-M —Un poco. Tocaba en la banda de mi escuela, en Kingston. Pero hace quince años. || “A bit. I used to play in my school band, in Kingston. But that was fifteen years ago.”
+N Pasó una hora. Pasaron dos. Los niños del carro de al lado lloraban. Un hombre tocaba el claxon sin parar. Otro gritaba al conductor del camión, y el conductor le gritaba a él. || One hour went by. Two went by. The children in the next car were crying. A man was honking his horn non-stop. Another was shouting at the lorry driver, and the driver was shouting back at him.
+N —¡Mueva eso! || “Move that thing!”
+N —¡No puedo, hombre! ¡Está en el barro! || “I can't, man! It's stuck in the mud!”
+N —¡Pues póngale alas! || “Then give it wings!”
+N Llamé a Óscar, pero no había señal. Pensé en él, en la puerta de alguna casa, mirando el reloj igual que yo. || I called Óscar, but there was no signal. I thought of him, at the door of some house, looking at his watch just like me.
+N Candelaria repartió plátanos por las ventanas de los carros. Nadie dejó de gritar, pero ahora gritaban con la boca llena. || Candelaria handed out bananas through the car windows. Nobody stopped shouting, but now they were shouting with their mouths full.
+N Miré el reloj: las diez. Todavía estábamos a una hora de Barranquilla, y después había que volver. || I looked at my watch: ten o'clock. We were still an hour from Barranquilla, and then we had to come back.
 
-N Saqué la trompeta. Estaba fría y brillaba. Cerré los ojos y toqué una canción de Bob Marley, muy despacio y bastante mal. || I took out the trumpet. It was cold and it shone. I closed my eyes and played a Bob Marley song, very slowly and rather badly.
-N El claxon paró. Los niños dejaron de llorar. Una señora bajó la ventana y empezó a cantar. || The horn stopped. The children stopped crying. A woman wound down her window and began to sing.
+N~ Entonces Candelaria sacó la pregunta que guardaba desde el día anterior. || Then Candelaria took out the question she had been keeping since the day before.
+C~ —¿Por qué no quisiste tocarla? || “Why didn't you want to touch it?”
+N Podía decir una mentira. Tenía una muy buena preparada. Pero dije la verdad. || I could have told a lie. I had a very good one ready. But I told the truth.
+M~ —Yo tocaba en la banda de mi escuela, en Kingston. Un día tuvimos un concierto muy importante. Yo tenía un solo. Y me equivoqué. Una nota horrible, delante de quinientas personas. Alguien se rio… y no volví a tocar. || “I used to play in my school band, in Kingston. One day we had a very important concert. I had a solo. And I got it wrong. One horrible note, in front of five hundred people. Someone laughed… and I never played again.”
+C —¿Cuánto tiempo hace de eso? || “How long ago was that?”
+M —Quince años. || “Fifteen years.”
+N Candelaria pensó un momento. || Candelaria thought for a moment.
+C —Mija, ¿y esa persona que se rio? ¿Cómo se llamaba? || “My dear, and that person who laughed? What was their name?”
+N~ Abrí la boca. No lo sabía. No lo supe nunca. || I opened my mouth. I didn't know. I had never known.
+C —Quince años sin música —dijo ella, despacio—, por una persona sin nombre. || “Fifteen years without music,” she said slowly, “because of a person with no name.”
+N No lo dijo con mala intención. Lo dijo como quien cuenta monedas. Pero yo sentí que algo se movía dentro de mí, algo muy pesado, como un camión. || She didn't say it unkindly. She said it like someone counting coins. But I felt something move inside me, something very heavy, like a lorry.
+
+N Fuera, el hombre del claxon seguía. Los niños lloraban más fuerte. || Outside, the man with the horn was still at it. The children were crying louder.
+N Abrí la caja. Saqué la trompeta. Estaba fría y brillaba. Bajé del taxi, bajo la lluvia, y cerré los ojos. || I opened the case. I took out the trumpet. It was cold and it shone. I got out of the taxi, into the rain, and closed my eyes.
+N La primera nota fue horrible. || The first note was horrible.
+N La segunda, también. || So was the second.
+N El hombre del claxon me miró. Todos me miraron. Quise volver al taxi y cerrar la puerta. || The man with the horn looked at me. Everybody looked at me. I wanted to get back into the taxi and close the door.
+N~ Pero ya estaba mojada. Y cuando estás mojada, la lluvia ya no importa. || But I was already wet. And when you're wet, the rain doesn't matter any more.
+N La tercera era de una canción de Bob Marley. || The third was from a Bob Marley song.
+
+N El claxon paró. Los niños dejaron de llorar. Una señora bajó la ventana y empezó a cantar, con la letra equivocada. Me equivoqué cuatro veces más, y nadie se rio. Bueno, sí: se rieron todos, pero de alegría. || The horn stopped. The children stopped crying. A woman wound down her window and began to sing, with the wrong words. I made four more mistakes, and nobody laughed. Well, they did: they all laughed, but with joy.
 N! ¡Cinco minutos después, veinte personas bailaban bajo la lluvia! || Five minutes later, twenty people were dancing in the rain!
 
 N Y uno de los que bailaban era el conductor del camión. || And one of the people dancing was the lorry driver.
-N —Si me ayudan a empujar —gritó—, muevo el camión ahora mismo. || “If you help me push,” he shouted, “I'll move the lorry right now.”
-N Empujamos todos. Nunca estuve tan sucia ni tan feliz. || We all pushed. I've never been so dirty or so happy.
-w: creer = to believe; el camión = lorry, truck; la fila = line, queue; callarse = to go quiet; el claxon = car horn; dejar de = to stop (doing); empujar = to push; sucio = dirty
-? ¿Por qué no se movían los carros? | *Había un camión en medio de la carretera | Había una fiesta | El puente estaba cerrado
-? ¿Dónde aprendió Marina a tocar la trompeta? | *En la banda de su escuela | En Cartagena, con Óscar | En casa, con su padre
+N —¡Si me ayudan a empujar —gritó—, muevo el camión ahora mismo! || “If you help me push,” he shouted, “I'll move the lorry right now!”
+N Empujamos todos. El barro me llegaba a las rodillas. Nunca estuve tan sucia ni tan feliz. || We all pushed. The mud came up to my knees. I've never been so dirty or so happy.
+N Por fin, el camión se movió. La carretera quedó libre. || At last, the lorry moved. The road was clear.
+D! —¡Al carro! —gritó Wilson—. ¡Son las once y cuarto! || “Into the car!” shouted Wilson. “It's a quarter past eleven!”
+w: el cojín = cushion; el estado = state, condition; el camión = lorry, truck; la fila = line, queue; callarse = to go quiet; el claxon = car horn; la mentira = lie; equivocarse = to make a mistake; dejar de = to stop (doing); empujar = to push; el barro = mud; la rodilla = knee
+? ¿Por qué dejó Marina la trompeta? | *Se equivocó en un concierto y alguien se rio | Perdió su instrumento | Su familia no quería
+? ¿Qué le enseña a Marina la pregunta de Candelaria? | *Que esa persona no era importante | Que debe pedir perdón | Que conoce a la persona que se rio
 ? ¿Qué pasó cuando Marina tocó? | *La gente se calmó y empezó a bailar | Llegó la policía | Todos se enojaron
 
 # A las cinco en punto | At five o'clock sharp | mar
 N Encontramos a Óscar en la puerta de una panadería. Era alto, estaba muy pálido y llevaba mi vestido amarillo doblado sobre el brazo, como un bebé. || We found Óscar at the door of a bakery. He was tall, very pale and he had my yellow dress folded over his arm, like a baby.
-N Abrió la maleta, sacó la trompeta y la abrazó. Después me abrazó a mí. || He opened the suitcase, took out the trumpet and hugged it. Then he hugged me.
-O~ —Era de mi padre —dijo. || “It was my father's,” he said.
+N Bajé del carro con la caja en las manos. Él la abrió, tocó las dos letras con un dedo y abrazó la trompeta. Después me abrazó a mí, con barro y todo. || I got out of the car with the case in my hands. He opened it, touched the two letters with a finger and hugged the trumpet. Then he hugged me, mud and all.
+N La gente de la panadería aplaudió. No sabían por qué, pero aplaudieron. || The people in the bakery clapped. They didn't know why, but they clapped.
+O~ —Está mojada —dijo. || “It's wet,” he said.
+M —Es una historia larga. Tengo que pedirle perdón. La toqué. Muy mal. || “It's a long story. I have to apologise. I played it. Very badly.”
+N Él sonrió por primera vez. || He smiled for the first time.
+O —Mi padre también la tocó mal, al principio. Yo, los primeros diez años. || “My father played it badly too, at first. And so did I, for the first ten years.”
+N Me devolvió el cuaderno. Había una página nueva, escrita con otra letra: “Frase número doce, corregida: no pregunte si el pescado tiene cara. Pregunte si está rico”. || He gave me back my notebook. There was a new page, in different handwriting: “Sentence number twelve, corrected: don't ask if the fish has a face. Ask if it's tasty.”
 
 N No había tiempo para más. Subimos todos al taxi: Óscar, su hermana, Candelaria, la fruta, dos maletas negras y yo. || There was no time for more. We all got into the taxi: Óscar, his sister, Candelaria, the fruit, two black suitcases and me.
-D! —¡Agárrense! —gritó Wilson. || “Hold on!” shouted Wilson.
+D! —¡Agárrense! —gritó Wilson—. ¡Hoy el ángel tiene prisa! || “Hold on!” shouted Wilson. “Today the angel is in a hurry!”
+N Corrimos contra el reloj. La hermana de Óscar limpiaba los zapatos blancos. Candelaria me limpiaba la cara con una toalla. Óscar practicaba, sin sonido, solo con los dedos. || We raced against the clock. Óscar's sister cleaned the white shoes. Candelaria cleaned my face with a towel. Óscar practised, with no sound, only with his fingers.
+N A las tres pasamos por el sitio del camión. A las cuatro vimos el mar. A las cuatro y media, Cartagena entera estaba en la calle y no se movía nadie. || At three we passed the spot where the lorry had been. At four we saw the sea. At half past four, the whole of Cartagena was out in the streets and nobody was moving.
+D¬ —Tráfico —dijo Wilson, como quien dice el nombre de un enemigo. || “Traffic,” said Wilson, the way you say the name of an enemy.
+N Candelaria sacó la cabeza por la ventana. || Candelaria put her head out of the window.
+C! —¡Déjenos pasar, Ramiro, que llevamos la música de la boda! ¡Y tú, Nelson, mueve esa moto, que conozco a tu madre! || “Let us through, Ramiro, we've got the wedding music! And you, Nelson, move that motorbike, I know your mother!”
+N! ¡Y la calle se abrió como el mar en la Biblia! || And the street opened up like the sea in the Bible!
 
-N Llegamos a la iglesia a las cinco menos dos minutos. Óscar se cambió en el taxi. Mi pelo parecía un nido y tenía barro hasta en las orejas. || We got to the church at two minutes to five. Óscar changed in the taxi. My hair looked like a nest and I had mud even in my ears.
+N Llegamos a la iglesia a las cinco menos dos minutos. Óscar se cambió en el taxi. Mi pelo parecía un nido y tenía barro hasta en las orejas. || We got to the church at two minutes to five. Óscar changed in the taxi. My hair looked like a nest and I even had mud in my ears.
 M¬ —Yo espero aquí fuera —dije—. Mire cómo estoy. || “I'll wait out here,” I said. “Look at the state of me.”
 C! —Tú tienes un vestido amarillo —contestó Candelaria—. Y diez segundos. || “You have a yellow dress,” Candelaria replied. “And ten seconds.”
 
-N~ Dentro de la iglesia hacía fresco y olía a flores. El novio miraba la puerta. Estaba solo y parecía triste. || Inside the church it was cool and smelled of flowers. The groom was looking at the door. He was alone and he looked sad.
+N~ Dentro de la iglesia hacía fresco y olía a flores. El novio miraba la puerta. Todos los músicos estaban allí, menos uno. || Inside the church it was cool and smelled of flowers. The groom was looking at the door. All the musicians were there, except one.
 N Entonces sonó la primera nota. || Then the first note rang out.
-N Efraín se dio la vuelta y vio a su amigo. Los dos lloraron, pero Óscar no dejó de tocar. || Efraín turned round and saw his friend. They both cried, but Óscar didn't stop playing.
+N Era una nota limpia, larga, dorada. Salió de la puerta y llegó hasta el techo. Efraín se dio la vuelta y vio a su amigo. Los dos lloraron, pero Óscar no dejó de tocar. || It was a clean, long, golden note. It came from the door and rose to the roof. Efraín turned round and saw his friend. They both cried, but Óscar didn't stop playing.
+N En la primera fila, una señora mayor se puso una mano en la boca. Era la madre de Óscar. Ella conocía ese sonido. Lo escuchó todas las mañanas durante cuarenta años. || In the front row, an elderly lady put a hand to her mouth. It was Óscar's mother. She knew that sound. She had heard it every morning for forty years.
+N~ Y yo pensé: Joaquín Mendoza está tocando en la boda de Efraín. || And I thought: Joaquín Mendoza is playing at Efraín's wedding.
 
-N Esa noche bailé hasta las tres de la mañana. Comí de todo, hablé con todos y no entendí la mitad de los chistes, pero me reí de todos. || That night I danced until three in the morning. I ate everything, talked to everyone and didn't understand half the jokes, but I laughed at all of them.
-N Cuando me despedí, Óscar me dio un sobre pequeño. || When I said goodbye, Óscar gave me a small envelope.
-N Lo abrí en el avión, de vuelta a casa. Había una cinta roja y una nota. || I opened it on the plane, on the way home. There was a red ribbon and a note.
+N Esa noche bailé hasta las tres de la mañana. Hablé con todos. Cometí por lo menos cien errores, y con cada uno hice un amigo. || That night I danced until three in the morning. I talked to everyone. I made at least a hundred mistakes, and with each one I made a friend.
+N Le dije a un señor que su sopa estaba muy guapa. Le pregunté a la novia cuántos años duraba la iglesia. Nadie me corrigió. Me llenaron el plato. || I told a gentleman that his soup was very handsome. I asked the bride how many years the church lasted. Nobody corrected me. They filled my plate.
+N En un momento, Óscar bajó del escenario y me puso la trompeta en las manos. || At one point, Óscar came down from the stage and put the trumpet in my hands.
+O~ —Una canción —dijo—. La de la lluvia. || “One song,” he said. “The one from the rain.”
+N Miré las letras: “J. M.”. Miré a toda aquella gente. Y toqué. Me equivoqué dos veces. Fueron dos errores preciosos. || I looked at the letters: “J. M.” I looked at all those people. And I played. I made two mistakes. They were two lovely mistakes.
+N A medianoche, Wilson me presentó a su esposa. Ella me dio un regalo: unos zapatos de bebé, blancos, pequeñísimos. || At midnight, Wilson introduced me to his wife. She gave me a present: a pair of baby shoes, white and tiny.
+M —Son preciosos —dije—, pero… ¿para quién son? || “They're lovely,” I said, “but… who are they for?”
+N Y entonces Candelaria, por fin, me explicó qué significa “embarazada”. || And then Candelaria, at last, explained to me what “embarazada” means.
+N! ¡Me reí tanto que tuve que sentarme en el suelo! || I laughed so much that I had to sit down on the floor!
+
+N Cuando me despedí, Óscar me dio un sobre. Lo abrí en el avión, de vuelta a casa. Dentro había una cinta roja y una nota. || When I said goodbye, Óscar gave me an envelope. I opened it on the plane, on the way home. Inside there was a red ribbon and a note.
 N~ “Para tu maleta. Así no la pierdes. O mejor: no la pongas, y piérdela otra vez.” || “For your suitcase. So you don't lose it. Or better: don't put it on, and lose it again.”
-w: pálido = pale; doblado = folded; abrazar = to hug; agarrarse = to hold on; el nido = nest; el barro = mud; darse la vuelta = to turn round; el chiste = joke; despedirse = to say goodbye
-? ¿De quién era la trompeta antes? | *Del padre de Óscar | Del novio | De Candelaria
-? ¿A qué hora llegaron a la iglesia? | *Casi a las cinco | A las tres | Después de la boda
+N Abrí mi cuaderno por la primera página y escribí la frase número ochenta y cinco. No sé si es perfecta. || I opened my notebook at the first page and wrote sentence number eighty-five. I don't know if it's perfect.
+N “A veces, la maleta equivocada es la buena.” || “Sometimes the wrong suitcase is the right one.”
+w: pálido = pale; doblado = folded; abrazar = to hug; al principio = at first; agarrarse = to hold on; tener prisa = to be in a hurry; el enemigo = enemy; el nido = nest; darse la vuelta = to turn round; por lo menos = at least; el regalo = present; despedirse = to say goodbye
+? ¿Cómo pasaron por el tráfico de Cartagena? | *Candelaria habló con la gente que conocía | Fueron a pie | Llamaron a la policía
+? ¿Por qué le regalaron a Marina unos zapatos de bebé? | *Porque creían que estaba embarazada | Porque era su cumpleaños | Porque Rosalía tenía un hijo
 ? ¿Qué quería decir la nota de Óscar? | *Que le gustaría verla otra vez | Que quería su maleta | Que estaba enojado con ella

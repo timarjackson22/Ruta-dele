@@ -3,6 +3,7 @@ Line format:  WHO[mood] Spanish || English      WHO = N (narrator) or a code fro
 A blank line starts a new paragraph. A line that starts with «—» is speech: —speech —narrator's words—. speech"""
 import re, os, json
 D = os.path.dirname(os.path.abspath(__file__)); SC = {"noche", "ciudad", "cafe", "lluvia", "mar"}
+PACE = {"a1": .8, "a2": .87, "b1": .94, "b2": 1, "c1": 1, "c2": 1}
 def book(p):
     b = {"cast": [], "ch": []}; ch = None; gap = True; was = False
     for n, l in enumerate(open(p, encoding="utf-8").read().split("\n"), 1):
@@ -23,6 +24,10 @@ def book(p):
             assert m[1] == "N" or m[1] in [c[0] for c in b["cast"]], at + "unknown speaker"; assert not re.search("[«»]", l), at
             sp = m[3].startswith("—"); ch["l"].append([m[1], m[2], m[3], m[4], 1 if gap or sp or was else 0]); gap = False; was = sp  # speech always has a paragraph of its own
     assert len(b["ch"]) == 6 and all(len(c["q"]) == 3 and 7 <= len(c["w"]) <= 12 and len(c["l"]) >= 7 for c in b["ch"]), p
+    # v470: every chapter runs 5 to 7 minutes as narrated at 1× (letters and pauses at the level's pace)
+    for c in b["ch"]:
+        u = sum(sum(6 if x in ".!?…;:" else 3 if x == "," else .6 if x == " " else 1 for x in l[2]) * .068 / PACE[b["lvl"]] + .3 + (.35 if l[4] else 0) for l in c["l"]) / 60
+        assert 4.75 <= u <= 7.2, "%s «%s» runs %.1f minutes, not 5 to 7" % (os.path.basename(p), c["t"], u)
     # a word in the list must really be in its chapter (its stem, for verbs)
     for c in b["ch"]:
         T = " ".join(x[2] for x in c["l"]).lower()

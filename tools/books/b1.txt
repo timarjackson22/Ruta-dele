@@ -13,148 +13,303 @@
 @cast V | El alcalde | M | The mayor, a busy man
 
 # Línea tres | Line three | noche
-N Trabajo de noche en Radio Niebla, la emisora más pequeña de la montaña. || I work nights at Radio Niebla, the smallest station in the mountains.
-N Entre las once y la una pongo boleros, leo cartas y hablo del tiempo. Calculo que me escuchan unas cuarenta personas, contando a mi madre. || Between eleven and one I play boleros, read letters and talk about the weather. I reckon about forty people listen to me, counting my mother.
+N La primera vez que Aurora me dijo el futuro, me reí de ella delante de todo el pueblo. || The first time Aurora told me the future, I laughed at her in front of the whole town.
+N Todavía me da vergüenza. Pero hay que contar las cosas como fueron. || I'm still ashamed of it. But you have to tell things the way they happened.
 
-N El estudio tiene tres líneas de teléfono. La uno funciona. La dos, a veces. La tres no ha sonado nunca. || The studio has three phone lines. Line one works. Line two, sometimes. Line three has never rung.
+N Me llamo Julián y trabajo de noche en Radio Niebla, la emisora más pequeña de la montaña. Entre las once y la una pongo boleros, leo cartas y hablo del tiempo. Calculo que me escuchan unas cuarenta personas, contando a mi madre. || My name is Julián and I work nights at Radio Niebla, the smallest station in the mountains. Between eleven and one I play boleros, read letters and talk about the weather. I reckon about forty people listen to me, counting my mother.
+N Elegí la noche porque de noche nadie hace preguntas. La gente que está despierta a esas horas quiere compañía, no conversación. Yo tampoco soy muy hablador, aunque parezca raro en un locutor. Hablo para que no haya silencio. Es distinto. || I chose the night because at night nobody asks questions. People who are awake at that hour want company, not conversation. I'm not very talkative either, though that may seem odd in a radio host. I talk so that there won't be any silence. It's a different thing.
+N Mi pueblo está al fondo de un valle, entre un río y un cerro. El río nos da el agua, el cerro nos da la sombra, y hace mucho que nadie les da las gracias. || My town lies at the bottom of a valley, between a river and a hill. The river gives us water, the hill gives us shade, and it's a long time since anyone thanked them.
+
+N El estudio es un cuarto sin ventanas con una mesa, dos micrófonos y una cafetera que tiene más años que yo. En la pared hay un reloj, un calendario del banco y tres teléfonos negros, uno para cada línea. || The studio is a windowless room with a table, two microphones and a coffee maker that is older than I am. On the wall there's a clock, a calendar from the bank and three black telephones, one for each line.
+N La uno funciona. La dos, a veces. La tres no había sonado nunca. Petra, la directora, dice que la pusieron antes de que ella llegara y que nadie sabe adónde va. || Line one works. Line two, sometimes. Line three had never rung. Petra, the station manager, says it was put in before she arrived and that nobody knows where it goes.
+N Yo la usaba para colgar el paraguas. || I used it to hang my umbrella on.
+
 N~ Hasta aquel lunes de octubre. || Until that Monday in October.
+N Llevaba tres semanas lloviendo, pero esa noche, por fin, el cielo estaba limpio. Acababa de leer una carta de una señora que quería vender un piano. Faltaba un minuto para la medianoche. Me levanté a buscar un disco y entonces vi algo rojo con el rabillo del ojo. || It had been raining for three weeks, but that night, at last, the sky was clear. I had just read a letter from a lady who wanted to sell a piano. It was a minute to midnight. I got up to look for a record, and then I saw something red out of the corner of my eye.
+N Al salir de casa había visto las estrellas y me había dejado el abrigo. Todo parecía tranquilo. Es curioso: los días importantes nunca avisan. O avisan, pero de otra manera. || On leaving home I had seen the stars and left my coat behind. Everything seemed calm. It's a funny thing: the days that matter never give you any warning. Or they do, but in a different way.
+N Era una luz. Una luz pequeña, debajo del paraguas. || It was a light. A small light, under the umbrella.
+N~ Línea tres. || Line three.
 
-N Faltaba un minuto para la medianoche cuando se encendió la luz roja. Línea tres. || It was a minute to midnight when the red light came on. Line three.
+N Miré la luz como se mira a un muerto que abre los ojos. Quité el paraguas. Descolgué. || I looked at the light the way you look at a dead man who opens his eyes. I took away the umbrella. I picked up.
+N Durante un segundo solo oí ruido. Estuve a punto de colgar. || For a second I heard only noise. I was about to hang up.
 J —Radio Niebla, buenas noches. ¿Con quién hablo? || “Radio Niebla, good evening. Who am I speaking to?”
-N Al otro lado se oía algo parecido a la lluvia, aunque esa noche no llovía. || On the other end I could hear something like rain, although it wasn't raining that night.
-A —Con Aurora —dijo una mujer. Tenía una voz tranquila, de persona mayor—. ¿Podría usted dar un aviso? || “With Aurora,” said a woman. She had a calm voice, the voice of an older person. “Could you give out a notice?”
+N Al otro lado se oía algo parecido a la lluvia. Pero esa noche, como he dicho, no llovía. || On the other end I could hear something like rain. But that night, as I've said, it wasn't raining.
+A —Con Aurora —dijo una mujer. Tenía una voz tranquila, de persona mayor, una voz que no tenía ninguna prisa—. ¿Podría usted dar un aviso? || “With Aurora,” said a woman. She had a calm voice, the voice of an older person, a voice in no hurry at all. “Could you give out a notice?”
+N La gente mayor suele llamar para hablar. Llaman por el tiempo y acaban contándote su boda. Pero ella no quería charlar. Hablaba como quien lee una lista. || Older people usually call to talk. They ring about the weather and end up telling you about their wedding. But she didn't want to chat. She spoke like someone reading out a list.
 J —Claro. Dígame. || “Of course. Go ahead.”
+N Esperaba lo de siempre: un perro perdido, una misa, un cumpleaños. || I was expecting the usual: a lost dog, a Mass, a birthday.
 A¬ —Dígale a la gente que no deje los carros junto al muro de la escuela. Mañana, antes del mediodía, ese muro se va a caer. || “Tell people not to leave their cars next to the school wall. Tomorrow, before noon, that wall is going to fall down.”
 
-N Me reí. Lo reconozco: me reí en directo. || I laughed. I admit it: I laughed on air.
-J —¿Y cómo lo sabe, señora? || “And how do you know that, ma'am?”
-A~ —Porque nadie mira, joven. Buenas noches. || “Because nobody looks, young man. Good night.”
+N Y entonces me reí. En directo. Una risa corta y tonta que oyeron cuarenta personas, contando a mi madre. || And that's when I laughed. Live on air. A short, silly laugh that was heard by forty people, counting my mother.
+J —Ese muro lleva ahí ochenta años, señora. ¿Cómo sabe que se va a caer mañana? || “That wall has been there for eighty years, ma'am. How do you know it's going to fall down tomorrow?”
+N Ella no se enfadó. Eso fue lo peor. || She didn't get angry. That was the worst part.
+A~ —Porque nadie mira, joven —dijo—. Buenas noches. || “Because nobody looks, young man,” she said. “Good night.”
 
-N La luz roja se apagó. Puse un bolero, me tomé el café frío y me olvidé del asunto. || The red light went out. I put on a bolero, drank my cold coffee and forgot about it.
-N A las once y veinte de la mañana siguiente me despertó un ruido enorme, como si alguien hubiera dejado caer una montaña. || At twenty past eleven the next morning I was woken by an enormous noise, as if someone had dropped a mountain.
-N Me asomé a la ventana en pijama. Donde antes estaba el muro de la escuela solo había polvo. || I leaned out of the window in my pyjamas. Where the school wall used to be there was only dust.
-w: la emisora = radio station; encenderse = to come on, to light up; el aviso = notice, warning; el muro = wall (outside); en directo = live, on air; el asunto = matter; asomarse = to lean out, to look out; el polvo = dust
+N La luz roja se apagó. Me quedé un momento con el teléfono en la mano. La lluvia que no era lluvia había desaparecido. || The red light went out. I stood for a moment with the phone in my hand. The rain that wasn't rain had disappeared.
+N Quise llamar a la compañía telefónica, pero a esas horas no contesta nadie. Quise apuntar la hora, y no encontré el lápiz. Al final hice lo que hago siempre que algo me preocupa: poner música encima. || I thought of calling the phone company, but nobody answers at that hour. I thought of writing down the time, and I couldn't find my pencil. In the end I did what I always do when something worries me: put music on top of it.
+J —Bueno, amigos —dije al micrófono—, ya lo han oído. Mañana, cuidado con los muros. || “Well, friends,” I said into the microphone, “you heard her. Watch out for walls tomorrow.”
+N Puse un bolero, me tomé el café frío y me olvidé del asunto. A la una cerré la emisora y volví a casa por la calle de la escuela. Pasé junto al muro. Me pareció igual que siempre. || I put on a bolero, drank my cold coffee and forgot about it. At one I locked up the station and walked home along the school street. I went past the wall. It looked the same as ever to me.
+N~ Bueno. Quizás un poco cansado. || Well. Maybe a little tired.
+
+N Dormí mal. Soñé con un teléfono que sonaba debajo del agua. || I slept badly. I dreamt of a telephone ringing under water.
+N! ¡A las once y veinte de la mañana me despertó un ruido enorme, como si alguien hubiera dejado caer una montaña! || At twenty past eleven in the morning I was woken by an enormous noise, as if someone had dropped a mountain!
+N Las ventanas temblaron. Todos los perros del pueblo empezaron a ladrar al mismo tiempo. Me asomé a la calle en pijama. La gente salía de las tiendas y miraba hacia el mismo lado. || The windows shook. Every dog in town started barking at once. I leaned out into the street in my pyjamas. People were coming out of the shops and looking in the same direction.
+N Al final de la calle, donde antes estaba el muro de la escuela, solo había polvo. || At the end of the street, where the school wall used to be, there was only dust.
+N~ Y detrás del polvo, poco a poco, el patio donde yo había jugado de niño. || And behind the dust, little by little, the playground where I had played as a child.
+w: dar vergüenza = to make ashamed; la emisora = radio station; el locutor = radio host; el paraguas = umbrella; descolgar = to pick up (the phone); el aviso = notice, warning; el muro = wall (outside); en directo = live, on air; el asunto = matter; asomarse = to lean out, to look out; el polvo = dust
 ? ¿Qué tenía de extraño la llamada? | *Venía de una línea que nunca había sonado | Era de su madre | Venía de otro país
-? ¿Cómo reaccionó Julián al aviso de Aurora? | *No se lo tomó en serio | Llamó a la policía | Movió su carro
-? ¿Qué pasó al día siguiente? | *El muro de la escuela se cayó | Empezó a llover | Cerraron la emisora
+? ¿Por qué trabaja Julián de noche? | *Porque de noche nadie hace preguntas | Porque le pagan más | Porque se lo pidió Petra
+? ¿Cómo reaccionó Julián al aviso de Aurora? | *Se rio de ella en directo | Llamó a la policía | Movió su carro
 
 # Tres avisos | Three warnings | ciudad
 N No hubo heridos. Era martes de fiesta y la escuela estaba vacía. || Nobody was hurt. Tuesday was a holiday and the school was empty.
-N Petra, la directora de la emisora, me esperaba sentada en mi silla. || Petra, the station manager, was waiting for me, sitting in my chair.
+N Pero tampoco había carros. Eso fue lo primero que vi cuando llegué corriendo, todavía con los zapatos sin atar. Un día de fiesta, esa calle siempre está llena. Aquella mañana, no. || But there were no cars either. That was the first thing I saw when I came running up, my shoes still untied. On a holiday, that street is always full. That morning, it wasn't.
+N Alguien me había escuchado. O mejor dicho: alguien la había escuchado a ella. || Somebody had listened to me. Or rather, somebody had listened to her.
 
+N El director de la escuela estaba sentado en una piedra, blanco de polvo. || The headmaster was sitting on a stone, white with dust.
+N —Anoche moví mi carro —me dijo—. Me levanté de la cama, en pijama, y lo moví. No sé por qué. Me sentí ridículo. || “Last night I moved my car,” he told me. “I got out of bed, in my pyjamas, and I moved it. I don't know why. I felt ridiculous.”
+N Me agarró del brazo. || He took hold of my arm.
+N —¿Va a llamar otra vez? || “Is she going to call again?”
+
+N Petra me esperaba en la emisora, sentada en mi silla. Petra es una mujer práctica. Sabe arreglar una antena con un tenedor y solo cree en lo que puede tocar. || Petra was waiting for me at the station, sitting in my chair. Petra is a practical woman. She can fix an aerial with a fork and she only believes in what she can touch.
 P —La mitad del pueblo oyó esa llamada —dijo—, y la otra mitad dice que la oyó. ¿Quién es? || “Half the town heard that call,” she said, “and the other half says they heard it. Who is she?”
 J —No tengo ni idea. || “I have no idea.”
 P! —Pues averígualo. Y si vuelve a llamar, que no cuelgue. || “Well, find out. And if she calls again, don't let her hang up.”
+N Miró el teléfono negro, el de la línea tres, y con un dedo le quitó el polvo. || She looked at the black telephone, the one for line three, and wiped the dust off it with one finger.
+P¬ —Y no cuelgues ahí el paraguas. || “And don't hang your umbrella there.”
 
-N Volvió a llamar el miércoles. A la misma hora, por la misma línea, con la misma lluvia de fondo. || She called again on Wednesday. At the same time, on the same line, with the same rain in the background.
+N Aurora llamó el miércoles. A la misma hora, por la misma línea, con la misma lluvia de fondo. || Aurora called on Wednesday. At the same time, on the same line, with the same rain in the background.
+N Esta vez no me reí. Esta vez había apuntado siete preguntas en un papel. No me dejó hacer ninguna. || This time I didn't laugh. This time I had written down seven questions on a piece of paper. She didn't let me ask any of them.
+N Petra estaba a mi lado, con los brazos cruzados, mirando la luz como si fuera a morderla. || Petra was beside me, with her arms folded, watching the light as if it were going to bite her.
 A —Que nadie beba agua del pozo de la plaza hasta el domingo —dijo—. Va a salir marrón. || “Nobody should drink water from the well in the square until Sunday,” she said. “It's going to come out brown.”
-N El jueves por la mañana, el agua del pozo salió marrón. || On Thursday morning, the water from the well came out brown.
+J! —¡Espere! ¿Quién es usted? ¿Desde dónde llama? || “Wait! Who are you? Where are you calling from?”
+N Ya había colgado. || She had already hung up.
+N El jueves, a las seis de la mañana, había más de treinta personas alrededor del pozo. Nadie hablaba. El cura bajó el cubo, lo subió despacio y lo puso en el suelo. || On Thursday, at six in the morning, there were more than thirty people around the well. Nobody spoke. The priest lowered the bucket, pulled it up slowly and set it on the ground.
+N~ El agua era del color del café con leche. || The water was the colour of milky coffee.
+N Alguien dijo que era un milagro. Otro dijo que era una maldición. El dueño del bar dijo que, en todo caso, él vendía agua en botellas. || Somebody said it was a miracle. Someone else said it was a curse. The owner of the bar said that, in any case, he sold bottled water.
 
-N El viernes avisó de que las vacas de los Quintero se escaparían. Se escaparon. || On Friday she warned that the Quinteros' cows would escape. They did.
-N A esas alturas, mi programa ya no tenía cuarenta oyentes. Lo escuchaban hasta en el pueblo de al lado. || By then my programme no longer had forty listeners. They were listening even in the next town.
+N El viernes avisó de que las vacas de los Quintero se escaparían antes del amanecer. Los Quintero se rieron mucho. El sábado encontraron a una de sus vacas en la puerta del banco, mirando su reflejo en el cristal. || On Friday she warned that the Quinteros' cows would escape before dawn. The Quinteros laughed a lot. On Saturday they found one of their cows at the door of the bank, looking at her reflection in the glass.
+N A partir de ese día, los Quintero dejaron de reírse y empezaron a escuchar la radio con el sombrero en la mano, como en misa. || From that day on, the Quinteros stopped laughing and began to listen to the radio with their hats in their hands, as if they were at Mass.
 
-N Unos decían que Aurora era una santa. Otros, que era una bruja. El panadero aseguraba que era un fantasma y vendía unas galletas con su nombre. || Some said Aurora was a saint. Others, that she was a witch. The baker insisted she was a ghost and sold biscuits with her name on them.
+N A esas alturas, mi programa ya no tenía cuarenta oyentes. Lo escuchaban hasta en el pueblo de al lado. A medianoche se paraban los juegos de dominó y las madres sacaban las sillas a la puerta. || By then my programme no longer had forty listeners. They were listening even in the next town. At midnight the domino games would stop and mothers would bring their chairs out to the door.
+N Hasta entonces, si un día yo faltaba, no lo notaba nadie. Ahora el cartero me traía sacos de cartas y los niños me seguían por la calle. No dormía bien. || Until then, if I missed a day, nobody noticed. Now the postman was bringing me sacks of letters and children followed me down the street. I wasn't sleeping well.
+N Unos decían que Aurora era una santa. Otros, que era una bruja. El panadero aseguraba que era el fantasma de su tía y vendía unas galletas con su nombre. Un señor muy serio me mandó una carta para pedirle el número de la lotería. || Some said Aurora was a saint. Others, that she was a witch. The baker insisted she was the ghost of his aunt and sold biscuits with her name on them. One very serious gentleman sent me a letter to ask her for the lottery number.
+N Yo también tenía mi teoría, y no me gustaba. Pensaba que Aurora hacía caer las cosas ella misma. Pero ¿cómo tira un muro una señora mayor? ¿Y cómo se convence a una vaca? || I had my theory too, and I didn't like it. I thought Aurora was making things fall down herself. But how does an elderly lady knock down a wall? And how do you talk a cow into anything?
 P¬ —Yo no creo en fantasmas —dijo Petra—. Un fantasma no necesita teléfono. || “I don't believe in ghosts,” said Petra. “A ghost doesn't need a phone.”
 
-N Tenía razón. Así que el lunes, cuando se encendió la luz roja, no le pregunté qué iba a pasar. || She was right. So on Monday, when the red light came on, I didn't ask her what was going to happen.
+N Tenía razón. Pero mi madre no se reía. El domingo, mientras comíamos, dejó el tenedor en el plato. || She was right. But my mother wasn't laughing. On Sunday, while we were having lunch, she put her fork down on her plate.
+N —Esa voz… —dijo—. Yo he oído esa voz antes. || “That voice…” she said. “I've heard that voice before.”
+J —¿Dónde? || “Where?”
+N Se levantó y se puso a lavar los platos, aunque todavía no habíamos terminado. || She stood up and began to wash the dishes, although we hadn't finished yet.
+N —No me acuerdo —contestó. || “I don't remember,” she answered.
+N~ Mi madre miente muy mal. || My mother is a very bad liar.
+
+N Así que el lunes, cuando se encendió la luz roja, rompí el papel de las preguntas. Solo hice una. || So on Monday, when the red light came on, I tore up my piece of paper with the questions. I asked only one.
 J~ —Aurora —le dije—, ¿por qué me llama a mí? || “Aurora,” I said to her, “why do you call me?”
-N~ Pasaron cinco segundos. En la radio, cinco segundos son una eternidad. || Five seconds went by. On the radio, five seconds are an eternity.
+N~ Pasaron cinco segundos. En la radio, cinco segundos son una eternidad. Se oía aquella lluvia, constante, muy cerca. || Five seconds went by. On the radio, five seconds are an eternity. You could hear that rain, constant, very close.
 A~ —Porque usted está despierto —contestó—. Y porque la última vez que avisé a alguien durante el día, no quiso escucharme. || “Because you're awake,” she answered. “And because the last time I warned someone during the day, he wouldn't listen to me.”
-w: el herido = injured person; averiguar = to find out; colgar = to hang up; de fondo = in the background; el pozo = well; escaparse = to escape; el oyente = listener; la bruja = witch; el fantasma = ghost
-? ¿Por qué no hubo heridos? | *Era fiesta y la escuela estaba vacía | Todos habían oído el aviso | El muro era pequeño
+J —¿Y qué pasó? || “And what happened?”
+N Escuché su respiración. Me pareció que iba a decir algo más, algo importante. || I listened to her breathing. I had the feeling she was going to say something else, something important.
+A¬ —Pregúnteselo a su madre —dijo. || “Ask your mother,” she said.
+N Y la luz roja se apagó. || And the red light went out.
+w: el herido = injured person; averiguar = to find out; colgar = to hang up; to hang; de fondo = in the background; el pozo = well; el cubo = bucket; el amanecer = dawn; a esas alturas = by then; el oyente = listener; la bruja = witch; el fantasma = ghost; mentir = to lie
+? ¿Qué significa que no hubiera carros junto al muro? | *Que alguien había hecho caso del aviso | Que la calle estaba cerrada | Que los carros quedaron debajo
 ? ¿Por qué no cree Petra que Aurora sea un fantasma? | *Porque un fantasma no necesitaría un teléfono | Porque la conoce | Porque los fantasmas no hablan
-? Según Aurora, ¿por qué llama a Julián? | *Porque está despierto y puede escucharla | Porque es su nieto | Porque Petra se lo pidió
+? ¿Qué sospecha Julián de su madre? | *Que sabe quién es Aurora | Que ella hace las llamadas | Que está enferma
 
 # El cable | The cable | lluvia
-N Si quieres encontrar una voz, tienes que seguir el cable. Me lo dijo el técnico de la compañía telefónica, que era mi primo. || If you want to find a voice, you have to follow the cable. The phone company technician, who was my cousin, told me that.
-N La línea tres no salía del pueblo. Subía por el camino viejo, junto al río, y terminaba en un sitio que ya no aparecía en los mapas. || Line three didn't leave the area. It went up the old road, beside the river, and ended at a place that no longer appeared on the maps.
+N Mi madre no quiso contestarme. Cerró la ventana, dijo que hacía frío y me sirvió más arroz. En mi familia, cuando alguien sirve más arroz, la conversación ha terminado. || My mother wouldn't answer me. She closed the window, said it was cold and served me more rice. In my family, when somebody serves more rice, the conversation is over.
+N La conozco desde hace treinta y cuatro años y sé leer sus silencios. Aquel no era de enfado. Era de miedo. || I've known her for thirty-four years and I can read her silences. That one wasn't anger. It was fear.
+N Entonces hice lo que hace un hombre de radio cuando nadie le dice la verdad: busqué el origen de la señal. || So I did what a radio man does when nobody tells him the truth: I looked for the source of the signal.
+N “Si quieres encontrar una voz, tienes que seguir el cable”, me dijo mi primo, que trabaja en la compañía telefónica. Sacó un plano viejo, amarillo, y pasó el dedo por una línea casi borrada. || “If you want to find a voice, you have to follow the cable,” said my cousin, who works for the phone company. He took out an old, yellow plan and ran his finger along a line that was almost rubbed out.
+N La línea tres no salía del pueblo por la carretera, como las demás. Subía por el camino viejo, junto al río, y terminaba en un sitio que ya no aparecía en los mapas. || Line three didn't leave town along the main road, like the others. It went up the old road, beside the river, and ended at a place that no longer appeared on the maps.
+J —¿Qué hay ahí? —pregunté. || “What's there?” I asked.
+N —Ahí no vive nadie —dijo mi primo—. Desde lo del puente, por ese camino no sube nadie. || “Nobody lives there,” said my cousin. “Since what happened with the bridge, nobody goes up that road.”
+N~ Lo dijo sin mirarme. En el pueblo, todos dicen “lo del puente” sin mirarme. || He said it without looking at me. In our town, everybody says “what happened with the bridge” without looking at me.
 
 N Fui el miércoles por la tarde. Llovía sin fuerza, con paciencia, como llueve aquí. || I went on Wednesday afternoon. It was raining gently, patiently, the way it rains here.
-N Caminé una hora entre árboles enormes, siguiendo los postes. Cada vez había menos camino y más río. || I walked for an hour among enormous trees, following the poles. There was less and less road and more and more river.
-N~ Al final encontré una casa de madera con el techo verde de musgo. En la puerta colgaba un cartel oxidado: “Estación de medición número siete”. || At last I found a wooden house, its roof green with moss. A rusty sign hung on the door: “Measuring Station Number Seven”.
+N Caminé más de una hora entre árboles enormes, siguiendo los postes. Cada vez había menos camino y más río. En algunos sitios el agua había subido tanto que tuve que agarrarme a las ramas para pasar. || I walked for more than an hour among enormous trees, following the poles. There was less and less road and more and more river. In some places the water had risen so much that I had to hold on to the branches to get past.
+N Tenía los pies mojados y la sensación de que alguien me miraba. No era un animal. Los animales miran un momento y se van. Aquello miraba con calma, como si tomara notas. || My feet were wet and I had the feeling that somebody was watching me. It wasn't an animal. Animals look for a moment and then go away. This was watching calmly, as if it were taking notes.
+N Pasé junto a los restos del puente viejo: dos columnas de piedra, una a cada lado, y nada en medio. No me paré. Nunca me paro. || I passed the remains of the old bridge: two stone pillars, one on each side, and nothing in between. I didn't stop. I never stop.
+N Cuando era niño, los otros chicos venían aquí a tirar piedras al agua. Yo decía que tenía deberes. Nadie insistía. || When I was a boy, the other kids used to come here to throw stones in the water. I would say I had homework. Nobody insisted.
+
+N De pronto, los postes se acabaron. Solo había niebla, árboles y el ruido del agua. Pensé que mi primo se había equivocado. Me di la vuelta para volver. || Suddenly the poles came to an end. There was only mist, trees and the noise of the water. I thought my cousin had made a mistake. I turned round to go back.
+N Me quedé quieto un momento. Por una vez en mi vida, no hablé ni puse música. Solo escuché. Los árboles hacían un ruido. El agua hacía otro. || I stood still for a moment. For once in my life, I didn't talk or put on any music. I just listened. The trees made one sound. The water made another.
+N Y entonces olí algo que no esperaba en medio del monte. || And then I smelled something I didn't expect in the middle of the forest.
+N~ Olía a café. || It smelled of coffee.
+N Seguí el olor. Detrás de unos árboles encontré una casa de madera, con el techo verde de musgo. Estaba construida encima del río, sobre cuatro patas, como un animal que bebe. En la puerta colgaba un cartel oxidado: “Estación de medición número siete”. || I followed the smell. Behind some trees I found a wooden house, its roof green with moss. It was built over the river, on four legs, like an animal drinking. A rusty sign hung on the door: “Measuring Station Number Seven”.
 
 A —Llega usted tarde —dijo una voz detrás de mí—. Lo esperaba el viernes. || “You're late,” said a voice behind me. “I was expecting you on Friday.”
-
-N Era una mujer de unos ochenta años, con botas de goma y el pelo recogido con un lápiz. Llevaba una libreta debajo del brazo. || She was a woman of about eighty, in rubber boots, with her hair held up by a pencil. She had a notebook under her arm.
+N Me di un susto tan grande que casi me caigo al agua. || I got such a fright that I nearly fell into the water.
+N Era una mujer de unos ochenta años, con botas de goma y el pelo recogido con un lápiz. Llevaba una libreta debajo del brazo y un paraguas que no usaba. || She was a woman of about eighty, in rubber boots, with her hair held up by a pencil. She had a notebook under her arm and an umbrella she wasn't using.
 N No parecía una santa ni una bruja. Parecía una maestra a punto de poner un examen. || She didn't look like a saint or a witch. She looked like a teacher about to give a test.
 
 J —¿Usted es Aurora? || “Are you Aurora?”
 A —Aurora Miranda. Trabajé aquí treinta y un años, midiendo el río. La estación cerró en el noventa y ocho, pero nadie me dijo que el río también hubiera cerrado. || “Aurora Miranda. I worked here for thirty-one years, measuring the river. The station closed in ninety-eight, but nobody told me the river had closed too.”
+J —¿Y sigue viniendo? ¿Todos los días? || “And you still come? Every day?”
+A —Dos veces. A las seis de la mañana y a medianoche. El río no descansa los domingos. || “Twice. At six in the morning and at midnight. The river doesn't take Sundays off.”
+J —¿Con lluvia también? || “Even in the rain?”
+A —Sobre todo con lluvia. ¿Usted visita a un amigo solo cuando está sano? || “Especially in the rain. Do you only visit a friend when he's healthy?”
+J —¿Y quién le paga? || “And who pays you?”
+N Me miró como si yo hubiera preguntado quién le pagaba por respirar. || She looked at me as if I had asked who paid her for breathing.
 
-N Abrió la puerta. Las paredes estaban cubiertas de números. Miles de números, escritos a mano, desde el suelo hasta el techo. || She opened the door. The walls were covered in numbers. Thousands of numbers, handwritten, from floor to ceiling.
-N~ Y la lluvia que yo oía en sus llamadas no era lluvia. Era el río, que pasaba por debajo de la casa. || And the rain I used to hear in her calls wasn't rain. It was the river, running beneath the house.
-w: seguir = to follow; el poste = pole; la madera = wood; el musgo = moss; oxidado = rusty; medir = to measure; la libreta = notebook; cubierto de = covered in; el techo = roof; ceiling
+N Abrió la puerta y encendió una lámpara. Entonces vi las paredes. || She opened the door and lit a lamp. Then I saw the walls.
+N Estaban cubiertas de números. Miles de números, escritos a mano, desde el suelo hasta el techo. Fechas, metros, colores. “Agua clara.” “Agua marrón.” “Dos ramas.” “Una silla.” Más de cincuenta años de río, sin faltar un solo día. || They were covered in numbers. Thousands of numbers, handwritten, from floor to ceiling. Dates, metres, colours. “Clear water.” “Brown water.” “Two branches.” “A chair.” More than fifty years of river, without a single day missing.
+N Busqué, sin querer, el año noventa y ocho. Luego aparté los ojos. || Without meaning to, I looked for the year ninety-eight. Then I turned my eyes away.
+N Junto a la ventana, sobre una mesa pequeña, había un teléfono negro igual que el mío. || Next to the window, on a small table, there was a black telephone just like mine.
+N~ Y la lluvia que yo oía en sus llamadas no era lluvia. Era el río, que pasaba por debajo de la casa, por debajo de nuestros pies. || And the rain I used to hear in her calls wasn't rain. It was the river, running beneath the house, beneath our feet.
+
+A —Siéntese —dijo Aurora—. Se parece usted mucho a su padre. || “Sit down,” said Aurora. “You look a lot like your father.”
+w: borrado = rubbed out, erased; el poste = pole; la rama = branch; la niebla = mist, fog; el musgo = moss; oxidado = rusty; el susto = fright; medir = to measure; la libreta = notebook; cubierto de = covered in; parecerse a = to look like
 ? ¿Cómo encontró Julián a Aurora? | *Siguiendo el cable de la línea tres | Preguntando en la plaza | Por la guía telefónica
-? ¿En qué había trabajado Aurora? | *Midiendo el río en una estación | Dando clases en la escuela | En la compañía telefónica
-? ¿Qué era el sonido de las llamadas? | *El río debajo de la casa | La lluvia en el techo | Una radio vieja
+? ¿Qué hay escrito en las paredes? | *Las medidas del río de más de cincuenta años | Los números de la lotería | Los nombres de los oyentes
+? ¿Qué sabemos del puente viejo? | *Que le pasó algo que tiene que ver con Julián | Que lo van a abrir pronto | Que Aurora vive allí
 
 # Nadie mira | Nobody looks | lluvia
-A —No adivino nada —dijo Aurora mientras calentaba café en un hornillo—. Miro. Es más aburrido, pero funciona mejor. || “I don't guess anything,” Aurora said as she heated coffee on a small stove. “I look. It's more boring, but it works better.”
+N No me senté. Hacía mucho tiempo que nadie hablaba de mi padre delante de mí. || I didn't sit down. It had been a long time since anyone had spoken of my father in front of me.
+J —¿Usted lo conoció? || “Did you know him?”
+A —Primero el café —dijo ella, mientras lo calentaba en un hornillo—. Las historias, como los ríos, hay que empezarlas por arriba. || “Coffee first,” she said, heating it on a small stove. “Stories are like rivers: you have to start them at the top.”
+N Se movía por la casa sin mirar, como se mueve uno por su propia cocina. Tocaba una pared, un poste, la ventana. Me di cuenta de que lo escuchaba todo con las manos. || She moved about the house without looking, the way you move around your own kitchen. She would touch a wall, a post, the window. I realised that she was listening to everything with her hands.
 
-N Me lo explicó como se explica una receta. || She explained it to me the way you explain a recipe.
-N El muro de la escuela llevaba meses inclinándose, un dedo por semana. El agua del pozo venía de un arroyo donde había empezado a caer tierra. Las vacas llevaban días empujando la misma valla. || The school wall had been leaning for months, a finger's width a week. The water in the well came from a stream where earth had started to fall. The cows had been pushing the same fence for days.
+N Me puso una taza en las manos y me señaló la única silla. || She put a cup in my hands and pointed me to the only chair.
+A —Yo no adivino nada, joven. Miro. Es más aburrido, pero funciona mejor. || “I don't guess anything, young man. I look. It's more boring, but it works better.”
+N Me lo explicó como se explica una receta. El muro de la escuela llevaba meses inclinándose, un dedo por semana. El agua del pozo venía de un arroyo donde había empezado a caer tierra. Las vacas llevaban días empujando la misma valla, siempre por el mismo sitio. || She explained it to me the way you explain a recipe. The school wall had been leaning for months, a finger's width a week. The water in the well came from a stream where earth had started to fall. The cows had been pushing the same fence for days, always in the same place.
+J —¿Y ya está? || “And that's it?”
+A —Y ya está. ¿Está usted decepcionado? || “And that's it. Are you disappointed?”
+N Un poco sí. Es difícil perder un fantasma y encontrar una libreta. Pero después pensé que una libreta daba más miedo: con un fantasma no se puede hacer nada. || A little, yes. It's hard to lose a ghost and find a notebook. But then I thought that a notebook was more frightening: there's nothing you can do about a ghost.
+A —Cualquiera podía verlo. Pero la gente pasa por la vida mirando el suelo o mirando el reloj. || “Anybody could have seen it. But people go through life looking at the ground or looking at their watch.”
 A¬ —Todo avisa antes de romperse —dijo—. Las paredes, los ríos y las personas. || “Everything gives a warning before it breaks,” she said. “Walls, rivers and people.”
 
 J —Pero entonces, ¿por qué no lo dijo así? ¿Por qué tanto misterio? || “But then why didn't you say it like that? Why so much mystery?”
-N Aurora señaló una fecha en la pared, rodeada con un círculo rojo. || Aurora pointed to a date on the wall, circled in red.
-A~ —Porque ese día lo dije así. Fui al ayuntamiento con mis números y les expliqué que el puente viejo no iba a aguantar otra crecida. Me dieron las gracias y me ofrecieron un vaso de agua. || “Because that day I did say it like that. I went to the town hall with my numbers and explained that the old bridge wouldn't survive another flood. They thanked me and offered me a glass of water.”
-N~ No me contó el resto. No hacía falta. En el pueblo todos sabemos lo que pasó con el puente viejo, y quiénes iban en el autobús. || She didn't tell me the rest. There was no need. In our town we all know what happened to the old bridge, and who was on the bus.
+N Aurora no contestó enseguida. Fue hasta la pared del fondo y acercó la lámpara. Entre miles de números negros había uno rodeado con un círculo rojo. || Aurora didn't answer straight away. She went to the back wall and held up the lamp. Among thousands of black numbers there was one circled in red.
+N~ Conocía esa fecha. La conozco mejor que mi propio cumpleaños. || I knew that date. I know it better than my own birthday.
 
-A —A una vieja con una libreta no la escucha nadie —dijo—. A una voz misteriosa en la radio la escucha todo el mundo. Qué tontería, ¿verdad? || “Nobody listens to an old woman with a notebook,” she said. “Everybody listens to a mysterious voice on the radio. How silly, isn't it?”
-N No supe qué responder, así que miré la libreta. Los números de la última semana estaban subrayados dos veces. || I didn't know what to answer, so I looked at the notebook. The numbers for the last week were underlined twice.
-J —¿Y esto? ¿Qué significa? || “And this? What does it mean?”
-N Aurora dejó la taza en la mesa. Fue la primera vez que la vi preocupada. || Aurora put her cup down on the table. It was the first time I saw her worried.
-A¬ —Significa que quiero que me escuche muy bien, joven. Y que tenemos menos de tres días. || “It means I want you to listen to me very carefully, young man. And that we have less than three days.”
-w: adivinar = to guess; inclinarse = to lean; el arroyo = stream; la valla = fence; rodeado = surrounded; aguantar = to hold, to withstand; la crecida = flood, rise of a river; subrayar = to underline
-? ¿Cómo sabía Aurora lo que iba a pasar? | *Observando las señales y midiendo | Soñándolo por la noche | Leyendo el periódico
-? ¿Qué pasó cuando avisó sobre el puente? | *No le hicieron caso | Lo repararon enseguida | La despidieron
-? ¿Por qué usa ahora un tono misterioso? | *Porque así la gente la escucha | Porque le gusta el teatro | Porque tiene miedo de la policía
+A~ —Tres días antes de esa fecha bajé al ayuntamiento —dijo—. A las diez de la mañana, con mis números y mi mejor vestido. Expliqué que el puente no iba a aguantar otra crecida. El alcalde de entonces me escuchó cinco minutos. Me dio las gracias. Y me ofreció un vaso de agua. || “Three days before that date I went down to the town hall,” she said. “At ten in the morning, with my numbers and my best dress. I explained that the bridge wouldn't survive another flood. The mayor at the time listened to me for five minutes. He thanked me. And he offered me a glass of water.”
+N Debajo de la casa, el río seguía hablando. || Beneath the house, the river went on talking.
+A~ —Al salir me encontré con el conductor del autobús de la tarde. Un hombre joven, muy simpático. Se lo conté también a él. Me dijo: “Doña Aurora, si el alcalde dice que se puede pasar, yo tengo que pasar. Tengo un niño de seis años. No puedo perder el trabajo”. || “On my way out I ran into the driver of the afternoon bus. A young man, very friendly. I told him too. He said to me: ‘Doña Aurora, if the mayor says we can cross, I have to cross. I have a six-year-old boy. I can't lose my job.’”
+N~ Dejé la taza en la mesa, porque me temblaba la mano. || I put my cup down on the table, because my hand was shaking.
+N El niño era yo. || The boy was me.
+N De mi padre me quedan una gorra, una foto y una canción que silbaba mal. En mi casa nadie me había dicho nunca que él lo supiera. Que hubiera tenido miedo. Que hubiera pensado en mí. || All I have left of my father is a cap, a photo and a song he used to whistle badly. At home nobody had ever told me that he knew. That he had been afraid. That he had thought of me.
+
+N No sé cuánto tiempo estuvimos callados. Pensé en mi madre y en su arroz. Pensé en veintiocho años de gente diciendo “lo del puente” sin mirarme. || I don't know how long we were silent. I thought about my mother and her rice. I thought about twenty-eight years of people saying “what happened with the bridge” without looking at me.
+J~ —¿Por eso me llama a mí? —pregunté por fin. || “Is that why you call me?” I asked at last.
+A~ —Llamé a la radio muchas noches, antes. Siempre colgaba. No sabía qué decirle. Pero su padre era un hombre que tenía una voz y no la usó. Y usted… usted tiene una voz y la gasta en boleros. || “I rang the radio many nights before that. I always hung up. I didn't know what to say to you. But your father was a man who had a voice and didn't use it. And you… you have a voice and you spend it on boleros.”
+N Me dolió. Me dolió porque era verdad. || It hurt. It hurt because it was true.
+N Quise enfadarme con ella. Busqué el enfado por todas partes, como se buscan unas llaves, y no estaba. || I wanted to be angry with her. I looked for my anger everywhere, the way you look for your keys, and it wasn't there.
+
+A —A una vieja con una libreta no la escucha nadie —siguió ella, más suave—. A una voz misteriosa en la radio la escucha todo el mundo. Qué tontería, ¿verdad? Primero tenía que conseguir que me creyeran las cosas pequeñas. || “Nobody listens to an old woman with a notebook,” she went on, more gently. “Everybody listens to a mysterious voice on the radio. How silly, isn't it? First I had to get them to believe me about the small things.”
+J —¿Las cosas pequeñas? —repetí—. ¿Y cuál es la grande? || “The small things?” I repeated. “And what's the big one?”
+N Aurora abrió la libreta y la puso delante de mí. Los números de la última semana estaban subrayados dos veces. Yo no entendía de ríos, pero entendí el lápiz. Al final de cada línea, casi había roto el papel. || Aurora opened the notebook and put it in front of me. The numbers for the last week were underlined twice. I knew nothing about rivers, but I understood the pencil. At the end of each line, it had almost torn the paper.
+A¬ —El río baja —dijo. || “The river is going down,” she said.
+J —¿Baja? ¡Pero si no ha parado de llover en un mes! || “Down? But it hasn't stopped raining for a month!”
+A¬ —Exacto. Entonces, ¿dónde está el agua? || “Exactly. So where is the water?”
+N Pensé en el agua marrón del pozo. En la tierra del arroyo. En el muro, que se inclinaba un dedo cada semana. No eran tres avisos. Era uno solo, repetido tres veces. || I thought about the brown water in the well. About the earth in the stream. About the wall, leaning a finger's width every week. They weren't three warnings. They were just one, repeated three times.
+N Miró por la ventana, hacia arriba, hacia el cerro negro que hay encima del pueblo. Fue la primera vez que la vi asustada. || She looked out of the window, upwards, towards the black hill above the town. It was the first time I saw her frightened.
+A~ —Está ahí dentro —dijo—. Todo el cerro está lleno, como una esponja. Y el sábado viene una tormenta. || “It's in there,” she said. “The whole hill is full, like a sponge. And on Saturday there's a storm coming.”
+w: el hornillo = small stove; adivinar = to guess; el arroyo = stream; la valla = fence; aguantar = to hold out, to withstand; la crecida = flood, rise of a river; temblar = to shake; gastar = to spend; subrayado = underlined; el cerro = hill; asustado = frightened; la tormenta = storm
+? ¿Cómo sabe Aurora lo que va a pasar? | *Observa con atención y toma medidas | Lo ve en sueños | Se lo cuenta el alcalde
+? ¿Quién conducía el autobús del puente? | *El padre de Julián | El primo de Julián | El alcalde
+? ¿Por qué es peligroso que baje el río? | *Porque el agua se está quedando dentro del cerro | Porque no habrá agua para beber | Porque las vacas se escaparán
 
 # El alcalde | The mayor | ciudad
-N El alcalde nos recibió el jueves entre dos reuniones. Aurora se había puesto unos zapatos de vestir que le quedaban grandes. || The mayor saw us on Thursday between two meetings. Aurora had put on a pair of dress shoes that were too big for her.
+N El jueves a las diez de la mañana, Aurora se puso su mejor vestido. Los zapatos le quedaban grandes: se los había prestado Petra. || On Thursday at ten in the morning, Aurora put on her best dress. Her shoes were too big for her: Petra had lent them to her.
+A —A las diez, con mis números y mi vestido —dijo en la puerta del ayuntamiento—. Igual que la otra vez. || “At ten o'clock, with my numbers and my dress,” she said at the door of the town hall. “Just like last time.”
+J —Igual no —contesté—. Esta vez voy yo con usted. || “Not just like it,” I answered. “This time I'm coming with you.”
+N No le dije que tampoco yo había dormido. Había pasado la noche en la cocina de mi madre, sin preguntarle nada, comiendo arroz. A las cinco de la mañana ella puso la gorra de mi padre sobre la mesa. Fue su manera de contestar. || I didn't tell her that I hadn't slept either. I had spent the night in my mother's kitchen, without asking her anything, eating rice. At five in the morning she put my father's cap on the table. It was her way of answering.
 
-N Habló durante diez minutos, sin adornos. Dijo que la ladera del cerro estaba llena de agua y que, si llovía fuerte el sábado, bajaría entera sobre el barrio del río. || She spoke for ten minutes, plainly. She said that the hillside was full of water and that, if it rained hard on Saturday, the whole of it would come down on the river district.
-V —¿Y qué me recomienda? —preguntó el alcalde, mirando el reloj. || “And what do you recommend?” asked the mayor, looking at his watch.
+N El alcalde nos recibió entre dos reuniones. Era un hombre joven, bien peinado, con tres teléfonos encima de la mesa. En la pared había un retrato de otro alcalde, muy parecido a él, pero con bigote. || The mayor saw us between two meetings. He was a young man, neatly combed, with three phones on his desk. On the wall there was a portrait of another mayor, very much like him, but with a moustache.
+N Aurora miró el retrato un segundo más de lo normal. || Aurora looked at the portrait for a second longer than normal.
+A —Su padre —dijo. || “Your father,” she said.
+V —Mi padre, sí. Un gran hombre. ¿Lo conoció usted? || “My father, yes. A great man. Did you know him?”
+A¬ —Hablamos una vez. || “We spoke once.”
+
+N Después habló durante diez minutos, sin adornos. Dijo que el río bajaba cuando debía subir. Dijo que en el cerro habían aparecido grietas nuevas, largas como calles. Dijo que, si llovía fuerte el sábado, la ladera entera bajaría sobre el barrio del río. || Then she spoke for ten minutes, plainly. She said that the river was going down when it ought to be rising. She said that new cracks had appeared on the hill, as long as streets. She said that, if it rained hard on Saturday, the whole hillside would come down on the river district.
+N El alcalde tomaba notas. Yo empecé a tener esperanza. Luego me fijé en el papel: estaba dibujando un barco. || The mayor was taking notes. I began to feel hopeful. Then I noticed the paper: he was drawing a boat.
+N Aurora también lo vio. No se paró. Siguió hablando, un poco más despacio, como se habla a un niño que está a punto de cruzar la calle. || Aurora saw it too. She didn't stop. She went on talking, a little more slowly, the way you talk to a child who is about to cross the road.
+
+V —¿Y qué me recomienda? —preguntó, mirando el reloj. || “And what do you recommend?” he asked, looking at his watch.
 A —Que saque de allí a la gente antes del sábado por la noche. || “That you get people out of there before Saturday night.”
-V! —¿A sesenta familias? ¿Porque lo dicen unos números en una pared? —Se rio, pero sin alegría—. Señora, si me equivoco, no me vuelven a votar. || “Sixty families? Because some numbers on a wall say so?” He laughed, but not happily. “Ma'am, if I'm wrong, they won't vote for me again.”
-A¬ —Y si me equivoco yo —contestó Aurora—, habrán dormido una noche fuera de casa. || “And if I'm wrong,” Aurora replied, “they'll have spent one night away from home.”
+V! —¿A sesenta familias? ¿Porque lo dicen unos números en una pared? —Se rio, pero sin alegría—. Señora, he llamado a la capital. Los ingenieros dicen que pueden venir dentro de tres semanas. || “Sixty families? Because some numbers on a wall say so?” He laughed, but not happily. “Ma'am, I've called the capital. The engineers say they can come in three weeks.”
+A¬ —Dentro de tres semanas no van a tener nada que medir. || “In three weeks there won't be anything for them to measure.”
+V —Si me equivoco, no me vuelven a votar. || “If I'm wrong, they won't vote for me again.”
+A —Y si me equivoco yo —contestó Aurora—, habrán dormido una noche fuera de casa. || “And if I'm wrong,” Aurora replied, “they'll have spent one night away from home.”
 
-N El alcalde se levantó. Nos dio las gracias. Y entonces, se lo juro, nos ofreció un vaso de agua. || The mayor stood up. He thanked us. And then, I swear to you, he offered us a glass of water.
+N Por un momento, el alcalde dejó de dibujar. Miró el retrato de su padre. Creo que estuvo a punto de decir algo. Pero sonó uno de los teléfonos. || For a moment, the mayor stopped drawing. He looked at his father's portrait. I think he was about to say something. But one of the phones rang.
+N Se levantó. Nos dio la mano. Nos dio las gracias. || He stood up. He shook our hands. He thanked us.
+N~ Y entonces, se lo juro, nos ofreció un vaso de agua. || And then, I swear to you, he offered us a glass of water.
+N Aurora miró el vaso. Miró la jarra. Creo que durante un segundo pensó en usarla. || Aurora looked at the glass. She looked at the jug. I think that for a second she considered using it.
+A —No, gracias —dijo—. Va a haber de sobra. || “No, thank you,” she said. “There's going to be plenty.”
 
-N En la calle, Aurora se quitó los zapatos y se sentó en la acera. Parecía mucho más vieja que por la mañana. || Out in the street, Aurora took off her shoes and sat down on the pavement. She looked much older than she had that morning.
+N En la calle, Aurora se quitó los zapatos y se sentó en la acera. Parecía mucho más vieja que una hora antes. || Out in the street, Aurora took off her shoes and sat down on the pavement. She looked much older than she had an hour before.
 A~ —Otra vez —dijo. || “Again,” she said.
-J —No —dije yo—. La otra vez no tenía usted una radio. || “No,” I said. “Last time you didn't have a radio.”
+N La gente pasaba y nos miraba. Yo me senté a su lado. Pensé en un hombre joven al volante de un autobús, que sabía la verdad y no la dijo. || People went by and looked at us. I sat down beside her. I thought of a young man at the wheel of a bus, who knew the truth and didn't tell it.
+N Me puse la gorra. Me quedaba bien. || I put the cap on. It fitted me.
+J —No —dije—. La otra vez no tenía usted una radio. || “No,” I said. “Last time you didn't have a radio.”
 
-N Petra nos escuchó con los brazos cruzados. Cuando terminamos, estuvo callada un buen rato. || Petra listened to us with her arms folded. When we finished, she was silent for a good while.
-P —Si cuento esto y no pasa nada, me cierran la emisora —dijo—. Si no lo cuento y pasa, no podré volver a dormir. || “If I tell people this and nothing happens, they'll close the station,” she said. “If I don't tell them and it happens, I'll never sleep again.”
-N Descolgó el teléfono y llamó a su hermana, que vivía en el barrio del río. || She picked up the phone and rang her sister, who lived in the river district.
+N Petra nos escuchó con los brazos cruzados. Cuando terminamos, estuvo callada un buen rato. Después abrió un cajón y sacó una carta con el sello del ayuntamiento. || Petra listened to us with her arms folded. When we finished, she was silent for a good while. Then she opened a drawer and took out a letter with the town hall's stamp on it.
+P¬ —Ha llegado hace media hora —dijo—. Si “causamos alarma”, nos quitan la licencia. || “This arrived half an hour ago,” she said. “If we ‘cause alarm’, they'll take away our licence.”
+J —Entonces… || “Then…”
+P —Déjame pensar. Si cuento esto y no pasa nada, me cierran la emisora. Veinte años de mi vida. Si no lo cuento y pasa, no podré volver a dormir. || “Let me think. If I tell people this and nothing happens, they'll close the station. Twenty years of my life. If I don't tell them and it happens, I'll never sleep again.”
+N Se acercó a la ventana. Desde allí se ve el barrio del río: los techos rojos, la ropa tendida, los niños que vuelven de la escuela. || She went over to the window. From there you can see the river district: the red roofs, the washing on the lines, the children coming back from school.
+N Yo conté los techos sin querer. Uno de ellos era el de mi madre. || I counted the roofs without meaning to. One of them was my mother's.
+J —Si no quieres, lo hago yo solo —dije—. Diré que entré con mi llave. Diré que tú no sabías nada. || “If you don't want to, I'll do it on my own,” I said. “I'll say I let myself in with my key. I'll say you knew nothing about it.”
+P¬ —Cállate, Julián. || “Be quiet, Julián.”
+
+N Petra solo cree en lo que puede tocar. Tocó la libreta de Aurora. Pasó una página, y otra, y otra. Cincuenta años sin faltar un día. || Petra only believes in what she can touch. She touched Aurora's notebook. She turned a page, and another, and another. Fifty years without missing a day.
+N Entonces rompió la carta en cuatro trozos, muy despacio, y los tiró a la basura. || Then she tore the letter into four pieces, very slowly, and threw them in the bin.
+N Descolgó el teléfono y llamó a su hermana, que vivía junto al puente nuevo. || She picked up the phone and rang her sister, who lived next to the new bridge.
 P! —Haz la maleta —le dijo—. Y después enciende la radio. || “Pack a bag,” she told her. “And then turn on the radio.”
-w: la reunión = meeting; el adorno = decoration, frill; la ladera = hillside; el cerro = hill; equivocarse = to be wrong; jurar = to swear; la acera = pavement, sidewalk; descolgar = to pick up (the phone)
-? ¿Qué pide Aurora al alcalde? | *Que saque a la gente del barrio del río | Que arregle la escuela | Que le devuelva su trabajo
+w: prestar = to lend; el retrato = portrait; el adorno = decoration, frill; la grieta = crack; la ladera = hillside; fijarse en = to notice; equivocarse = to be wrong; jurar = to swear; la acera = pavement, sidewalk; el volante = steering wheel; el sello = stamp, seal; la basura = rubbish, bin
+? ¿Quién era el hombre del retrato? | *El alcalde que no escuchó a Aurora la primera vez | El padre de Julián | Un ingeniero famoso
 ? ¿Qué le preocupa al alcalde? | *Perder votos si no pasa nada | Que falte agua | Que Aurora esté enferma
-? ¿Qué decide Petra? | *Contarlo todo en la radio | Cerrar la emisora | Esperar hasta el domingo
+? ¿Qué arriesga Petra? | *La licencia de su emisora | La casa de su hermana | El trabajo en el ayuntamiento
 
 # La noche del sábado | Saturday night | lluvia
 N A las nueve de la noche, la lluvia ya no tenía paciencia. || By nine at night, the rain had run out of patience.
+N Golpeaba el techo de la emisora como si quisiera entrar. Se fue la luz dos veces. Petra encendió el generador, le dio una patada y volvió a funcionar. || It was beating on the roof of the station as if it wanted to come in. The power went off twice. Petra started the generator, gave it a kick and it worked again.
 N Por primera vez, Aurora estaba en el estudio, sentada frente al micrófono, con el lápiz en el pelo y la libreta abierta. || For the first time, Aurora was in the studio, sitting at the microphone, with the pencil in her hair and the notebook open.
 
-J —Esta noche no hay boleros —dije—. Está con nosotros Aurora. No es una santa ni una bruja. Es la mujer que mejor conoce este río. Les pido que la escuchen. || “There are no boleros tonight,” I said. “Aurora is with us. She isn't a saint or a witch. She's the woman who knows this river best. I ask you to listen to her.”
-
+N Acerqué la boca al micrófono. Llevaba once años hablando para que no hubiera silencio. Esa noche, por fin, tenía algo que decir. || I moved closer to the microphone. I had spent eleven years talking so that there wouldn't be any silence. That night, at last, I had something to say.
+J —Esta noche no hay boleros —dije—. Soy Julián, el hijo del conductor del autobús. Muchos de ustedes saben lo que eso significa. Está conmigo la mujer que mejor conoce este río. No es una santa ni una bruja. Les pido que la escuchen. || “There are no boleros tonight,” I said. “This is Julián, the bus driver's son. Many of you know what that means. With me is the woman who knows this river best. She isn't a saint or a witch. I ask you to listen to her.”
 N Ella no usó la voz de la medianoche. Usó la suya. || She didn't use her midnight voice. She used her own.
-A —Buenas noches. Me llamo Aurora Miranda y tengo ochenta y un años —dijo—. Si vive usted cerca del río, coja a sus hijos, a sus viejos y a sus animales, y suba a la iglesia. No le estoy adivinando el futuro. Se lo estoy pidiendo por favor. || “Good evening. My name is Aurora Miranda and I'm eighty-one,” she said. “If you live near the river, take your children, your old people and your animals, and go up to the church. I'm not telling you the future. I'm asking you, please.”
+A —Buenas noches. Me llamo Aurora Miranda y tengo ochenta y un años —dijo—. Si vive usted cerca del río, reúna a sus hijos, a sus viejos y a sus animales, y suba a la iglesia. No le estoy adivinando el futuro. Se lo estoy pidiendo por favor. || “Good evening. My name is Aurora Miranda and I'm eighty-one,” she said. “If you live near the river, take your children, your old people and your animals, and go up to the church. I'm not telling you the future. I'm asking you, please.”
 
-N~ Durante un minuto no pasó nada. Después se encendió la línea uno. Luego la dos. || For a minute nothing happened. Then line one lit up. Then line two.
-N! Era el panadero, que ofrecía su camioneta. Era la maestra, que abría la escuela. Eran los Quintero, que subían con las vacas. || It was the baker, offering his van. It was the teacher, opening the school. It was the Quinteros, coming up with the cows.
-N Desde la ventana vimos las luces. Primero una, después diez, después un río de linternas que subía por la cuesta, en dirección contraria al agua. || From the window we saw the lights. First one, then ten, then a river of torches climbing the slope, in the opposite direction to the water.
-N El último en llegar fue el alcalde. Llevaba un niño en cada brazo y no miraba el reloj. || The last to arrive was the mayor. He had a child in each arm and he wasn't looking at his watch.
+N~ Durante un minuto no pasó nada. || For a minute nothing happened.
+N Después se encendió la línea uno. || Then line one lit up.
+N —¿Julián? —Era mi madre—. Ya sé de quién es esa voz. Vino a nuestra casa, después del puente. No la dejé entrar. —Se oyó una silla, una llave, una puerta—. Dile que esta vez la he oído. Voy subiendo. || “Julián?” It was my mother. “I know now whose voice that is. She came to our house, after the bridge. I didn't let her in.” I heard a chair, a key, a door. “Tell her that this time I've heard her. I'm on my way up.”
+N! Luego la línea dos, que nunca funciona. Era el panadero, que ofrecía su camioneta. Era la maestra, que abría la escuela. Eran los Quintero, que subían con las vacas. || Then line two, which never works. It was the baker, offering his van. It was the teacher, opening the school. It was the Quinteros, coming up with the cows.
+N Desde el techo de la emisora vimos las luces. Primero una, después diez, después un río de linternas que subía por la cuesta, en dirección contraria al agua. || From the roof of the station we saw the lights. First one, then ten, then a river of torches climbing the slope, in the opposite direction to the water.
+N Oí a la señora del piano. Oí al señor de la lotería. Conocía todas las voces y ninguna cara. Durante once años habían estado al otro lado del micrófono, y ahora subían la cuesta de dos en dos, dándose la mano. || I heard the lady with the piano. I heard the lottery gentleman. I knew all the voices and none of the faces. For eleven years they had been on the other side of the microphone, and now they were coming up the slope two by two, holding hands.
 
-N¬ La ladera cayó a las tres y diez de la madrugada. Se oyó en todo el valle. || The hillside fell at ten past three in the morning. It was heard all over the valley.
-N~ Cuando salió el sol, el barrio del río ya no existía. En la iglesia, el alcalde contó a la gente tres veces. No faltaba nadie. || When the sun came up, the river district no longer existed. In the church, the mayor counted people three times. Nobody was missing.
+N A la una de la madrugada, la iglesia estaba llena. El alcalde llegó a pie, empapado, con un niño en cada brazo. No miraba el reloj. || By one in the morning, the church was full. The mayor arrived on foot, soaked, with a child in each arm. He wasn't looking at his watch.
+N Tenía barro en el traje y una zapatilla de cada color. || He had mud on his suit and two odd slippers on.
+V —Faltan dos calles —dijo—. Vuelvo ahora mismo. || “There are two streets left,” he said. “I'll be right back.”
+N Y volvió a bajar, él solo, bajo la lluvia. || And he went back down, on his own, in the rain.
+N Fue entonces cuando busqué a Aurora para contárselo. Su silla estaba vacía. Encima había una página de la libreta. || It was then that I looked for Aurora to tell her. Her chair was empty. On it there was a page from the notebook.
+N~ “Alguien tiene que mirar.” || “Somebody has to look.”
 
-N Han pasado dos años. La estación número siete vuelve a aparecer en los mapas, y dos muchachas del pueblo aprenden allí a medir el río. || Two years have passed. Station Number Seven appears on the maps again, and two girls from the town are learning to measure the river there.
+J! —¡Ha subido a la estación! —grité. || “She's gone up to the station!” I shouted.
+N Corrí al estudio. Eran las dos y media. No se podía cruzar el camino viejo: ya no había camino. Solo podía hacer una cosa. Me senté delante del teléfono negro. || I ran to the studio. It was half past two. You couldn't get across the old road: there was no old road any more. There was only one thing I could do. I sat down in front of the black telephone.
+N~ Nunca en mi vida he escuchado un silencio tan largo. || Never in my life have I listened to such a long silence.
+
+N A las tres menos cinco se encendió la luz roja. || At five to three the red light came on.
+A! —¡Quince minutos! —dijo Aurora. Casi no se la oía. El río rugía detrás de ella—. ¡Los árboles de arriba se están moviendo! ¡Que no baje nadie más! || “Fifteen minutes!” said Aurora. I could hardly hear her. The river was roaring behind her. “The trees up there are moving! Nobody else is to go down!”
+J! —¡Aurora, salga de ahí! || “Aurora, get out of there!”
+A~ —Esta vez me han escuchado, joven —dijo—. ¿Se da usted cuenta? || “This time they listened to me, young man,” she said. “Do you realise?”
+N La luz roja se apagó. || The red light went out.
+
+N¬ La ladera cayó a las tres y diez de la madrugada. Se oyó en todo el valle. Duró menos que un bolero. || The hillside fell at ten past three in the morning. It was heard all over the valley. It lasted less time than a bolero.
+N~ Cuando salió el sol, el barrio del río ya no existía. En la iglesia, el alcalde contó a la gente tres veces. Doscientas treinta y ocho personas. Estaban todos. || When the sun came up, the river district no longer existed. In the church, the mayor counted people three times. Two hundred and thirty-eight people. Everyone was there.
+N~ Todos menos una. || Everyone but one.
+
+N Salimos a buscarla: mi madre, Petra, el alcalde y yo. No habíamos llegado al primer poste cuando la vimos bajar entre los árboles, despacio, con las botas en la mano y el lápiz en el pelo. || We went out to look for her: my mother, Petra, the mayor and I. We hadn't reached the first pole when we saw her coming down through the trees, slowly, with her boots in her hand and the pencil in her hair.
+A —Llegan ustedes tarde —dijo. || “You're late,” she said.
+N Mi madre la abrazó sin decir nada. El alcalde se quitó la chaqueta y se la puso a Aurora sobre los hombros. No le ofreció un vaso de agua. || My mother hugged her without a word. The mayor took off his jacket and put it around Aurora's shoulders. He didn't offer her a glass of water.
+
+N Han pasado dos años. La estación número siete vuelve a aparecer en los mapas, y dos muchachas del pueblo aprenden allí a medir el río. Aurora las regaña mucho. || Two years have passed. Station Number Seven appears on the maps again, and two girls from the town are learning to measure the river there. Aurora scolds them a lot.
 N Yo sigo poniendo boleros. Pero cada noche, un minuto antes de las doce, dejo de hablar y conecto la línea tres. || I still play boleros. But every night, a minute before twelve, I stop talking and connect line three.
 N~ No dice nada. Solo se oye el río. Y todo el pueblo escucha. || It says nothing. You can only hear the river. And the whole town listens.
-w: la camioneta = van, pickup; la linterna = torch, flashlight; la cuesta = slope; contrario = opposite; la madrugada = small hours; el valle = valley; faltar = to be missing; seguir + gerundio = to keep doing
-? ¿En qué se diferencia esta vez la voz de Aurora? | *Habla con su propia voz y se presenta | Habla con más misterio | Habla otra persona por ella
-? ¿Qué hizo la gente? | *Subió a la iglesia y se ayudó | Se quedó en casa | Llamó para quejarse
-? ¿Por qué pone Julián el sonido del río cada noche? | *Para que el pueblo no deje de escuchar | Porque no tiene música | Porque lo ordenó el alcalde
+w: golpear = to beat, to hit; la patada = kick; la camioneta = van, pickup; la linterna = torch, flashlight; la cuesta = slope; la madrugada = small hours; empapado = soaked; rugir = to roar; darse cuenta = to realise; durar = to last; el hombro = shoulder; regañar = to scold
+? ¿Cómo se presenta Julián esa noche en la radio? | *Como el hijo del conductor del autobús | Como el director de la emisora | Como un amigo del alcalde
+? ¿Por qué volvió Aurora a la estación? | *Para vigilar el cerro y avisar a tiempo | Porque no creía en su propio aviso | Para buscar sus zapatos
+? ¿Qué muestra que el alcalde ha cambiado? | *Ayuda a la gente y no le ofrece un vaso de agua a Aurora | Compra tres teléfonos nuevos | Quita el retrato de su padre
