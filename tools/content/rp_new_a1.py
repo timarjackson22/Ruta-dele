@@ -27,7 +27,7 @@ dict(id="rp-a1-23", t="Un partido de fútbol", en="Chatting with a friend about 
  "¿Lo vemos en mi casa o en un restaurante? | Shall we watch it at my place or in a restaurant? | Say at your place. | tu casa, casa | En tu casa. | ¡Perfecto! | Perfect!",
  "¿Qué llevo de comer? | What shall I bring to eat? | Say you'll bring pizza. | pizza | Yo llevo pizza. | ¡Qué rico! | Yum!",
  "¿Y de tomar? | And to drink? | Say sodas. | soda, refresco, gaseosa, cerveza, jugo | Unas sodas. | Muy bien. | Very good.",
- "¿Cuál es tu equipo favorito? | What's your favourite team? | Name a team. | mi equipo, favorito, es, real madrid, barcelona, barca, panama, arsenal, liverpool, manchester, chelsea, juventus, boca, river, america, chivas, bayern, milan | Mi equipo favorito es el Barcelona. | ¡Uy, yo soy del Real Madrid! | Oh, I support Real Madrid!",
+ "¿Cuál es tu equipo favorito? | What's your favourite team? | Name a team. | real madrid, barcelona, barca, panama, arsenal, liverpool, manchester, chelsea, juventus, boca, river, america, chivas, bayern, milan | Mi equipo favorito es el Barcelona. | ¡Uy, yo soy del Real Madrid! | Oh, I support Real Madrid!",
  "¿Juegas fútbol también? | Do you play football too? | Say yes, on Sundays. | si ; domingo | Sí, los domingos. | ¡Un día jugamos juntos! | One day we'll play together!",
  "¿Vienes con alguien? | Are you coming with someone? | Say you're coming with your brother. | hermano | Voy con mi hermano. | ¡Claro, bienvenido! | Sure, he's welcome!",
  "Entonces, el sábado a las seis y media en mi casa. | So, Saturday at half past six at my place. | Say OK, see you Saturday. | sabado ; vale, bueno, ok, perfecto, de acuerdo, listo, nos vemos | Perfecto, nos vemos el sábado. | ¡Chévere! | Great!",

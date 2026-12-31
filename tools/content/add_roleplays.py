@@ -131,6 +131,14 @@ for lv in LV:
         D = [s["d"] for s in r["steps"]]; assert 8 <= len(D) <= 10 and min(D.count(1), D.count(2), D.count(3)) >= 2, (r["id"], D)
     out += R; day_n += len(R)
 out.sort(key=lambda r: LV.index(r["lvl"]))      # stable: the older ones first in each level
+# v472: where the answer is open, the lines after it fit any answer
+from rp_fit import FIT
+idx = {r["id"][3:]: r for r in out}
+for (k, n), f in FIT.items():
+    r = idx[k]
+    if n == "end": assert f["was"] in r["end"][0], (k, n, r["end"]); r["end"] = list(f["say"]); continue
+    S = r["steps"][n]; now = S["ok"][0]; assert any(w in now for w in f["was"].split("|")), (k, n, now)
+    r["steps"][n] = dict(S, **{a: (list(b) if a in ("ok", "say") else b) for a, b in f.items() if a != "was"})
 MIN = 5
 from collections import Counter as _C
 for lv in LV:

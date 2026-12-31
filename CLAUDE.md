@@ -534,6 +534,13 @@ If no: say so in the commit message ("costs: no impact").
 - Quick drill «What does it mean?» never offers two equal English options (`hearmean` de-duplicates by meaning).
 - `node tools/profe-tests/sCJT.js` (13) must pass; sRACJ (7), sTAUGHT (9).
 
+## Starting again is not a mistake; replies that fit any answer; open slots — v472 (learner 31 Dec 00:20: «Un partido de fútbol» pasted, 8.5 / 10)
+- `cxLast(text)` (index.html before `cxItems`, all modes): when the learner starts again («voy camión mi hermano voy con mi hermano»), only the last start is judged. Two things said one after the other are both kept. `rpWhole`: the good answer said last in one piece is never corrected; a retry that does the task with no slip is right (`rpFixTurn`).
+- `cxChunk` never ends on a small word: «mi hermano va con mi» had been taught as a sentence.
+- Open slots (`rpFree`, `RP_FREE`, tools/roleplay.js): a team, a name, a job, where you're from… take any short answer of the learner's own («Francia»). `rpNear`: a non-Spanish word with the vowels and first sound of a word of the answer and one consonant different is that word («soraz» = «sodas»).
+- CONTENT RULE: where the task leaves the answer open, the reply and the next line must fit ANY good answer, never only the model answer. tools/content/rp_fit.py holds the ~60 lines put right (last step of add_roleplays.py; each entry checks the text it replaces). Check new scenes for this.
+- `node tools/profe-tests/sRPA.js` (11) must pass.
+
 ## Role-plays: 60+ a level, from easy to challenging, tied to the lessons — v471 (learner 30 Dec 12:43: «at least 60 role plays at each level… day to day… a mix of easy moderate and difficult questions»; 12:52: «a solid representative job of testing the material and lessons taught»)
 - 362 scenes (A1 60, A2 62, B1–C2 60 each). New ones: tools/content/rp_day/<lvl>.txt (`# cat | title | English | end es | end en | tip`, then `<1|2|3> ` + a step line: 1 easy, 2 medium, 3 challenge, ≥ 2 of each). rp_day/extra.txt: one challenge turn for every older A1–B1 scene. rp_fix.py: the flow audit of the older scenes (order, contradictions, repeated questions). Build: `python3 tools/content/add_roleplays.py index.html` (it refuses < 60 a level, a scene without the mix, a model that fails its own task, a unit produced in < 5 scenes), then /tmp/rel.sh steps.
 - Lessons: tools/content/rp_units.py says which unit of its level an answer uses (47 units); each turn carries `u`; results go to Topic mastery (`a2-u3`…). The check found that NO A2 scene made you use the present perfect. After new scenes, read the coverage table it prints.
