@@ -1174,13 +1174,25 @@
   "voice": "unsuitable",
   "why": "skill drills: remove a tile"
  },
+ "sp-all": {
+  "voice": "complete",
+  "why": "skips the spoken review; «next» and «stop» work by voice"
+ },
  "sp-grade": {
   "voice": "complete",
   "why": "DELE oral task steps; the task itself listens for spoken answers"
  },
+ "sp-hear": {
+  "voice": "complete",
+  "why": "repeats the spoken review of a DELE oral task"
+ },
  "sp-mono": {
   "voice": "complete",
   "why": "DELE oral task steps; the task itself listens for spoken answers"
+ },
+ "sp-next": {
+  "voice": "complete",
+  "why": "opens the next DELE oral task; the list is reachable by voice"
  },
  "sp-nextq": {
   "voice": "complete",
