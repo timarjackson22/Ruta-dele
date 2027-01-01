@@ -2,11 +2,11 @@ from common import T
 # DELE C2 (2024): Prueba 3 «Destrezas integradas: comprensión de lectura y auditiva y expresión e interacción orales», 20 min +
 # 30 min prep. Tarea 1 presentación a partir de varios textos y conversación sobre ella (6–8 min) · Tarea 2 conversación a partir
 # de un gráfico o infografía (5–6 min) · Tarea 3 conversación abierta / debate a partir de titulares de prensa (5–6 min).
-P1 = "Tarea 1"; N1 = "Presentación a partir de textos y conversación"
+P1 = "Tarea 1"; N1 = "Exposición oral"
 P2 = "Tarea 2"; N2 = "Conversación a partir de un gráfico"
-P3 = "Tarea 3"; N3 = "Debate a partir de titulares"
-INS1 = "Lea los textos. Prepare una presentación de 3 a 5 minutos que integre la información de todos ellos, contraste los puntos de vista y exponga una postura propia bien argumentada. Después responda a las preguntas del entrevistador."
-EN1 = "Integrate the texts in a 3–5 minute presentation, contrast their views and argue your own position; then answer the examiner's questions."
+P3 = "Tarea 3"; N3 = "Conversación sobre titulares de prensa"
+INS1 = "Lea los textos y los datos. Haga una exposición oral de 5 a 6 minutos en la que integre toda la información, contraste los puntos de vista y exponga una postura propia bien argumentada. Puede consultar sus notas, pero no leerlas."
+EN1 = "Speak for 5–6 minutes: bring together all the texts and data, contrast the views and argue your own position."
 PX = lambda tema: [("integrar las fuentes", "el primer texto|el segundo|los textos|ambos textos|las fuentes|segun el informe|el tercer"), ("contenido", tema),
                    ("contrastar puntos de vista", "en cambio|por el contrario|mientras que|frente a|a diferencia de|no obstante"),
                    ("postura propia", "a mi juicio|desde mi punto de vista|considero que|me inclino|sostengo|en mi opinion"),
@@ -16,8 +16,9 @@ EN2 = "Describe the main trends in the chart, interpret them, hypothesise about 
 PG = [("describir tendencias", "ha aumentado|ha crecido|ha disminuido|se ha duplicado|ha caido|se ha reducido|se mantiene|pasa de|ha pasado"),
       ("datos precisos", "por ciento|%|puntos|la mitad|un tercio|el doble"), ("hipótesis sobre causas", "probablemente|cabe pensar|se deba a|se debe a|podria deberse|obedece a|quiza"),
       ("consecuencias", "consecuencia|implica|de ahi que|repercute|esto supone|lo cual")]
-INS3 = "Lea los titulares. Converse con el entrevistador sobre el tema: elija los titulares que le parezcan más significativos, opine, rebata sus argumentos y matice su postura."
-EN3 = "Discuss the headlines with the examiner: pick the most significant, give views, rebut and nuance."
+NQ = 0
+INS3 = "Lea la situación y los dos titulares. Durante unos 2 minutos, póngase de acuerdo con el entrevistador para elegir uno. Después conversen sobre el tema: opine, rebata sus argumentos y matice su postura."
+EN3 = "Agree with the examiner on one of the two headlines (about 2 minutes), then discuss the topic: give views, rebut and qualify."
 PD = lambda tema: [("tema", tema), ("referirse a titulares", "el titular|el primer titular|el segundo|este titular|la noticia|ese titular"),
                    ("rebatir", "no comparto|discrepo|no estoy de acuerdo|lo dudo|ahi no coincido|me temo que"),
                    ("matizar y conceder", "si bien|es cierto que|hasta cierto punto|admito que|no deja de ser|con matices"),

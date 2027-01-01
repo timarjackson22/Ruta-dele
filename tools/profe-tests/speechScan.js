@@ -11,6 +11,7 @@ const { chromium, devices } = require("playwright"); const fs = require("fs");
     try { ["por-para", "ser-estar"].length; } catch (e) {}
     document.querySelectorAll("a[href^='#guia-']").forEach(() => {});
     (LISTEN || []).forEach((x) => { add("listen:" + x.id, x.t); walk("listen:" + x.id, x.paras); walk("listen:" + x.id, x.gl); });
+    ((VOICE && VOICE.speaking) || []).forEach((x) => walk("oral:" + x.id, [x.prompt[0], x.model].concat(x.cues || [], x.asks || [])));
     ((VOICE && VOICE.roleplays) || []).forEach((x) => walk("rp:" + x.id, x.steps));
     Object.entries(VOCAB || {}).forEach(([lv, th]) => th.forEach((t) => walk("deck:" + lv, t.w)));
     const res = []; const CAPS = {}, LEFT = {};

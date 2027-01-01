@@ -1182,6 +1182,10 @@
   "voice": "complete",
   "why": "DELE oral task steps; the task itself listens for spoken answers"
  },
+ "sp-two": {
+  "voice": "complete",
+  "why": "the other option of a DELE oral task; the list is reachable by voice"
+ },
  "sp-hear": {
   "voice": "complete",
   "why": "repeats the spoken review of a DELE oral task"

@@ -2,20 +2,20 @@ from common import T
 # DELE C1 (2024): Prueba 4 «Comprensión de lectura y expresión e interacción orales», 20 min + 20 min prep. Tarea 1 exposición
 # oral a partir de un texto (3–5 min) · Tarea 2 conversación con el entrevistador sobre el tema del texto (4–6 min) · Tarea 3
 # conversación para llegar a un acuerdo a partir de varias propuestas (4–6 min).
-P1 = "Tarea 1"; N1 = "Exposición a partir de un texto"
-P2 = "Tarea 2"; N2 = "Conversación sobre el tema"
-P3 = "Tarea 3"; N3 = "Negociación a partir de propuestas"
-INS1 = "Lea el texto. Prepare una exposición de 3 a 5 minutos en la que presente el tema, resuma las ideas principales y la postura del autor, y dé su opinión razonada. No lea el texto: puede usar notas."
-EN1 = "Read the text and give a 3–5 minute talk: present the topic, summarise the main ideas and the author's position, and give your reasoned view."
+P1 = "Tarea 1"; N1 = "Exposición sobre un tema"
+P2 = "Tarea 2"; N2 = "Entrevista sobre un tema"
+P3 = "Tarea 3"; N3 = "Conversación informal: negociación"
+INS1 = "Lea el texto y haga una exposición oral de 3 a 5 minutos en la que incluya: el tema central, las ideas principales y secundarias, un comentario sobre el texto (la intención del autor, la claridad, los argumentos) y su opinión personal. No lea el texto: puede consultar sus notas."
+EN1 = "Read the text and speak for 3–5 minutes: the topic, the main and secondary ideas, a comment on the text itself (intention, clarity, arguments) and your own view."
 PX = lambda tema: [("presentar el tema", "el texto trata|el articulo trata|el texto aborda|el tema|plantea"), ("ideas principales", tema),
                    ("postura del autor", "el autor|la autora|segun el texto|sostiene|defiende|considera"),
                    ("opinión razonada", "en mi opinion|considero que|a mi juicio|desde mi punto de vista|estoy de acuerdo|discrepo"),
                    ("estructura", "en primer lugar|por otra parte|ademas|en conclusion|para terminar|en definitiva")]
-INS2 = "Converse con el entrevistador sobre el tema del texto. Argumente, matice sus opiniones y aporte ejemplos."
+INS2 = "Conteste a las preguntas del entrevistador sobre el tema del texto. Argumente, matice sus opiniones y aporte ejemplos."
 EN2 = "Discuss the topic of the text with the examiner: argue, nuance your views and give examples."
 PC = lambda tema: [("tema", tema), ("matizar", "depende|hasta cierto punto|no siempre|en cierta medida|si bien|aunque"),
                    ("ejemplo concreto", "por ejemplo|sin ir mas lejos|en mi caso|conozco|un caso"), ("argumentar", "porque|ya que|puesto que|dado que|de ahi que|por eso")]
-INS3 = "Usted y el entrevistador tienen que elegir entre las propuestas. Defienda la que prefiera, valore las demás, responda a sus objeciones y lleguen a un acuerdo."
+INS3 = "Lea la situación. Usted y el entrevistador tienen que ponerse de acuerdo y elegir una de las opciones. Explique cuál prefiere, valore las demás, responda a sus objeciones y lleguen a un acuerdo."
 EN3 = "Negotiate with the examiner: defend your choice, weigh the others, answer objections and reach an agreement."
 PN = lambda opts: [("defender una opción", opts), ("valorar otras", "en cambio|mientras que|por el contrario|tambien tiene|la otra"),
                    ("responder objeciones", "entiendo|tienes razon|es cierto que|aun asi|sin embargo|de todos modos"),

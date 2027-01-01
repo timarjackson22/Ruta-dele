@@ -5,7 +5,7 @@ const URL = process.env.URL || "http://localhost:8766/";
 const LEAK = /\bundefined\b|\bnull\b|\bNaN\b|\[object|\b[a-z]{1,3}:[a-z0-9]{1,}\b(?!\/)|\blesson: |\bPractising\b|^Now$|: fr\b| fr\.|\{\{|\}\}|\bad-[a-z]+\b|\bpr-[a-z]+\b/m;
 (async () => {
   const b = await chromium.launch(); const c = await b.newContext({ ...devices["Pixel 7"], viewport: { width: 360, height: 740 }, serviceWorkers: "block" });
-  const p = await c.newPage(); const er = []; p.on("pageerror", (x) => er.push(x.message));
+  const p = await c.newPage(); const er = []; p.on("pageerror", (x) => er.push(x.message + " " + String(x.stack).split("\n").slice(1, 4).join(" ")));
   const R = []; const rec = (n, ok, i) => { R.push(!!ok); console.log((ok ? "PASS " : "FAIL ") + n + (ok || !i ? "" : "  " + i)); };
   await p.goto(URL + "#a1-u1"); await p.waitForTimeout(1200);
   await p.evaluate(() => { document.body.classList.add("tabs-peek"); document.querySelector('[data-act="t-open"]').click(); }); await p.waitForTimeout(700);
